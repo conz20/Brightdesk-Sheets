@@ -38,7 +38,7 @@ The product README currently describes:
 - Adding rows and columns, sorting a selected column, and supported CSV/XLSX import and export.
 - Keeping workbook data on the device as part of the Brightdesk project.
 
-The current product is an Electron desktop project using Node.js 24.22.2. Its existing test command is explicitly listed in `package.json`; use that exact command rather than assuming a generic test runner. Rust integration work must be preserved where present. Do not replace the current implementation with GridCraft's pure-Rust architecture.
+The current product is an Electron desktop project using Node.js 24.22.3. Its existing test command is explicitly listed in `package.json`; use that exact command rather than assuming a generic test runner. Rust integration work must be preserved where present. Do not replace the current implementation with GridCraft's pure-Rust architecture.
 
 ## Proposed capability sequence
 
@@ -65,7 +65,7 @@ Priorities are proposed, not a promise that every feature will be included in th
 4. Treat XLSX compatibility as a measurable exchange target. Test formulas, styles, charts, names, validation, dates, merged cells and unsupported content; never promise perfect Excel round-tripping without corpus evidence.
 5. Keep workbooks local by default. Do not add a paid cloud dependency or make Brightdesk-AI a runtime requirement.
 6. Use original Brightdesk interface composition, terminology, icons, sample data and visual assets. A familiar grid, formula bar and sheet tabs are conventional spreadsheet patterns; do not copy another product's branding, screenshots, artwork or exact screen composition.
-7. Add or update tests before changing behaviour. Run focused tests and then the repository's complete test command using Node.js 24.22.2.
+7. Add or update tests before changing behaviour. Run focused tests and then the repository's complete test command using Node.js 24.22.3.
 
 ## Licensing and attribution
 
