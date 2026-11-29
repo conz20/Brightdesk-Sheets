@@ -140,7 +140,7 @@ The Electron main process validates the configured product ID against the shared
 
 ## Navigation sidebar
 
-Brightdesk is a desktop product for Windows, macOS and Linux. Its navigation uses a slim 192 px desktop rail. Navigation entries keep their original product icon, readable text label and explanatory caption visible together; captions wrap within the rail.
+Individual product windows use the shared Brightdesk product-window shell: the outer navigation rail is 232 px expanded at 1008 px and wider, and 76 px compact from 641 px to 1007 px. Compact labels remain available to assistive technology. The Suite's Home, Apps and Files rail is a separate shell. Domain-specific navigation inside product workspaces is separate from the outer product-window rail. Brightdesk is desktop-only for Windows, macOS and Linux; no mobile application or mobile navigation mode is supported.
 
 ## Local product icon assets
 
