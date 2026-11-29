@@ -39,11 +39,11 @@ test('product-only sidebar toggle stays hidden outside individual product window
   const outsideIndex = shellCss.indexOf('html:not(.is-product-window) .sidebar-toggle {');
   assert.ok(outsideIndex >= 0, 'outside product windows the toggle must be explicitly hidden');
   const outsideRule = shellCss.slice(outsideIndex, shellCss.indexOf('}', outsideIndex));
-  assert.match(outsideRule, /display:\\s*none\\s*!important/i);
+  assert.match(outsideRule, /display:\s*none\s*!important/i);
   const productIndex = shellCss.indexOf('html.is-product-window .sidebar-toggle {');
   assert.ok(productIndex >= 0, 'individual product windows must have a visible toggle rule');
   const productRule = shellCss.slice(productIndex, shellCss.indexOf('}', productIndex));
-  assert.match(productRule, /display:\\s*grid/i);
+  assert.match(productRule, /display:\s*grid/i);
 });
 
 test('compact labels remain available to assistive technology', () => {
