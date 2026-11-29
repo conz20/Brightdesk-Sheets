@@ -135,3 +135,7 @@ The Electron main process validates the configured product ID against the shared
 ## Test discovery
 
 `npm test` uses Node.js 24's built-in automatic test discovery (`node --test`). It runs discovered test files under `tests/`, including newly added regression tests, without maintaining a manually curated file list. Platform-specific installer acceptance must still be run on the relevant native operating system; a macOS test run does not verify Windows or Linux installer behaviour.
+
+## Linux installer architecture
+
+The Linux x64 installer build produces AppImage and DEB packages whose filenames use the Electron Builder `x64` architecture label. The installer verifier checks those exact package names before the files can be accepted for a release. This naming convention does not change the package format or the actual x64 target architecture.
