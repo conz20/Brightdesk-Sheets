@@ -185,3 +185,24 @@
 
 /* The toggle is available only in a standalone product window. */
 .sidebar-toggle{display:none}
+
+
+/* Match the six inner task-navigation sidebars without changing the outer product rail. */
+@media (min-width: 761px) {
+  .todo-app { grid-template-columns: 192px minmax(0, 1fr); }
+  .todo-sidebar { width: 192px; min-width: 192px; }
+  .lists-app { grid-template-columns: 192px minmax(0, 1fr); }
+  .lists-sidebar { width: 192px; min-width: 192px; }
+  .forms-app { grid-template-columns: 192px minmax(0, 1fr); }
+  .forms-sidebar { width: 192px; min-width: 192px; }
+  .planner-app { grid-template-columns: 192px minmax(0, 1fr); }
+  .planner-sidebar { width: 192px; min-width: 192px; }
+  .database-app { grid-template-columns: 192px minmax(0, 1fr); }
+  .database-sidebar { width: 192px; min-width: 192px; }
+  .workspace-app { grid-template-columns: 192px minmax(0, 1fr); }
+  .workspace-sidebar { width: 192px; min-width: 192px; }
+}
+@media (max-width: 760px) {
+  .todo-app, .lists-app, .forms-app, .planner-app, .database-app, .workspace-app { grid-template-columns: 1fr; }
+  .todo-sidebar, .lists-sidebar, .forms-sidebar, .planner-sidebar, .database-sidebar, .workspace-sidebar { width: auto; min-width: 0; }
+}
