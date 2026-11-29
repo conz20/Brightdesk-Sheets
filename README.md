@@ -115,3 +115,8 @@ Brightdesk is a desktop-only suite for Windows, macOS and Linux. Its navigation 
 The App Centre and product navigation use original Brightdesk SVG icons bundled under `src/assets/product-icons/`. The shared lookup in `src/app-icons.js` maps the ten customer products to their artwork, including `slides → decks.svg` and `loop → workspace.svg`. Icons load from the installed app and do not use a CDN or remote icon service.
 
 The files are covered by product-icon regression tests and included by the existing `src/**/*` desktop packaging rule.
+
+
+### Hosted CI policy
+
+Brightdesk verification uses GitHub-hosted standard runners only. Personal computers and self-hosted runners are not part of the CI system. Installer publication remains a separate manual action and is disabled by default.
