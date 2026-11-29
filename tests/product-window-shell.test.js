@@ -6,6 +6,7 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..', 'src');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+const appCss = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'main.js'), 'utf8');
 const preload = fs.readFileSync(path.join(root, 'preload.js'), 'utf8');
@@ -49,6 +50,11 @@ test('sidebar toggle updates its compact state and accessible name', () => {
   assert.match(app, /setAttribute\('aria-label', label\)/);
   assert.match(app, /window\.innerWidth <= 1007 \? 'compact' : 'expanded'/);
   assert.match(app, /window\.addEventListener\('resize', syncSidebarDensity\)/);
+});
+
+test('sidebar toggle is hidden outside standalone product-window mode', () => {
+  assert.match(appCss, /\.sidebar-toggle\s*\{\s*display:\s*none\s*;?\s*\}/);
+  assert.match(shellCss, /html\.is-product-window \.sidebar-toggle\s*\{[^}]*display:\s*grid\s*;/s);
 });
 
 test('product window does not introduce a mobile navigation or overlay mode', () => {
