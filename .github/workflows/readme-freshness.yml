@@ -13,10 +13,10 @@ permissions:
 jobs:
   readme-freshness:
     name: Require README updates for product changes
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
     steps:
       - name: Check out the change
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
@@ -46,20 +46,20 @@ jobs:
             exit 1
           fi
 
-          changed_files="$(git diff --name-only "$DIFF_RANGE")"
+          mapfile -t changed_files < <(git diff --name-only "$DIFF_RANGE")
 
-          if [[ -z "$changed_files" ]]; then
+          if (( ${#changed_files[@]} == 0 )); then
             echo "No changed files were found. README freshness check passed."
             exit 0
           fi
 
           printf 'Changed files:\n'
-          printf '  %s\n' "$changed_files"
+          printf '  %s\n' "${changed_files[@]}"
 
           readme_changed=false
           non_markdown_changed=false
 
-          while IFS= read -r file; do
+          for file in "${changed_files[@]}"; do
             if [[ "$file" == "README.md" ]]; then
               readme_changed=true
             fi
@@ -71,7 +71,7 @@ jobs:
                 non_markdown_changed=true
                 ;;
             esac
-          done <<< "$changed_files"
+          done
 
           if [[ "$non_markdown_changed" == "true" && "$readme_changed" != "true" ]]; then
             echo "::error::This change includes code, tests, UI, assets, icons, configuration, dependencies, or build/release files but does not update the repository root README.md."
