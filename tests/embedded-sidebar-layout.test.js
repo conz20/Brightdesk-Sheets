@@ -27,6 +27,6 @@ test('narrow desktop windows keep the existing stacked inner workspace layout', 
     assert.ok(narrow.includes('.' + name + '-app'), name + ' workspace must be included in the stacked layout');
     assert.ok(narrow.includes('.' + name + '-sidebar'), name + ' sidebar must be included in the stacked layout');
   }
-  assert.match(narrow, /grid-template-columns:\\s*1fr/);
-  assert.match(narrow, /width:\\s*auto;\\s*min-width:\\s*0/);
+  assert.ok(narrow.includes('grid-template-columns: 1fr'), 'workspace columns must stack');
+  assert.ok(narrow.includes('width: auto; min-width: 0'), 'inner sidebars must become fluid');
 });
