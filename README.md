@@ -84,7 +84,8 @@ Use win on Windows or linux on Linux instead of mac.
 ## Project structure
 
 - src/ — Brightdesk desktop renderer and product modules.
-- `assets/icons/sheets.svg` — original Brightdesk Sheets application icon.
+- `src/assets/product-icons/` — original Brightdesk SVG product icons.
+- `src/app-icons.js` — shared local product icon lookup.
 - `assets/previews/sheets-workspace.svg` — workspace interface design.
 - scripts/ — build and release verification tools.
 - tests/ — automated product and shared-engine tests.
@@ -101,7 +102,7 @@ Brightdesk is independent and is not affiliated with Microsoft. It uses original
 
 Pull requests and pushes to `main` run the product validation job. Markdown-only changes are excluded from this test workflow because they do not change executable product code; the README freshness check remains responsible for documentation changes.
 
-A scheduled maintenance validation runs every **Monday at 04:17 UTC**. The scheduled run performs product validation on Brightdesk's private macOS ARM64 runner, including release preflight and dependency audit; it does not create desktop installers.
+A scheduled maintenance validation runs every **Monday at 04:17 UTC**. The scheduled run performs product validation on standard GitHub-hosted runners, including release preflight and dependency audit; it does not create desktop installers.
 
 The Windows, macOS and Linux installer matrix remains available through a manual workflow dispatch with `build_installers: true`. Publishing remains a separate opt-in action with `publish_release: true`. This keeps routine checks lighter without removing any operating-system build target or reducing cross-platform release coverage.
 
@@ -124,9 +125,10 @@ The renderer uses the Brightdesk Common-Libs JSON storage helper from a checked-
 
 The migration keeps the existing `brightdesk-docs-v3`, legacy `brightdesk-docs-v2` and `brightdesk-app-setup-v1` storage keys. Existing local data is not moved or deleted. The consumer contract tests verify the vendor pin, provenance, script order, compatibility with legacy documents and preservation of malformed stored data for recovery.
 
-## Private CI runner
+## Hosted CI policy
 
-Pull-request product tests and README checks run on Brightdesk's private macOS ARM64 runner. Routine pull-request verification does not use GitHub-hosted paid runners. Installer matrix builds and release publishing are separate manual workflow actions and are not run by pull-request checks.
+All engineering, test, documentation and release-verification checks use standard GitHub-hosted runners only. Personal computers and self-hosted runners are not used. Private repositories must stay within included GitHub Actions capacity; paid overages and purchased runner usage are not permitted. The Windows, macOS and Linux installer matrix remains a separate manual action, and release publication remains an independent opt-in action.
+
 
 ## Application identity
 
@@ -135,3 +137,11 @@ The Electron main process validates the configured product ID against the shared
 ## Test discovery
 
 `npm test` uses Node.js 24's built-in automatic test discovery (`node --test`). It runs discovered test files under `tests/`, including newly added regression tests, without maintaining a manually curated file list. Platform-specific installer acceptance must still be run on the relevant native operating system; a macOS test run does not verify Windows or Linux installer behaviour.
+
+## Navigation sidebar
+
+Standalone product windows use the shared Brightdesk product-window shell: 232 px expanded at 1008 px and wider, and 76 px compact from 641 px to 1007 px. Compact labels remain available to assistive technology. Inside the product workspace, the six contextual task-navigation sidebars (To Do, Lists, Forms, Planner, Database and Workspace) use a separate 192 px desktop column at 761 px and wider. At 760 px and below, those inner panes stack navigation above the content. This inner layout does not change the outer product-window rail or the Suite Home, Apps and Files rail, which is fixed at 76 px. Brightdesk is desktop-only for Windows, macOS and Linux; no mobile application or mobile navigation mode is supported.
+
+## Local product icon assets
+
+The App Centre and cross-product navigation use original Brightdesk SVG artwork bundled under `src/assets/product-icons/`. The shared `src/app-icons.js` registry maps all ten customer product IDs to their matching icons, including `slides → decks.svg` and `loop → workspace.svg`. Icons load locally from the installed application; no CDN or remote icon service is used. The larger App Centre preview illustrations remain separate.
