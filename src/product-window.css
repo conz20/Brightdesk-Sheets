@@ -39,8 +39,24 @@ html.is-product-window .sidebar.is-compact {
 html.is-product-window .sidebar.is-compact .brand { justify-content: center; gap: 0; padding: 34px 0 22px; }
 html.is-product-window .sidebar.is-compact .brand > div,
 html.is-product-window .sidebar.is-compact .section-label,
-html.is-product-window .sidebar.is-compact .sidebar-divider,
-html.is-product-window .sidebar.is-compact .sidebar-bottom { display: none !important; }
+html.is-product-window .sidebar.is-compact .sidebar-divider { display: none !important; }
+
+/* Keep the Help destination reachable as an icon-only item in compact mode. */
+html.is-product-window .sidebar.is-compact .sidebar-bottom {
+  display: flex !important;
+  gap: 0;
+  padding: 8px 0 0;
+}
+html.is-product-window .sidebar.is-compact .sidebar-bottom > :not(.help-nav) {
+  display: none !important;
+}
+html.is-product-window .sidebar.is-compact .sidebar-bottom .help-nav {
+  width: 100%;
+  justify-content: center;
+  gap: 0;
+  margin: 0;
+  padding: 8px 0;
+}
 html.is-product-window .sidebar.is-compact .nav > span {
   position: absolute;
   width: 1px;
@@ -181,6 +197,18 @@ html.is-product-window .workspace-app {
   margin: 0;
   border-radius: 0;
   box-shadow: none;
+}
+
+/* Long workspace panels must scroll inside the fixed-height product window. */
+html.is-product-window .todo-content,
+html.is-product-window .lists-main,
+html.is-product-window .forms-main,
+html.is-product-window .planner-main,
+html.is-product-window .database-main,
+html.is-product-window .workspace-main {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
 }
 html.is-product-window .main > footer {
   display: none !important;
