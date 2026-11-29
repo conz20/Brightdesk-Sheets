@@ -212,3 +212,8 @@ html.is-product-window .main > footer {
     animation-duration: .01ms !important;
   }
 }
+
+/* The collapse control belongs only to an individual product window. */
+html:not(.is-product-window) .sidebar-toggle {
+  display: none !important;
+}
