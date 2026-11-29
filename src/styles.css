@@ -181,3 +181,7 @@
 /* Product icons are local, original Brightdesk SVG assets. */
 .app-icon-image{display:block;width:34px;height:34px;flex:0 0 34px;object-fit:contain}
 .app-card-header .app-icon-image{width:40px;height:40px;flex-basis:40px}
+
+
+/* The toggle is available only in a standalone product window. */
+.sidebar-toggle{display:none}
