@@ -73,7 +73,7 @@ Installer builds are started manually. Publishing a GitHub Release is a separate
 
 ## Run from source
 
-Use Node.js **24.22.2**.
+Use Node.js **24.22.3**.
 
 The desktop shell uses Electron **45.2.1**. Run `npm ci` to install the exact dependency versions recorded in the lockfile.
 
