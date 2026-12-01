@@ -42,12 +42,6 @@ jobs:
         with:
           node-version: 24.22.3
           cache: npm
-      - name: Refresh lockfile temporarily to inspect scoped security overrides
-        run: |
-          npm run lock:prepare
-          echo "LOCKFILE_DIFF_START"
-          git diff -- package-lock.json
-          echo "LOCKFILE_DIFF_END"
       - run: npm run lock:verify
       - run: npm ci --no-audit --no-fund
       - run: npm run verify:licenses
