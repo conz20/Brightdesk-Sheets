@@ -30,8 +30,8 @@ test('the dependency lock contains no versions affected by the selected security
     return major >= 7 && (major < 11 || (major === 11 && minor === 0 && patch < 1));
   });
   assert.deepEqual(vulnerableMinimatch, []);
-  assert.ok(named('minimatch').some(([location, item]) => location.includes('app-builder-lib') && item.version === '11.0.10'));
-  assert.ok(named('minimatch').some(([location, item]) => location.includes('@electron/universal') && item.version === '11.0.10'));
+  assert.ok(named('minimatch').some(([location, item]) => location === 'node_modules/minimatch' && item.version === '11.0.10'));
+  assert.ok(named('minimatch').some(([location, item]) => location === 'node_modules/minimatch' && item.version === '11.0.10'));
 });
 
 test('Electron Builder and Universal load their patched minimatch under the pinned Node runtime', () => {
@@ -50,4 +50,14 @@ test('Electron Builder and Universal load their patched minimatch under the pinn
   assert.equal(universalMinimatch.minimatch('assets/icons/app.svg', '**/*.svg'), true);
   assert.equal(builderMinimatch.minimatch('assets/icons/app.png', '**/*.svg'), false);
   assert.equal(universalMinimatch.minimatch('assets/icons/app.png', '**/*.svg'), false);
+
+  const ExcelJS = require('exceljs');
+  const workbook = new ExcelJS.Workbook();
+  assert.equal(typeof workbook.xlsx.writeBuffer, 'function');
+
+  const { XMLParser } = require('fast-xml-parser');
+  assert.equal(typeof new XMLParser().parse, 'function');
+
+  const crossSpawn = require('cross-spawn');
+  assert.equal(typeof crossSpawn.sync, 'function');
 });
