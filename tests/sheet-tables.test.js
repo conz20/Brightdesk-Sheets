@@ -55,7 +55,7 @@ test('rejects overlapping table ranges and out-of-grid selections', () => {
 });
 
 test('rejects invalid or excessive table ranges', () => {
-  assert.throws(() => createTable([], [['A']], { top: 0, left: 0, bottom: 0, right: 0 }, 'Invalid'), /valid table range/i);
+  assert.throws(() => createTable([], [['A']], { top: -1, left: 0, bottom: 0, right: 0 }, 'Invalid'), /valid table range/i);
   assert.throws(() => createTable([], Array.from({ length: 501 }, () => Array(500).fill('x')), {
     top: 0, left: 0, bottom: 500, right: 499
   }, 'HugeTable'), /250,000-cell limit/i);
