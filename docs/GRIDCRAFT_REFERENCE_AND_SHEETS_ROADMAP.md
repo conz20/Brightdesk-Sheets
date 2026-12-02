@@ -1,11 +1,11 @@
 # Spreadsheet reference study and Brightdesk Sheets roadmap
 
-**Status:** current clean-room research and a scoped product plan, reviewed 2 December 2026 against the current Brightdesk Sheets `main` and GridCraft upstream snapshot. It separates upstream claims, observed Brightdesk behaviour, proposed requirements and verified delivery. It does not claim parity or that planned features are implemented.
+**Status:** current clean-room research and a scoped product plan, reviewed 3 December 2026 against Brightdesk Sheets `main` and GridCraft upstream commit `79c31a6a9f2cf36597d733d7d826a1711de7391f`. It separates upstream claims, observed Brightdesk behaviour, proposed requirements and verified delivery. It does not claim parity or that planned features are implemented.
 
 ## Reference reviewed
 
 - Project: [Storytold GridCraft](https://github.com/storytold/gridcraft)
-- Repository snapshot: `main` at commit `e605ad4e69817381e3ec61ad20247e520b4372e4`, committed 2 December 2026
+- Repository snapshot: `main` at commit `79c31a6a9f2cf36597d733d7d826a1711de7391f`, committed 2 December 2026 at 10:00 UTC; 64 commits ahead of the previously reviewed `e605ad4e69817381e3ec61ad20247e520b4372e4` snapshot
 - Current upstream workspace: GridCraft `0.20.0`, Rust edition `2024`, declared minimum Rust `1.95`
 - Code licence: MIT OR Apache-2.0. Third-party assets and ArtCraft brand material have separate terms
 - Six public product guides reviewed: [Overview](https://craft.wiki/apps/gridcraft/overview/), [Getting started](https://craft.wiki/apps/gridcraft/getting-started/), [Install and update](https://craft.wiki/apps/gridcraft/install-update/), [Workflows](https://craft.wiki/apps/gridcraft/workflows/), [AI agents](https://craft.wiki/apps/gridcraft/ai-agents/) and [Troubleshooting](https://craft.wiki/apps/gridcraft/troubleshooting/)
@@ -17,7 +17,7 @@ This review uses upstream statements as reference claims, not as independent pro
 
 ## Current upstream snapshot: what GridCraft says it offers
 
-At commit `e605ad4e69817381e3ec61ad20247e520b4372e4`, GridCraft describes a much broader desktop spreadsheet than the earlier November review. Its current README advertises:
+At commit `79c31a6a9f2cf36597d733d7d826a1711de7391f`, GridCraft describes a much broader desktop spreadsheet than the earlier November review. Its current README advertises:
 
 - An engine-first Rust application with a ribbon, Name Box, formula bar, sheet tabs, fill handle, range selection and point-mode formula entry.
 - A workbook and calculation model built around dependency tracking, incremental recalculation, dynamic arrays and spilling.
@@ -33,7 +33,7 @@ The README's screenshots and feature list are upstream descriptions, not indepen
 
 ## Upstream limitations and evidence quality
 
-GridCraft explicitly labels itself **alpha**. Its roadmap's last review/update date is 15/16 November 2026, while the current repository has newer commits through 2 December. The roadmap reports that:
+GridCraft explicitly labels itself **alpha**. Its roadmap's last review/update date is 15/16 November 2026, while the reviewed `main` head is from 2 December. GitHub's comparison shows 64 commits since the earlier reviewed snapshot; the changes include formula parsing and parameter handling, core arithmetic/value handling, calculation and table-engine work, additional tests, formula-argument UI and Polish formula localisation. This is evidence of active development, not independent proof of production readiness. The roadmap reports that:
 - Its readiness and parity percentages are estimates, not measured product guarantees.
 - Large workbooks remain a known problem; the roadmap mentions 100 MB files not opening.
 - Legacy XLS import, chart fidelity, localisation and real-world XLSX compatibility remain unfinished or under verification.
@@ -46,6 +46,10 @@ The README's headline figure of 514 worksheet functions is a catalogue count and
 GridCraft's engine-first Cargo workspace is pure Rust and separates workbook/model, calculation, formula, file-format, chart, command, UI and MCP crates. Its Rust implementation and dependency choices are not a Brightdesk requirement. Brightdesk must retain its approved Electron/Node architecture and existing Rust integration only where the Brightdesk design already requires it.
 
 The repository offers MIT or Apache-2.0 for its code. This does not grant rights to the ArtCraft name/logo or automatically relicense every third-party asset. Its attribution file explicitly says ArtCraft brand material is trademarked and outside the open-source code licence. Brightdesk must not use ArtCraft branding, copied screenshots, templates, sample files or fonts. No GridCraft runtime dependency or wholesale source adoption is justified by this comparison.
+
+### Runtime and dependency boundary
+
+The current native desktop manifest depends on the upstream `craft-update` component, and the stable startup path invokes GridCraft's own update check. The workspace also pins several application and framework crates to Storytold-managed Git revisions, including `craft-libs` and forks of `egui` and `winit`. These are upstream-owned integration and maintenance surfaces, not Brightdesk components. Do not include GridCraft's updater or add a GridCraft runtime dependency to Brightdesk; retain Brightdesk-controlled release delivery, dependency review and the existing Electron/Node/Rust boundary.
 
 ## Brightdesk Sheets: current verified baseline
 
@@ -98,7 +102,7 @@ GridCraft publishes under MIT OR Apache-2.0. This research document does not cop
 
 ## Research snapshot and links
 
-The reference version recorded in this document is commit `e605ad4e69817381e3ec61ad20247e520b4372e4`. Re-check the upstream README, Cargo workspace and roadmap before any future implementation decision; upstream capabilities, dependencies and licence/asset terms can change independently of this document.
+The current reference version recorded in this document is commit `79c31a6a9f2cf36597d733d7d826a1711de7391f`; the previous snapshot was `e605ad4e69817381e3ec61ad20247e520b4372e4`. Re-check the upstream README, Cargo workspace and roadmap before any future implementation decision; upstream capabilities, dependencies and licence/asset terms can change independently of this document.
 
 - [GridCraft repository](https://github.com/storytold/gridcraft)
 - [GridCraft README](https://github.com/storytold/gridcraft/blob/main/README.md)
@@ -232,6 +236,14 @@ A capability is **implemented** only when the real UI or supported command path 
 - [GridCraft Troubleshooting](https://craft.wiki/apps/gridcraft/troubleshooting/)
 - [GridCraft code licence](https://github.com/storytold/gridcraft/tree/main)
 
+
+## GridCraft upstream recheck — 3 December 2026
+
+The source review was refreshed against GridCraft `main` at `79c31a6a9f2cf36597d733d7d826a1711de7391f` (2 December 2026, 10:00 UTC). This is 64 commits beyond the previous reference snapshot. The published `v0.20.0` release was published on 29 November 2026; its tag and the reviewed `main` head are not identical, so do not treat every current-main change as part of that published release.
+
+The newer main-branch changes touch formula and calculation paths, core value/arithmetic handling, table operations, tests, formula-argument dialogs and Polish formula input/localisation. The README still labels GridCraft alpha, and its roadmap remains last reviewed/updated 15/16 November 2026. Its estimates remain upstream estimates; they are not Brightdesk test evidence.
+
+The integration decision is unchanged: GridCraft remains a clean-room product and architecture reference only. Brightdesk Sheets continues with its original UI, workbook model, Node/Electron host and Brightdesk-owned Rust integration. No upstream code, ArtCraft branding, assets, sample data, updater or runtime dependency is adopted by this review.
 
 ## Brightdesk implementation and verification update — 2 December 2026
 
