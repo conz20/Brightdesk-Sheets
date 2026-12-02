@@ -63,7 +63,7 @@ Current `main` provides:
 
 Still not present on `main`: a dependency-graph/dynamic-array formula engine, broad advanced functions, data validation, conditional formatting, charts, sparklines, pivot tables, comments, workbook protection or a full spreadsheet print-layout workflow. Do not count a roadmap item or draft branch as a shipped capability.
 
-**Current toolchain on `main`:** Node.js 26.14.0 LTS, Electron 45.5.0 and electron-builder 26.18.1. The 2 December toolchain update and the multi-worksheet feature both merged after exact-head checks. Preserve Brightdesk's Electron/Node stack and existing Rust integration; do not replace the product architecture with GridCraft's pure-Rust workspace.
+**Current toolchain on `main`:** Node.js 26.14.0 LTS, Electron 45.6.0 and electron-builder 26.18.1. The 2 December toolchain update and the multi-worksheet feature both merged after exact-head checks. Preserve Brightdesk's Electron/Node stack and existing Rust integration; do not replace the product architecture with GridCraft's pure-Rust workspace.
 
 ## Proposed capability sequence
 
