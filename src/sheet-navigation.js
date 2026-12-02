@@ -99,6 +99,17 @@ function getKeyboardNavigationTarget(options = {}) {
   return { row: nextRow, col: nextCol };
 }
 
+function getWorksheetShortcutAction(options = {}) {
+  const { key, ctrlKey = false, metaKey = false, shiftKey = false } = options;
+  if (ctrlKey || metaKey) {
+    if (key === 'PageUp') return 'previous-sheet';
+    if (key === 'PageDown') return 'next-sheet';
+    return null;
+  }
+  if (key === 'F11' && shiftKey) return 'add-sheet';
+  return null;
+}
+
 function ensureCellExists(cells, row, col, maxCells = MAX_SHEET_CELLS) {
   if (!Array.isArray(cells) || cells.some(line => !Array.isArray(line))) {
     throw new TypeError('The workbook must contain a valid cell grid.');
@@ -168,6 +179,7 @@ return {
   parseCellAddress,
   formatCellAddress,
   getKeyboardNavigationTarget,
+  getWorksheetShortcutAction,
   ensureCellExists,
   appendSheetRow,
   appendSheetColumn
