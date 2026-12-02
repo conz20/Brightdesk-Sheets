@@ -50,6 +50,7 @@ The repository offers MIT or Apache-2.0 for its code. This does not grant rights
 ### Runtime and dependency boundary
 
 The current native desktop manifest depends on the upstream `craft-update` component, and the stable startup path invokes GridCraft's own update check. The workspace also pins several application and framework crates to Storytold-managed Git revisions, including `craft-libs` and forks of `egui` and `winit`. These are upstream-owned integration and maintenance surfaces, not Brightdesk components. Do not include GridCraft's updater or add a GridCraft runtime dependency to Brightdesk; retain Brightdesk-controlled release delivery, dependency review and the existing Electron/Node/Rust boundary.
+
 ## Brightdesk Sheets: current verified baseline
 
 The current [Brightdesk Sheets README](https://github.com/conz20/Brightdesk-Sheets/blob/main/README.md), `src/app.js`, `src/formula.js`, workbook helpers, file service and regression tests were checked on 2 December 2026 after the multi-worksheet foundation merged.
@@ -243,6 +244,7 @@ The source review was refreshed against GridCraft `main` at `79c31a6a9f2cf36597d
 The newer main-branch changes touch formula and calculation paths, core value/arithmetic handling, table operations, tests, formula-argument dialogs and Polish formula input/localisation. The README still labels GridCraft alpha, and its roadmap remains last reviewed/updated 15/16 November 2026. Its estimates remain upstream estimates; they are not Brightdesk test evidence.
 
 The integration decision is unchanged: GridCraft remains a clean-room product and architecture reference only. Brightdesk Sheets continues with its original UI, workbook model, Node/Electron host and Brightdesk-owned Rust integration. No upstream code, ArtCraft branding, assets, sample data, updater or runtime dependency is adopted by this review.
+
 ## Brightdesk implementation and verification update — 2 December 2026
 
 The multi-worksheet workbook foundation has now merged to Brightdesk-Sheets `main` in [PR #63](https://github.com/conz20/Brightdesk-Sheets/pull/63), merge commit `9ee46adb52edf74e4985eb90e421f28a8fee327b`. It adds the multi-sheet model and migration, worksheet tabs, cross-sheet references, basic formatting, range editing, local history/clipboard, structured tables, AutoFilter, stable sorting and supported multi-worksheet XLSX exchange.
