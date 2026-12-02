@@ -47,12 +47,17 @@ These are configured build targets, not confirmation that a package has passed i
 
 ## Current first-use workflows
 
-- Edit values in a spreadsheet grid and use the formula bar.
-- Calculate basic arithmetic and supported range functions, including SUM, AVERAGE, MIN, MAX, COUNT and COUNTA.
-- Add rows and columns, sort a selected column, and work with supported CSV and XLSX import/export.
-- Keep the current workbook data on the device as part of the Brightdesk project.
+- Work across multiple worksheets in one workbook: add, switch, rename, reorder and delete sheets. The last worksheet cannot be deleted.
+- Use the Name Box to go to a cell, the formula bar to edit values/formulas, and Shift-click to select a rectangular cell range.
+- Format selected cells with bold, italic, underline, safe text/fill colours, Number, Currency (AUD), Percentage and Date formats.
+- Copy/cut/paste cell ranges using tab/newline clipboard data, fill ranges down/right, and undo/redo supported workbook edits.
+- Create named structured tables with Brightdesk green header/banded-row styling; rename or convert supported tables back to ranges.
+- Filter worksheet columns with searchable multi-select filter menus, including blanks and combined criteria, and sort records while keeping supported formulas and formatting attached to their data.
+- Use basic arithmetic and supported SUM, AVERAGE, MIN, MAX, COUNT and COUNTA functions, including supported cross-worksheet references.
+- Save and reopen multi-worksheet Brightdesk projects locally. Import/export multiple worksheets, supported cell styles, named tables and standard AutoFilter ranges through XLSX. CSV remains a single-sheet data exchange.
 
-**Known boundaries:** This is a basic spreadsheet foundation. Do not assume VBA/macros, pivot tables, advanced formula coverage, complex workbook features or exact Excel round-trip compatibility.
+**Known boundaries:** This is not full Excel compatibility. VBA/macros, pivot tables, charts, advanced formula coverage, data validation, complex workbook fidelity and complete PowerPoint/Excel round-trip compatibility are not promised. Clipboard paste transfers values/formula text, not cell formatting, and formula adjustment is limited to the supported A1-style subset. CSV does not preserve formatting, multiple worksheets, tables or filter settings.
+
 ## Download
 
 The latest desktop installers are published from this repository’s verified release workflow when a release is approved.
