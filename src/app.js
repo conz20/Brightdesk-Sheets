@@ -1929,6 +1929,42 @@ $('doc-title').addEventListener('change',()=>{activeDoc().title=$('doc-title').v
 sheetWrap.addEventListener('copy', writeSelectedCellToClipboard);
 sheetWrap.addEventListener('cut', cutSelectedSheetCell);
 sheetWrap.addEventListener('paste', pasteIntoSelectedSheetCell);
+
+document.addEventListener('keydown', event => {
+  if (state.app !== 'sheets' || state.view !== 'workspace') return;
+  const sheetTabs = $('sheet-tabs');
+  const target = event.target;
+  if (!sheetWrap.contains(target) && !sheetTabs?.contains(target)) return;
+
+  const action = sheetNavigation.getWorksheetShortcutAction(event);
+  if (!action) return;
+
+  const doc = activeDoc();
+  const worksheets = Array.isArray(doc.worksheets) ? doc.worksheets : [];
+  if (!worksheets.length) return;
+
+  const currentIndex = worksheets.findIndex(worksheet => worksheet.id === doc.activeWorksheetId);
+  if (currentIndex < 0) return;
+
+  if (action === 'add-sheet') {
+    if (worksheets.length >= workbookModel.MAX_WORKSHEETS) return;
+    event.preventDefault();
+    recordSheetHistory();
+    workbookModel.addWorksheet(doc);
+    resetSheetSelection();
+  } else {
+    const nextIndex = action === 'previous-sheet' ? currentIndex - 1 : currentIndex + 1;
+    if (nextIndex < 0 || nextIndex >= worksheets.length) return;
+    event.preventDefault();
+    workbookModel.activateWorksheet(doc, worksheets[nextIndex].id);
+    resetSheetSelection();
+  }
+
+  renderSheet();
+  renderToolbar();
+  persist();
+});
+
 $('sheet-name-box').addEventListener('keydown', event => {
   if (event.key === 'Enter') {
     event.preventDefault();
