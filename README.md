@@ -67,9 +67,9 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 ## Run from source
 
-Use Node.js **24.22.3**.
+Use Node.js **26.14.0**.
 
-The desktop shell uses Electron **45.2.1**. Run `npm ci` to install the exact dependency versions recorded in the lockfile.
+The desktop shell uses Electron **45.5.0**. Run `npm ci` to install the exact dependency versions recorded in the lockfile.
 
     npm ci
     npm start
