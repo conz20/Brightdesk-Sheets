@@ -148,7 +148,7 @@ test('adjusts local formula references when a row moves but leaves other-sheet r
 test('rejects invalid sort columns and malformed worksheet grids without mutating them', () => {
   const cells = [['A'], ['B']];
   assert.throws(() => sortWorksheet(cells, {}, -1), /column/i);
-  assert.throws(() => sortWorksheet([['A'], null], {}, 0), /valid worksheet grid/i);
+  assert.throws(() => sortWorksheet([['A'], null], {}, 0), /valid cell grid/i);
   assert.deepEqual(cells, [['A'], ['B']]);
 });
 
