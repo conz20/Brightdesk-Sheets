@@ -37,7 +37,7 @@ The Windows, macOS and Linux editions use the same approved Brightdesk interface
 | --- | --- |
 | Windows | x64 NSIS installer (.exe) |
 | macOS | Universal disk image (.dmg), package installer (.pkg) and archive (.zip) |
-| Linux | x64 AppImage (.AppImage) and Debian package (.deb) |
+| Linux | x64 AppImage (.AppImage; filename suffix `x86_64`) and Debian package (.deb; filename suffix `amd64`) |
 
 These are configured build targets, not confirmation that a package has passed its native build, installation, upgrade and removal checks. Each operating system must pass its own release verification before its download is described as available.
 
@@ -61,7 +61,7 @@ The latest desktop installers are published from this repository’s verified re
 | --- | --- |
 | Windows | Windows x64 installer (.exe) |
 | macOS | Universal installer (.dmg), package (.pkg) and archive (.zip) |
-| Linux | x64 AppImage and Debian package (.deb) |
+| Linux | x64 AppImage (filename suffix `x86_64`) and Debian package (.deb; filename suffix `amd64`) |
 
 The complete ten-product desktop suite remains available from [Brightdesk-suite](https://github.com/conz20/Brightdesk-suite).
 
@@ -140,3 +140,13 @@ The Electron main process validates the configured product ID against the shared
 ## Local image preview fallbacks
 
 App Centre preview cards now use a shared Brightdesk placeholder when a local preview image cannot be loaded. The browser component, stylesheet and eight original SVG placeholder files are bundled locally under `src/vendor/brightdesk-design-system/`; they do not use a CDN, remote image service or runtime network request. The `UPSTREAM.json` file records the exact Design System source commit and file hashes. The fallback is for unavailable preview media and is not a verified product screenshot.
+
+
+## Linux installer architecture
+
+The Linux x64 installer build produces AppImage and DEB packages whose filenames use `x86_64` for AppImage and `amd64` for DEB with the pinned Electron Builder 26.18.0. Both filenames represent the x64 target architecture. The installer verifier checks those exact package names before the files can be accepted for a release. This naming convention does not change the package format or the actual x64 target architecture.
+
+
+## Dependency security
+
+The committed dependency lock uses patched releases for the current transitive security advisories: `cross-spawn 7.1.0`, `fast-xml-parser 5.12.1` and `uuid 11.1.1`. Version-scoped `minimatch 11.0.10` overrides apply only to affected 9.x and 10.x dependency ranges; older 3.x and 5.x copies remain for unaffected consumers. Brightdesk Sheets' exact-head GitHub-hosted validation completed with **0 reported vulnerabilities** on 1 December 2026. The installer build and release inputs remain opt-in and disabled by default.

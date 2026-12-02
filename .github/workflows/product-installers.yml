@@ -18,7 +18,7 @@ on:
         description: Build the Windows, macOS and Linux desktop installers
         type: boolean
         required: true
-        default: true
+        default: false
       publish_release:
         description: Publish a GitHub Release after all product installers pass verification
         type: boolean
