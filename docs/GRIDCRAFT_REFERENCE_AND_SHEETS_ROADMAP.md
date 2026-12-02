@@ -49,23 +49,27 @@ The repository offers MIT or Apache-2.0 for its code. This does not grant rights
 
 ## Brightdesk Sheets: current verified baseline
 
-The current [Brightdesk Sheets README](https://github.com/conz20/Brightdesk-Sheets/blob/main/README.md), `src/app.js`, `src/formula.js` and source tree were checked on 2 December 2026. The current `main` baseline provides:
+The current [Brightdesk Sheets README](https://github.com/conz20/Brightdesk-Sheets/blob/main/README.md), `src/app.js`, `src/formula.js`, workbook helpers, file service and regression tests were checked on 2 December 2026 after the multi-worksheet foundation merged.
 
-- A single editable spreadsheet grid and formula bar.
-- Basic arithmetic and six aggregate functions: SUM, AVERAGE, MIN, MAX, COUNT and COUNTA.
-- Basic row/column additions and selected-column sorting.
-- Supported CSV/XLSX import and export.
-- Device-local project storage.
+Current `main` provides:
+- A versioned workbook with multiple named worksheets: add, switch, rename, reorder and delete, with a final-sheet guard and migration from older single-grid files.
+- A Name Box and formula bar, rectangular Shift-click range selection, row/column additions and zoom.
+- Bounded undo/redo; local multi-cell copy/cut/paste; Fill Down and Fill Right with a limited, tested relative A1 formula subset.
+- Basic cell formatting: bold, italic, underline, safe text/fill colours, Number, Currency (AUD), Percentage and Date.
+- Six supported aggregate functions (SUM, AVERAGE, MIN, MAX, COUNT and COUNTA), basic arithmetic and supported cross-worksheet references.
+- Named structured tables, unique table/header names, Brightdesk green header/banded-row styling, rename/convert-to-range, and table range/overlap guards.
+- Searchable per-column AutoFilter with multi-select and blank values, plus stable sorting with supported formula-reference remapping.
+- Local multi-worksheet Brightdesk project storage and supported multi-worksheet XLSX import/export for cell styles, named tables and standard AutoFilter ranges. CSV remains single-sheet and does not preserve formatting/tables/filters.
 
-The current source has no separate workbook-model, multi-worksheet, structured-table, cell-formatting or range-editing modules. The baseline does not expose a tested multi-sheet workbook workflow, table/filter model, chart/pivot system or dependency-graph calculation engine. Do not count a reference document, a draft feature branch, a ribbon label or a mock-up as a shipped capability.
+Still not present on `main`: a dependency-graph/dynamic-array formula engine, broad advanced functions, data validation, conditional formatting, charts, sparklines, pivot tables, comments, workbook protection or a full spreadsheet print-layout workflow. Do not count a roadmap item or draft branch as a shipped capability.
 
-**Current toolchain on `main`:** Node.js 26.14.0 LTS, Electron 45.5.0 and electron-builder 26.18.1. The 2 December toolchain update is merged and its exact-head tests, release preflight and high-severity audit passed. Use `npm test`, `npm run lock:verify`, `npm run verify:licenses` and `npm run release:preflight` as applicable to the current scripts. Preserve Brightdesk's Electron/Node stack and existing Rust integration. Do not replace the product architecture with GridCraft's pure-Rust workspace.
+**Current toolchain on `main`:** Node.js 26.14.0 LTS, Electron 45.5.0 and electron-builder 26.18.1. The 2 December toolchain update and the multi-worksheet feature both merged after exact-head checks. Preserve Brightdesk's Electron/Node stack and existing Rust integration; do not replace the product architecture with GridCraft's pure-Rust workspace.
 
 ## Proposed capability sequence
 
 | Priority | Brightdesk capability | Acceptance evidence before calling it complete |
 |---|---|---|
-| P0 | Versioned multi-worksheet workbook model, save/reopen and safe legacy single-sheet migration | Model tests, persistence and migration tests, active-sheet restore, deletion guards and corruption recovery |
+| P0 | Multi-worksheet workbook model, save/reopen and safe legacy single-sheet migration | **Implemented on main.** Current-main PR #63 passed workbook migration, model, persistence and file-service tests; exact run recorded below. Continue adding stress/corruption fixtures as workbook size grows. |
 | P1 | Formula parser, references, core functions and clear formula errors | Parser/evaluator tests and deterministic reference cases |
 | P1 | Range selection/editing, row/column operations, fill, copy/paste, sort and filters | Boundary, selection, clipboard and undo/redo tests against actual user workflows |
 | P1 | Cell formatting, number/date formats and reusable styles | Display/edit separation and save/reopen tests |
@@ -109,18 +113,18 @@ The following comparison turns the reference guides into a Brightdesk planning a
 
 | Capability area | Reference behaviour | Brightdesk baseline at the reviewed source snapshot | Brightdesk direction |
 |---|---|---|---|
-| Workbook workspace | Ribbon, formula bar, Name Box, sheet tabs, tables, charts and pivot tables | Basic ribbon, cell reference/formula input and one grid; no verified multi-sheet tab model in the documented baseline | Keep the workbook name/save state, ribbon, Name Box, formula bar, grid, sheet strip and status/zoom controls clearly arranged |
-| Workbook and sheets | Multiple worksheets, workbook navigation and structured data | The documented baseline stores one `cells` grid | Use a versioned workbook model with named sheets, active-sheet state, add/rename/duplicate/reorder/delete, safe last-sheet protection and migration tests |
-| Formula authoring | Function library, Insert Function, AutoSum, named ranges and formula tools | Basic arithmetic and six aggregate functions | Expand parsing/evaluation in tested increments; provide function search, argument guidance, AutoSum, named ranges and useful formula errors |
+| Workbook workspace | Ribbon, formula bar, Name Box, sheet tabs, tables, charts and pivot tables | Brightdesk ribbon, Name Box, formula bar, multi-worksheet tabs, grid and zoom controls | Continue improving the workbook title/save state, contextual ribbon and accessible status/navigation controls; do not add inactive command groups |
+| Workbook and sheets | Multiple worksheets, workbook navigation and structured data | Versioned multi-worksheet model; active sheet, add/switch/rename/reorder/delete and safe legacy migration | Harden migration, large-workbook handling, corruption recovery and workbook-level limits through fixtures |
+| Formula authoring | Function library, Insert Function, AutoSum, named ranges and formula tools | Basic arithmetic, six aggregate functions and supported cross-worksheet references; no function library or named ranges | Add a tested parser/function catalogue in useful increments; add function search/argument guidance only with implemented functions |
 | Calculation | References, dependency tracking, incremental recalculation, dynamic arrays and spilling | Recursive cell evaluation; no verified dependency graph or dynamic-array engine in the audited baseline | Add explicit dependency tracking and deterministic recalculation; later add cross-sheet references, error propagation and dynamic arrays/spills |
 | Function coverage | Hundreds of worksheet functions, including lookup, logical, text and dynamic-array examples | Six range functions plus arithmetic | Prioritise common logical, lookup, text, date/time, math and statistical functions. Publish a tested compatibility list; do not claim hundreds without coverage evidence |
-| Cell presentation | Number formats, cell styles, borders and locale-aware input | No verified complete cell-formatting model in the documented baseline | Separate typed values from displayed strings; add number/date/currency/percentage formats, font/fill/alignment/borders and reusable styles |
+| Cell presentation | Number formats, cell styles, borders and locale-aware input | Basic bold/italic/underline, safe text/fill colours and Number/Currency (AUD)/Percentage/Date formats | Extend only with a tested value/display separation, style persistence and XLSX round-trip fixtures |
 | Conditional formatting | Data bars, colour scales and icon sets | Not verified in the documented baseline | Add rule-based conditional formatting with preview, clear priority and save/reopen tests |
-| Tables and data | Structured tables, filter buttons, totals rows, sorting, validation, grouping and subtotals | Basic grid, row/column insertion and selected-column sorting | Add named tables, header/total rows, banded styles, structured references, range-aware sorting, filter menus and validation |
+| Tables and data | Structured tables, filter buttons, totals rows, sorting, validation, grouping and subtotals | Named structured tables with unique headers, Brightdesk banding, searchable column AutoFilter, stable sorting and row/column operations | Add range-aware validation, grouping, subtotals and further table workflows only after model and file-format tests are in place |
 | Visual analysis | Charts, sparklines, pictures, shapes and pivot tables | Not verified in the documented baseline | Add locally stored chart objects linked to ranges, sparklines, pictures and accessible shapes; build pivot tables after table/range/calculation foundations |
 | Review and protection | Comments, notes, spelling, accessibility and sheet/workbook protection | Shared spelling infrastructure exists; spreadsheet comments/notes and protection are not verified | Add cell comments/notes, local spelling, accessibility review and protected ranges/sheets/workbooks only with explicit security and recovery design |
 | Page layout and output | Page Break Preview, print areas/titles, printing and PDF | CSV/XLSX exchange foundation; no complete spreadsheet print-layout experience verified | Add print preview, page size/orientation/margins, print areas/titles, repeating headers, page breaks and PDF output |
-| File exchange | XLSX, CSV/TSV and other import/export paths with known limitations | CSV/XLSX foundation | Improve XLSX fidelity with a real-world test corpus; add TSV when needed; report unsupported content and lossy conversions rather than silently discarding it |
+| File exchange | XLSX, CSV/TSV and other import/export paths with known limitations | Multi-worksheet XLSX with supported styles, named tables and AutoFilter; single-sheet CSV without workbook formatting | Grow a representative XLSX corpus, add explicit unsupported-content reporting and round-trip fixtures before expanding format claims |
 | Automation | Command interface, CLI, MCP and assistants operating workbook commands | No verified customer-facing spreadsheet command protocol | Consider a local, permission-scoped command interface only after workbook commands and file boundaries are stable |
 | Getting started | Blank workbook, samples, formula entry, tables, save and PDF sharing | Basic workbook entry and file actions | Provide original offline sample workbooks and a clear first-edit workflow |
 | Installation and updates | Per-platform packages, checksums, updates and uninstall guidance | Brightdesk has its own approved installer/update process | Preserve Brightdesk packaging and explicit customer approval for update download/install; do not add a third-party launcher or updater |
@@ -227,3 +231,18 @@ A capability is **implemented** only when the real UI or supported command path 
 - [GridCraft AI agents](https://craft.wiki/apps/gridcraft/ai-agents/)
 - [GridCraft Troubleshooting](https://craft.wiki/apps/gridcraft/troubleshooting/)
 - [GridCraft code licence](https://github.com/storytold/gridcraft/tree/main)
+
+
+## Brightdesk implementation and verification update — 2 December 2026
+
+The multi-worksheet workbook foundation has now merged to Brightdesk-Sheets `main` in [PR #63](https://github.com/conz20/Brightdesk-Sheets/pull/63), merge commit `9ee46adb52edf74e4985eb90e421f28a8fee327b`. It adds the multi-sheet model and migration, worksheet tabs, cross-sheet references, basic formatting, range editing, local history/clipboard, structured tables, AutoFilter, stable sorting and supported multi-worksheet XLSX exchange.
+
+Exact-head CI ran on `254fce79dafa84137daa37cfd078e622ba4a3df4` before merge:
+- 373 tests: **371 passed, 0 failed, 2 skipped**
+- Lockfile verification, clean dependency install and third-party licence verification: passed
+- Release preflight: passed; Node.js 26.14.0 and all ten approved products were confirmed
+- High-severity npm audit: **0 vulnerabilities**
+- README freshness: passed
+- Installer matrix and release-publish jobs: skipped because they remain manual opt-in actions
+
+No installer or public release was produced by this feature merge. It is a development-baseline capability update, not 0.1.0 release acceptance. Visual review, native platform installer acceptance and broader real-world XLSX corpus coverage remain outstanding.
