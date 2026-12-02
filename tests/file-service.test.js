@@ -456,10 +456,10 @@ test('Brightdesk project validation accepts named worksheet tables and rejects u
   assert.throws(() => validateProject({ docs: { sheets: {
     activeWorksheetId: 'one',
     worksheets: [{ id: 'one', name: 'Sales', cells: [
-      ['A', 'B'], ['1', '2'], ['3', '4']
+      ['Product', 'Amount'], ['Pen', '10'], ['Paper', '20']
     ], tables: [
       table,
-      { ...table, id: 'table-2', name: 'SecondTable', range: { top: 1, left: 1, bottom: 2, right: 1 }, columns: ['Amount'] }
+      { ...table, id: 'table-2', name: 'SecondTable', range: { top: 0, left: 1, bottom: 2, right: 1 }, columns: ['Amount'] }
     ] }]
   } } }), /overlap/i);
 });
