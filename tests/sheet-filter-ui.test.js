@@ -75,7 +75,7 @@ test('formula-bar edits refresh filtered visibility and keep the selected cell r
 test('cut operations restore a visible selection after filtered rows are recalculated', () => {
   const app = read('src/app.js');
   const handler = app.slice(app.indexOf('function cutSelectedSheetCell'), app.indexOf('function pasteIntoSelectedSheetCell'));
-  assert.ok(handler.includes('keepSelectedSheetCellVisible'));
+  assert.ok(handler.includes('refreshSheetAfterFilterableEdit'));
 });
 
 
