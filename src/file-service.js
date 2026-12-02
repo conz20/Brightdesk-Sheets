@@ -285,6 +285,38 @@ function readExcelCellStyle(cell) {
   }));
   return Object.keys(compact).length ? style : null;
 }
+function applyExcelCellStyle(cell, style) {
+  if (!cell || !style || typeof style !== 'object' || Array.isArray(style)) return;
+
+  const font = {};
+  for (const property of ['bold', 'italic', 'underline']) {
+    if (typeof style[property] === 'boolean') font[property] = style[property];
+  }
+  if (typeof style.color === 'string' && /^#[0-9a-f]{6}$/i.test(style.color)) {
+    font.color = { argb: 'FF' + style.color.slice(1).toUpperCase() };
+  }
+  if (Object.keys(font).length) cell.font = { ...(cell.font || {}), ...font };
+
+  if (typeof style.fill === 'string' && /^#[0-9a-f]{6}$/i.test(style.fill)) {
+    cell.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FF' + style.fill.slice(1).toUpperCase() }
+    };
+  }
+
+  const numberFormats = {
+    general: 'General',
+    number: '#,##0.00',
+    currency: '$#,##0.00',
+    percent: '0.00%',
+    date: 'yyyy-mm-dd'
+  };
+  if (Object.hasOwn(numberFormats, style.numberFormat)) {
+    cell.numFmt = numberFormats[style.numberFormat];
+  }
+}
+
 function assertPresentationSlideLimit(slideCount) {
   if (slideCount > MAX_SLIDES) {
     throw new Error('The imported presentation exceeds the 2,000-slide limit.');
