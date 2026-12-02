@@ -1,58 +1,76 @@
 # Spreadsheet reference study and Brightdesk Sheets roadmap
 
-**Status:** consolidated research and product requirements, reviewed 2 December 2026. This document describes references, Brightdesk's intended direction and acceptance evidence. It does not claim that planned features are implemented or verified.
+**Status:** current clean-room research and a scoped product plan, reviewed 2 December 2026 against the current Brightdesk Sheets `main` and GridCraft upstream snapshot. It separates upstream claims, observed Brightdesk behaviour, proposed requirements and verified delivery. It does not claim parity or that planned features are implemented.
 
 ## Reference reviewed
 
 - Project: [Storytold GridCraft](https://github.com/storytold/gridcraft)
-- Repository and public `main` branch reviewed: 2 December 2026
-- Six public product guides reviewed: 14 November 2026 — [Overview](https://craft.wiki/apps/gridcraft/overview/), [Getting started](https://craft.wiki/apps/gridcraft/getting-started/), [Install and update](https://craft.wiki/apps/gridcraft/install-update/), [Workflows](https://craft.wiki/apps/gridcraft/workflows/), [AI agents](https://craft.wiki/apps/gridcraft/ai-agents/) and [Troubleshooting](https://craft.wiki/apps/gridcraft/troubleshooting/)
-- Project description: open-source spreadsheet implemented in Rust
-- Published code licence: MIT OR Apache-2.0
-- Relevant technical references: [README](https://github.com/storytold/gridcraft/blob/main/README.md), [roadmap](https://github.com/storytold/gridcraft/blob/main/ROADMAP.md), [Cargo workspace](https://github.com/storytold/gridcraft/blob/main/Cargo.toml) and public crate layout.
+- Repository snapshot: `main` at commit `e605ad4e69817381e3ec61ad20247e520b4372e4`, committed 2 December 2026
+- Current upstream workspace: GridCraft `0.20.0`, Rust edition `2024`, declared minimum Rust `1.95`
+- Code licence: MIT OR Apache-2.0. Third-party assets and ArtCraft brand material have separate terms
+- Six public product guides reviewed: [Overview](https://craft.wiki/apps/gridcraft/overview/), [Getting started](https://craft.wiki/apps/gridcraft/getting-started/), [Install and update](https://craft.wiki/apps/gridcraft/install-update/), [Workflows](https://craft.wiki/apps/gridcraft/workflows/), [AI agents](https://craft.wiki/apps/gridcraft/ai-agents/) and [Troubleshooting](https://craft.wiki/apps/gridcraft/troubleshooting/)
+- Technical references: [README](https://github.com/storytold/gridcraft/blob/main/README.md), [roadmap](https://github.com/storytold/gridcraft/blob/main/ROADMAP.md), [Cargo workspace](https://github.com/storytold/gridcraft/blob/main/Cargo.toml), [architecture](https://github.com/storytold/gridcraft/blob/main/docs/architecture.md) and [attribution policy](https://github.com/storytold/gridcraft/blob/main/ATTRIBUTION.md).
 
 The repository and its documentation are product and architecture references only. The Brightdesk implementation remains independent. Do not copy GridCraft source code, ArtCraft branding, screenshots, sample workbooks or artwork.
 
-This review uses public feature descriptions and architecture as product research. Brightdesk Sheets remains an independent implementation with its own source, interface, product identity, icons and artwork. No GridCraft source code, ArtCraft branding, screenshots, sample workbooks or assets are copied by this document.
+This review uses upstream statements as reference claims, not as independent proof that every advertised feature is production-ready. GridCraft's own README labels it alpha and its roadmap has not been refreshed since 16 November 2026. No GridCraft source, ArtCraft trademark, screenshots, sample workbook or asset is copied or adopted by this document.
 
-## What the reference demonstrates
+## Current upstream snapshot: what GridCraft says it offers
 
-GridCraft separates spreadsheet behaviour into distinct layers and documents these capability areas:
+At commit `e605ad4e69817381e3ec61ad20247e520b4372e4`, GridCraft describes a much broader desktop spreadsheet than the earlier November review. Its current README advertises:
 
-- Workbook and worksheet model, cells, values, styles and tables.
-- Formula language: parsing, reference adjustment, evaluation and dependency tracking.
-- Calculation: dependency graph, incremental recalculation, dynamic arrays and spilling.
-- Worksheet functions, number formats and locale-aware input.
-- Editing: selection, clipboard, fill, undo/history, sorting and filtering.
-- Data features: tables, validation, outlining, subtotals and pivot tables.
-- Visualisation: charts, sparklines, pictures and chart data tables.
-- File exchange: XLSX, CSV and TSV, with documented partial import paths for other formats.
-- Page layout, printing and PDF.
-- Automation: command interface, CLI, MCP and a control channel.
+- An engine-first Rust application with a ribbon, Name Box, formula bar, sheet tabs, fill handle, range selection and point-mode formula entry.
+- A workbook and calculation model built around dependency tracking, incremental recalculation, dynamic arrays and spilling.
+- More than 500 worksheet functions in its catalogue, including LET, LAMBDA and array helper functions. The upstream documentation distinguishes the catalogue from the number verified as working.
+- Cell formatting, conditional formatting, structured tables, table references, sorting, AutoFilter, Flash Fill, validation, outlining and subtotals.
+- Charts, sparklines, pictures, comments and pivot tables, with a field-list workflow.
+- XLSX as its native format, plus CSV/TSV. Its README also describes partial data import for legacy XLS, XLSB and ODS.
+- Page layout, print settings, page-break preview, printing and PDF export.
+- A CLI, MCP server and JSON control channel for workbook operations.
+- Desktop builds and a WebAssembly web build.
 
-GridCraft itself labels its current release alpha. Its roadmap calls out incomplete real-world XLSX fidelity, very large workbooks, legacy formats, charts, localisation and other gaps. Its reported command/function counts are catalogue measurements, not proof that every listed feature works. Brightdesk must make the same distinction between feature plans, implemented code and verified behaviour.
+The README's screenshots and feature list are upstream descriptions, not independent Brightdesk acceptance evidence. GridCraft says XLSX is its native format and lists extensive round-trip support, but its roadmap still calls out unresolved real-world compatibility and the need to verify Excel interoperability.
+
+## Upstream limitations and evidence quality
+
+GridCraft explicitly labels itself **alpha**. Its roadmap's last review/update date is 15/16 November 2026, while the current repository has newer commits through 2 December. The roadmap reports that:
+- Its readiness and parity percentages are estimates, not measured product guarantees.
+- Large workbooks remain a known problem; the roadmap mentions 100 MB files not opening.
+- Legacy XLS import, chart fidelity, localisation and real-world XLSX compatibility remain unfinished or under verification.
+- The project has not confirmed that its output opens in Excel without repair across a representative real-world workbook corpus.
+
+The README's headline figure of 514 worksheet functions is a catalogue count and must not be interpreted as 514 fully verified functions. The roadmap reports a smaller count that it considers working. Treat all upstream feature counts and interoperability claims as research leads, not quality guarantees.
+
+## Architecture and licence boundary
+
+GridCraft's engine-first Cargo workspace is pure Rust and separates workbook/model, calculation, formula, file-format, chart, command, UI and MCP crates. Its Rust implementation and dependency choices are not a Brightdesk requirement. Brightdesk must retain its approved Electron/Node architecture and existing Rust integration only where the Brightdesk design already requires it.
+
+The repository offers MIT or Apache-2.0 for its code. This does not grant rights to the ArtCraft name/logo or automatically relicense every third-party asset. Its attribution file explicitly says ArtCraft brand material is trademarked and outside the open-source code licence. Brightdesk must not use ArtCraft branding, copied screenshots, templates, sample files or fonts. No GridCraft runtime dependency or wholesale source adoption is justified by this comparison.
 
 ## Brightdesk Sheets: current verified baseline
 
-The product README currently describes:
+The current [Brightdesk Sheets README](https://github.com/conz20/Brightdesk-Sheets/blob/main/README.md), `src/app.js`, `src/formula.js` and source tree were checked on 2 December 2026. The current `main` baseline provides:
 
-- Editing cell values in a spreadsheet grid and using a formula bar.
-- Basic arithmetic and supported range functions, including SUM, AVERAGE, MIN, MAX, COUNT and COUNTA.
-- Adding rows and columns, sorting a selected column, and supported CSV/XLSX import and export.
-- Keeping workbook data on the device as part of the Brightdesk project.
+- A single editable spreadsheet grid and formula bar.
+- Basic arithmetic and six aggregate functions: SUM, AVERAGE, MIN, MAX, COUNT and COUNTA.
+- Basic row/column additions and selected-column sorting.
+- Supported CSV/XLSX import and export.
+- Device-local project storage.
 
-The current product is an Electron desktop project using the Brightdesk-approved Node.js 24.22.2 runtime. Its existing test command is explicitly listed in `package.json`; use that exact command rather than assuming a generic test runner. Preserve existing JavaScript and Rust integration. Do not replace the current implementation with GridCraft's pure-Rust architecture.
+The current source has no separate workbook-model, multi-worksheet, structured-table, cell-formatting or range-editing modules. The baseline does not expose a tested multi-sheet workbook workflow, table/filter model, chart/pivot system or dependency-graph calculation engine. Do not count a reference document, a draft feature branch, a ribbon label or a mock-up as a shipped capability.
+
+**Current toolchain on `main`:** Node.js 26.14.0 LTS, Electron 45.5.0 and electron-builder 26.18.1. The 2 December toolchain update is merged and its exact-head tests, release preflight and high-severity audit passed. Use `npm test`, `npm run lock:verify`, `npm run verify:licenses` and `npm run release:preflight` as applicable to the current scripts. Preserve Brightdesk's Electron/Node stack and existing Rust integration. Do not replace the product architecture with GridCraft's pure-Rust workspace.
 
 ## Proposed capability sequence
 
 | Priority | Brightdesk capability | Acceptance evidence before calling it complete |
 |---|---|---|
-| P0 | Stable workbook/sheet/cell model, save/reopen and edit history | Model tests, persistence tests and corruption recovery |
+| P0 | Versioned multi-worksheet workbook model, save/reopen and safe legacy single-sheet migration | Model tests, persistence and migration tests, active-sheet restore, deletion guards and corruption recovery |
 | P1 | Formula parser, references, core functions and clear formula errors | Parser/evaluator tests and deterministic reference cases |
-| P1 | Row/column operations, fill, copy/paste, sort and filter | Boundary, selection, clipboard and undo/redo tests |
+| P1 | Range selection/editing, row/column operations, fill, copy/paste, sort and filters | Boundary, selection, clipboard and undo/redo tests against actual user workflows |
 | P1 | Cell formatting, number/date formats and reusable styles | Display/edit separation and save/reopen tests |
 | P2 | XLSX and CSV compatibility with explicit loss reporting | Real-world workbook corpus and round-trip comparison |
-| P2 | Multiple sheets, named ranges, tables and data validation | Cross-sheet and malformed-reference regression tests |
+| P2 | Structured tables, table headers, multiple-sheet XLSX round trips and data validation | Table identity/header tests, malformed-range checks and real XLSX fixtures |
 | P3 | Formula dependency graph and incremental recalculation | Recalculation correctness and performance benchmarks |
 | P3 | Charts, conditional formatting, sparklines and print/PDF | Visual fixtures, data binding and export tests |
 | P4 | Pivot tables, what-if analysis and advanced data import | Feature-specific correctness suites and documented limitations |
@@ -68,13 +86,15 @@ Priorities are proposed, not a promise that every feature will be included in th
 4. Treat XLSX compatibility as a measurable exchange target. Test formulas, styles, charts, names, validation, dates, merged cells and unsupported content; never promise perfect Excel round-tripping without corpus evidence.
 5. Keep workbooks local by default. Do not add a paid cloud dependency or make Brightdesk-AI a runtime requirement.
 6. Use original Brightdesk interface composition, terminology, icons, sample data and visual assets. A familiar grid, formula bar and sheet tabs are conventional spreadsheet patterns; do not copy another product's branding, screenshots, artwork or exact screen composition.
-7. Add or update tests before changing behaviour. Run focused tests and then the repository's complete test command using Node.js 24.22.2.
+7. Add or update tests before changing behaviour. Run focused tests and then the repository's complete test command using the exact Node.js runtime declared on current `main` (26.14.0).
 
 ## Licensing and attribution
 
 GridCraft publishes under MIT OR Apache-2.0. This research document does not copy its implementation. If a later change deliberately reuses a specific code component, first identify the exact source files and commit, choose and comply with the applicable licence, retain copyright and licence notices, add the required third-party attribution to Brightdesk's notices, and review dependency and distribution obligations. Do not copy ArtCraft trademarks or brand assets; the upstream project explicitly separates those from its code licence.
 
-## Research links
+## Research snapshot and links
+
+The reference version recorded in this document is commit `e605ad4e69817381e3ec61ad20247e520b4372e4`. Re-check the upstream README, Cargo workspace and roadmap before any future implementation decision; upstream capabilities, dependencies and licence/asset terms can change independently of this document.
 
 - [GridCraft repository](https://github.com/storytold/gridcraft)
 - [GridCraft README](https://github.com/storytold/gridcraft/blob/main/README.md)
