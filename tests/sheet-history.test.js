@@ -34,7 +34,8 @@ test('a new edit after undo clears the redo history', () => {
   const restored = undo(history, second);
   capture(history, { value: 3 });
   assert.equal(canRedo(history), false);
-  assert.deepEqual(redo(history, restored), restored);
+  assert.equal(redo(history, restored), null);
+  assert.deepEqual(restored, { value: 1 });
 });
 
 test('history is bounded to the configured number of snapshots', () => {
