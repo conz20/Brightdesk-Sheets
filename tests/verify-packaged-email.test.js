@@ -55,7 +55,7 @@ test('packaged verifier confirms product Email IPC/UI and pinned source hashes',
   const fixture = await createFixture();
   try {
     const result = verifyPackagedEmailApp({ appDirectory: fixture.appDirectory, productId: 'sheets' });
-    assert.equal(result.verifiedFiles, 11);
+    assert.equal(result.verifiedFileCount, 11);
   } finally {
     fs.rmSync(fixture.root, { recursive: true, force: true });
   }
