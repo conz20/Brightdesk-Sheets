@@ -29,6 +29,10 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   assert.equal(manifest.dependencies.mammoth, '1.13.0');
   assert.equal(manifest.overrides['cross-spawn'], '7.1.2');
   assert.equal(manifest.overrides.exceljs.uuid, '11.1.1');
+  assert.equal(manifest.overrides.exceljs.unzipper, '0.12.5');
+  assert.equal(packages['node_modules/exceljs/node_modules/unzipper'].version, '0.12.5');
+  assert.equal(packages['node_modules/exceljs/node_modules/unzipper/node_modules/bluebird'].version, '3.7.2');
+  assert.equal(packages['node_modules/exceljs/node_modules/unzipper/node_modules/fs-extra'].version, '11.3.1');
   assert.equal(manifest.overrides['minimatch@^10.2.5'], '11.0.10');
   assert.equal(manifest.overrides['minimatch@^9.0.3'], '11.0.10');
   assert.equal(manifest.overrides.tar, '8.0.4');
