@@ -80,7 +80,8 @@
     "dist:product:mac": "node scripts/build-app.js sheets mac",
     "verify:product:mac": "node scripts/verify-standalone-apps.js mac release/apps sheets",
     "dist:product:linux": "node scripts/build-app.js sheets linux",
-    "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps sheets"
+    "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps sheets",
+    "verify:packaged:product": "node scripts/verify-packaged-email.js release/apps/sheets sheets"
   },
   "dependencies": {
     "docx": "9.16.2",
