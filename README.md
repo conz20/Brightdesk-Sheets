@@ -152,3 +152,11 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 The Brightdesk Sheets development and release-check runtime is **Node.js 26.14.0 LTS**, aligned across the package, lockfile, runtime setup and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
 
 The desktop application uses Electron **45.6.0** (stable) and electron-builder **26.18.1**. Electron bundles Node.js **24.23.0** internally; that embedded runtime is separate from the Node.js 26.14.0 development runtime. Customers do not need Node.js installed to use the desktop application.
+
+## Local default-mail handoff (draft)
+
+Brightdesk Sheets includes a product-scoped **Email** action with an accessible compose dialog. It uses the shared, locally vendored Brightdesk Email composer for To/Cc/Bcc, subject, message preview and explicit confirmation, then hands the reviewed draft to the operating system's configured default mail application through a bounded `mailto:` builder. It does not connect to Gmail, Outlook, Microsoft 365, SMTP or another named provider, and it does not send messages itself.
+
+The external mail application remains responsible for final review and sending. The current spreadsheet is not attached; export a copy and attach the saved file manually in your mail application. Brightdesk does not read file bytes, paths, mailbox contents, contacts or calendars for this feature. Opening the mail app does not prove a message was sent or delivered.
+
+This work is in progress in [the Sheets Email draft PR](https://github.com/conz20/Brightdesk-Sheets/pulls). Provider-based sending, direct document attachments and Mail Merge remain separate shared-contract/runtime work.
