@@ -111,7 +111,7 @@ The [GridCraft reference study and Brightdesk Sheets roadmap](docs/GRIDCRAFT_REF
 
 ## Installer release approval
 
-Installer builds are disabled by default. Starting a build requires an explicit GitHub Actions dispatch from the `main` branch by the repository owner. Publishing a customer release additionally requires the separate release approval input and successful Windows, macOS and Linux build and verification jobs. Pull requests and ordinary pushes cannot publish releases.
+Installer builds are disabled by default. Starting a build requires an explicit GitHub Actions dispatch from the `main` branch by the repository owner. Publishing a customer release additionally requires the separate release approval input and successful Windows, macOS and Linux build and verification jobs. Pull requests and ordinary pushes cannot publish releases. Collaborators cannot start builds or publish releases through this workflow; both actions are restricted to the repository owner.
 
 ## Documentation freshness
 
