@@ -1,10 +1,11 @@
-const { app, BrowserWindow, Menu, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = require('electron');
 const packageConfig = require('../package.json');
 const { APP_SLUGS } = require('./standalone-downloads');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = require('./file-service');
+const { createDefaultMailHandoff } = require('./brightdesk-email-main');
 const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require('./language-service');
 const { DictionaryService } = require('./dictionary-service');
 let mainWindow;
@@ -39,6 +40,15 @@ function createWindow() {
   mainWindow.on('focus', () => { if (autoUpdater) checkForUpdates({ quiet: true }); });
 }
 function senderIsMain(event) { return mainWindow && event.sender === mainWindow.webContents; }
+
+const defaultMailHandoff = createDefaultMailHandoff({
+  openExternal: uri => shell.openExternal(uri),
+  isTrustedSender: event => senderIsMain(event) === true,
+  isProductApp: () => Boolean(standaloneAppId) && standaloneAppId === packageConfig.brightdeskAppId
+});
+
+ipcMain.handle('email:open-default-mail', (event, payload) => defaultMailHandoff(event, payload));
+
 
 function termsFilePath() { return path.join(app.getAppPath(), 'TERMS_AND_CONDITIONS.txt'); }
 async function readTerms() { return fs.readFile(termsFilePath(), 'utf8'); }
