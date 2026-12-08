@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
   getVersion: () => ipcRenderer.invoke('app:version'),
   openFile: () => ipcRenderer.invoke('file:open'),
   exportFile: (payload) => ipcRenderer.invoke('file:export', payload),
+  openDefaultMailApp: payload => ipcRenderer.invoke('email:open-default-mail', payload),
   saveProject: (project) => ipcRenderer.invoke('project:save', project),
   loadProject: () => ipcRenderer.invoke('project:open'),
   exportPdf: (payload) => ipcRenderer.invoke('file:pdf', payload),

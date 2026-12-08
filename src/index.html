@@ -8,6 +8,8 @@
   <title>Brightdesk Sheets</title>
   <link rel="icon" type="image/svg+xml" href="assets/brand/brightdesk-mark.svg">
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="vendor/brightdesk-design-system/email.css" />
+  <link rel="stylesheet" href="brightdesk-email.css" />
   <link rel="stylesheet" href="design-system.css" />
   <link rel="stylesheet" href="motion.css" />
   <link rel="stylesheet" href="vendor/brightdesk-design-system/placeholder.css" />
@@ -35,7 +37,15 @@
     </header>
     <section class="welcome" id="welcome"><div><div class="eyebrow" data-i18n="welcome.eyebrow">YOUR WORK. ONE DESKTOP SUITE.</div><h2 id="welcome-title">Make room for your ideas.</h2><p id="welcome-desc">Create, edit and keep your work together in one place.</p></div><div class="welcome-orb">✳</div></section>
     <section class="workspace" id="workspace">
-      <div class="document-bar"><input id="doc-title" value="Untitled document" aria-label="Document title" /><span class="local-tag" data-i18n="top.storedLocally">● Stored locally</span></div>
+      <div class="document-bar"><input id="doc-title" value="Untitled document" aria-label="Document title" /><span class="local-tag" data-i18n="top.storedLocally">● Stored locally</span><button id="brightdesk-email-open" class="secondary" type="button" aria-haspopup="dialog" aria-controls="brightdesk-email-dialog" hidden>Email</button></div>
+    <dialog id="brightdesk-email-dialog" class="brightdesk-email-dialog" aria-labelledby="brightdesk-email-title" aria-modal="true">
+      <header class="brightdesk-email-dialog-header">
+        <div><h2 id="brightdesk-email-title">New email</h2><p>Write your message, review it, then finish sending it in your default mail application.</p></div>
+        <button id="brightdesk-email-close" class="secondary brightdesk-email-dialog-close" type="button">Close</button>
+      </header>
+      <p class="brightdesk-email-dialog-note"><strong>The current Brightdesk file is not attached.</strong> Export a copy first, then attach the saved file manually in your mail application. Brightdesk does not read or attach file bytes through this handoff.</p>
+      <div id="brightdesk-email-composer"></div>
+    </dialog>
       <div id="ribbon-tabs" class="ribbon-tabs" role="tablist" aria-label="Application ribbon"></div>
       <div id="toolbar" class="toolbar" aria-label="Ribbon commands"></div>
       <div id="sheet-formula-bar" class="sheet-formula-bar" role="group" aria-label="Cell reference and formula entry" hidden>
@@ -158,5 +168,6 @@
   <script src="sheet-tables.js"></script>
   <script src="sheet-fill.js"></script>
   <script src="app.js"></script>
+  <script type="module" src="brightdesk-email.mjs"></script>
 </body>
 </html>

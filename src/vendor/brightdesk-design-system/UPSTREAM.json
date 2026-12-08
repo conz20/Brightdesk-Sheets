@@ -42,6 +42,17 @@
     "assets/placeholders/file.svg": {
       "upstreamPath": "assets/placeholders/file.svg",
       "gitBlobSha": "6462d023aba9b357b85489b80c56cd993bb9c494"
+    },
+    "email.js": {
+      "upstreamPath": "components/email.js",
+      "upstreamCommit": "7704b756a6913aa4e9a66f808391d8f3906442ad",
+      "testedSnapshotCommit": "0d238c4645876450d30c942fbbbaa894455242dd",
+      "gitBlobSha": "c66337b1178e5812cc88f5328f17d21952fa1c23"
+    },
+    "email.css": {
+      "upstreamPath": "css/email.css",
+      "upstreamCommit": "631c3361217467d70379c7c347b6d53662bde997",
+      "gitBlobSha": "85405f69ba66e2bae5b6638adf84582f2e26683a"
     }
   }
 }
