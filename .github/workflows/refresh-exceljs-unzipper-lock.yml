@@ -30,7 +30,7 @@ jobs:
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Verify the patched dependency and lockfile
         run: |
-          node -e "const p=require('./package-lock.json'); const vs=Object.entries(p.packages).filter(([k])=>/node_modules\\/unzipper$/.test(k)).map(([,v])=>v.version); if(!vs.length||vs.some(v=>v!=='0.12.5')) process.exit(1);"
+          node -e "const p=require('./package-lock.json'); const vs=Object.entries(p.packages).filter(([k])=>k==='node_modules/unzipper'||k.endsWith('/node_modules/unzipper')).map(([,v])=>v.version); if(!vs.length||vs.some(v=>v!=='0.12.5')) process.exit(1);"
           npm run lock:verify
       - name: Commit only the lockfile on this review branch
         shell: bash
