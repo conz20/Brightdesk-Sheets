@@ -18,5 +18,9 @@ test('App Centre preview failures use the shared local image placeholder',()=>{
 test('vendored component, CSS and eight SVGs match their exact Design System blobs',()=>{
  assert.equal(upstream.upstreamRepository,'conz20/Brightdesk-Design-System');assert.equal(upstream.upstreamCommit,'83928a53956d8956ed6cadbeef2cdd519455ed6a');
  for(const [path,source] of Object.entries(upstream.files)){const file=new URL(path,vendor);assert.ok(existsSync(file),'missing '+path);assert.equal(blobSha(readFileSync(file,'utf8')),source.gitBlobSha,'changed '+path);}
- assert.equal(Object.keys(upstream.files).length,10);
+ const placeholderFiles=Object.keys(upstream.files).filter(path=>!['email.js','email.css'].includes(path));
+ assert.equal(placeholderFiles.length,10);
+ assert.equal(Object.keys(upstream.files).length,12);
+ assert.ok(upstream.files['email.js'],'the shared Email component must be pinned in the same vendor manifest');
+ assert.ok(upstream.files['email.css'],'the shared Email stylesheet must be pinned in the same vendor manifest');
 });
