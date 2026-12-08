@@ -1,0 +1,90 @@
+name: Sheets Email handoff validation
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'src/main.js'
+      - 'src/preload.js'
+      - 'src/index.html'
+      - 'src/brightdesk-email-*'
+      - 'src/vendor/brightdesk-design-system/email.js'
+      - 'src/vendor/brightdesk-design-system/email.css'
+      - 'src/vendor/brightdesk-design-system/UPSTREAM.json'
+      - 'scripts/verify-packaged-email.js'
+      - 'tests/brightdesk-email.test.js'
+      - 'tests/verify-packaged-email.test.js'
+      - 'tests/update-only-network-policy.test.js'
+      - '.github/workflows/brightdesk-email-handoff.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'README.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sheets-email-handoff-${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Full Sheets regression and Email validation
+    runs-on: ubuntu-slim
+    timeout-minutes: 45
+    steps:
+      - name: Check out the exact PR head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # pinned setup-node action
+        with:
+          node-version: 26.14.0
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Check required Node.js runtime
+        run: npm run check:node
+      - name: Check Email source syntax
+        run: node --check src/brightdesk-email-mailto.js && node --check src/brightdesk-email-main.js && node --check src/main.js && node --check src/preload.js && node --check src/brightdesk-email.mjs && node --check scripts/verify-packaged-email.js
+      - name: Install locked product dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Verify third-party licence notices
+        run: npm run verify:licenses
+      - name: Run the complete Sheets test suite
+        run: npm test
+
+  build-standalone:
+    name: Build and verify ${{ matrix.platform }} Sheets installer
+    needs: validate
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: win
+            runner: windows-latest
+          - platform: mac
+            runner: macos-latest
+          - platform: linux
+            runner: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Check out the exact PR head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # pinned setup-node action
+        with:
+          node-version: 26.14.0
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install locked product dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build the standalone Sheets installer
+        run: npm run dist:product:${{ matrix.platform }}
+      - name: Verify installer structure and checksums
+        run: npm run verify:product:${{ matrix.platform }}
+      - name: Verify packaged Email contents inside ASAR
+        run: npm run verify:packaged:product
