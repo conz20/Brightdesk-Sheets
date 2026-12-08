@@ -11,7 +11,7 @@ test('ExcelJS uses the patched unzipper release', () => {
   assert.equal(exceljsUnzipper?.version, '0.12.5',
     'ExcelJS must resolve its nested unzipper dependency to the patched version');
   const resolved = Object.entries(lock.packages ?? {})
-    .filter(([name]) => /node_modules\\/unzipper$/.test(name))
+    .filter(([name]) => name === 'node_modules/unzipper' || name.endsWith('/node_modules/unzipper'))
     .map(([, metadata]) => metadata.version);
   assert.ok(resolved.length > 0, 'the lockfile must contain the ExcelJS ZIP dependency');
   for (const version of resolved) {
