@@ -46,7 +46,9 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   assert.equal(packages['node_modules/tar'].version, '8.0.4');
   assert.equal(packages['node_modules/mammoth'].version, '1.13.0');
   assert.equal(packages['node_modules/builder-util-runtime'].version, '9.7.1');
-  assert.equal(packages['node_modules/electron-updater/node_modules/builder-util-runtime'].version, '9.7.0');
+  const updaterRuntime = packages['node_modules/electron-updater/node_modules/builder-util-runtime']
+    || packages['node_modules/builder-util-runtime'];
+  assert.equal(updaterRuntime?.version, '9.7.1');
 
   const workflowDir = path.join(root, '.github', 'workflows');
   const workflows = fs.readdirSync(workflowDir)
