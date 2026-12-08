@@ -18,7 +18,7 @@ on:
         description: Build the Windows, macOS and Linux desktop installers
         type: boolean
         required: true
-        default: true
+        default: false
       publish_release:
         description: Publish a GitHub Release after all product installers pass verification
         type: boolean
@@ -31,13 +31,14 @@ on:
         default: v0.1.0
 permissions:
   contents: read
-  actions: read
 jobs:
   test:
     name: Test Brightdesk Sheets
     runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.14.0
@@ -50,7 +51,11 @@ jobs:
       - run: npm audit --audit-level=high
   build:
     name: Build ${{ matrix.platform }} desktop installer
-    if: github.event_name == 'workflow_dispatch' && inputs.build_installers == true
+    if: >-
+          github.event_name == 'workflow_dispatch' &&
+          github.actor == github.repository_owner &&
+          github.ref == 'refs/heads/main' &&
+          inputs.build_installers == true
     needs: test
     strategy:
       fail-fast: false
@@ -65,6 +70,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.14.0
@@ -80,7 +87,11 @@ jobs:
           retention-days: 14
   publish:
     name: Publish approved Brightdesk Sheets release
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true && inputs.build_installers == true
+    if: >-
+          github.event_name == 'workflow_dispatch' &&
+          github.actor == github.repository_owner &&
+          github.ref == 'refs/heads/main' &&
+          inputs.publish_release == true && inputs.build_installers == true
     needs: build
     runs-on: ubuntu-slim
     permissions:
