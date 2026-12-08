@@ -147,6 +147,10 @@ The Electron main process validates the configured product ID against the shared
 App Centre preview cards now use a shared Brightdesk placeholder when a local preview image cannot be loaded. The browser component, stylesheet and eight original SVG placeholder files are bundled locally under `src/vendor/brightdesk-design-system/`; they do not use a CDN, remote image service or runtime network request. The `UPSTREAM.json` file records the exact Design System source commit and file hashes. The fallback is for unavailable preview media and is not a verified product screenshot.
 
 
+## Dependency security
+
+ExcelJS workbook support is pinned to the patched `unzipper` **0.12.5** release. The lockfile and regression tests check the resolved dependency and its required packages; CI also runs the dependency security audit.
+
 ## Current development runtime
 
 The Brightdesk Sheets development and release-check runtime is **Node.js 26.14.0 LTS**, aligned across the package, lockfile, runtime setup and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
