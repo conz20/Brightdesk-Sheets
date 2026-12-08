@@ -111,11 +111,19 @@ function verifyPackagedEmailApp({ appDirectory, productId = 'sheets' }) {
   ).toString('utf8'));
   const component = readArchiveFile(archivePath, 'src/vendor/brightdesk-design-system/email.js');
   const stylesheet = readArchiveFile(archivePath, 'src/vendor/brightdesk-design-system/email.css');
-  if (manifest.upstreamRepository !== 'conz20/Brightdesk-Design-System'
-    || manifest.files?.['email.js']?.gitBlobSha !== gitBlobSha(component)
-    || manifest.files?.['email.css']?.gitBlobSha !== gitBlobSha(stylesheet)
-    || manifest.files?.['email.js']?.testedSnapshotCommit !== '0d238c4645876450d30c942fbbbaa894455242dd') {
-    throw new Error('Packaged Email composer files do not match their pinned, tested Design-System source hashes.');
+  if (manifest.upstreamRepository !== 'conz20/Brightdesk-Design-System') {
+    throw new Error('Packaged Email composer upstream repository mismatch.');
+  }
+  const componentRecord = manifest.files?.['email.js'];
+  if (!componentRecord || componentRecord.gitBlobSha !== gitBlobSha(component)) {
+    throw new Error('Email component hash mismatch.');
+  }
+  const stylesheetRecord = manifest.files?.['email.css'];
+  if (!stylesheetRecord || stylesheetRecord.gitBlobSha !== gitBlobSha(stylesheet)) {
+    throw new Error('Email stylesheet hash mismatch.');
+  }
+  if (componentRecord.testedSnapshotCommit !== '0d238c4645876450d30c942fbbbaa894455242dd') {
+    throw new Error('Email component tested snapshot mismatch.');
   }
   if (!component.toString('utf8').includes('createEmailComposer')) {
     throw new Error('Packaged Design-System Email composer export is missing.');
