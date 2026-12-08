@@ -160,3 +160,9 @@ Brightdesk Sheets includes a product-scoped **Email** action with an accessible 
 The external mail application remains responsible for final review and sending. The current spreadsheet is not attached; export a copy and attach the saved file manually in your mail application. Brightdesk does not read file bytes, paths, mailbox contents, contacts or calendars for this feature. Opening the mail app does not prove a message was sent or delivered.
 
 This work is in progress in [the Sheets Email draft PR](https://github.com/conz20/Brightdesk-Sheets/pulls). Provider-based sending, direct document attachments and Mail Merge remain separate shared-contract/runtime work.
+
+## ExcelJS ZIP dependency security
+
+The ExcelJS 4.4.0 dependency is pinned to the patched `unzipper` 0.12.5 release using an override scoped to ExcelJS. The lockfile records the nested package and its required `bluebird` and `fs-extra` dependencies. Regression tests verify the exact patched version and check that the Electron updater runtime resolves to the version declared by its package. This dependency hardening does not change the product version, spreadsheet behaviour or release targets.
+
+The separate moderate `glob` advisory remains in the development-only Electron packaging dependency tree. It is recorded for compatible follow-up; do not force an incompatible major-version change to clear the audit output.
