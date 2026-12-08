@@ -8,7 +8,7 @@ const path = require('node:path');
 const asar = require('@electron/asar');
 const { gitBlobSha, normalizeArchivePath, verifyPackagedEmailApp } = require('../scripts/verify-packaged-email');
 
-async function createFixture({ productId = 'sheets', badHash = false, missing = false } = {}) {
+async function createFixture({ productId = 'sheets', badHash = false, badStylesheetHash = false, missing = false } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-email-asar-'));
   const source = path.join(root, 'source');
   const appDirectory = path.join(root, 'unpacked');
@@ -37,7 +37,7 @@ async function createFixture({ productId = 'sheets', badHash = false, missing = 
         testedSnapshotCommit: '0d238c4645876450d30c942fbbbaa894455242dd',
         gitBlobSha: badHash ? '0'.repeat(40) : gitBlobSha(component)
       },
-      'email.css': { gitBlobSha: gitBlobSha(stylesheet) }
+      'email.css': { gitBlobSha: badStylesheetHash ? '0'.repeat(40) : gitBlobSha(stylesheet) }
     }
   }));
   if (missing) fs.rmSync(path.join(source, 'src/brightdesk-email.mjs'));
@@ -79,5 +79,15 @@ test('packaged verifier rejects missing Email module and source hash drift', asy
     );
   } finally {
     fs.rmSync(drift.root, { recursive: true, force: true });
+  }
+
+  const stylesheetDrift = await createFixture({ badStylesheetHash: true });
+  try {
+    assert.throws(
+      () => verifyPackagedEmailApp({ appDirectory: stylesheetDrift.appDirectory, productId: 'sheets' }),
+      /Email stylesheet hash mismatch/
+    );
+  } finally {
+    fs.rmSync(stylesheetDrift.root, { recursive: true, force: true });
   }
 });
