@@ -7,6 +7,9 @@ const lock = require('../package-lock.json');
 
 test('ExcelJS uses the patched unzipper release', () => {
   assert.equal(manifest.overrides?.exceljs?.unzipper, '0.12.5');
+  const exceljsUnzipper = lock.packages?.['node_modules/exceljs/node_modules/unzipper'];
+  assert.equal(exceljsUnzipper?.version, '0.12.5',
+    'ExcelJS must resolve its nested unzipper dependency to the patched version');
   const resolved = Object.entries(lock.packages ?? {})
     .filter(([name]) => /node_modules\\/unzipper$/.test(name))
     .map(([, metadata]) => metadata.version);
