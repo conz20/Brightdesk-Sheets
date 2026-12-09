@@ -74,7 +74,7 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 Use Node.js **26.14.0**.
 
-The desktop shell uses Electron **45.2.1**. Run `npm ci` to install the exact dependency versions recorded in the lockfile.
+The desktop shell uses Electron **45.6.1**. Run `npm ci` to install the exact dependency versions recorded in the lockfile.
 
     npm ci
     npm start
@@ -151,4 +151,4 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 
 The Brightdesk Sheets development and release-check runtime is **Node.js 26.14.0 LTS**, aligned across the package, lockfile, runtime setup and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
 
-The desktop application uses Electron **45.6.0** (stable) and electron-builder **26.18.1**. Electron bundles Node.js **24.23.0** internally; that embedded runtime is separate from the Node.js 26.14.0 development runtime. Customers do not need Node.js installed to use the desktop application.
+The desktop application uses Electron **45.6.1** (stable) and electron-builder **26.18.1**. Electron bundles Node.js **24.23.0** internally; that embedded runtime is separate from the Node.js 26.14.0 development runtime. Customers do not need Node.js installed to use the desktop application.
