@@ -92,3 +92,29 @@ test('keeps worksheet-scoped named ranges separate', () => {
     worksheets, activeWorksheetId: 'second', formulaDefinitions: definitions
   }), '#VALUE!');
 });
+
+global.BrightdeskFormulaLibrary = formulaLibrary;
+const workbookModel = require('../src/workbook-model');
+
+test('saves and restores named ranges and formula modules with a workbook', () => {
+  const definitions = formulaLibrary.normalizeDefinitions({
+    namedRanges: [{ name: 'QuarterSales', reference: 'A1:A3' }],
+    modules: [{ name: 'Finance', functions: [
+      { name: 'AfterFee', parameters: ['amount'], formula: '=amount*0.9' }
+    ] }]
+  });
+  const workbook = workbookModel.normalizeWorkbook({
+    cells: [['100']],
+    formulaDefinitions: definitions
+  });
+  const restored = workbookModel.normalizeWorkbook(JSON.parse(JSON.stringify(workbook)));
+  assert.deepEqual(restored.formulaDefinitions, definitions);
+
+  const cells = [['100', '=AfterFee(A1)']];
+  const ctx = {
+    worksheets: [{ id: 'sheet-1', name: 'Sheet1', cells }],
+    activeWorksheetId: 'sheet-1',
+    formulaDefinitions: restored.formulaDefinitions
+  };
+  assert.equal(calculateCell(cells, 0, 1, new Set(), ctx), 90);
+});
