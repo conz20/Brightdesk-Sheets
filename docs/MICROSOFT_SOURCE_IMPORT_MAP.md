@@ -69,4 +69,31 @@ The following Open XML SDK source is also preserved:
 
 The matching upstream MIT `LICENSE` and `NOTICE` are stored alongside it.
 
-**Integration status:** These imported source files are not wired into Brightdesk's runtime. Fluent UI components require FAST and additional shared patterns/tokens. The selected Open XML classes require the rest of the .NET SDK and are not directly usable by the current Electron/JavaScript runtime. No cloud APIs, CDNs or Microsoft accounts were added. All imports remain on this review branch.
+**Integration status:** These imported source files are not wired into Brightdesk's runtime. Fluent UI components require FAST and additional shared patterns/tokens. The selected Open XML classes require the rest of the .NET SDK and are not directly usable by the current Electron/JavaScript runtime. No cloud APIs, CDNs or Microsoft accounts were added. These source acquisitions are merged into Brightdesk Sheets main but remain disconnected from the customer runtime until their full dependency and integration checks are completed.
+
+## Additional Microsoft repositories screened
+
+### Advanced Formula Environment and Excel Labs
+
+- [Advanced Formula Environment](https://github.com/microsoft/advanced-formula-environment) is MIT-licensed, but its repository states that it contains documentation and examples only. Its sample `excel-json.ts` is written for Excel ScriptLab custom functions, returns Excel-specific data types and performs HTTP GET/POST requests. It is not a standalone spreadsheet engine or a reusable Brightdesk runtime.
+- [Excel Labs](https://github.com/microsoft/Excel-Labs) is also MIT-licensed, but it is an Office add-in project. Its Advanced Formula Environment depends on the Excel host; its generative-AI function and Agent Mode require external model/Excel service capabilities. Those parts are not included in Brightdesk.
+- The reusable concepts were implemented as Brightdesk-owned offline code instead: named ranges, formula modules and reusable custom formula functions. The implementation is in `src/formula-library.js`, is connected to the existing `src/formula.js` calculation engine, is preserved in the workbook model, and has regression tests in `tests/formula-library.test.js`. This is not a copy of Microsoft's proprietary Excel implementation. A customer-facing formula-library editor and full formula-language coverage remain future work.
+
+### Connected Workbooks
+
+- [Microsoft Connected Workbooks](https://github.com/microsoft/connected-workbooks) is an MIT-licensed TypeScript library with real source code for turning HTML tables and data grids into XLSX workbooks and filling pre-existing workbook templates.
+- Its online-opening helper uploads the generated file to an Excel-for-the-web endpoint. Its Power Query workbook generation adds Microsoft Data Mashup and query-refresh parts. Those hosted Excel and external-query workflows are excluded from Brightdesk's offline product.
+- The remaining grid/header and table-writing helpers overlap with Brightdesk Sheets' existing ExcelJS-based workbook import/export and table code. Copying a second XLSX writer would duplicate functionality and add XML/ZIP dependencies without a demonstrated benefit, so no Connected Workbooks source was added.
+
+### Other screened projects
+
+- [Python in Excel](https://github.com/microsoft/python-in-excel) runs Python calculations in Microsoft's cloud and Anaconda-hosted environment; it is not suitable for offline customer formula evaluation.
+- [Data Science Editor for Excel](https://github.com/microsoft/data-science-editor-excel) is an Office add-in that hosts an external editor. It is not a standalone desktop editor.
+- [PowerPoint Generator](https://github.com/microsoft/IF-PowerPoint-Generator) and [Presentations](https://github.com/microsoft/presentations) depend on Azure/cloud AI services or hosted infrastructure; they are not reusable offline slide-editor source.
+- [PPT-Eval](https://github.com/microsoft/ppteval) is a benchmark that requires OneDrive/PowerPoint Online and external model endpoints, not a customer presentation engine.
+- [Monaco Editor](https://github.com/microsoft/monaco-editor) is MIT-licensed browser code-editor source. It may be relevant if Brightdesk later adds an actual code/query editing surface, but the current Sheets, Database and Workspace product scopes do not require a separate code editor. It was not added as an unnecessary dependency.
+- [OfficeDev Open XML PowerTools](https://github.com/OfficeDev/Open-Xml-PowerTools) is an archived MIT-licensed codebase. The selected spreadsheet modules were already preserved in the Sheets source-import branch.
+
+## Current repository status
+
+The Fluent UI Web Components snapshot, selected Open XML SDK SpreadsheetML sources and notices are now merged into **Brightdesk Sheets main**. They remain preserved source acquisitions, not runtime integrations. The Brightdesk formula-library implementation is also on main; named-range and custom-function tests pass, the lockfile and release preflight pass, and the high-severity npm audit passes after pinning ExcelJS's nested `unzipper` dependency to `0.12.5`.
