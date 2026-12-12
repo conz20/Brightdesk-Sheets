@@ -47,11 +47,11 @@ Microsoft Fluent UI Web Components is the most direct reusable Microsoft source 
 - Preserve upstream MIT copyright and licence notices with every copied source file.
 - Do not copy Microsoft's proprietary Word, Excel, PowerPoint, Access, OneNote or other unreleased application source. Microsoft's complete proprietary desktop application source is not publicly available.
 - Do not copy Microsoft trademarks, product icons, fonts or proprietary assets into Brightdesk branding.
-- The Fluent UI source copied in this branch is a preserved upstream snapshot only. It is not yet wired into the renderer. FAST dependencies, local bundling, Brightdesk theming, accessibility checks and tests must be completed before runtime use.
+- The Fluent UI source preserved on this repository's main branch is a preserved upstream snapshot only. It is not yet wired into the renderer. FAST dependencies, local bundling, Brightdesk theming, accessibility checks and tests must be completed before runtime use.
 - The Open XML SDK is a separate .NET codebase. It must not be added as an untested runtime dependency or bundled with these Electron products without a compatible local integration and full licence review.
 
 
-## Source files actually preserved in this branch
+## Source files preserved in this repository
 
 The following Microsoft Fluent UI Web Components source families are copied as original files under `src/vendor/microsoft/fluentui-web-components/`:
 
