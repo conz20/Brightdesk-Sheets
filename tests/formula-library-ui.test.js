@@ -33,8 +33,9 @@ test('Formula Library edits use the existing normalizer and render user input as
 
 test('Formula Library changes are undoable, saved in the workbook and recalculated', () => {
   const app = read('src/app.js');
-  assert.ok(app.includes('recordSheetHistory();'));
-  assert.ok(app.includes('activeDoc().formulaDefinitions ='));
+  const history = app.indexOf('recordSheetHistory();', app.indexOf('function saveFormulaLibrary'));
+  const save = app.indexOf('activeDoc().formulaDefinitions =', app.indexOf('function saveFormulaLibrary'));
+  assert.ok(history >= 0 && save > history, 'the previous workbook state must be recorded before formula definitions change');
   assert.ok(app.includes('persist();'));
   assert.ok(app.includes('renderSheet();'));
   assert.ok(app.includes('updateSheetFormulaBar();'));
