@@ -4,17 +4,17 @@
 
 Keep the complete, pinned GridCraft source snapshot available for engineering reference while selecting only the reusable spreadsheet-engine components for Brightdesk. This is a staged adoption plan, not a claim that imported GridCraft code is already running in Brightdesk Sheets.
 
-The source snapshot remains isolated under \`vendor/gridcraft/\`. Brightdesk's existing Electron shell, workbook model, user data, local storage, file handling, release workflows and customer-facing branding remain the source of truth.
+The source snapshot remains isolated under `vendor/gridcraft/`. Brightdesk's existing Electron shell, workbook model, user data, local storage, file handling, release workflows and customer-facing branding remain the source of truth.
 
 ## Upstream source and licence
 
 - Upstream: https://github.com/storytold/gridcraft
-- Pinned revision: \`a13d6261ae6585032c7150415f3609950eda4cc7\`
-- Upstream version: \`0.20.0\`
-- Declared minimum Rust: \`1.95\`, edition \`2024\`
-- Code licence: \`MIT OR Apache-2.0\`
+- Pinned revision: `a13d6261ae6585032c7150415f3609950eda4cc7`
+- Upstream version: `0.20.0`
+- Declared minimum Rust: `1.95`, edition `2024`
+- Code licence: `MIT OR Apache-2.0`
 - The imported snapshot contains 964 upstream text files. Brightdesk adds its own import notes and attribution records.
-- The original MIT and Apache-2.0 licence texts, upstream \`NOTICE\` and attribution records are retained.
+- The original MIT and Apache-2.0 licence texts, upstream `NOTICE` and attribution records are retained.
 
 The upstream licence declaration is not a blanket licence for every asset or dependency mentioned by the repository. Keep all notices and check the exact source/data files and transitive dependencies selected for distribution.
 
@@ -24,13 +24,13 @@ A first proof of compatibility should use only the Rust crates needed for workbo
 
 | Crate | Purpose | Direct Brightdesk dependency |
 | --- | --- | --- |
-| \`gridcraft-core\` | Cell addresses, values, errors and date serials | None beyond standard Rust libraries |
-| \`gridcraft-formula\` | Formula lexer, parser, printer and reference adjustment | \`gridcraft-core\` |
-| \`gridcraft-functions\` | Worksheet function implementations | \`gridcraft-core\` |
-| \`gridcraft-numfmt\` | Excel number formats and display formatting | \`gridcraft-core\` |
-| \`gridcraft-math\` | Equation layout and Office Math support | RaTeX 0.1.14 crates |
-| \`gridcraft-model\` | Workbook, worksheet, cell, style, table and chart model | core, formula, math, serde, hashes |
-| \`gridcraft-calc\` | Dependency graph, evaluation and recalculation | core, formula, functions, numfmt, model |
+| `gridcraft-core` | Cell addresses, values, errors and date serials | None beyond standard Rust libraries |
+| `gridcraft-formula` | Formula lexer, parser, printer and reference adjustment | `gridcraft-core` |
+| `gridcraft-functions` | Worksheet function implementations | `gridcraft-core` |
+| `gridcraft-numfmt` | Excel number formats and display formatting | `gridcraft-core` |
+| `gridcraft-math` | Equation layout and Office Math support | RaTeX 0.1.14 crates |
+| `gridcraft-model` | Workbook, worksheet, cell, style, table and chart model | core, formula, math, serde, hashes |
+| `gridcraft-calc` | Dependency graph, evaluation and recalculation | core, formula, functions, numfmt, model |
 
 These seven crates are the smallest plausible calculation/model pilot from the inspected manifests. Confirm the complete transitive dependency graph, feature set, test fixtures and licence notices before copying them into a Brightdesk build. Do not import the full upstream Cargo workspace just to use this smaller group.
 
@@ -49,18 +49,18 @@ These seven crates are the smallest plausible calculation/model pilot from the i
 The full upstream workspace is not a drop-in library:
 
 - Root manifest: Rust edition 2024, version 0.20.0, minimum Rust 1.95.
-- Several packages use a Git dependency on \`https://github.com/storytold/craft-libs\` at \`842aedc3b7fdd1500d095ba4fd62a7b60e8b04da\`. This includes support for file formats, printing, UI and automation.
-- The workspace separately pins \`craft-nightly\` to \`1f6c3a21f85ed96f8fd4ddd5a959d4e1edbedb24\`.
-- The workspace patches the egui family to a Storytold fork at \`b9770908e0f304896f9658d239a7b29cf8af1564\` and winit to \`a517b3846ee8457d84ee4975110bfda6797c44dc\`.
-- \`gridcraft-xlsx\` has a broad dependency on \`craft-cfb\`, \`craft-csv\`, \`craft-drawingml\`, \`craft-math\`, \`craft-ods\`, \`craft-offcrypto\`, \`craft-opc\`, \`craft-xls\`, \`craft-xml\` and \`craft-xlsx\` from the craft-libs Git revision.
-- \`gridcraft-ui-egui\` depends on \`craft-ui\`, \`craft-behavior\`, \`craft-host\`, \`craft-keymap\`, \`craft-print\`, \`craft-theme\`, \`craft-window\` and automation/control packages. It is coupled to GridCraft's host framework, not Brightdesk's Electron UI.
-- \`gridcraft-mcp\`, \`craft-control\`, \`craft-automation\`, the desktop updater, nightly launcher, sandbox and upstream packaging are not needed for the first local calculation pilot and are excluded from Brightdesk runtime adoption.
+- Several packages use a Git dependency on `https://github.com/storytold/craft-libs` at `842aedc3b7fdd1500d095ba4fd62a7b60e8b04da`. This includes support for file formats, printing, UI and automation.
+- The workspace separately pins `craft-nightly` to `1f6c3a21f85ed96f8fd4ddd5a959d4e1edbedb24`.
+- The workspace patches the egui family to a Storytold fork at `b9770908e0f304896f9658d239a7b29cf8af1564` and winit to `a517b3846ee8457d84ee4975110bfda6797c44dc`.
+- `gridcraft-xlsx` has a broad dependency on `craft-cfb`, `craft-csv`, `craft-drawingml`, `craft-math`, `craft-ods`, `craft-offcrypto`, `craft-opc`, `craft-xls`, `craft-xml` and `craft-xlsx` from the craft-libs Git revision.
+- `gridcraft-ui-egui` depends on `craft-ui`, `craft-behavior`, `craft-host`, `craft-keymap`, `craft-print`, `craft-theme`, `craft-window` and automation/control packages. It is coupled to GridCraft's host framework, not Brightdesk's Electron UI.
+- `gridcraft-mcp`, `craft-control`, `craft-automation`, the desktop updater, nightly launcher, sandbox and upstream packaging are not needed for the first local calculation pilot and are excluded from Brightdesk runtime adoption.
 
 The calculation-only group avoids the identified craft-libs Git dependencies in the inspected crate manifests, but still needs a fresh dependency graph and licence review. Do not infer that every transitive dependency or data fixture is automatically approved.
 
 ## Separate future phase: XLSX/file-format engine
 
-The upstream \`gridcraft-xlsx\` crate is potentially useful for richer XLSX import/export and round-trip fidelity, but its dependency set is materially larger and is tied to the pinned craft-libs sources listed above. Keep it separate from the calculation-only pilot.
+The upstream `gridcraft-xlsx` crate is potentially useful for richer XLSX import/export and round-trip fidelity, but its dependency set is materially larger and is tied to the pinned craft-libs sources listed above. Keep it separate from the calculation-only pilot.
 
 Before adopting it:
 - inspect every exact craft-libs crate and its selected revision;
