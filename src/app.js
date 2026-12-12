@@ -631,8 +631,8 @@ function renderFormulaLibrary() {
 }
 
 function saveFormulaLibrary(nextDefinitions, message) {
-  activeDoc().formulaDefinitions = formulaLibrary.normalizeDefinitions(nextDefinitions);
   recordSheetHistory();
+  activeDoc().formulaDefinitions = formulaLibrary.normalizeDefinitions(nextDefinitions);
   persist();
   renderSheet();
   updateSheetFormulaBar();
