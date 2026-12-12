@@ -208,7 +208,9 @@
     }
 
     try {
-      const formula = raw.slice(1).trim();
+      const formula = root?.BrightdeskFormulaLibrary
+        ? root.BrightdeskFormulaLibrary.expandFormula(raw.slice(1).trim(), context.formulaDefinitions, currentSheetId)
+        : raw.slice(1).trim();
       const fn = formula.match(/^(SUM|AVERAGE|MIN|MAX|COUNT|COUNTA)\((.*)\)$/i);
       let result;
       if (fn) {
