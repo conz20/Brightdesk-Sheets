@@ -11,9 +11,9 @@
 - Six public product guides reviewed: [Overview](https://craft.wiki/apps/gridcraft/overview/), [Getting started](https://craft.wiki/apps/gridcraft/getting-started/), [Install and update](https://craft.wiki/apps/gridcraft/install-update/), [Workflows](https://craft.wiki/apps/gridcraft/workflows/), [AI agents](https://craft.wiki/apps/gridcraft/ai-agents/) and [Troubleshooting](https://craft.wiki/apps/gridcraft/troubleshooting/)
 - Technical references: [README](https://github.com/storytold/gridcraft/blob/main/README.md), [roadmap](https://github.com/storytold/gridcraft/blob/main/ROADMAP.md), [Cargo workspace](https://github.com/storytold/gridcraft/blob/main/Cargo.toml), [architecture](https://github.com/storytold/gridcraft/blob/main/docs/architecture.md) and [attribution policy](https://github.com/storytold/gridcraft/blob/main/ATTRIBUTION.md).
 
-The repository and its documentation are product and architecture references only. The Brightdesk implementation remains independent. Do not copy GridCraft source code, ArtCraft branding, screenshots, sample workbooks or artwork.
+The upstream repository and its documentation remain product and architecture references. A separate source-intake change now preserves a pinned GridCraft code snapshot under `vendor/gridcraft/` for engineering evaluation. That import does not connect the upstream code to the Brightdesk Sheets runtime or replace the Brightdesk workbook model, Electron shell, product UI, or release process. ArtCraft branding, screenshots, sample workbooks and artwork remain excluded.
 
-This review uses upstream statements as reference claims, not as independent proof that every advertised feature is production-ready. GridCraft's own README labels it alpha and its roadmap has not been refreshed since 16 November 2026. No GridCraft source, ArtCraft trademark, screenshots, sample workbook or asset is copied or adopted by this document.
+This review uses upstream statements as reference claims, not as independent proof that every advertised feature is production-ready. GridCraft's own README labels it alpha and its roadmap has not been refreshed since 16 November 2026. The source snapshot imported separately into `vendor/gridcraft/` is pinned to commit `a13d6261ae6585032c7150415f3609950eda4cc7`; no ArtCraft trademark, upstream product screenshot, sample workbook or artwork was imported.
 
 ## Current upstream snapshot: what GridCraft says it offers
 
@@ -98,7 +98,7 @@ Priorities are proposed, not a promise that every feature will be included in th
 
 ## Licensing and attribution
 
-GridCraft publishes under MIT OR Apache-2.0. This research document does not copy its implementation. If a later change deliberately reuses a specific code component, first identify the exact source files and commit, choose and comply with the applicable licence, retain copyright and licence notices, add the required third-party attribution to Brightdesk's notices, and review dependency and distribution obligations. Do not copy ArtCraft trademarks or brand assets; the upstream project explicitly separates those from its code licence.
+GridCraft publishes its code under MIT OR Apache-2.0. The separate `vendor/gridcraft/` source-intake snapshot preserves the upstream licence texts, `NOTICE` and attribution records for the pinned commit. The roadmap itself contains authored analysis, not copied implementation code. Before any selected source is built into or distributed with a Brightdesk product, identify the exact files and transitive dependencies, choose and comply with the applicable licence, retain copyright and licence notices, update Brightdesk third-party notices, and review distribution obligations. Do not copy ArtCraft trademarks or brand assets; the upstream project explicitly separates those from its code licence.
 
 ## Research snapshot and links
 
@@ -243,7 +243,7 @@ The source review was refreshed against GridCraft `main` at `79c31a6a9f2cf36597d
 
 The newer main-branch changes touch formula and calculation paths, core value/arithmetic handling, table operations, tests, formula-argument dialogs and Polish formula input/localisation. The README still labels GridCraft alpha, and its roadmap remains last reviewed/updated 15/16 November 2026. Its estimates remain upstream estimates; they are not Brightdesk test evidence.
 
-The integration decision is unchanged: GridCraft remains a clean-room product and architecture reference only. Brightdesk Sheets continues with its original UI, workbook model, Node/Electron host and Brightdesk-owned Rust integration. No upstream code, ArtCraft branding, assets, sample data, updater or runtime dependency is adopted by this review.
+The source-intake status has changed: the pinned GridCraft source tree is now preserved under `vendor/gridcraft/` for evaluation. The integration decision remains unchanged: no imported GridCraft crate, UI, updater, CLI, MCP host, browser app, sample data, ArtCraft branding or upstream runtime dependency is connected to the customer product. Brightdesk Sheets continues with its original UI, workbook model, Node/Electron host, local storage and Brightdesk-owned Rust integration.
 
 ## Brightdesk implementation and verification update — 2 December 2026
 
@@ -258,3 +258,18 @@ Exact-head CI ran on `254fce79dafa84137daa37cfd078e622ba4a3df4` before merge:
 - Installer matrix and release-publish jobs: skipped because they remain manual opt-in actions
 
 No installer or public release was produced by this feature merge. It is a development-baseline capability update, not 0.1.0 release acceptance. Visual review, native platform installer acceptance and broader real-world XLSX corpus coverage remain outstanding.
+
+## GridCraft source intake and integration status — 12 December 2026
+
+The source state has advanced since the 3 December research review:
+
+- Brightdesk Sheets PR #79 imports the pinned Storytold GridCraft snapshot at upstream commit `a13d6261ae6585032c7150415f3609950eda4cc7` (GridCraft 0.20.0, snapshot dated 12 December 2026).
+- The import preserves **964 upstream text/source files** under `vendor/gridcraft/`, including the Rust workspace, spreadsheet crates, native/CLI/web source, tests, developer tooling, manifests, lockfile, documentation and text-based packaging source. The PR adds Brightdesk-authored planning/provenance files separately.
+- The upstream MIT and Apache-2.0 licence texts, `NOTICE`, attribution and asset provenance records are retained.
+- ArtCraft trademark/brand files, upstream screenshots and documentation images, icon/artwork assets, the macOS disk-image background, upstream workflows and agent-specific instruction files are excluded.
+- `vendor/gridcraft/README.md` and `docs/GRIDCRAFT_BRIGHTDESK_INTEGRATION_PLAN.md` make the separation explicit. The source snapshot is not connected to Brightdesk's Electron renderer, workbook model, local storage, file service or customer runtime.
+- The integration plan selects a **seven-crate calculation/model pilot** (`core`, `formula`, `functions`, `numfmt`, `math`, `model`, `calc`) for a later compile-only and licence/dependency review in Brightdesk Engine. The full upstream workspace, its application UI, updater, CLI, MCP/control, browser app, PDF crate, packaging and Storytold Git dependencies are not approved as Brightdesk runtime features.
+- The recorded Sheets PR #79 checks include **379 passed, 0 failed and 2 skipped** in the 381-test run; lock verification, dependency installation, licence verification, release preflight and the high-severity npm audit passed. The reported audit still had 14 moderate findings. Installer and release-publishing jobs were skipped.
+- No GridCraft workspace build, Clippy run, Rust test run, Node-API integration, workbook parity test or customer-runtime integration is claimed complete. Production approval has not been granted.
+
+The next engineering gate is a separately reviewed compile/test proof for the selected calculation/model crates in Brightdesk Engine, followed by bounded workbook-mapping and semantic-parity tests. Keep the existing Brightdesk calculation, workbook persistence and XLSX paths active until those gates pass. Do not merge this source-intake PR or enable an imported crate in a shipped application solely because the source files are present.
