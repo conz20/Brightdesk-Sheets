@@ -157,7 +157,8 @@ function cellNumeric(row, col) {
   const doc = activeDoc();
   return window.BrightdeskFormula.calculateCell(doc.cells || [], row, col, new Set(), {
     worksheets: Array.isArray(doc.worksheets) ? doc.worksheets : [],
-    activeWorksheetId: doc.activeWorksheetId
+    activeWorksheetId: doc.activeWorksheetId,
+    formulaDefinitions: doc.formulaDefinitions
   });
 }
 function colIndex(label) { return window.BrightdeskFormula.columnIndex(label); }
