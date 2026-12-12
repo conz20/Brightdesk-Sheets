@@ -96,6 +96,13 @@ function cloneTables(value) {
   return result;
 }
 
+function cloneFormulaDefinitions(value) {
+  if (root && root.BrightdeskFormulaLibrary && typeof root.BrightdeskFormulaLibrary.cloneDefinitions === 'function') {
+    return root.BrightdeskFormulaLibrary.cloneDefinitions(value);
+  }
+  return { version: 1, namedRanges: [], modules: [] };
+}
+
 function makeUniqueName(candidate, usedNames) {
   const base = String(candidate || '').trim().slice(0, 31) || 'Sheet';
   if (!usedNames.has(base.toLocaleLowerCase())) return base;
@@ -111,6 +118,7 @@ function makeUniqueName(candidate, usedNames) {
 function normalizeWorkbook(document, fallbackCells = createEmptyGrid()) {
   const source = document && typeof document === 'object' ? document : {};
   const normalized = { ...source };
+  normalized.formulaDefinitions = cloneFormulaDefinitions(source.formulaDefinitions);
   const sourceSheets = Array.isArray(source.worksheets) && source.worksheets.length
     ? source.worksheets
     : [{ id: 'sheet-1', name: 'Sheet1', cells: source.cells || fallbackCells }];
