@@ -112,7 +112,7 @@ The Windows, macOS and Linux installer matrix remains available through a manual
 
 ## Spreadsheet reference study
 
-The [GridCraft reference study and Brightdesk Sheets roadmap](docs/GRIDCRAFT_REFERENCE_AND_SHEETS_ROADMAP.md) records feature research, the current verified first-use scope, proposed priorities, acceptance evidence and implementation boundaries. It is a development roadmap, not a claim of GridCraft or Excel parity.
+The [GridCraft reference study and Brightdesk Sheets roadmap](docs/GRIDCRAFT_REFERENCE_AND_SHEETS_ROADMAP.md) records feature research and priorities. The [GridCraft source integration plan](docs/GRIDCRAFT_BRIGHTDESK_INTEGRATION_PLAN.md) identifies the calculation crates that may be reusable and the dependency, licence, native-adapter and parity checks still required. The imported source is not connected to Brightdesk's runtime and does not claim GridCraft or Excel parity.
 
 ## Documentation freshness
 
