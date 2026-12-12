@@ -544,3 +544,52 @@
 }
 /* Keep the shared image placeholder aligned with App Centre preview slots. */
 .bd-placeholder.app-preview{height:116px;min-height:0;box-sizing:border-box;padding:2px;border:1px solid #e8eaf1;border-radius:7px;background:#f5f6fa}
+
+
+/* Brightdesk Sheets workbook-local formula library editor */
+.formula-library-dialog{
+  width:min(920px,calc(100% - 32px));
+  max-width:920px;
+  max-height:calc(100% - 32px);
+  padding:0;
+  border:1px solid #dbe2e8;
+  border-radius:14px;
+  color:#26364d;
+  background:#fff;
+  box-shadow:0 24px 70px rgba(22,36,52,.24);
+}
+.formula-library-dialog::backdrop{background:rgba(20,30,43,.48)}
+.formula-library-shell{padding:22px;overflow:auto;max-height:calc(100vh - 34px)}
+.formula-library-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
+.formula-library-header h2{margin:5px 0 6px;font-size:22px;color:#26364d}
+.formula-library-header p{max-width:620px;margin:0;color:#64748b;font-size:13px;line-height:1.5}
+.formula-library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.formula-library-panel{min-width:0;padding:16px;border:1px solid #e0e6eb;border-radius:10px;background:#fbfcfd}
+.formula-library-panel h3{margin:0 0 5px;font-size:15px;color:#26364d}
+.formula-library-panel>p{margin:0 0 14px;color:#68778b;font-size:11px;line-height:1.5}
+.formula-library-form{display:flex;flex-direction:column;gap:7px}
+.formula-library-form label{margin-top:4px;color:#536278;font-size:11px;font-weight:700}
+.formula-library-form input,.formula-library-form textarea{
+  box-sizing:border-box;width:100%;min-width:0;min-height:34px;padding:8px 9px;
+  border:1px solid #d5dee6;border-radius:6px;background:#fff;color:#26364d;font:inherit;font-size:12px
+}
+.formula-library-form textarea{min-height:82px;resize:vertical;line-height:1.45}
+.formula-library-form input:focus-visible,.formula-library-form textarea:focus-visible{
+  outline:2px solid #27845c;outline-offset:1px;border-color:#27845c
+}
+.formula-library-form button{align-self:flex-start;margin-top:5px}
+.formula-library-list{display:flex;flex-direction:column;gap:7px;margin-top:15px}
+.formula-library-entry{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:9px;border:1px solid #e1e7ec;border-radius:7px;background:#fff}
+.formula-library-entry-description{display:flex;flex-direction:column;gap:4px;min-width:0}
+.formula-library-entry-description strong{font-size:12px;color:#26364d;overflow-wrap:anywhere}
+.formula-library-entry-description span{font-size:10px;color:#6b788b;overflow-wrap:anywhere}
+.formula-library-entry-description code{white-space:pre-wrap;overflow-wrap:anywhere;color:#234d3a;font-size:11px;line-height:1.45}
+.formula-library-remove{flex:0 0 auto;min-height:27px;padding:5px 8px;font-size:10px}
+.formula-library-empty{margin:0;padding:9px;border:1px dashed #d4dde5;border-radius:7px;color:#728095;font-size:11px}
+.formula-library-status{min-height:18px;margin:14px 0 0;color:#64748b;font-size:11px}
+@media(max-width:760px){
+  .formula-library-shell{padding:15px}
+  .formula-library-grid{grid-template-columns:1fr}
+  .formula-library-header{align-items:flex-start}
+  .formula-library-header h2{font-size:19px}
+}
