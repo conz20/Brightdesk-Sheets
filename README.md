@@ -54,10 +54,10 @@ These are configured build targets, not confirmation that a package has passed i
 - Create named structured tables with Brightdesk green header/banded-row styling; rename or convert supported tables back to ranges.
 - Filter worksheet columns with searchable multi-select filter menus, including blanks and combined criteria, and sort records while keeping supported formulas and formatting attached to their data.
 - Use basic arithmetic and supported SUM, AVERAGE, MIN, MAX, COUNT and COUNTA functions, including supported cross-worksheet references.
-- Formula-library groundwork now preserves workbook named ranges and reusable custom functions grouped into local formula modules. The calculation engine can expand these definitions offline; a customer-facing formula-library manager/editor is not yet available.
+- Open **Formulas > Formula Library** to create and remove workbook-local named ranges and reusable custom functions grouped into modules. Definitions are normalised, saved with the workbook, and included in supported undo/redo history; custom functions expand locally in supported formulas.
 - Save and reopen multi-worksheet Brightdesk projects locally. Import/export multiple worksheets, supported cell styles, named tables and standard AutoFilter ranges through XLSX. CSV remains a single-sheet data exchange.
 
-**Known boundaries:** This is not full Excel compatibility. VBA/macros, pivot tables, charts, broad advanced formula coverage, a customer-facing formula-library editor, data validation, complex workbook fidelity and complete PowerPoint/Excel round-trip compatibility are not promised. Clipboard paste transfers values/formula text, not cell formatting, and formula adjustment is limited to the supported A1-style subset. CSV does not preserve formatting, multiple worksheets, tables or filter settings.
+**Known boundaries:** This is not full Excel compatibility. VBA/macros, pivot tables, charts, broad advanced formula coverage and function-language compatibility, formula-expression diagnostics, data validation, complex workbook fidelity and complete PowerPoint/Excel round-trip compatibility are not promised. Clipboard paste transfers values/formula text, not cell formatting, and formula adjustment is limited to the supported A1-style subset. CSV does not preserve formatting, multiple worksheets, tables or filter settings.
 
 ## Download
 
