@@ -97,8 +97,9 @@ function cloneTables(value) {
 }
 
 function cloneFormulaDefinitions(value) {
-  if (root && root.BrightdeskFormulaLibrary && typeof root.BrightdeskFormulaLibrary.cloneDefinitions === 'function') {
-    return root.BrightdeskFormulaLibrary.cloneDefinitions(value);
+  const formulaLibrary = globalThis.BrightdeskFormulaLibrary;
+  if (formulaLibrary && typeof formulaLibrary.cloneDefinitions === 'function') {
+    return formulaLibrary.cloneDefinitions(value);
   }
   return { version: 1, namedRanges: [], modules: [] };
 }
