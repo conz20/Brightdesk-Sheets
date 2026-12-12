@@ -59,7 +59,7 @@
     const modules = [];
     const moduleNames = new Set();
     const functionNames = new Set();
-    const reserved = new Set(['SUM', 'AVERAGE', 'MIN', 'MAX', 'COUNT', 'COUNTA']);
+    const reserved = new Set(['sum', 'average', 'min', 'max', 'count', 'counta']);
     if (Array.isArray(source.modules)) {
       for (const item of source.modules.slice(0, MAX_MODULES)) {
         if (!item || typeof item !== 'object' || !validName(item.name)) continue;
