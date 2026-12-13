@@ -254,7 +254,7 @@ test('Brightdesk project validation accepts safe cell formatting and rejects inv
     docs: { sheets: {
       activeWorksheetId: 'one',
       worksheets: [{ id: 'one', name: 'Overview', cells: [['100']], styles: {
-        A1: { bold: true, italic: false, underline: true, fill: '#EDF7F1', color: '#1E6847', numberFormat: 'currency' }
+        A1: { bold: true, italic: false, underline: true, fill: '#EDF7F1', color: '#1E6847', numberFormat: 'currency', fontFamily: 'Aptos Display' }
       } }]
     } }
   };
@@ -267,6 +267,7 @@ test('Brightdesk project validation accepts safe cell formatting and rejects inv
   assert.throws(() => validateProject(invalidStyle({ fill: 'red' })), /invalid cell formatting/i);
   assert.throws(() => validateProject(invalidStyle({ color: '#12345' })), /invalid cell formatting/i);
   assert.throws(() => validateProject(invalidStyle({ numberFormat: 'custom' })), /invalid cell formatting/i);
+  assert.throws(() => validateProject(invalidStyle({ fontFamily: 'url(javascript:alert(1))' })), /invalid cell formatting/i);
   assert.throws(() => validateProject(invalidStyle({ bold: 'yes' })), /invalid cell formatting/i);
   assert.throws(() => validateProject({
     docs: { sheets: { activeWorksheetId: 'one', worksheets: [
@@ -284,10 +285,10 @@ test('XLSX round trip preserves cell number formats, font, fill and worksheet-sp
     activeWorksheetId: 'costs',
     worksheets: [
       { id: 'sales', name: 'Sales', cells: [['Revenue', '1234.5']], styles: {
-        B1: { bold: true, color: '#1E6847', numberFormat: 'currency' }
+        B1: { bold: true, color: '#1E6847', numberFormat: 'currency', fontFamily: 'Inter' }
       } },
       { id: 'costs', name: 'Costs', cells: [['Ratio', '0.25']], styles: {
-        B1: { italic: true, underline: true, fill: '#EDF7F1', numberFormat: 'percent' }
+        B1: { italic: true, underline: true, fill: '#EDF7F1', numberFormat: 'percent', fontFamily: 'Aptos Mono' }
       } }
     ]
   };
@@ -295,10 +296,10 @@ test('XLSX round trip preserves cell number formats, font, fill and worksheet-sp
     await exportOfficeFile(payload, filePath);
     const imported = await openOfficeFile(filePath);
     assert.deepEqual(imported.worksheets[0].styles.B1, {
-      bold: true, italic: false, underline: false, fill: null, color: '#1E6847', numberFormat: 'currency'
+      bold: true, italic: false, underline: false, fill: null, color: '#1E6847', fontFamily: 'Inter', numberFormat: 'currency'
     });
     assert.deepEqual(imported.worksheets[1].styles.B1, {
-      bold: false, italic: true, underline: true, fill: '#EDF7F1', color: null, numberFormat: 'percent'
+      bold: false, italic: true, underline: true, fill: '#EDF7F1', color: null, fontFamily: 'Aptos Mono', numberFormat: 'percent'
     });
     assert.equal(imported.activeWorksheetId, 'sheet-2');
     assert.deepEqual(imported.styles, imported.worksheets[1].styles);
