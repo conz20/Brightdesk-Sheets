@@ -72,7 +72,8 @@ function assertCellStyles(styles) {
     throw new Error('The Brightdesk Sheets workbook contains invalid cell formatting.');
   }
   const supportedFormats = new Set(['general', 'number', 'currency', 'percent', 'date']);
-  const allowedProperties = new Set(['bold', 'italic', 'underline', 'fill', 'color', 'numberFormat']);
+  const supportedFontFamilies = new Set(['Inter', 'Aptos', 'Aptos Display', 'Aptos Mono', 'Aptos Narrow', 'Aptos Serif']);
+  const allowedProperties = new Set(['bold', 'italic', 'underline', 'fill', 'color', 'numberFormat', 'fontFamily']);
   for (const [address, style] of Object.entries(styles)) {
     if (!/^[A-Z]{1,3}[1-9]\d*$/i.test(address)) {
       throw new Error('The Brightdesk Sheets workbook contains an invalid cell address in its formatting.');
@@ -92,6 +93,9 @@ function assertCellStyles(styles) {
       }
     }
     if (style.numberFormat !== undefined && !supportedFormats.has(style.numberFormat)) {
+      throw new Error('The Brightdesk Sheets workbook contains invalid cell formatting.');
+    }
+    if (style.fontFamily !== undefined && style.fontFamily !== null && !supportedFontFamilies.has(style.fontFamily)) {
       throw new Error('The Brightdesk Sheets workbook contains invalid cell formatting.');
     }
   }
@@ -271,6 +275,7 @@ function readExcelCellStyle(cell) {
       ? excelColorToHex(cell.fill.fgColor)
       : null,
     color: excelColorToHex(cell.font?.color),
+    fontFamily: supportedFontFamilies.has(cell.font?.name) ? cell.font.name : null,
     numberFormat: 'general'
   };
   const format = String(cell.numFmt || '').toLowerCase();
@@ -281,6 +286,7 @@ function readExcelCellStyle(cell) {
   const compact = Object.fromEntries(Object.entries(style).filter(([key, value]) => {
     if (key === 'numberFormat') return value !== 'general';
     if (key === 'fill' || key === 'color') return value !== null;
+    if (key === 'fontFamily') return value !== null;
     return value === true;
   }));
   return Object.keys(compact).length ? style : null;
@@ -295,6 +301,7 @@ function applyExcelCellStyle(cell, style) {
   if (typeof style.color === 'string' && /^#[0-9a-f]{6}$/i.test(style.color)) {
     font.color = { argb: 'FF' + style.color.slice(1).toUpperCase() };
   }
+  if (supportedFontFamilies.has(style.fontFamily)) font.name = style.fontFamily;
   if (Object.keys(font).length) cell.font = { ...(cell.font || {}), ...font };
 
   if (typeof style.fill === 'string' && /^#[0-9a-f]{6}$/i.test(style.fill)) {
