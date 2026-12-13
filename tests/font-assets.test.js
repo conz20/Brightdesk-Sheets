@@ -42,3 +42,15 @@ test('includes canonical Inter variable-font binaries and the complete OFL licen
  assert.match(text('src/licenses/fonts/inter-OFL.txt'),/SIL OPEN FONT LICENSE Version 1\.1/);
  assert.match(text('src/licenses/fonts/README.md'),/Inter 4\.1/);
 });
+
+test('exposes Aptos as a local-system cell font without bundling Aptos binaries', () => {
+ const app = text('src/app.js');
+ const css = text('src/fonts.css');
+ for (const family of ['Aptos', 'Aptos Display', 'Aptos Mono', 'Aptos Narrow', 'Aptos Serif']) {
+  assert.ok(app.includes("'" + family + "'"), family + ' must be offered as a local system font');
+ }
+ assert.match(app, /addCellStyleSelect\(formatting, 'Font family'/);
+ assert.match(app, /input\.style\.fontFamily/);
+ assert.doesNotMatch(css, /font-family:\s*["']Aptos(?: Display| Mono| Narrow| Serif)?["']/);
+ assert.match(text('README.md'), /Aptos is never bundled by Brightdesk/);
+});
