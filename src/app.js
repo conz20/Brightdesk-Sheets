@@ -470,6 +470,13 @@ function renderToolbar() {
       addCellStyleSelect(formatting, 'Font family', [
         ['', 'Default (Inter)'],
         ['Inter', 'Inter'],
+        ['Roboto', 'Roboto'],
+        ['Open Sans', 'Open Sans'],
+        ['IBM Plex Sans', 'IBM Plex Sans'],
+        ['Playfair Display', 'Playfair Display'],
+        ['Archivo', 'Archivo'],
+        ['Geist Mono', 'Geist Mono'],
+        ['Carter One', 'Carter One']
         ['Aptos', 'Aptos — local font only'],
         ['Aptos Display', 'Aptos Display — local font only'],
         ['Aptos Mono', 'Aptos Mono — local font only'],

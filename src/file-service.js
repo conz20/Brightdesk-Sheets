@@ -8,7 +8,7 @@ const MAX_PROJECT_BYTES = 50 * 1024 * 1024;
 const MAX_DOCUMENT_TEXT_BYTES = 10 * 1024 * 1024;
 const MAX_SHEET_CELLS = 250_000;
 const MAX_WORKSHEETS = 256;
-const SUPPORTED_FONT_FAMILIES = new Set(['Inter', 'Aptos', 'Aptos Display', 'Aptos Mono', 'Aptos Narrow', 'Aptos Serif']);
+const SUPPORTED_FONT_FAMILIES = new Set(["Inter","Roboto","Open Sans","IBM Plex Sans","Playfair Display","Archivo","Geist Mono","Carter One","Aptos","Aptos Display","Aptos Mono","Aptos Narrow","Aptos Serif"]);
 const MAX_SLIDES = 2_000;
 const KNOWN_APP_IDS = new Set(appCatalog.map(app => app.id));
 const EXCLUDED_APP_IDS = new Set(['teams', 'outlook', 'onedrive']);

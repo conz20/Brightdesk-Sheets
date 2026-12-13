@@ -8,6 +8,13 @@
   const NUMBER_FORMATS = new Set(['general', 'number', 'currency', 'percent', 'date']);
   const FONT_FAMILIES = new Set([
     'Inter',
+    'Roboto',
+    'Open Sans',
+    'IBM Plex Sans',
+    'Playfair Display',
+    'Archivo',
+    'Geist Mono',
+    'Carter One'
     'Aptos',
     'Aptos Display',
     'Aptos Mono',
