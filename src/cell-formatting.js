@@ -6,12 +6,28 @@
   'use strict';
 
   const NUMBER_FORMATS = new Set(['general', 'number', 'currency', 'percent', 'date']);
+  const FONT_FAMILIES = new Set([
+    'Inter',
+    'Roboto',
+    'Open Sans',
+    'IBM Plex Sans',
+    'Playfair Display',
+    'Archivo',
+    'Geist Mono',
+    'Carter One',
+    'Aptos',
+    'Aptos Display',
+    'Aptos Mono',
+    'Aptos Narrow',
+    'Aptos Serif'
+  ]);
   const DEFAULT_STYLE = Object.freeze({
     bold: false,
     italic: false,
     underline: false,
     fill: null,
     color: null,
+    fontFamily: null,
     numberFormat: 'general'
   });
   const SAFE_COLOUR = /^#[0-9a-f]{6}$/i;
@@ -25,6 +41,7 @@
     for (const key of ['fill', 'color']) {
       style[key] = typeof source[key] === 'string' && SAFE_COLOUR.test(source[key]) ? source[key].toUpperCase() : null;
     }
+    style.fontFamily = FONT_FAMILIES.has(source.fontFamily) ? source.fontFamily : null;
     style.numberFormat = NUMBER_FORMATS.has(source.numberFormat) ? source.numberFormat : 'general';
     return style;
   }

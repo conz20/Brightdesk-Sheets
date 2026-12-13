@@ -178,6 +178,9 @@ function applyCellVisualStyle(input, row, col) {
   input.style.fontWeight = style.bold ? '700' : '';
   input.style.fontStyle = style.italic ? 'italic' : '';
   input.style.textDecoration = style.underline ? 'underline' : '';
+  input.style.fontFamily = style.fontFamily
+    ? `"${style.fontFamily}", Inter, system-ui, sans-serif`
+    : '';
   input.style.backgroundColor = style.fill || '';
   input.style.color = style.color || '';
 }
@@ -464,6 +467,22 @@ function renderToolbar() {
         button.setAttribute('aria-pressed', String(style[property]));
         button.classList.toggle('active', style[property]);
       }
+      addCellStyleSelect(formatting, 'Font family', [
+        ['', 'Default (Inter)'],
+        ['Inter', 'Inter'],
+        ['Roboto', 'Roboto'],
+        ['Open Sans', 'Open Sans'],
+        ['IBM Plex Sans', 'IBM Plex Sans'],
+        ['Playfair Display', 'Playfair Display'],
+        ['Archivo', 'Archivo'],
+        ['Geist Mono', 'Geist Mono'],
+        ['Carter One', 'Carter One'],
+        ['Aptos', 'Aptos — local font only'],
+        ['Aptos Display', 'Aptos Display — local font only'],
+        ['Aptos Mono', 'Aptos Mono — local font only'],
+        ['Aptos Narrow', 'Aptos Narrow — local font only'],
+        ['Aptos Serif', 'Aptos Serif — local font only']
+      ], style.fontFamily || '', value => applySelectedCellStyle({ fontFamily: value || null }));
       addCellStyleSelect(formatting, 'Fill', [
         ['', 'None'], ['#EDF7F1', 'Soft green'], ['#FFF4CE', 'Soft yellow'], ['#F1F3F5', 'Light grey']
       ], style.fill || '', value => applySelectedCellStyle({ fill: value || null }));

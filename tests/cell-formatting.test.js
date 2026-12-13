@@ -18,6 +18,7 @@ test('normalizes supported cell formatting without accepting arbitrary propertie
     underline: true,
     fill: '#E8F4EC',
     color: '#20543A',
+    fontFamily: 'Aptos Display',
     numberFormat: 'currency',
     unexpected: 'ignored'
   }), {
@@ -26,8 +27,37 @@ test('normalizes supported cell formatting without accepting arbitrary propertie
     underline: true,
     fill: '#E8F4EC',
     color: '#20543A',
+    fontFamily: 'Aptos Display',
     numberFormat: 'currency'
   });
+});
+
+test('accepts only approved bundled or local-system font family names', () => {
+  assert.equal(normalizeCellStyle({ fontFamily: 'Inter' }).fontFamily, 'Inter');
+  assert.equal(normalizeCellStyle({ fontFamily: 'Roboto' }).fontFamily, 'Roboto');
+  assert.equal(normalizeCellStyle({ fontFamily: 'Open Sans' }).fontFamily, 'Open Sans');
+  assert.equal(normalizeCellStyle({ fontFamily: 'IBM Plex Sans' }).fontFamily, 'IBM Plex Sans');
+  assert.equal(normalizeCellStyle({ fontFamily: 'Playfair Display' }).fontFamily, 'Playfair Display');
+  assert.equal(normalizeCellStyle({ fontFamily: 'Archivo' }).fontFamily, 'Archivo');
+  assert.equal(normalizeCellStyle({ fontFamily: 'Geist Mono' }).fontFamily, 'Geist Mono');
+  assert.equal(normalizeCellStyle({ fontFamily: 'Carter One' }).fontFamily, 'Carter One');
+  assert.equal(normalizeCellStyle({ fontFamily: 'Aptos' }).fontFamily, 'Aptos');
+  assert.equal(normalizeCellStyle({ fontFamily: 'Aptos Display' }).fontFamily, 'Aptos Display');
+  assert.equal(normalizeCellStyle({ fontFamily: 'Aptos Mono' }).fontFamily, 'Aptos Mono');
+  assert.equal(normalizeCellStyle({ fontFamily: 'Aptos Narrow' }).fontFamily, 'Aptos Narrow');
+  assert.equal(normalizeCellStyle({ fontFamily: 'Aptos Serif' }).fontFamily, 'Aptos Serif');
+  assert.equal(normalizeCellStyle({ fontFamily: 'url(javascript:alert(1))' }).fontFamily, null);
+  assert.equal(normalizeCellStyle({ fontFamily: 'Unapproved Font' }).fontFamily, null);
+});
+
+test('preserves a selected font family when formatting a cell range', () => {
+  const styles = updateCellStylesInRange({}, {
+    top: 0, left: 0, bottom: 1, right: 1
+  }, { fontFamily: 'Aptos Mono' });
+  assert.equal(styles.A1.fontFamily, 'Aptos Mono');
+  assert.equal(styles.B1.fontFamily, 'Aptos Mono');
+  assert.equal(styles.A2.fontFamily, 'Aptos Mono');
+  assert.equal(styles.B2.fontFamily, 'Aptos Mono');
 });
 
 test('rejects unsafe colours and unknown number formats', () => {
@@ -51,7 +81,7 @@ test('formats valid ISO dates and leaves invalid date text unchanged', () => {
 test('updates one cell style without mutating other cells', () => {
   const styles = { A1: { bold: true }, B2: { italic: true } };
   const updated = updateCellStyle(styles, 'A1', { italic: true, fill: '#E8F4EC' });
-  assert.deepEqual(updated.A1, { bold: true, italic: true, fill: '#E8F4EC', underline: false, color: null, numberFormat: 'general' });
+  assert.deepEqual(updated.A1, { bold: true, italic: true, underline: false, fill: '#E8F4EC', color: null, fontFamily: null, numberFormat: 'general' });
   assert.deepEqual(updated.B2, { italic: true });
   assert.deepEqual(styles.A1, { bold: true });
 });
