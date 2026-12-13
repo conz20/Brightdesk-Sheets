@@ -285,10 +285,10 @@ test('XLSX round trip preserves cell number formats, font, fill and worksheet-sp
     activeWorksheetId: 'costs',
     worksheets: [
       { id: 'sales', name: 'Sales', cells: [['Revenue', '1234.5']], styles: {
-        B1: { bold: true, color: '#1E6847', numberFormat: 'currency', fontFamily: 'Inter' }
+        B1: { bold: true, color: '#1E6847', numberFormat: 'currency', fontFamily: 'Roboto' }
       } },
       { id: 'costs', name: 'Costs', cells: [['Ratio', '0.25']], styles: {
-        B1: { italic: true, underline: true, fill: '#EDF7F1', numberFormat: 'percent', fontFamily: 'Aptos Mono' }
+        B1: { italic: true, underline: true, fill: '#EDF7F1', numberFormat: 'percent', fontFamily: 'Archivo' }
       } }
     ]
   };
@@ -296,10 +296,10 @@ test('XLSX round trip preserves cell number formats, font, fill and worksheet-sp
     await exportOfficeFile(payload, filePath);
     const imported = await openOfficeFile(filePath);
     assert.deepEqual(imported.worksheets[0].styles.B1, {
-      bold: true, italic: false, underline: false, fill: null, color: '#1E6847', fontFamily: 'Inter', numberFormat: 'currency'
+      bold: true, italic: false, underline: false, fill: null, color: '#1E6847', fontFamily: 'Roboto', numberFormat: 'currency'
     });
     assert.deepEqual(imported.worksheets[1].styles.B1, {
-      bold: false, italic: true, underline: true, fill: '#EDF7F1', color: null, fontFamily: 'Aptos Mono', numberFormat: 'percent'
+      bold: false, italic: true, underline: true, fill: '#EDF7F1', color: null, fontFamily: 'Archivo', numberFormat: 'percent'
     });
     assert.equal(imported.activeWorksheetId, 'sheet-2');
     assert.deepEqual(imported.styles, imported.worksheets[1].styles);

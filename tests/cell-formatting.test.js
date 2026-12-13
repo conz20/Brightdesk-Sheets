@@ -34,6 +34,13 @@ test('normalizes supported cell formatting without accepting arbitrary propertie
 
 test('accepts only approved bundled or local-system font family names', () => {
   assert.equal(normalizeCellStyle({ fontFamily: 'Inter' }).fontFamily, 'Inter');
+  assert.equal(normalizeCellStyle({ fontFamily: 'Roboto' }).fontFamily, 'Roboto');
+  assert.equal(normalizeCellStyle({ fontFamily: 'Open Sans' }).fontFamily, 'Open Sans');
+  assert.equal(normalizeCellStyle({ fontFamily: 'IBM Plex Sans' }).fontFamily, 'IBM Plex Sans');
+  assert.equal(normalizeCellStyle({ fontFamily: 'Playfair Display' }).fontFamily, 'Playfair Display');
+  assert.equal(normalizeCellStyle({ fontFamily: 'Archivo' }).fontFamily, 'Archivo');
+  assert.equal(normalizeCellStyle({ fontFamily: 'Geist Mono' }).fontFamily, 'Geist Mono');
+  assert.equal(normalizeCellStyle({ fontFamily: 'Carter One' }).fontFamily, 'Carter One');
   assert.equal(normalizeCellStyle({ fontFamily: 'Aptos' }).fontFamily, 'Aptos');
   assert.equal(normalizeCellStyle({ fontFamily: 'Aptos Display' }).fontFamily, 'Aptos Display');
   assert.equal(normalizeCellStyle({ fontFamily: 'Aptos Mono' }).fontFamily, 'Aptos Mono');

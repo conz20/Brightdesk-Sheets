@@ -49,7 +49,7 @@ These are configured build targets, not confirmation that a package has passed i
 
 - Work across multiple worksheets in one workbook: add, switch, rename, reorder and delete sheets. The last worksheet cannot be deleted.
 - Use the Name Box to go to a cell, the formula bar to edit values/formulas, and Shift-click to select a rectangular cell range.
-- Format selected cells with bold, italic, underline, the bundled Inter family or an Aptos family already installed on the device, safe text/fill colours, Number, Currency (AUD), Percentage and Date formats. Aptos is never bundled by Brightdesk; when a selected Aptos face is not installed, the cell falls back to Inter.
+- Format selected cells with bold, italic, underline and eight offline font families: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Carter One, Archivo and Geist Mono. Aptos families can be referenced when already installed on the device; Aptos is never bundled by Brightdesk and falls back to Inter when missing. XLSX stores the selected family name, not a copy of the font binary.
 - Copy/cut/paste cell ranges using tab/newline clipboard data, fill ranges down/right, and undo/redo supported workbook edits.
 - Create named structured tables with Brightdesk green header/banded-row styling; rename or convert supported tables back to ranges.
 - Filter worksheet columns with searchable multi-select filter menus, including blanks and combined criteria, and sort records while keeping supported formulas and formatting attached to their data.
