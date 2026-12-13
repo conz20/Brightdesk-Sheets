@@ -22,6 +22,7 @@ function cloneCellStyles(styles) {
   if (!styles || typeof styles !== 'object' || Array.isArray(styles)) return {};
   const result = {};
   const numberFormats = new Set(['general', 'number', 'currency', 'percent', 'date']);
+  const fontFamilies = new Set(['Inter', 'Aptos', 'Aptos Display', 'Aptos Mono', 'Aptos Narrow', 'Aptos Serif']);
   for (const [address, value] of Object.entries(styles)) {
     if (!/^[A-Z]{1,3}[1-9]\d*$/i.test(address) || !value || typeof value !== 'object' || Array.isArray(value)) continue;
     const style = {};
@@ -32,6 +33,7 @@ function cloneCellStyles(styles) {
       if (typeof value[key] === 'string' && /^#[0-9a-f]{6}$/i.test(value[key])) style[key] = value[key].toUpperCase();
     }
     if (numberFormats.has(value.numberFormat)) style.numberFormat = value.numberFormat;
+    if (value.fontFamily === null || fontFamilies.has(value.fontFamily)) style.fontFamily = value.fontFamily;
     if (Object.keys(style).length) result[address.toUpperCase()] = style;
   }
   return result;
