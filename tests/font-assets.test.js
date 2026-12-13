@@ -85,7 +85,7 @@ test('includes canonical Inter variable-font binaries and the complete OFL licen
  for (const file of ["inter-OFL.txt","roboto-OFL.txt","open-sans-OFL.txt","ibm-plex-sans-OFL.txt","playfair-display-OFL.txt","archivo-OFL.txt","geist-mono-OFL.txt","carter-one-OFL.txt"]) {
   const notice = text('src/licenses/fonts/' + file);
   assert.match(notice, /^Copyright /, file + ' must retain its original copyright line');
-  assert.match(notice, /SIL OPEN FONT LICENSE Version 1\\.1/, file + ' must retain the complete OFL 1.1 notice');
+  assert.ok(notice.includes('SIL OPEN FONT LICENSE Version 1.1'), file + ' must retain the complete OFL 1.1 notice');
  }
  assert.match(text('src/licenses/fonts/README.md'), /eight licence-approved open font families/);
 });
@@ -109,5 +109,5 @@ test('registers every canonical Google Fonts and ArtCraft family for offline use
   assert.ok(css.includes('font-family: "' + family + '"'), family + ' must be declared locally');
   assert.ok(app.includes("'" + family + "'"), family + ' must appear in the font-family selector');
  }
- assert.doesNotMatch(css, /https?:\\/\\//);
+ assert.ok(!css.includes('http://') && !css.includes('https://'), 'font stylesheets must not load fonts over the network');
 });
