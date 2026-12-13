@@ -100,20 +100,20 @@ test('preserves cell formatting independently for each worksheet when switching 
   const workbook = normalizeWorkbook({
     activeWorksheetId: 'sales',
     worksheets: [
-      { id: 'sales', name: 'Sales', cells: [['100']], styles: { A1: { bold: true, numberFormat: 'currency' } } },
-      { id: 'costs', name: 'Costs', cells: [['25']], styles: { A1: { italic: true, fill: '#EDF7F1' } } }
+      { id: 'sales', name: 'Sales', cells: [['100']], styles: { A1: { bold: true, numberFormat: 'currency', fontFamily: 'Aptos Mono' } } },
+      { id: 'costs', name: 'Costs', cells: [['25']], styles: { A1: { italic: true, fill: '#EDF7F1', fontFamily: 'Aptos Display' } } }
     ]
   });
 
-  assert.deepEqual(workbook.styles, { A1: { bold: true, numberFormat: 'currency' } });
+  assert.deepEqual(workbook.styles, { A1: { bold: true, numberFormat: 'currency', fontFamily: 'Aptos Mono' } });
   activateWorksheet(workbook, 'costs');
-  assert.deepEqual(workbook.styles, { A1: { italic: true, fill: '#EDF7F1' } });
+  assert.deepEqual(workbook.styles, { A1: { italic: true, fill: '#EDF7F1', fontFamily: 'Aptos Display' } });
   workbook.styles.A1.underline = true;
   syncActiveWorksheet(workbook);
 
   const restored = normalizeWorkbook(JSON.parse(JSON.stringify(workbook)));
-  assert.deepEqual(restored.worksheets[0].styles, { A1: { bold: true, numberFormat: 'currency' } });
-  assert.deepEqual(restored.worksheets[1].styles, { A1: { italic: true, fill: '#EDF7F1', underline: true } });
+  assert.deepEqual(restored.worksheets[0].styles, { A1: { bold: true, numberFormat: 'currency', fontFamily: 'Aptos Mono' } });
+  assert.deepEqual(restored.worksheets[1].styles, { A1: { italic: true, fill: '#EDF7F1', fontFamily: 'Aptos Display', underline: true } });
   assert.deepEqual(restored.styles, restored.worksheets[1].styles);
 });
 
