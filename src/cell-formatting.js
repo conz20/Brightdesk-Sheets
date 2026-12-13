@@ -14,7 +14,7 @@
     'Playfair Display',
     'Archivo',
     'Geist Mono',
-    'Carter One'
+    'Carter One',
     'Aptos',
     'Aptos Display',
     'Aptos Mono',
