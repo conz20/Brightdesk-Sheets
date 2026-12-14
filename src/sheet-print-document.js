@@ -117,11 +117,11 @@ function createSheetPrintHtml(input) {
 <title>${escapeHtml(title)}</title>
 <style>
 html,body{display:block;width:auto;min-width:0;min-height:0;margin:0;padding:0;background:#fff;color:#202338;font-family:Inter,system-ui,sans-serif}
-body{padding:12mm}
+body{padding:0}
 h1{margin:0 0 3mm;font-size:16pt;font-weight:700}
 .subtitle{margin:0 0 5mm;font-size:9pt;color:#616678}
 table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;font-size:8.5pt;white-space:normal}
-thead{display:table-header-group}
+thead{display: table-header-group}
 tr{break-inside:avoid;page-break-inside:avoid}
 th,td{min-width:0;height:auto;padding:2mm 1.5mm;border:.25mm solid #c9ced7;vertical-align:top;overflow-wrap:anywhere;word-break:normal}
 thead th,.row-header{background:#f0f2f5;color:#40465a;font-weight:650}
