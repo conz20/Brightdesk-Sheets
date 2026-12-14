@@ -17,8 +17,8 @@ const blobSha = content => crypto.createHash('sha1')
 const PINS = {
   designSystem: {
     repository: 'conz20/Brightdesk-Design-System',
-    commit: '5411a58916a0a2449da171afa8bc4c6f33f4c852',
-    picker: { path: 'components/font-picker.js', blob: 'db1c5d2e895f4be4a213148b2112a6d19da2c80f' },
+    commit: 'a1c323b8d6f91d40ab7ae75975809dc95726f452',
+    picker: { path: 'components/font-picker.js', blob: '8ceb7e2c0d20d1a7af10a9d5d75d69488588c90d' },
     css: { path: 'css/font-picker.css', blob: '11b7bb25d4041e5bc30fd083fd225d1a40d7337e' }
   },
   typePreview: {
