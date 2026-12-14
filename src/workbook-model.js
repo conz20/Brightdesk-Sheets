@@ -21,7 +21,7 @@ function createEmptyGrid(rows = DEFAULT_ROW_COUNT, columns = DEFAULT_COLUMN_COUN
 function cloneCellStyles(styles) {
   if (!styles || typeof styles !== 'object' || Array.isArray(styles)) return {};
   const result = {};
-  const numberFormats = new Set(['general', 'number', 'currency', 'percent', 'date']);
+  const numberFormats = new Set(['general', 'number', 'currency', 'percent', 'date', 'datetime']);
   const fontFamilies = new Set(["Inter","Roboto","Open Sans","IBM Plex Sans","Playfair Display","Archivo","Geist Mono","Carter One","Aptos","Aptos Display","Aptos Mono","Aptos Narrow","Aptos Serif"]);
   for (const [address, value] of Object.entries(styles)) {
     if (!/^[A-Z]{1,3}[1-9]\d*$/i.test(address) || !value || typeof value !== 'object' || Array.isArray(value)) continue;
