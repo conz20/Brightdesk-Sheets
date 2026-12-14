@@ -48,6 +48,51 @@ function formulaResultForExcel(value) {
   return null;
 }
 
+const UNSUPPORTED_XLSX_PART_MARKERS = [
+  'xl/charts/',
+  'xl/drawings/',
+  'xl/pivotTables/',
+  'xl/pivotCache/',
+  'xl/slicers/',
+  'xl/externalLinks/',
+  'xl/embeddings/',
+  'xl/activeX/',
+  'xl/ctrlProps/',
+  'xl/queryTables/',
+  'xl/connections.xml',
+  'xl/vbaProject.bin',
+  'xl/threadedComments/',
+  'xl/persons/',
+  'xl/comments',
+  'xl/metadata.xml',
+  'xl/printerSettings/',
+  'customXml/',
+  'customUI/'
+];
+
+function hasUnsupportedXlsxPackageParts(buffer) {
+  // ZIP central-directory entry names are stored as plain bytes. Checking the
+  // original package before ExcelJS rewrites it lets the pilot fail closed when
+  // it sees workbook parts that this first round-trip proof does not preserve.
+  const packageDirectory = buffer.toString('latin1');
+  return UNSUPPORTED_XLSX_PART_MARKERS.some(marker => packageDirectory.includes(marker));
+}
+
+function hasUnsupportedExcelJsFeatures(workbook) {
+  if ((workbook.media || []).length > 0) return true;
+  if ((workbook.definedNames?.model || []).length > 0) return true;
+
+  for (const sheet of workbook.worksheets || []) {
+    if (typeof sheet.getImages === 'function' && sheet.getImages().length > 0) return true;
+    if (typeof sheet.getTables === 'function' && sheet.getTables().length > 0) return true;
+    if ((sheet.conditionalFormattings || []).length > 0) return true;
+    if (Object.keys(sheet.dataValidations?.model || {}).length > 0) return true;
+    if (Object.keys(sheet._merges || {}).length > 0) return true;
+  }
+
+  return false;
+}
+
 function unavailable(reason) {
   return { available: false, verified: false, reason };
 }
@@ -78,8 +123,14 @@ function createExcelGridCraftBridge({
     if (source.length > maxFileBytes) return unavailable('The Excel workbook exceeds the 50 MiB interchange limit.');
 
     try {
+      if (hasUnsupportedXlsxPackageParts(source)) {
+        return unavailable('The workbook contains charts, drawings, PivotTables, external links, macros or other package parts outside the safe XLSX interchange pilot.');
+      }
       const workbook = new ExcelJS.Workbook();
       await workbook.xlsx.load(source);
+      if (hasUnsupportedExcelJsFeatures(workbook)) {
+        return unavailable('The workbook contains defined names, images, tables, merged cells, data validation or conditional formatting outside the safe XLSX interchange pilot.');
+      }
       if (workbook.worksheets.length === 0 || workbook.worksheets.length > MAX_WORKSHEET_COUNT) {
         return unavailable('The workbook must contain between 1 and 256 worksheets.');
       }
