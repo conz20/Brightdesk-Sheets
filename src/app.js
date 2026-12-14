@@ -1069,9 +1069,9 @@ function deleteWorksheetWithConfirmation(worksheetId) {
 }
 const MAX_PRINT_CELLS = 250000;
 
-function prepareSheetPrintView() {
+function prepareSheetPrintDocument() {
   if (state.app !== 'sheets') {
-    throw new Error('Open Brightdesk Sheets before preparing a spreadsheet print view.');
+    throw new Error('Open Brightdesk Sheets before preparing a spreadsheet print document.');
   }
 
   const workbook = activeDoc();
@@ -1080,73 +1080,31 @@ function prepareSheetPrintView() {
   const visibleRows = visibleSheetRowIndexes();
   const requestedCellCount = visibleRows.length * maxColumns;
   if (requestedCellCount > MAX_PRINT_CELLS) {
-    throw new RangeError('This worksheet is too large to prepare for printing in one page layout operation.');
+    throw new RangeError('This worksheet is too large to prepare for printing in one operation.');
   }
 
   const activeWorksheet = Array.isArray(workbook.worksheets)
     ? workbook.worksheets.find(sheet => sheet.id === workbook.activeWorksheetId)
     : null;
-  const printView = $('sheet-print-view');
-  if (!printView) throw new Error('The spreadsheet print view is unavailable.');
 
-  const title = document.createElement('h1');
-  title.className = 'sheet-print-title';
-  title.textContent = String(workbook.title || $('doc-title').value || defaults.sheets.title);
-
-  const subtitle = document.createElement('p');
-  subtitle.className = 'sheet-print-subtitle';
-  subtitle.textContent = activeWorksheet?.name || 'Sheet1';
-
-  const table = document.createElement('table');
-  table.className = 'sheet-print-table';
-  const thead = document.createElement('thead');
-  const headings = document.createElement('tr');
-  const corner = document.createElement('th');
-  corner.scope = 'col';
-  corner.textContent = '';
-  headings.append(corner);
-  for (let column = 0; column < maxColumns; column += 1) {
-    const heading = document.createElement('th');
-    heading.scope = 'col';
-    heading.textContent = letter(column);
-    headings.append(heading);
-  }
-  thead.append(headings);
-  table.append(thead);
-
-  const tbody = document.createElement('tbody');
-  visibleRows.forEach(rowIndex => {
-    const row = document.createElement('tr');
-    const rowHeader = document.createElement('th');
-    rowHeader.className = 'sheet-print-row-header';
-    rowHeader.scope = 'row';
-    rowHeader.textContent = String(rowIndex + 1);
-    row.append(rowHeader);
-
-    for (let column = 0; column < maxColumns; column += 1) {
-      const cell = document.createElement('td');
-      const address = sheetNavigation.formatCellAddress(rowIndex, column);
-      const style = cellFormatting.normalizeCellStyle(workbook.styles?.[address]);
-      cell.textContent = formattedCellValue(rowIndex, column);
-      cell.style.fontWeight = style.bold ? '700' : '';
-      cell.style.fontStyle = style.italic ? 'italic' : '';
-      cell.style.textDecoration = style.underline ? 'underline' : '';
-      cell.style.fontFamily = style.fontFamily ? '"' + style.fontFamily + '", Inter, system-ui, sans-serif' : '';
-      cell.style.backgroundColor = style.fill || '';
-      cell.style.color = style.color || '';
-      row.append(cell);
-    }
-    tbody.append(row);
-  });
-  table.append(tbody);
-
-  printView.replaceChildren(title, subtitle, table);
-  printView.hidden = false;
-  return printView;
+  return {
+    title: String(workbook.title || $('doc-title').value || defaults.sheets.title),
+    subtitle: String(activeWorksheet?.name || 'Sheet1'),
+    columns: maxColumns,
+    rows: visibleRows.map(rowIndex => ({
+      number: rowIndex + 1,
+      cells: Array.from({ length: maxColumns }, (_, column) => {
+        const address = sheetNavigation.formatCellAddress(rowIndex, column);
+        return {
+          text: String(formattedCellValue(rowIndex, column)),
+          style: cellFormatting.normalizeCellStyle(workbook.styles?.[address])
+        };
+      })
+    }))
+  };
 }
 
 async function printActiveSheet() {
-  const printView = $('sheet-print-view');
   try {
     if (state.app !== 'sheets' || state.view !== 'workspace') {
       throw new Error('Open a worksheet before printing.');
@@ -1156,10 +1114,9 @@ async function printActiveSheet() {
     }
 
     persist();
-    prepareSheetPrintView();
+    const document = prepareSheetPrintDocument();
     const request = sheetPrintSettings.createPrintRequest(activeDoc().pageSettings || {}, pageLayout);
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const result = await window.brightdesk.printSheet(request);
+    const result = await window.brightdesk.printSheet({ request, document });
     if (result?.status === 'submitted') {
       setStatus('Print request accepted by the operating system.');
     } else {
@@ -1170,11 +1127,6 @@ async function printActiveSheet() {
     setStatus(error.message || 'The worksheet could not be submitted for printing.');
     console.error('Brightdesk Sheets print submission failed.', error);
     return null;
-  } finally {
-    if (printView) {
-      printView.hidden = true;
-      printView.replaceChildren();
-    }
   }
 }
 
