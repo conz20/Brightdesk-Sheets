@@ -57,7 +57,7 @@
 
     const request = {
       api_version: API_VERSION,
-      date_system: 'excel_1900',
+      date_system: document.dateSystem === 'excel_1904' ? 'excel_1904' : 'excel_1900',
       worksheets: requestWorksheets
     };
     const json = JSON.stringify(request);
