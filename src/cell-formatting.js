@@ -5,7 +5,7 @@
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
 
-  const NUMBER_FORMATS = new Set(['general', 'number', 'currency', 'percent', 'date']);
+  const NUMBER_FORMATS = new Set(['general', 'number', 'currency', 'percent', 'date', 'datetime']);
   const FONT_FAMILIES = new Set([
     'Inter',
     'Roboto',
