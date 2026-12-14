@@ -73,7 +73,7 @@ The first adapter is deliberately narrower than a complete Excel workbook engine
 - typed scalar, error and array result DTOs;
 - no filesystem, network, telemetry, remote processing, accounts, cloud sync or updater access.
 
-The Sheets bridge currently serializes the Excel 1900 date system and excludes workbooks with Brightdesk formula modules/named ranges or dynamic-array formulas from the experimental native path. XLSX import must preserve the source workbook date system before 1904-system workbooks can safely use this path. Dynamic arrays remain on the JavaScript path until Brightdesk has spill-range rendering and parity tests.
+The Sheets bridge preserves the workbook's Excel 1900 or 1904 date system through XLSX import, the normalized Brightdesk workbook, the calculation request and XLSX export. It excludes workbooks with Brightdesk formula modules/named ranges or dynamic-array formulas from the experimental native path. Regression coverage for both Excel date systems has been added and is pending the latest exact-head CI result. Dynamic arrays remain on the JavaScript path until Brightdesk has spill-range rendering and parity tests.
 
 ## Safety and rollout gates
 
