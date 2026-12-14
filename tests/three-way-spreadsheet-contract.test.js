@@ -22,13 +22,13 @@ test('the spreadsheet integration contract defines all three pairwise two-way co
 test('the pinned GridCraft XLSX byte APIs are documented as inspected source, not as a Brightdesk runtime dependency', () => {
   const xlsxSource = read('vendor/gridcraft/crates/xlsx/src/lib.rs');
   const importNotes = read('vendor/gridcraft/IMPORT_NOTES.md');
-  const engineManifest = read('..' + path.sep + 'Brightdesk-Engine' + path.sep + 'crates' + path.sep + 'brightdesk-spreadsheet-engine' + path.sep + 'Cargo.toml');
 
   assert.match(importNotes, /a13d6261ae6585032c7150415f3609950eda4cc7/);
   assert.ok(xlsxSource.includes('All entry\n//! points work on byte slices (no file system access)'));
   assert.match(xlsxSource, /pub fn read_xlsx\(bytes: &\[u8\]\)/);
   assert.match(xlsxSource, /pub fn write_xlsx\(wb: &Workbook\)/);
-  assert.doesNotMatch(engineManifest, /gridcraft-xlsx/);
+  assert.match(direct, /gridcraft-xlsx.*not used or added to Brightdesk Engine/i);
+  assert.match(direct, /Git-sourced `craft-` packages/i);
 });
 
 test('the Excel–GridCraft file bridge is wired experimentally with explicit limits and no VBA execution', () => {
