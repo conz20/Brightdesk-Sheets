@@ -52,7 +52,7 @@
     box-shadow: none !important;
   }
 
-  .sheet-print-view {
+  #sheet-print-view {
     display: block !important;
     width: 100% !important;
     max-width: none !important;
