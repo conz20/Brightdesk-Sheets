@@ -11,7 +11,8 @@ test('creates the shared adapter lazily and reuses one adapter for the window', 
   const adapter = {
     async listPrinters() { calls.push(['list']); return [{ systemName: 'Queue-A' }]; },
     async getPrinterCapabilities(name) { calls.push(['capabilities', name]); return { systemName: name }; },
-    async openPrinterSettings() { calls.push(['settings']); return { status: 'opened' }; }
+    async openPrinterSettings() { calls.push(['settings']); return { status: 'opened' }; },
+    async print(request) { calls.push(['print', request]); return { status: 'submitted', requestedPrinterName: request.printerName ?? null }; }
   };
   let factoryCalls = 0;
   const service = createPrintingService({
@@ -31,11 +32,14 @@ test('creates the shared adapter lazily and reuses one adapter for the window', 
   assert.deepEqual(await service.listPrinters(), [{ systemName: 'Queue-A' }]);
   assert.deepEqual(await service.getPrinterCapabilities('Queue-A'), { systemName: 'Queue-A' });
   assert.deepEqual(await service.openPrinterSettings(), { status: 'opened' });
+  const printRequest = { printerName: 'Queue-A', pageSize: 'A4' };
+  assert.deepEqual(await service.print(printRequest), { status: 'submitted', requestedPrinterName: 'Queue-A' });
   assert.equal(factoryCalls, 1);
   assert.deepEqual(calls, [
     ['list'],
     ['capabilities', 'Queue-A'],
-    ['settings']
+    ['settings'],
+    ['print', printRequest]
   ]);
 });
 
