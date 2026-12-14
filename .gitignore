@@ -1,0 +1,6 @@
+# Generated native system-font discovery builds
+/native/system-font-discovery/
+/build/system-font-discovery/
+/src/vendor/brightdesk-type-preview/native/linux-font-discovery/build/
+/src/vendor/brightdesk-type-preview/native/macos-font-discovery/.build/
+/src/vendor/brightdesk-type-preview/native/windows-font-discovery/build/
