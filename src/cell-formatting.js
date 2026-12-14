@@ -59,6 +59,20 @@
       if (date.getUTCFullYear() !== Number(year) || date.getUTCMonth() !== Number(month) - 1 || date.getUTCDate() !== Number(day)) return raw;
       return new Intl.DateTimeFormat('en-AU', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' }).format(date);
     }
+    if (style.numberFormat === 'datetime') {
+      const date = new Date(raw);
+      if (Number.isNaN(date.valueOf()) || date.toISOString() !== raw) return raw;
+      return new Intl.DateTimeFormat('en-AU', {
+        timeZone: 'UTC',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23'
+      }).format(date);
+    }
     const number = Number(raw);
     if (!Number.isFinite(number)) return raw;
     const options = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
