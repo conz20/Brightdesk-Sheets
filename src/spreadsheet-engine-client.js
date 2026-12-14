@@ -36,8 +36,8 @@
     // The first native pilot intentionally supports only the arithmetic and
     // aggregate syntax already present in Brightdesk Sheets.
     if (!/^=[A-Za-z0-9_.$!'():,+\-*/\s]+$/.test(formula)) return null;
-    if (/(?:^|[,(])\s*\$?[A-Z]{1,3}\s*:\s*\$?[A-Z]{1,3}(?:[),]|$)/i.test(formula)) return null;
-    if (/(?:^|[,(])\s*\$?[1-9]\d*\s*:\s*\$?[1-9]\d*(?:[),]|$)/.test(formula)) return null;
+    if (/\$?[A-Z]{1,3}\s*:\s*\$?[A-Z]{1,3}(?:[),]|$)/i.test(formula)) return null;
+    if (/\$?[1-9]\d*\s*:\s*\$?[1-9]\d*(?:[),]|$)/.test(formula)) return null;
 
     for (const match of formula.matchAll(PILOT_FUNCTION_CALL)) {
       if (!PILOT_FUNCTIONS.has(match[1].toUpperCase())) return null;
