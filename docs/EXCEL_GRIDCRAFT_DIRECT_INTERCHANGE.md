@@ -50,7 +50,7 @@ The current formula pilot is limited to 512 formula cells, 65,536 combined UTF-1
 
 The whole GridCraft result must exactly match Brightdesk's JavaScript calculations across all worksheets. One different value, missing cell, unexpected cell, unsupported value or malformed response rejects the complete result. There is no partial acceptance and no source file rewrite when a check fails.
 
-The bridge preserves the Excel 1900/1904 workbook date-system flag and keeps supported formula cells, cached results and ExcelJS-representable formatting. This is not a promise of complete Excel fidelity: unsupported workbook features or package parts may not survive an ExcelJS round trip. Macro-enabled `.xlsm`, VBA execution, external links, embedded scripts and data connections are outside this first proof. Do not execute VBA, macros, external links, embedded scripts or data connections. The bridge only handles `.xlsx` through its integration call sites.
+The bridge preserves the Excel 1900/1904 workbook date-system flag and keeps supported formula cells, cached results and ExcelJS-representable formatting. This is not a promise of complete Excel fidelity: unsupported workbook features or package parts may not survive an ExcelJS round trip. Macro-enabled `.xlsm`, VBA execution, external links, embedded scripts and data connections are outside this first proof. Do not execute VBA or macros. Do not execute VBA, macros, external links, embedded scripts or data connections. The bridge only handles `.xlsx` through its integration call sites.
 
 ## Regression coverage
 
