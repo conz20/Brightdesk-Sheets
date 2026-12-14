@@ -87,6 +87,10 @@ function createSpreadsheetEngineHost({
   }
 
   async function ensureWorker() {
+    if (app.isPackaged) {
+      workerInfo = unavailable('Native calculation is disabled in packaged builds until formula-parity and platform acceptance tests are approved.');
+      return null;
+    }
     if (!enabled) {
       workerInfo = unavailable('Native calculation is disabled until Brightdesk Sheets formula-parity tests are approved.');
       return null;
