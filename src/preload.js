@@ -27,5 +27,5 @@ contextBridge.exposeInMainWorld('brightdesk', {
   listPrinters: () => ipcRenderer.invoke('printing:list'),
   getPrinterCapabilities: (systemName) => ipcRenderer.invoke('printing:capabilities', systemName),
   openPrinterSettings: () => ipcRenderer.invoke('printing:settings'),
-  printSheet: (request) => ipcRenderer.invoke('printing:submit', request)
+  printSheet: (payload) => ipcRenderer.invoke('printing:submit', payload)
 });
