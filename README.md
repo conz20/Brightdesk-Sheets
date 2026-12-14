@@ -59,6 +59,16 @@ These are configured build targets, not confirmation that a package has passed i
 
 **Known boundaries:** This is not full Excel compatibility. VBA/macros, pivot tables, charts, broad advanced formula coverage, a customer-facing formula-library editor, data validation, complex workbook fidelity and complete PowerPoint/Excel round-trip compatibility are not promised. Clipboard paste transfers values/formula text, not cell formatting, and formula adjustment is limited to the supported A1-style subset. CSV does not preserve formatting, multiple worksheets, tables or filter settings.
 
+## Shared operating-system printing connection
+
+Brightdesk Sheets now has a main-process connection to the shared [Brightdesk Printing](https://github.com/conz20/Brightdesk-Printing) adapter. The pinned local source provides three product-facing operations: list printer queues already configured in the operating system, read reported printer capabilities, and open the operating system's printer settings when the user asks.
+
+This is an integration foundation, **not a completed customer-facing print feature**. The Sheets renderer does not yet show printer controls or a print preview. The current spreadsheet grid is not submitted to a printer: Sheets must first build its own prepared print document and page layout (paper size, orientation, scaling, margins, page breaks and repeated headings) in a dedicated print view. Only that prepared view may be passed to the shared print-submission API.
+
+Network-printer discovery and Windows WSD pairing are not exposed by this integration. Platform helper binaries are not bundled here, and configured OS printer queues are the only printers currently listed. Unknown capability values remain unknown; Brightdesk does not assume that a printer supports an option when the OS does not report it.
+
+The service runs in Electron's main process. The renderer receives only the narrow printer-list, capability and settings methods through the preload bridge. No third-party runtime package was added. This connection does not add PDF conversion, import GridCraft's PDF writer, install printer drivers, add queues automatically, or claim that a submitted job has physically printed. See [the printing integration notes](docs/PRINTING_INTEGRATION.md).
+
 ## Download
 
 The latest desktop installers are published from this repository’s verified release workflow when a release is approved.
