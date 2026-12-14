@@ -28,7 +28,7 @@ test('the pinned GridCraft XLSX byte APIs remain inspected source, not an added 
   assert.ok(xlsxSource.includes('All entry\n//! points work on byte slices (no file system access)'));
   assert.ok(xlsxSource.includes('pub fn read_xlsx(bytes: &[u8])'));
   assert.ok(xlsxSource.includes('pub fn write_xlsx(wb: &Workbook)'));
-  const plainDirect = direct.replace(/[`*]/g, '').toLowerCase();
+  const plainDirect = direct.replace(/`([^`]+)`/g, '$1').replace(/\*\*/g, '').toLowerCase();
   assert.ok(plainDirect.includes('not used or added to brightdesk engine'));
   assert.ok(plainDirect.includes('git-sourced craft-* packages'));
 });
