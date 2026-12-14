@@ -73,7 +73,7 @@ function assertCellStyles(styles) {
     throw new Error('The Brightdesk Sheets workbook contains invalid cell formatting.');
   }
   const supportedFormats = new Set(['general', 'number', 'currency', 'percent', 'date']);
-  const allowedProperties = new Set(['bold', 'italic', 'underline', 'fill', 'color', 'numberFormat', 'fontFamily']);
+  const allowedProperties = new Set(['bold', 'italic', 'underline', 'fill', 'color', 'numberFormat', 'fontFamily', 'fontSizePt', 'fontWeight', 'fontStyle', 'fontAxes']);
   for (const [address, style] of Object.entries(styles)) {
     if (!/^[A-Z]{1,3}[1-9]\d*$/i.test(address)) {
       throw new Error('The Brightdesk Sheets workbook contains an invalid cell address in its formatting.');
@@ -97,6 +97,24 @@ function assertCellStyles(styles) {
     }
     if (style.fontFamily !== undefined && style.fontFamily !== null && !SUPPORTED_FONT_FAMILIES.has(style.fontFamily)) {
       throw new Error('The Brightdesk Sheets workbook contains invalid cell formatting.');
+    }
+    if (style.fontSizePt !== undefined &&
+        (!Number.isInteger(style.fontSizePt) || style.fontSizePt < 8 || style.fontSizePt > 96)) {
+      throw new Error('The Brightdesk Sheets workbook contains invalid cell formatting.');
+    }
+    if (style.fontWeight !== undefined &&
+        (typeof style.fontWeight !== 'number' || !Number.isFinite(style.fontWeight) || style.fontWeight < 1 || style.fontWeight > 1000)) {
+      throw new Error('The Brightdesk Sheets workbook contains invalid cell formatting.');
+    }
+    if (style.fontStyle !== undefined && !['normal', 'italic', 'oblique'].includes(style.fontStyle)) {
+      throw new Error('The Brightdesk Sheets workbook contains invalid cell formatting.');
+    }
+    if (style.fontAxes !== undefined) {
+      if (!isPlainObject(style.fontAxes) || Object.keys(style.fontAxes).length > 5 ||
+          Object.keys(style.fontAxes).some(tag => !/^(opsz|wdth|slnt|ital|GRAD)$/.test(tag)) ||
+          Object.values(style.fontAxes).some(value => typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1000)) {
+        throw new Error('The Brightdesk Sheets workbook contains invalid cell formatting.');
+      }
     }
   }
   return styles;
@@ -276,6 +294,7 @@ function readExcelCellStyle(cell) {
       : null,
     color: excelColorToHex(cell.font?.color),
     fontFamily: SUPPORTED_FONT_FAMILIES.has(cell.font?.name) ? cell.font.name : null,
+    fontSizePt: Number.isInteger(cell.font?.size) && cell.font.size >= 8 && cell.font.size <= 96 ? cell.font.size : undefined,
     numberFormat: 'general'
   };
   const format = String(cell.numFmt || '').toLowerCase();
@@ -287,6 +306,7 @@ function readExcelCellStyle(cell) {
     if (key === 'numberFormat') return value !== 'general';
     if (key === 'fill' || key === 'color') return value !== null;
     if (key === 'fontFamily') return value !== null;
+    if (key === 'fontSizePt') return value !== undefined;
     return value === true;
   }));
   return Object.keys(compact).length ? style : null;
@@ -302,6 +322,13 @@ function applyExcelCellStyle(cell, style) {
     font.color = { argb: 'FF' + style.color.slice(1).toUpperCase() };
   }
   if (SUPPORTED_FONT_FAMILIES.has(style.fontFamily)) font.name = style.fontFamily;
+  if (Number.isInteger(style.fontSizePt) && style.fontSizePt >= 8 && style.fontSizePt <= 96) font.size = style.fontSizePt;
+  if (typeof style.fontWeight === 'number' && Number.isFinite(style.fontWeight)) {
+    font.bold = style.fontWeight >= 600;
+  }
+  if (['normal', 'italic', 'oblique'].includes(style.fontStyle)) {
+    font.italic = style.fontStyle !== 'normal';
+  }
   if (Object.keys(font).length) cell.font = { ...(cell.font || {}), ...font };
 
   if (typeof style.fill === 'string' && /^#[0-9a-f]{6}$/i.test(style.fill)) {
