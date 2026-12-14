@@ -121,6 +121,7 @@ function makeUniqueName(candidate, usedNames) {
 function normalizeWorkbook(document, fallbackCells = createEmptyGrid()) {
   const source = document && typeof document === 'object' ? document : {};
   const normalized = { ...source };
+  normalized.dateSystem = source.dateSystem === 'excel_1904' ? 'excel_1904' : 'excel_1900';
   normalized.formulaDefinitions = cloneFormulaDefinitions(source.formulaDefinitions);
   const sourceSheets = Array.isArray(source.worksheets) && source.worksheets.length
     ? source.worksheets
