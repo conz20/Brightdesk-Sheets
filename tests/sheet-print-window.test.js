@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
 const { submitSheetPrint } = require('../src/sheet-print-window');
 
 function fixture({ printResult = { status: 'submitted' }, printError = null } = {}) {
@@ -11,7 +12,7 @@ function fixture({ printResult = { status: 'submitted' }, printError = null } = 
       calls.options = options;
       this.webContents = calls.contents;
     }
-    async loadURL(url) { calls.url = url; }
+    async loadFile(filePath) { calls.filePath = filePath; calls.html = await fs.readFile(filePath, 'utf8'); }
     isDestroyed() { return false; }
     close() { calls.closed = true; }
   }
@@ -55,7 +56,8 @@ test('worksheet printing uses a separate sandboxed BrowserWindow, never the app 
   assert.equal(state.calls.options.webPreferences.contextIsolation, true);
   assert.equal(state.calls.options.webPreferences.nodeIntegration, false);
   assert.equal(state.calls.options.webPreferences.sandbox, true);
-  assert.match(decodeURIComponent(state.calls.url), /<table/);
+  assert.match(state.calls.html, /<table/);
+  assert.equal(state.calls.html.includes('http://'), false);
   assert.deepEqual(state.calls.printedWith, { pageSize: 'A4' });
   assert.equal(state.calls.closed, true);
 });
