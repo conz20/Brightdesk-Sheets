@@ -28,5 +28,5 @@ test('the interchange bridge uses bounded XLSX bytes and the same Brightdesk for
   assert.match(bridge, /createCalculationRequest\(document\)/);
   assert.match(bridge, /matchesJavaScriptCalculation\(/);
   assert.match(bridge, /workbook\.xlsx\.writeBuffer\(\)/);
-  assert.match(bridge, /The original Excel workbook was left unchanged/);
+  assert.match(bridge, /the original Excel workbook was left unchanged/i);
 });
