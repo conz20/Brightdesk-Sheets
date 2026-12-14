@@ -47,7 +47,8 @@ const gridCraftLicenseFiles = [
 ];
 
 function buildExtraResources() {
-  if (appId !== 'sheets' || !fs.existsSync(spreadsheetNativeAddon)) return [];
+  const nativePackagingApproved = process.env.BRIGHTDESK_ENABLE_NATIVE_SPREADSHEET_PACKAGING === '1';
+  if (appId !== 'sheets' || !nativePackagingApproved || !fs.existsSync(spreadsheetNativeAddon)) return [];
 
   const missing = gridCraftLicenseFiles.filter(file => !fs.existsSync(path.join(gridCraftLicenseDirectory, file)));
   if (missing.length) {
