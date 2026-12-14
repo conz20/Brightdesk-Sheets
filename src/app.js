@@ -140,10 +140,10 @@ function requestNativeSpreadsheetCalculation() {
   nativeSpreadsheetCalculation = null;
   nativeSpreadsheetCalculationRevision += 1;
   const revision = nativeSpreadsheetCalculationRevision;
-  nativeSpreadsheetCalculationPendingRevision = revision;
 
   nativeSpreadsheetCalculationTimer = setTimeout(async () => {
     nativeSpreadsheetCalculationTimer = null;
+    nativeSpreadsheetCalculationPendingRevision = revision;
     try {
       const response = await window.brightdesk.calculateSpreadsheet(calculationRequest.json);
       if (revision !== nativeSpreadsheetCalculationRevision || state.docs.sheets !== doc) return;
