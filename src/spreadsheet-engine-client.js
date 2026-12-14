@@ -181,6 +181,7 @@
     MAX_CELL_TEXT_UNITS,
     createCalculationRequest,
     decodeCalculationResult,
-    getCellValue
+    getCellValue,
+    matchesJavaScriptCalculation
   };
 });
