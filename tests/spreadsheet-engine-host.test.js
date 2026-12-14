@@ -164,3 +164,19 @@ test('rejects oversized calculation result JSON and terminates the worker', asyn
   );
   assert.equal(setup.killed, true);
 });
+
+
+test('measures calculation result limits in UTF-8 bytes rather than JavaScript string length', async () => {
+  const setup = makeHost({
+    enabled: true,
+    maxResultBytes: 32,
+    resultJson: JSON.stringify({ value: '€'.repeat(12) })
+  });
+  await setup.host.getInfo();
+
+  await assert.rejects(
+    () => setup.host.calculate('{"api_version":1,"worksheets":[]}'),
+    /32-byte output limit/i
+  );
+  assert.equal(setup.killed, true);
+});
