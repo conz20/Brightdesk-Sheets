@@ -81,7 +81,9 @@
     "verify:product:mac": "node scripts/verify-standalone-apps.js mac release/apps sheets",
     "dist:product:linux": "node scripts/build-app.js sheets linux",
     "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps sheets",
-    "native:build": "node scripts/build-system-font-discovery.js"
+    "native:build": "node scripts/build-system-font-discovery.js",
+    "build:font-picker-browser": "node scripts/build-font-picker-browser.js",
+    "check:font-picker-browser": "node scripts/build-font-picker-browser.js --check"
   },
   "dependencies": {
     "docx": "9.16.2",
