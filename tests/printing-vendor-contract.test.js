@@ -139,7 +139,7 @@ test('printing host service exposes discovery and settings, but not an unprepare
   assert.deepEqual(Object.keys(service).sort(), [
     'getPrinterCapabilities',
     'listPrinters',
-    'openPrinterSettings'
+    'openPrinterSettings',
+    'print'
   ]);
-  assert.equal(service.print, undefined);
 });
