@@ -70,6 +70,7 @@ The first adapter is deliberately narrower than a complete Excel workbook engine
 - Engine DTO supports `excel_1900` and `excel_1904` date-system values;
 - maximum 256 worksheets, 250,000 input/result cells and 50 MiB request payload;
 - maximum 32,767 UTF-16 code units per input cell;
+- experimental pilot cap of 512 formula cells and 65,536 combined UTF-16 formula-source units, enforced by both Sheets and Engine before native recalculation;
 - typed scalar, error and array result DTOs;
 - no filesystem, network, telemetry, remote processing, accounts, cloud sync or updater access.
 
@@ -93,9 +94,9 @@ Before packaged activation, complete:
 ## Current verified state
 
 - The pinned GridCraft source snapshot and upstream licence/NOTICE records are present on Brightdesk Sheets `main`.
-- The Sheets-side native bridge, isolated host/worker, staging script and focused JavaScript tests are proposed on the integration branch.
-- The Brightdesk Engine spreadsheet DTO, GridCraft-backed implementation and Node-API adapter are proposed separately in Brightdesk Engine PR #27.
-- Sheets CI checks passed for the earlier GridCraft source-intake merge. The native Engine build has not yet run: its latest GitHub Actions job failed before any job steps were assigned to a runner.
+- The Sheets-side native bridge, isolated host/worker, parity gate, Excel 1900/1904 date handling and date-cell round-trip tests are on the integration branch. The full Sheets workflow passed on commit `be283d52552b0eeb898808e2668ddcdd41a961d9`: 414 tests, 412 passed, 0 failed and 2 skipped; lockfile, dependency install, licence verification, release preflight and high-severity audit also passed.
+- The additional 512-formula/65,536-unit pilot limits and their regression tests are committed after that passing head; the latest exact-head Sheets workflow is running and must pass before those changes are called verified.
+- The Brightdesk Engine spreadsheet DTO, GridCraft-backed implementation and Node-API adapter, including the same formula limits, are proposed separately in Brightdesk Engine PR #27. The latest workflow again failed before any runner steps were assigned, so no Rust compile, unit tests, formatting, Clippy or native addon smoke test is claimed.
 - The native calculation path is not production-approved or enabled in packaged builds. A complete, verified three-way runtime connection has not yet been achieved.
 
 Do not change these statuses to complete until the gates above have run and been recorded against exact commits.
