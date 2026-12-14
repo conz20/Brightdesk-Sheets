@@ -16,8 +16,9 @@ function fixture({ printResult = { status: 'submitted' }, printError = null } = 
     isDestroyed() { return false; }
     close() { calls.closed = true; }
   }
-  const serviceFactory = ({ webContents }) => {
+  const serviceFactory = ({ webContents, allowPrint }) => {
     assert.equal(webContents, calls.contents);
+    assert.equal(allowPrint, true);
     return {
       async print(request) {
         calls.printedWith = request;
