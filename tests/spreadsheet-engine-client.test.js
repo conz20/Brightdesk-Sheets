@@ -187,3 +187,13 @@ test('rejects missing worksheets and unexpected spill cells rather than partiall
   assert.equal(client.matchesJavaScriptCalculation(document, missingSheet, calculateCell), false);
   assert.equal(client.matchesJavaScriptCalculation(document, unexpectedCell, calculateCell), false);
 });
+
+test('sends the workbook date system through the versioned calculation request', () => {
+  const request = client.createCalculationRequest({
+    dateSystem: 'excel_1904',
+    worksheets: [{ id: 'dates', name: 'Dates', cells: [['1']] }]
+  });
+
+  assert.ok(request);
+  assert.equal(request.request.date_system, 'excel_1904');
+});
