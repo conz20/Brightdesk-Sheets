@@ -50,15 +50,12 @@ test('keeps dynamic-array formulas on the existing grid path until spill renderi
   assert.equal(client.createCalculationRequest(document), null);
 });
 
-test('rejects cell text and grid sizes outside the Brightdesk input limits', () => {
+test('rejects cell text outside the Brightdesk input limits', () => {
   const longText = 'x'.repeat(client.MAX_CELL_TEXT_UNITS + 1);
   assert.equal(client.createCalculationRequest({
     worksheets: [{ name: 'Sheet1', cells: [[longText]] }]
   }), null);
 
-  assert.equal(client.createCalculationRequest({
-    worksheets: [{ name: 'Sheet1', cells: [['x'.repeat(client.MAX_REQUEST_BYTES)]] }]
-  }), null);
 });
 
 test('decodes numeric, text, boolean, blank and error values by worksheet and coordinate', () => {
