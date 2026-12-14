@@ -15,6 +15,7 @@ function fixture({ printResult = { status: 'submitted' }, printError = null } = 
     async loadFile(filePath) { calls.filePath = filePath; calls.html = await fs.readFile(filePath, 'utf8'); }
     isDestroyed() { return false; }
     close() { calls.closed = true; }
+    destroy() { calls.destroyed = true; }
   }
   const serviceFactory = ({ webContents, allowPrint }) => {
     assert.equal(webContents, calls.contents);
@@ -60,7 +61,8 @@ test('worksheet printing uses a separate sandboxed BrowserWindow, never the app 
   assert.match(state.calls.html, /<table/);
   assert.equal(state.calls.html.includes('http://'), false);
   assert.deepEqual(state.calls.printedWith, { pageSize: 'A4' });
-  assert.equal(state.calls.closed, true);
+  assert.equal(state.calls.destroyed, true);
+  await assert.rejects(() => fs.access(state.calls.filePath));
 });
 
 test('dedicated print window is closed when print submission fails', async () => {
