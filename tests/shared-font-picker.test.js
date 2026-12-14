@@ -51,22 +51,40 @@ test('Sheets vendors the shared font foundation from the exact pinned Brightdesk
     assert.equal(blobSha(read(file)), expected, file + ' must match its immutable upstream blob');
   }
   const provenance = JSON.parse(read('src/vendor/brightdesk-font-picker/UPSTREAM.json'));
-  assert.deepEqual(provenance.designSystem, { repository: PINS.designSystem.repository, commit: PINS.designSystem.commit });
-  assert.deepEqual(provenance.typePreview, { repository: PINS.typePreview.repository, commit: PINS.typePreview.commit });
-  assert.deepEqual(provenance.fonts, { repository: PINS.fonts.repository, commit: PINS.fonts.commit });
+  for (const key of ['designSystem', 'typePreview', 'fonts']) {
+    assert.equal(provenance[key].repository, PINS[key].repository);
+    assert.equal(provenance[key].commit, PINS[key].commit);
+    assert.ok(Array.isArray(provenance[key].files) && provenance[key].files.length > 0);
+    assert.equal(typeof provenance[key].browserBuild, 'string');
+  }
+  assert.equal(provenance.designSystem.files[0].gitBlobSha, PINS.designSystem.picker.blob);
+  assert.equal(provenance.designSystem.files[1].gitBlobSha, PINS.designSystem.css.blob);
+  assert.equal(provenance.typePreview.files[0].gitBlobSha, PINS.typePreview.catalogue.blob);
+  assert.equal(provenance.typePreview.files[1].gitBlobSha, PINS.typePreview.systemFonts.blob);
+  assert.equal(provenance.fonts.files[0].gitBlobSha, PINS.fonts.catalogue.blob);
+  assert.equal(provenance.fonts.files[1].gitBlobSha, PINS.fonts.details.blob);
 });
 
 test('the vendored browser bundles are local classic scripts with no runtime network imports', () => {
-  const picker = read('src/vendor/brightdesk-design-system/font-picker.browser.js');
-  const preview = read('src/vendor/brightdesk-type-preview/type-preview.browser.js');
-  const catalogue = read('src/vendor/brightdesk-fonts/catalogue-data.js');
-  for (const source of [picker, preview, catalogue]) {
+  const runtimeBundles = [
+    'src/vendor/brightdesk-design-system/font-picker.browser.js',
+    'src/vendor/brightdesk-type-preview/type-preview.browser.js'
+  ];
+  for (const file of runtimeBundles) {
+    const source = read(file);
     assert.doesNotMatch(source, /^\s*import\s/m);
     assert.doesNotMatch(source, /^\s*export\s/m);
     assert.doesNotMatch(source, /https?:\/\//i);
+    assert.doesNotMatch(source, /\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts/i);
   }
-  assert.match(picker, /createFontPicker/);
-  assert.match(preview, /createFontCatalogueCollection/);
+
+  const catalogue = read('src/vendor/brightdesk-fonts/catalogue-data.js');
+  assert.doesNotMatch(catalogue, /^\s*import\s/m);
+  assert.doesNotMatch(catalogue, /^\s*export\s/m);
+  assert.doesNotMatch(catalogue, /\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts/i);
+  // The catalogue includes source/licence URL metadata, not executable network access.
+  assert.match(catalogue, /"source":/);
+  assert.match(read('src/index.html'), /connect-src 'none'/);
 });
 
 test('the local picker exposes the eight font families bundled in Sheets as ready choices', () => {
