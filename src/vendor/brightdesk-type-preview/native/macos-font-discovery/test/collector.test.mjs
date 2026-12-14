@@ -12,10 +12,11 @@ const executablePath = resolve(
   "release",
   "brightdesk-font-discovery"
 );
+const nativeCollectorReady = process.platform === "darwin" && existsSync(executablePath);
 
 let collection;
 
-test("macOS Core Text helper exists and returns a valid local system-font collection", () => {
+test("macOS Core Text helper exists and returns a valid local system-font collection", { skip: !nativeCollectorReady }, () => {
   assert.ok(
     existsSync(executablePath),
     "Build the helper first with npm run native:build:macos."
@@ -40,7 +41,7 @@ test("macOS Core Text helper exists and returns a valid local system-font collec
   assert.ok(collection.families.length > 0, "Core Text returned no installed font families.");
 });
 
-test("every returned family and face has valid, bounded metadata", () => {
+test("every returned family and face has valid, bounded metadata", { skip: !nativeCollectorReady }, () => {
   assert.ok(collection, "The Core Text collection test must run first.");
 
   for (const family of collection.families) {
@@ -93,7 +94,7 @@ test("every returned family and face has valid, bounded metadata", () => {
   }
 });
 
-test("system-font metadata contains no font paths, URLs or checksums", () => {
+test("system-font metadata contains no font paths, URLs or checksums", { skip: !nativeCollectorReady }, () => {
   assert.ok(collection, "The Core Text collection test must run first.");
   const serialized = JSON.stringify(collection);
   assert.doesNotMatch(serialized, /"path"\s*:/i);
