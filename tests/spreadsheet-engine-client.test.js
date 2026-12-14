@@ -35,6 +35,31 @@ test('builds a versioned request from every worksheet and preserves raw cell inp
   });
 });
 
+test('keeps date-time formatted worksheets on the JavaScript path until date serial parity is supported', () => {
+  const document = {
+    worksheets: [{
+      id: 'dates',
+      name: 'Dates',
+      cells: [['2024-01-02T12:30:15.250Z']],
+      styles: { A1: { numberFormat: 'datetime' } }
+    }]
+  };
+
+  assert.equal(client.createCalculationRequest(document), null);
+});
+
+test('does not send canonical ISO date-time values to the native calculation pilot without styles', () => {
+  const document = {
+    worksheets: [{
+      id: 'dates',
+      name: 'Dates',
+      cells: [['2024-01-02T12:30:15.250Z']]
+    }]
+  };
+
+  assert.equal(client.createCalculationRequest(document), null);
+});
+
 test('does not send Brightdesk formula modules or named ranges to an engine that has not mapped them', () => {
   const document = {
     formulaDefinitions: { version: 1, namedRanges: [{ name: 'TaxRate' }], modules: [] },
