@@ -92,6 +92,19 @@ test('print document rejects malformed or oversized worksheet data', () => {
   })), /cell text is too long/i);
 });
 
+test('print document rejects sparse worksheet rows and cells', () => {
+  const sparseRows = [];
+  sparseRows.length = 1;
+  assert.throws(() => createSheetPrintHtml(sampleDocument({ rows: sparseRows })), /row 1.*valid worksheet row number/i);
+
+  const sparseCells = [];
+  sparseCells.length = 2;
+  sparseCells[1] = { text: '' };
+  assert.throws(() => createSheetPrintHtml(sampleDocument({
+    rows: [{ number: 1, cells: sparseCells }]
+  })), /cell A1 must be an object/i);
+});
+
 test('print document rejects invalid worksheet row numbers', () => {
   assert.throws(() => createSheetPrintHtml(sampleDocument({
     rows: [{ number: 0, cells: [{ text: '' }, { text: '' }] }]
