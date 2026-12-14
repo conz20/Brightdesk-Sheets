@@ -60,7 +60,14 @@ test('worksheet printing uses a separate sandboxed BrowserWindow, never the app 
   assert.equal(state.calls.options.webPreferences.sandbox, true);
   assert.match(state.calls.html, /<table/);
   assert.equal(state.calls.html.includes('http://'), false);
-  assert.deepEqual(state.calls.printedWith, { pageSize: 'A4' });
+  assert.deepEqual(state.calls.printedWith, {
+    orientation: 'portrait',
+    color: true,
+    duplex: 'simplex',
+    copies: 1,
+    printBackground: false,
+    pageSize: 'A4'
+  });
   assert.equal(state.calls.destroyed, true);
   await assert.rejects(() => fs.access(state.calls.filePath));
 });
