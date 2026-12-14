@@ -40,6 +40,7 @@ test('print document escapes worksheet text and creates a standalone printable t
   assert.match(html, /<th class="row-header" scope="row">7<\/th>/);
   assert.match(html, /<meta http-equiv="Content-Security-Policy"/);
   assert.match(html, /display: table-header-group/);
+  assert.match(html, /body\{padding:0\}/);
 });
 
 test('print document preserves only validated cell formatting', () => {
