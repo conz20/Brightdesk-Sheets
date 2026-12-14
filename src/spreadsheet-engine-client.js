@@ -71,7 +71,7 @@
 
     let referenceCells = 0;
     const ranges = [];
-    for (const match of formula.matchAll(PILOT_RANGE_REFERENCE)) {
+    for (const match of maskedFormula.matchAll(PILOT_RANGE_REFERENCE)) {
       const firstColumn = columnNumber(match[1]);
       const firstRow = Number(match[2]);
       const lastColumn = columnNumber(match[3]);
@@ -89,10 +89,10 @@
     let remaining = '';
     let offset = 0;
     for (const [start, end] of ranges) {
-      remaining += formula.slice(offset, start) + ' '.repeat(end - start);
+      remaining += maskedFormula.slice(offset, start) + ' '.repeat(end - start);
       offset = end;
     }
-    remaining += formula.slice(offset);
+    remaining += maskedFormula.slice(offset);
     for (const match of remaining.matchAll(PILOT_CELL_REFERENCE)) {
       const column = columnNumber(match[1]);
       const row = Number(match[2]);
