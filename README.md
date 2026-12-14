@@ -120,7 +120,7 @@ The [GridCraft source integration plan](docs/GRIDCRAFT_BRIGHTDESK_INTEGRATION_PL
 
 ## Three-way spreadsheet integration
 
-The [three-way integration contract](docs/THREE_WAY_SPREADSHEET_INTEGRATION.md) defines all three two-way peer connections: Brightdesk Sheets ↔ Microsoft Excel, Brightdesk Sheets ↔ GridCraft, and Microsoft Excel ↔ GridCraft. The [direct Excel–GridCraft interchange plan](docs/EXCEL_GRIDCRAFT_DIRECT_INTERCHANGE.md) specifies the independent XLSX file-exchange edge using the pinned GridCraft byte-based reader/writer APIs. The Engine adapter for that third edge is not yet implemented; the native calculation bridge remains experimental and disabled in packaged builds until the required parity, dependency, offline and cross-platform checks pass.
+The [three-way integration contract](docs/THREE_WAY_SPREADSHEET_INTEGRATION.md) defines all three two-way connections: Brightdesk Sheets ↔ Microsoft Excel, Brightdesk Sheets ↔ GridCraft, and Microsoft Excel ↔ GridCraft. The experimental [Excel–GridCraft XLSX byte-buffer bridge](docs/EXCEL_GRIDCRAFT_DIRECT_INTERCHANGE.md) uses Brightdesk's existing ExcelJS file support and the local Brightdesk Engine calculation API. It requires exact parity with Brightdesk's JavaScript calculator before writing verified formula results back to an XLSX export. Unsupported files and mismatching results fall back safely. Native calculation remains disabled in packaged builds until the full verification gates pass.
 
 ## Documentation freshness
 
