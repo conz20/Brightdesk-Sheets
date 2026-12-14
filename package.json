@@ -173,7 +173,13 @@
         "from": "native/system-font-discovery",
         "to": "native/system-font-discovery"
       }
-    ]
+    ],
+    "deb": {
+      "depends": [
+        "default",
+        "libfontconfig1"
+      ]
+    }
   },
   "desktopName": "org.brightdesk.suite.desktop",
   "brightdeskAppId": "sheets"
