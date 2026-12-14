@@ -442,7 +442,9 @@ export function createFontPicker({
 
   function updateConnectionUi() {
     connectionStatus.textContent = currentConnectionMode === 'online'
-      ? 'Online — browsing the saved font catalogue. Check for updates to discover more fonts.'
+      ? (onRefresh
+        ? 'Online — browsing the saved font catalogue. Check for updates to discover more fonts.'
+        : 'Online — browsing the saved font catalogue. Font catalogue updates are not connected in this product yet.')
       : 'Offline — browsing the saved font catalogue. Search and preview locally available fonts.';
     refreshButton.hidden = currentConnectionMode !== 'online' || !onRefresh;
     refreshButton.disabled = currentConnectionMode !== 'online' || pendingRefresh;
