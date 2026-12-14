@@ -110,3 +110,29 @@ Do not adopt upstream release/update assumptions. Brightdesk's original branding
 ## Current status
 
 **Source snapshot complete; integration not started.** The 964-file source snapshot and original MIT/Apache-2.0/NOTICE files are preserved in this PR. The calculation-only crate set and its manifest dependencies have been inspected. No GridCraft crate has been added to Brightdesk's production dependency graph, no customer-facing behaviour has been replaced, and no GridCraft build/test result is claimed. The next safe action is a separately reviewed shared-engine compile-only proof for the seven calculation/model crates.
+
+
+## Supplied GridCraft 0.20.0 release archive review
+
+**Reviewed:** 14 December 2026
+
+The supplied `gridcraft-0.20.0.zip` is the upstream GridCraft v0.20.0 release commit `fc9fd456b70041e7beced6d295085b83349c3ea3`, dated 29 November 2026. The archive contains 920 files and the 14 crates present in that release snapshot.
+
+This is not the same snapshot as the existing source-intake pin `a13d6261ae6585032c7150415f3609950eda4cc7`, which is upstream `main` from 12 December 2026. The GitHub comparison reports diverged histories; the later `main` snapshot contains additional work, including the `crates/dax` tree, which is not present in the supplied release archive. The two snapshots must not be overlaid or treated as interchangeable.
+
+**Placement decision:** keep the existing `a13d...` snapshot in `vendor/gridcraft/` as the canonical source tree for this intake PR. Do not add a second copy of the 920-file release archive or replace the current pin with it. The supplied ZIP remains a release-specific reference for later file-level comparisons; it is not a new product dependency.
+
+## Brightdesk repository placement map
+
+| Brightdesk repository | Correct responsibility for this work | Decision |
+| --- | --- | --- |
+| `Brightdesk-Engine` | Future shared Rust spreadsheet calculation/model crates and a separate, versioned Node-API adapter | **Primary integration target.** The seven-crate calculation/model pilot remains subject to dependency, licence, compile and semantic-parity gates. Keep it separate from the existing language/spelling API. |
+| `Brightdesk-Sheets` | Brightdesk workbook schema, JavaScript/Electron UI, local persistence, file workflow, and a tested mapping to the shared native engine | **Product integration target.** Keep the current workbook model and calculation path until the adapter passes parity tests. Do not embed the upstream egui interface or upstream desktop application. |
+| `Brightdesk-Printing` | Shared local operating-system print adapter | Keep print submission and printer discovery here. Sheets owns spreadsheet print settings and supplies its rendered document through the existing Brightdesk contract. Do not import GridCraft's PDF writer or PDF-export workflow. |
+| `Brightdesk-Design-System` | Original accessible Brightdesk grid, ribbon, dialogs, focus, keyboard and visual components | Use the feature study as interaction research only. Do not transplant GridCraft's egui UI or copy its exact visual composition. |
+| `Brightdesk-Developer-Tools` | Future local test/diagnostic tooling after stable workbook commands exist | Defer. Do not enable GridCraft CLI, MCP, agent control or remote automation as a customer runtime feature. |
+| `Brightdesk-Common-Libs` | Small generic primitives shared by multiple products | Do not place spreadsheet-specific workbook, formula, calculation or XLSX logic here. |
+| `Brightdesk-Resource-Delivery` | Brightdesk-controlled resource download, install, update and recovery infrastructure | No GridCraft code belongs here. Exclude the upstream updater, launcher and update service. |
+| `Brightdesk-Fonts`, `Brightdesk-Assets`, `Brightdesk-Localization` | Brightdesk-owned font, artwork and language resources | Keep these repositories authoritative. Do not copy ArtCraft branding, icons, screenshots, sample workbooks, fonts or other separately licensed assets. |
+
+This placement map does not add any Cargo workspace members, Node-API exports or customer-facing features. The source-intake and compile-proof gates above remain mandatory.
