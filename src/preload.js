@@ -26,5 +26,6 @@ contextBridge.exposeInMainWorld('brightdesk', {
   checkSpelling: (payload) => ipcRenderer.invoke('dictionaries:check', payload),
   listPrinters: () => ipcRenderer.invoke('printing:list'),
   getPrinterCapabilities: (systemName) => ipcRenderer.invoke('printing:capabilities', systemName),
-  openPrinterSettings: () => ipcRenderer.invoke('printing:settings')
+  openPrinterSettings: () => ipcRenderer.invoke('printing:settings'),
+  printSheet: (request) => ipcRenderer.invoke('printing:submit', request)
 });
