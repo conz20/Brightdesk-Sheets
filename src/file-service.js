@@ -313,7 +313,9 @@ function readExcelCellStyle(cell) {
   };
   const format = String(cell.numFmt || '').toLowerCase();
   if (format.includes('%')) style.numberFormat = 'percent';
-  else if (format.includes('
+  else if (format.includes('$')) style.numberFormat = 'currency';
+  else if (excelDateNumberFormat(cell)) style.numberFormat = excelDateNumberFormat(cell);
+  else if (format.includes('0') || format.includes('#')) style.numberFormat = 'number';
   const compact = Object.fromEntries(Object.entries(style).filter(([key, value]) => {
     if (key === 'numberFormat') return value !== 'general';
     if (key === 'fill' || key === 'color') return value !== null;
