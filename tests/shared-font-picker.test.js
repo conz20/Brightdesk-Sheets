@@ -110,6 +110,7 @@ test('Sheets loads the shared picker after cell-formatting and before its applic
 test('Sheets applies advanced font settings to the selected range and renders saved font axes', () => {
   const app = read('src/app.js');
   assert.match(app, /function applySelectedCellAdvancedFont\(value\)/);
+  assert.match(app, /function sheetFontPickerInitialValue\(style\)/);
   assert.match(app, /sheetFontPicker\.collection\.families/);
   assert.match(app, /face\.axes\.find/);
   assert.match(app, /applySelectedCellStyle\(\{/);
