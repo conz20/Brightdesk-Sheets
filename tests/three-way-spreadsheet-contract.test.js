@@ -28,8 +28,9 @@ test('the pinned GridCraft XLSX byte APIs remain inspected source, not an added 
   assert.ok(xlsxSource.includes('All entry\n//! points work on byte slices (no file system access)'));
   assert.ok(xlsxSource.includes('pub fn read_xlsx(bytes: &[u8])'));
   assert.ok(xlsxSource.includes('pub fn write_xlsx(wb: &Workbook)'));
-  assert.ok(direct.toLowerCase().includes('not used or added to brightdesk engine'));
-  assert.ok(direct.includes('Git-sourced ') && direct.includes('craft-* packages'));
+  const plainDirect = direct.replace(/[`*]/g, '').toLowerCase();
+  assert.ok(plainDirect.includes('not used or added to brightdesk engine'));
+  assert.ok(plainDirect.includes('git-sourced craft-* packages'));
 });
 
 test('the Excel–GridCraft file bridge is wired experimentally with explicit limits and no VBA execution', () => {
