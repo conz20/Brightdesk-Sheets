@@ -197,3 +197,21 @@ test('sends the workbook date system through the versioned calculation request',
   assert.ok(request);
   assert.equal(request.request.date_system, 'excel_1904');
 });
+
+test('keeps formula-heavy workbooks on the JavaScript path above the native pilot formula count', () => {
+  const cells = Array.from({ length: client.MAX_FORMULA_CELLS + 1 }, () => '=1');
+  const request = client.createCalculationRequest({
+    worksheets: [{ name: 'Formulas', cells: [cells] }]
+  });
+
+  assert.equal(request, null);
+});
+
+test('keeps workbooks on the JavaScript path when aggregate formula text exceeds the native pilot budget', () => {
+  const formula = '=' + '1'.repeat(22000);
+  const request = client.createCalculationRequest({
+    worksheets: [{ name: 'Formulas', cells: [[formula, formula, formula]] }]
+  });
+
+  assert.equal(request, null);
+});
