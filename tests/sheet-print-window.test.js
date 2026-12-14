@@ -1,0 +1,94 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { submitSheetPrint } = require('../src/sheet-print-window');
+
+function fixture({ printResult = { status: 'submitted' }, printError = null } = {}) {
+  const calls = { options: null, url: '', printedWith: null, closed: false, contents: {} };
+  class FakeBrowserWindow {
+    constructor(options) {
+      calls.options = options;
+      this.webContents = calls.contents;
+    }
+    async loadURL(url) { calls.url = url; }
+    isDestroyed() { return false; }
+    close() { calls.closed = true; }
+  }
+  const serviceFactory = ({ webContents }) => {
+    assert.equal(webContents, calls.contents);
+    return {
+      async print(request) {
+        calls.printedWith = request;
+        if (printError) throw printError;
+        return printResult;
+      }
+    };
+  };
+  return { calls, BrowserWindow: FakeBrowserWindow, serviceFactory };
+}
+
+const document = {
+  title: 'Sales',
+  subtitle: 'Sheet1',
+  columns: 1,
+  rows: [{ number: 1, cells: [{ text: '100' }] }]
+};
+
+test('worksheet printing uses a separate sandboxed BrowserWindow, never the app window', async () => {
+  const state = fixture();
+  const mainContents = {};
+
+  const result = await submitSheetPrint({
+    BrowserWindow: state.BrowserWindow,
+    createPrintingService: state.serviceFactory,
+    shell: {},
+    platform: 'darwin',
+    appWebContents: mainContents,
+    request: { pageSize: 'A4' },
+    document
+  });
+
+  assert.deepEqual(result, { status: 'submitted' });
+  assert.notEqual(state.calls.contents, mainContents);
+  assert.equal(state.calls.options.show, false);
+  assert.equal(state.calls.options.webPreferences.contextIsolation, true);
+  assert.equal(state.calls.options.webPreferences.nodeIntegration, false);
+  assert.equal(state.calls.options.webPreferences.sandbox, true);
+  assert.match(decodeURIComponent(state.calls.url), /<table/);
+  assert.deepEqual(state.calls.printedWith, { pageSize: 'A4' });
+  assert.equal(state.calls.closed, true);
+});
+
+test('dedicated print window is closed when print submission fails', async () => {
+  const state = fixture({ printError: new Error('print failed') });
+
+  await assert.rejects(() => submitSheetPrint({
+    BrowserWindow: state.BrowserWindow,
+    createPrintingService: state.serviceFactory,
+    shell: {},
+    platform: 'linux',
+    request: { pageSize: 'A4' },
+    document
+  }), /print failed/);
+
+  assert.equal(state.calls.closed, true);
+});
+
+test('invalid document data is rejected before creating a print window', async () => {
+  let created = false;
+  class FakeBrowserWindow {
+    constructor() { created = true; }
+  }
+
+  await assert.rejects(() => submitSheetPrint({
+    BrowserWindow: FakeBrowserWindow,
+    createPrintingService: () => ({ print: async () => ({ status: 'submitted' }) }),
+    shell: {},
+    platform: 'win32',
+    request: {},
+    document: null
+  }), /document object/i);
+
+  assert.equal(created, false);
+});
