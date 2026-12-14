@@ -106,7 +106,14 @@ async function refreshSheetsSystemFontAvailability() {
     console.warn('Brightdesk could not confirm local Aptos availability; system font choices stay hidden.', error);
   }
   sheetsInstalledAptosFamilies = sheetsFontAvailability.getInstalledAptosFamilies(sheetsSystemFontCollection);
-  sheetFontPicker.setSystemFonts(sheetsSystemFontCollection);
+  try {
+    sheetFontPicker.setSystemFonts(sheetsSystemFontCollection);
+  } catch (error) {
+    console.warn('Brightdesk could not validate the local font collection; unconfirmed system fonts stay unavailable.', error);
+    sheetsSystemFontCollection = null;
+    sheetsInstalledAptosFamilies = [];
+    sheetFontPicker.setSystemFonts(null);
+  }
   renderToolbar();
 }
 
