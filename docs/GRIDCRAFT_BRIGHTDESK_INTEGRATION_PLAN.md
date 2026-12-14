@@ -136,3 +136,14 @@ This is not the same snapshot as the existing source-intake pin `a13d6261ae65850
 | `Brightdesk-Fonts`, `Brightdesk-Assets`, `Brightdesk-Localization` | Brightdesk-owned font, artwork and language resources | Keep these repositories authoritative. Do not copy ArtCraft branding, icons, screenshots, sample workbooks, fonts or other separately licensed assets. |
 
 This placement map does not add any Cargo workspace members, Node-API exports or customer-facing features. The source-intake and compile-proof gates above remain mandatory.
+
+
+## Brightdesk Engine adapter handshake
+
+The shared boundary is documented in [Brightdesk Engine's spreadsheet integration contract](https://github.com/conz20/Brightdesk-Engine/blob/research/pinned-document-engine-sources-2026-12-12/docs/SPREADSHEET_ENGINE_INTEGRATION_CONTRACT.md).
+
+Brightdesk Sheets remains the owner of the persisted workbook format and live UI state. It will create a bounded, immutable calculation snapshot and pass it to a separately versioned spreadsheet Node-API adapter in Brightdesk Engine. The adapter returns deterministic values and structured errors; it does not read or write customer files. The existing JavaScript calculation path remains the fallback until parity is demonstrated.
+
+The adapter must not be coupled to the shared language/spelling API. No upstream GridCraft UI, CLI, MCP, automation, updater, PDF or packaging feature is enabled. The first implementation scope is calculation only; XLSX, charts and printing remain separate capabilities.
+
+**Current delivery status:** interface contract documented; no native spreadsheet adapter or Sheets bridge is implemented yet. The source-intake PR is currently behind `main` and GitHub reports a merge conflict. Rebase/merge conflict resolution and a passing test run are required before the imported snapshot can be merged.
