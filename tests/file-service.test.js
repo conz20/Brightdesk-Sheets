@@ -913,3 +913,63 @@ test('XLSX import and export preserve formula expressions in worksheet cells', a
   }
 });
 
+
+
+test('Brightdesk project validation accepts bounded advanced font metadata and rejects unsafe axes', () => {
+  const valid = {
+    docs: { sheets: {
+      styles: {
+        A1: {
+          fontFamily: 'IBM Plex Sans',
+          fontSizePt: 16,
+          fontWeight: 650,
+          fontStyle: 'italic',
+          fontAxes: { opsz: 16, wdth: 92 }
+        }
+      }
+    } }
+  };
+  assert.equal(validateProject(valid), valid);
+  const invalid = changes => ({
+    docs: { sheets: { styles: { A1: { fontFamily: 'Inter', ...changes } } } }
+  });
+  assert.throws(() => validateProject(invalid({ fontSizePt: 97 })), /invalid cell formatting/i);
+  assert.throws(() => validateProject(invalid({ fontWeight: 1001 })), /invalid cell formatting/i);
+  assert.throws(() => validateProject(invalid({ fontStyle: 'url(x)' })), /invalid cell formatting/i);
+  assert.throws(() => validateProject(invalid({ fontAxes: { wght: 650 } })), /invalid cell formatting/i);
+  assert.throws(() => validateProject(invalid({ fontAxes: { opsz: 1001 } })), /invalid cell formatting/i);
+});
+
+test('XLSX round trip preserves standard advanced font family, point size, weight and italic style', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-advanced-font-roundtrip-'));
+  const filePath = path.join(directory, 'advanced-font.xlsx');
+  const payload = {
+    kind: 'sheets',
+    title: 'Advanced fonts',
+    worksheets: [{
+      id: 'fonts',
+      name: 'Fonts',
+      cells: [['Brightdesk font']],
+      styles: {
+        A1: {
+          fontFamily: 'IBM Plex Sans',
+          fontSizePt: 16,
+          fontWeight: 700,
+          fontStyle: 'italic',
+          fontAxes: { wdth: 92 }
+        }
+      }
+    }]
+  };
+  try {
+    await exportOfficeFile(payload, filePath);
+    const imported = await openOfficeFile(filePath);
+    assert.equal(imported.styles.A1.fontFamily, 'IBM Plex Sans');
+    assert.equal(imported.styles.A1.fontSizePt, 16);
+    assert.equal(imported.styles.A1.fontWeight, 700);
+    assert.equal(imported.styles.A1.fontStyle, 'italic');
+    assert.equal(Object.hasOwn(imported.styles.A1, 'fontAxes'), false);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
