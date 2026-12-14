@@ -9,6 +9,7 @@ const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require(
 const { DictionaryService } = require('./dictionary-service');
 const { getUpdaterPreferences } = require('./update-policy');
 const { createPrintingService } = require('./printing-service');
+const { submitSheetPrint } = require('./sheet-print-window');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -331,10 +332,18 @@ ipcMain.handle('printing:settings', async event => {
   return printingService.openPrinterSettings();
 });
 
-ipcMain.handle('printing:submit', async (event, request) => {
+ipcMain.handle('printing:submit', async (event, payload) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   if (!printingService) throw new Error('The printer service is not available yet.');
-  return printingService.print(request);
+  return submitSheetPrint({
+    BrowserWindow,
+    createPrintingService,
+    shell,
+    platform: process.platform,
+    appWebContents: mainWindow.webContents,
+    request: payload?.request,
+    document: payload?.document
+  });
 });
 
 ipcMain.handle('updates:check', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); return checkForUpdates({ force: true }); });
