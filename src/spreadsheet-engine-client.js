@@ -82,9 +82,19 @@
       (Array.isArray(value.modules) && value.modules.length > 0);
   }
 
+  const ISO_DATE_TIME_VALUE = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$/;
+
+  function hasDateTimeCellFormat(styles) {
+    if (!styles || typeof styles !== 'object' || Array.isArray(styles)) return false;
+    return Object.values(styles).some(style =>
+      style && typeof style === 'object' && style.numberFormat === 'datetime'
+    );
+  }
+
   function createCalculationRequest(document) {
     if (!document || typeof document !== 'object') return null;
     if (hasCustomFormulaDefinitions(document.formulaDefinitions)) return null;
+    if (hasDateTimeCellFormat(document.styles)) return null;
 
     const worksheets = Array.isArray(document.worksheets) && document.worksheets.length
       ? document.worksheets
@@ -97,6 +107,7 @@
     let formulaTextUnits = 0;
     let formulaReferenceCells = 0;
     for (const worksheet of worksheets) {
+      if (hasDateTimeCellFormat(worksheet?.styles)) return null;
       if (!worksheet || typeof worksheet.name !== 'string' || !worksheet.name.trim() ||
           [...worksheet.name].length > 31 || /[:\\/?*\[\]]/.test(worksheet.name) ||
           worksheet.name.startsWith("'") || worksheet.name.endsWith("'")) return null;
@@ -109,6 +120,9 @@
         for (let column = 0; column < values.length; column += 1) {
           const raw = values[column];
           if (raw === '' || raw === null || raw === undefined) continue;
+          // Date-time cells are stored as UTC ISO text. GridCraft's current pilot
+          // does not yet share Brightdesk's date-time serial/display contract.
+          if (typeof raw === 'string' && ISO_DATE_TIME_VALUE.test(raw)) return null;
           if (row >= MAX_ROWS || column >= MAX_COLUMNS) return null;
           const input = String(raw);
           if (input.length > MAX_CELL_TEXT_UNITS || DYNAMIC_ARRAY_FUNCTION.test(input)) return null;
