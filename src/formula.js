@@ -243,7 +243,7 @@
       return Number.isFinite(result) ? Number(result.toPrecision(15)) : '#VALUE!';
     } catch (error) {
       const code = typeof error?.message === 'string' ? error.message : '';
-      if (/^#(?:NULL!|DIV\/0!|VALUE!|REF!|NAME\?|NUM!|N\/A|SPILL!|CALC!|CYCLE!)$/.test(code)) return code;
+      if (/^#(?:NULL!|DIV\/0!|VALUE!|REF!|NAME\?|NUM!|N\/A|SPILL!|CALC!)$/.test(code)) return code;
       return '#VALUE!';
     } finally {
       stack.delete(id);
