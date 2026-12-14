@@ -102,3 +102,88 @@ test('rejects malformed versions, duplicate coordinates and array results to pre
     }]
   }), null);
 });
+
+const { calculateCell } = require('../src/formula');
+
+test('accepts a native calculation only when every worksheet value exactly matches Brightdesk formulas', () => {
+  const document = {
+    activeWorksheetId: 'summary',
+    worksheets: [
+      { id: 'data', name: 'Data', cells: [['10'], ['20']] },
+      { id: 'summary', name: 'Summary', cells: [['=SUM(Data!A1:A2)']] }
+    ]
+  };
+  const result = client.decodeCalculationResult({
+    api_version: 1,
+    worksheets: [
+      { name: 'Data', cells: [
+        { row: 0, column: 0, value: { type: 'number', value: 10 } },
+        { row: 1, column: 0, value: { type: 'number', value: 20 } }
+      ] },
+      { name: 'Summary', cells: [
+        { row: 0, column: 0, value: { type: 'number', value: 30 } }
+      ] }
+    ]
+  });
+
+  assert.ok(result);
+  assert.equal(client.matchesJavaScriptCalculation(document, result, calculateCell), true);
+});
+
+test('rejects native results that differ from Brightdesk JavaScript calculation', () => {
+  const document = {
+    activeWorksheetId: 'summary',
+    worksheets: [
+      { id: 'data', name: 'Data', cells: [['10'], ['20']] },
+      { id: 'summary', name: 'Summary', cells: [['=SUM(Data!A1:A2)']] }
+    ]
+  };
+  const result = client.decodeCalculationResult({
+    api_version: 1,
+    worksheets: [
+      { name: 'Data', cells: [
+        { row: 0, column: 0, value: { type: 'number', value: 10 } },
+        { row: 1, column: 0, value: { type: 'number', value: 20 } }
+      ] },
+      { name: 'Summary', cells: [
+        { row: 0, column: 0, value: { type: 'number', value: 31 } }
+      ] }
+    ]
+  });
+
+  assert.ok(result);
+  assert.equal(client.matchesJavaScriptCalculation(document, result, calculateCell), false);
+});
+
+test('rejects missing worksheets and unexpected spill cells rather than partially accepting a native result', () => {
+  const document = {
+    activeWorksheetId: 'data',
+    worksheets: [
+      { id: 'data', name: 'Data', cells: [['10']] },
+      { id: 'summary', name: 'Summary', cells: [['=Data!A1+1']] }
+    ]
+  };
+  const missingSheet = client.decodeCalculationResult({
+    api_version: 1,
+    worksheets: [{ name: 'Data', cells: [
+      { row: 0, column: 0, value: { type: 'number', value: 10 } }
+    ] }]
+  });
+  const unexpectedCell = client.decodeCalculationResult({
+    api_version: 1,
+    worksheets: [
+      { name: 'Data', cells: [
+        { row: 0, column: 0, value: { type: 'number', value: 10 } },
+        { row: 1, column: 0, value: { type: 'number', value: 999 } }
+      ] },
+      { name: 'Summary', cells: [
+        { row: 0, column: 0, value: { type: 'number', value: 11 } }
+      ] }
+    ]
+  });
+
+  assert.ok(missingSheet);
+  assert.ok(unexpectedCell);
+  assert.equal(client.matchesJavaScriptCalculation(document, missingSheet, calculateCell), false);
+  assert.equal(client.matchesJavaScriptCalculation(document, unexpectedCell, calculateCell), false);
+});
