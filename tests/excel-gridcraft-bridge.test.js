@@ -112,6 +112,20 @@ test('Excel XLSX bytes are passed through GridCraft and returned as an Excel-rea
   assert.ok(reopened.getWorksheet('Summary').getCell('C1').value instanceof Date);
 });
 
+test('date-time cells with a time component stay on the ordinary Excel path', async () => {
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet('Data');
+  sheet.getCell('A1').value = new Date(Date.UTC(2024, 0, 2, 12, 30));
+  sheet.getCell('B1').value = { formula: 'A1+1', result: 0 };
+  const source = Buffer.from(await workbook.xlsx.writeBuffer());
+  const engineHost = makeEngineHost();
+  const result = await createBridge(engineHost).recalculateXlsxBuffer(source);
+
+  assert.equal(result.available, false);
+  assert.match(result.reason, /cell value or formula type outside/i);
+  assert.equal(engineHost.calls, 0);
+});
+
 test('Excel–GridCraft interchange falls back when GridCraft differs from Brightdesk calculation', async () => {
   const source = await makeWorkbookBytes();
   const engineHost = makeEngineHost({ alterFormulaResult: true });
