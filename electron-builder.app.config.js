@@ -36,15 +36,40 @@ if (!appNames[appId]) {
 const appName = appNames[appId];
 const appSlug = appSlugs[appId];
 
+const spreadsheetNativeAddon = path.join(__dirname, 'native', 'brightdesk_spreadsheet_native.node');
+const gridCraftLicenseDirectory = path.join(__dirname, 'vendor', 'gridcraft');
+const gridCraftLicenseFiles = [
+  'LICENSE-MIT',
+  'LICENSE-APACHE',
+  'NOTICE',
+  'ATTRIBUTION.md',
+  'UPSTREAM_ATTRIBUTION.md'
+];
+
+function buildExtraResources() {
+  if (appId !== 'sheets' || !fs.existsSync(spreadsheetNativeAddon)) return [];
+
+  const missing = gridCraftLicenseFiles.filter(file => !fs.existsSync(path.join(gridCraftLicenseDirectory, file)));
+  if (missing.length) {
+    throw new Error('The staged GridCraft addon cannot be packaged without its upstream licence and attribution files: ' + missing.join(', '));
+  }
+
+  return [
+    { from: spreadsheetNativeAddon, to: 'native/brightdesk_spreadsheet_native.node' },
+    ...gridCraftLicenseFiles.map(file => ({
+      from: path.join(gridCraftLicenseDirectory, file),
+      to: path.join('licenses', 'GridCraft', file)
+    }))
+  ];
+}
+
 module.exports = {
   appId: `org.brightdesk.${appId}`,
   productName: 'Brightdesk ' + appName,
   extraMetadata: { brightdeskAppId: appId, productName: 'Brightdesk ' + appName, desktopName: `org.brightdesk.${appId}.desktop` },
   asar: true,
   files: ['src/**/*', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'],
-  extraResources: appId === 'sheets' && fs.existsSync(path.join(__dirname, 'native', 'brightdesk_spreadsheet_native.node'))
-    ? [{ from: path.join(__dirname, 'native', 'brightdesk_spreadsheet_native.node'), to: 'native/brightdesk_spreadsheet_native.node' }]
-    : [],
+  extraResources: buildExtraResources(),
   directories: { output: path.join('release', 'apps', appId) },
   publish: [],
   win: {
