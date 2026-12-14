@@ -121,6 +121,25 @@ test('single-cell aggregate references propagate formula errors like one-cell ra
   assert.equal(calculateCell(cells, 0, 2), '#VALUE!');
 });
 
+test('division by zero returns Excel-compatible #DIV/0!', () => {
+  assert.equal(calculateCell([['=1/0']], 0, 0), '#DIV/0!');
+  assert.equal(calculateCell([['=0/0']], 0, 0), '#DIV/0!');
+});
+
+test('COUNT ignores formula errors in referenced ranges while COUNTA counts them', () => {
+  const cells = [
+    ['=1/0'],
+    ['=COUNT(A1:A1)'],
+    ['=COUNTA(A1:A1)'],
+    ['=SUM(A1:A1)']
+  ];
+
+  assert.equal(calculateCell(cells, 0, 0), '#DIV/0!');
+  assert.equal(calculateCell(cells, 1, 0), 0);
+  assert.equal(calculateCell(cells, 2, 0), 1);
+  assert.equal(calculateCell(cells, 3, 0), '#DIV/0!');
+});
+
 test('numeric cell values remain available to direct references and aggregate formulas', () => {
   const cells = [['10', '1.5', '', '=A1+B1', '=SUM(A1:B1)', '=COUNT(A1:B1)']];
 
