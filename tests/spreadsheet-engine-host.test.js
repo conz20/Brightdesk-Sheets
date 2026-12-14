@@ -6,15 +6,24 @@ const { EventEmitter } = require('node:events');
 const path = require('node:path');
 const { createSpreadsheetEngineHost, MAX_REQUEST_BYTES } = require('../src/spreadsheet-engine-host');
 
-function makeHost({ addonExists = true, enabled = false } = {}) {
+function makeHost({
+  addonExists = true,
+  enabled = false,
+  respondToCalculation = true,
+  requestTimeoutMs = 120000
+} = {}) {
   let spawned = 0;
   let child;
   const utilityProcess = {
     fork(modulePath, args, options) {
       spawned += 1;
       child = new EventEmitter();
-      child.kill = () => true;
+      child.kill = () => {
+        queueMicrotask(() => child.emit('exit', 1));
+        return true;
+      };
       child.postMessage = message => {
+        if (!respondToCalculation) return;
         queueMicrotask(() => child.emit('message', {
           type: 'result',
           id: message.id,
@@ -55,7 +64,8 @@ function makeHost({ addonExists = true, enabled = false } = {}) {
     path,
     dirname: path.join('/application', 'src'),
     resourcesPath: '/application/resources',
-    enabled
+    enabled,
+    requestTimeoutMs
   });
   return { host, get spawned() { return spawned; }, get child() { return child; } };
 }
@@ -89,6 +99,21 @@ test('starts the isolated utility process once and forwards JSON calculation req
   assert.deepEqual(JSON.parse(result.resultJson), { api_version: 1, worksheets: [] });
   assert.equal(setup.spawned, 1);
   setup.host.close();
+});
+
+test('terminates a worker that exceeds its calculation time budget', async () => {
+  const setup = makeHost({
+    enabled: true,
+    respondToCalculation: false,
+    requestTimeoutMs: 20
+  });
+  await setup.host.getInfo();
+
+  await assert.rejects(
+    () => setup.host.calculate('{"api_version":1,"worksheets":[]}'),
+    /exceeded its 0-second limit/i
+  );
+  assert.equal(setup.child.listenerCount('exit') > 0, true);
 });
 
 test('rejects non-string input before it reaches the utility process', async () => {
