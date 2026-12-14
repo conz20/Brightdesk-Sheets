@@ -1,6 +1,6 @@
 # Direct Microsoft Excel ↔ GridCraft workbook interchange
 
-**Status:** experimental byte-buffer bridge implemented. Sheets-side bridge, fallback and unsupported-workbook guard tests passed on exact PR code/test head `2d95f73c9a73d466c4944c5c76bec1f0d95f2e7f` (444 tests: 442 passed, 0 failed, 2 skipped). The native Rust Engine build remains unverified until GitHub can allocate its runner.
+**Status:** experimental byte-buffer bridge implemented. Sheets-side bridge, fallback, unsupported-workbook guard, date-time fallback and bounded worker-response tests passed on exact PR code/test head `3ae6b8cde81cdf53f37b3caf5f53d02e25a0775d` (run #934, `49225873035`; 447 tests: 445 passed, 0 failed, 2 skipped). The native Rust Engine build remains unverified until GitHub can allocate its runner.
 **Connection:** Microsoft Excel workbook files ↔ the selected GridCraft calculation engine.
 **First file format:** local `.xlsx` workbooks only.
 
