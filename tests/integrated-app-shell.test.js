@@ -6,6 +6,8 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
 const app=fs.readFileSync(path.join(root,'src','app.js'),'utf8');
+const preload = fs.readFileSync(path.join(root, 'src', 'preload.js'), 'utf8');
+const mainProcess = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8');
 const html=fs.readFileSync(path.join(root,'src','index.html'),'utf8');
 const catalog=require('../src/app-catalog');
 const english=require('../src/languages/en-AU.json').translations;
@@ -42,4 +44,24 @@ test('Brightdesk Sheets ribbon exposes its complete existing aggregate formula s
   for (const name of ['SUM', 'AVERAGE', 'MIN', 'MAX', 'COUNT', 'COUNTA']) {
     assert.ok(formulasTab[1].includes("'" + name + "'"), name + ' appears in the Formulas ribbon');
   }
+});
+
+test('the spreadsheet client is loaded before the app shell and wired through Electron preload and main process', () => {
+  const clientScript = html.indexOf('src="spreadsheet-engine-client.js"');
+  const appScript = html.indexOf('src="app.js"');
+  assert.ok(clientScript >= 0, 'the spreadsheet client script is included');
+  assert.ok(clientScript < appScript, 'the spreadsheet client is loaded before app.js');
+
+  assert.match(preload, /calculateSpreadsheet:\s*\(requestJson\)\s*=>\s*ipcRenderer\.invoke\('spreadsheet:calculate',\s*requestJson\)/);
+  assert.match(preload, /getSpreadsheetEngineInfo:\s*\(\)\s*=>\s*ipcRenderer\.invoke\('spreadsheet:info'\)/);
+  assert.match(mainProcess, /ipcMain\.handle\('spreadsheet:calculate'/);
+  assert.match(mainProcess, /ipcMain\.handle\('spreadsheet:info'/);
+  assert.match(mainProcess, /spreadsheetEngineHost\.close\(\)/);
+});
+
+test('the worksheet display reads an exact-parity native calculation when available', () => {
+  assert.match(app, /spreadsheetEngineClient\.matchesJavaScriptCalculation/);
+  assert.match(app, /nativeSpreadsheetCalculation\?\.doc === doc/);
+  assert.match(app, /spreadsheetEngineClient\.getCellValue/);
+  assert.match(app, /window\.BrightdeskFormula\.calculateCell/);
 });
