@@ -160,6 +160,28 @@ test('blank cells on another worksheet coerce to zero in cross-sheet arithmetic'
   }), 1);
 });
 
+test('cross-sheet numeric text coerces in arithmetic but remains text in range aggregates', () => {
+  const worksheets = [
+    { id: 'inputs', name: 'Inputs', cells: [["'3"]] },
+    {
+      id: 'summary',
+      name: 'Summary',
+      cells: [[
+        '=Inputs!A1+1',
+        '=SUM(Inputs!A1:A1)',
+        '=COUNT(Inputs!A1:A1)',
+        '=COUNTA(Inputs!A1:A1)'
+      ]]
+    }
+  ];
+
+  const context = { worksheets, activeWorksheetId: 'summary' };
+  assert.equal(calculateCell(worksheets[1].cells, 0, 0, new Set(), context), 4);
+  assert.equal(calculateCell(worksheets[1].cells, 0, 1, new Set(), context), 0);
+  assert.equal(calculateCell(worksheets[1].cells, 0, 2, new Set(), context), 0);
+  assert.equal(calculateCell(worksheets[1].cells, 0, 3, new Set(), context), 1);
+});
+
 test('numeric text cells coerce in arithmetic but remain text inside aggregate ranges', () => {
   const cells = [["'3", '=A1+1', '=SUM(A1:A1)', '=COUNT(A1:A1)', '=COUNTA(A1:A1)']];
 
