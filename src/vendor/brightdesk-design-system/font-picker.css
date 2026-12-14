@@ -130,6 +130,13 @@
   opacity: .58;
 }
 
+.bd-font-picker__connection {
+  margin: 0;
+  color: var(--bd-ui-muted, #718097);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 .bd-font-picker__availability {
   margin: 0;
   color: var(--bd-ui-muted, #718097);
