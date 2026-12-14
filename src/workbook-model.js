@@ -34,6 +34,27 @@ function cloneCellStyles(styles) {
     }
     if (numberFormats.has(value.numberFormat)) style.numberFormat = value.numberFormat;
     if (value.fontFamily === null || fontFamilies.has(value.fontFamily)) style.fontFamily = value.fontFamily;
+    if (Number.isInteger(value.fontSizePt) && value.fontSizePt >= 8 && value.fontSizePt <= 96) {
+      style.fontSizePt = value.fontSizePt;
+    }
+    if (typeof value.fontWeight === 'number' && Number.isFinite(value.fontWeight) &&
+        value.fontWeight >= 1 && value.fontWeight <= 1000) {
+      style.fontWeight = value.fontWeight;
+    }
+    if (['normal', 'italic', 'oblique'].includes(value.fontStyle)) {
+      style.fontStyle = value.fontStyle;
+    }
+    if (value.fontAxes && typeof value.fontAxes === 'object' && !Array.isArray(value.fontAxes)) {
+      const axes = {};
+      for (const [tag, axisValue] of Object.entries(value.fontAxes).slice(0, 5)) {
+        if (/^(opsz|wdth|slnt|ital|GRAD)$/.test(tag) &&
+            typeof axisValue === 'number' && Number.isFinite(axisValue) &&
+            Math.abs(axisValue) <= 1000) {
+          axes[tag] = axisValue;
+        }
+      }
+      if (Object.keys(axes).length) style.fontAxes = axes;
+    }
     if (Object.keys(style).length) result[address.toUpperCase()] = style;
   }
   return result;
