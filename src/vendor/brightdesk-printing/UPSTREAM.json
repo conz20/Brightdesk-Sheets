@@ -10,14 +10,14 @@
     "enabledOperations": [
       "listPrinters",
       "getPrinterCapabilities",
-      "openPrinterSettings"
+      "openPrinterSettings",
+      "print"
     ],
     "notExposed": [
       "discoverNetworkPrinters",
-      "pairNetworkPrinter",
-      "print"
+      "pairNetworkPrinter"
     ],
-    "reason": "Network discovery requires platform-native helper binaries that are not included in this product bridge. Printing requires a Sheets-owned prepared print document/window; the main application window is never submitted for printing."
+    "reason": "Network discovery requires platform-native helper binaries that are not included in this product bridge. Worksheet printing is exposed through a dedicated sandboxed Sheets-owned BrowserWindow; the primary application window is never submitted for printing."
   },
   "files": {
     "index.mjs": {
