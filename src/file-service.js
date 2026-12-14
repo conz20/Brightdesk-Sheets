@@ -249,13 +249,13 @@ function excelColorToHex(colour) {
 }
 
 function hasExcelDateFormat(format) {
-  const visible = String(format || '').replace(/"[^"]*"/g, '').replace(/\\\\./g, '');
+  const visible = String(format || '').replace(/"[^"]*"/g, '');
   return /d{1,2}[^a-z]*m{1,4}[^a-z]*y{2,4}/i.test(visible) ||
     /y{2,4}[^a-z]*m{1,4}[^a-z]*d{1,2}/i.test(visible);
 }
 
 function hasExcelTimeFormat(format) {
-  const visible = String(format || '').replace(/"[^"]*"/g, '').replace(/\\\\./g, '');
+  const visible = String(format || '').replace(/"[^"]*"/g, '');
   return /h{1,2}|s{1,2}/i.test(visible);
 }
 
