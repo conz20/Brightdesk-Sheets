@@ -353,6 +353,9 @@ function validateProject(project) {
       throw new Error('The Brightdesk Notes content is invalid or exceeds the 10 MB limit.');
     }
     if (appId === 'sheets') {
+      if (doc.dateSystem !== undefined && !['excel_1900', 'excel_1904'].includes(doc.dateSystem)) {
+        throw new Error('The Brightdesk Sheets workbook has an invalid Excel date system.');
+      }
       const validateProjectGrid = rows => {
         if (!Array.isArray(rows)) throw new Error('The Brightdesk Sheets workbook has an invalid cell grid.');
         let count = 0;
@@ -580,6 +583,7 @@ async function openOfficeFile(filePath) {
     return {
       kind: 'sheets',
       title: path.basename(filePath, ext),
+      dateSystem: workbook.properties?.date1904 === true ? 'excel_1904' : 'excel_1900',
       cells: activeWorksheet.cells,
       styles: activeWorksheet.styles,
       autoFilter: activeWorksheet.autoFilter,
@@ -674,6 +678,7 @@ async function exportOfficeFile(payload, filePath) {
   if (kind === 'sheets' && (ext === '.xlsx' || ext === '.xlsm')) {
     const ExcelJS = require('exceljs');
     const workbook = new ExcelJS.Workbook();
+    workbook.properties.date1904 = payload.dateSystem === 'excel_1904';
     const sourceSheets = Array.isArray(payload.worksheets) && payload.worksheets.length
       ? payload.worksheets
       : [{ name: payload.title || 'Sheet1', cells: payload.rows || [] }];
