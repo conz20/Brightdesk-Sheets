@@ -25,7 +25,8 @@ const PINS = {
     repository: 'conz20/Brightdesk-Type-Preview',
     commit: 'b7cdf9f457ce67cf0cc9c234399f7a3ed1fbc5f8',
     catalogue: { path: 'src/font-catalogue.mjs', blob: 'f0c6d7ac42e07df7ae20bc291cd1d82ddb1dcf88' },
-    systemFonts: { path: 'src/system-fonts.mjs', blob: 'a6f8e7decbfa473fd4ec87f29a9061822a9efcf8' }
+    systemFonts: { path: 'src/system-fonts.mjs', blob: 'a6f8e7decbfa473fd4ec87f29a9061822a9efcf8' },
+    nativeSystemFonts: { path: 'src/native-system-fonts.mjs', blob: 'b6dcfb57ac5da022164cdd4eb1619320f678f30f' }
   },
   fonts: {
     repository: 'conz20/Brightdesk-Fonts',
@@ -61,6 +62,14 @@ test('Sheets vendors the shared font foundation from the exact pinned Brightdesk
   assert.equal(provenance.designSystem.files[1].gitBlobSha, PINS.designSystem.css.blob);
   assert.equal(provenance.typePreview.files[0].gitBlobSha, PINS.typePreview.catalogue.blob);
   assert.equal(provenance.typePreview.files[1].gitBlobSha, PINS.typePreview.systemFonts.blob);
+  const nativeDiscovery = provenance.typePreview.systemFontDiscovery;
+  assert.equal(nativeDiscovery.contractSourceCommit, '911557657bdfc10f034877851a0f90c1bab1c6e2');
+  assert.equal(nativeDiscovery.nativeCollectorSourceCommit, '82cdccb37a01a6be6eb066b74aafd912aa346432');
+  assert.ok(nativeDiscovery.contractFiles.some(file => file.gitBlobSha === PINS.typePreview.nativeSystemFonts.blob));
+  assert.equal(nativeDiscovery.nativeCollectorFiles.filter(file => file.platform === 'linux').length, 4);
+  assert.equal(nativeDiscovery.nativeCollectorFiles.filter(file => file.platform === 'macos').length, 5);
+  assert.equal(nativeDiscovery.nativeCollectorFiles.filter(file => file.platform === 'windows').length, 4);
+  assert.equal(blobSha(read('src/vendor/brightdesk-type-preview/native-system-fonts.mjs')), PINS.typePreview.nativeSystemFonts.blob);
   assert.equal(provenance.fonts.files[0].gitBlobSha, PINS.fonts.catalogue.blob);
   assert.equal(provenance.fonts.files[1].gitBlobSha, PINS.fonts.details.blob);
 });
@@ -113,12 +122,14 @@ test('the local picker exposes the eight font families bundled in Sheets as read
 test('Sheets loads the shared picker after cell-formatting and before its application', () => {
   const html = read('src/index.html');
   const cellFormatting = html.indexOf('cell-formatting.js');
+  const availability = html.indexOf('sheets-font-availability.js');
   const catalogue = html.indexOf('vendor/brightdesk-fonts/catalogue-data.js');
   const preview = html.indexOf('vendor/brightdesk-type-preview/type-preview.browser.js');
   const picker = html.indexOf('vendor/brightdesk-design-system/font-picker.browser.js');
   const bridge = html.indexOf('sheets-font-picker.js');
   const app = html.lastIndexOf('app.js');
   assert.ok(cellFormatting >= 0);
+  assert.ok(availability > cellFormatting && availability < app);
   assert.ok(catalogue > cellFormatting);
   assert.ok(preview > catalogue && picker > preview && bridge > picker && app > bridge);
   assert.ok(html.includes('vendor/brightdesk-design-system/font-picker.css'));
@@ -139,6 +150,10 @@ test('Sheets applies advanced font settings to the selected range and renders sa
   assert.match(app, /input\.style\.fontVariationSettings/);
   assert.match(app, /Apply to selected cells/);
   assert.match(app, /currentSheetRange\(\)/);
+  assert.match(app, /getSelectableFontEntries\(/);
+  assert.match(app, /isSelectableFont\(/);
+  assert.match(app, /discoverSystemFonts\(\)/);
+  assert.doesNotMatch(app, /Aptos — local font only/);
 });
 
 test('Sheets CSS and existing package rules keep the picker offline and installer-local', () => {
@@ -149,4 +164,8 @@ test('Sheets CSS and existing package rules keep the picker offline and installe
   assert.match(html, /connect-src 'none'/);
   const packageJson = JSON.parse(read('package.json'));
   assert.ok(packageJson.build.files.includes('src/**/*'));
+  assert.deepEqual(packageJson.build.extraResources, [{
+    from: 'native/system-font-discovery',
+    to: 'native/system-font-discovery'
+  }]);
 });
