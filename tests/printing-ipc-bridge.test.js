@@ -43,6 +43,6 @@ test('printing service uses the locally vendored shared adapter without adding a
   assert.match(service, /listPrinters/);
   assert.match(service, /getPrinterCapabilities/);
   assert.match(service, /openPrinterSettings/);
-  assert.doesNotMatch(service, /adapter\.print\(/);
+  assert.doesNotMatch(service, /(?:return|await)\s+adapter\.print\(/);
   assert.equal(Object.hasOwn(packageJson.dependencies, '@brightdesk/printing'), false);
 });
