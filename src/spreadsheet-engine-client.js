@@ -10,6 +10,10 @@
   const MAX_WORKBOOK_CELLS = 250000;
   const MAX_REQUEST_BYTES = 50 * 1024 * 1024;
   const MAX_CELL_TEXT_UNITS = 32767;
+  // Keep the first local GridCraft pilot deliberately small until Engine-level
+  // cooperative cancellation and performance budgets are independently verified.
+  const MAX_FORMULA_CELLS = 512;
+  const MAX_FORMULA_TEXT_UNITS = 65536;
   const MAX_ROWS = 1048576;
   const MAX_COLUMNS = 16384;
   const DYNAMIC_ARRAY_FUNCTION = /=(?:SEQUENCE|FILTER|UNIQUE|SORT|SORTBY|RANDARRAY|TRANSPOSE|TOCOL|TOROW|TAKE|DROP|CHOOSECOLS|CHOOSEROWS|HSTACK|VSTACK|WRAPROWS|WRAPCOLS)\s*\(/i;
@@ -31,6 +35,8 @@
 
     const requestWorksheets = [];
     let inputCellCount = 0;
+    let formulaCount = 0;
+    let formulaTextUnits = 0;
     for (const worksheet of worksheets) {
       if (!worksheet || typeof worksheet.name !== 'string' || !worksheet.name.trim() ||
           [...worksheet.name].length > 31 || /[:\\/?*\[\]]/.test(worksheet.name) ||
@@ -47,6 +53,11 @@
           if (row >= MAX_ROWS || column >= MAX_COLUMNS) return null;
           const input = String(raw);
           if (input.length > MAX_CELL_TEXT_UNITS || DYNAMIC_ARRAY_FUNCTION.test(input)) return null;
+          if (input.startsWith('=')) {
+            formulaCount += 1;
+            formulaTextUnits += input.length;
+            if (formulaCount > MAX_FORMULA_CELLS || formulaTextUnits > MAX_FORMULA_TEXT_UNITS) return null;
+          }
           inputCellCount += 1;
           if (inputCellCount > MAX_WORKBOOK_CELLS) return null;
           cells.push({ row, column, input });
@@ -179,6 +190,8 @@
     MAX_WORKBOOK_CELLS,
     MAX_REQUEST_BYTES,
     MAX_CELL_TEXT_UNITS,
+    MAX_FORMULA_CELLS,
+    MAX_FORMULA_TEXT_UNITS,
     createCalculationRequest,
     decodeCalculationResult,
     getCellValue,
