@@ -1,6 +1,6 @@
 # Brightdesk Sheets — shared Printing connection
 
-**Status:** first user-facing print workflow implemented on a draft branch. The Layout ribbon exposes paper size, orientation and margin presets; Print prepares the active worksheet in a separate print-only table and submits it through the shared adapter's visible operating-system print dialog. Cross-platform UI and printer acceptance are still required.
+**Status:** first user-facing print workflow implemented on a draft branch. The Layout ribbon exposes paper size, orientation and margin presets. Print creates a structured active-worksheet document and submits it through a separate, sandboxed print window and the visible operating-system print dialog. Native dialog behaviour still needs verification on Windows, macOS and Linux.
 
 ## Upstream source pin
 
@@ -16,31 +16,35 @@ The local source under `src/vendor/brightdesk-printing/` is copied from:
 
 ## Current connected operations
 
-The Electron main process owns an instance of the shared `createElectronPrintAdapter` through `src/printing-service.js`. It exposes these renderer operations through sender-checked IPC and the narrow preload bridge:
+The Electron main process owns the shared adapter for printer listing, capability queries and the explicit OS printer-settings action. Renderer requests pass through sender-checked IPC and the narrow preload bridge:
 
 - `listPrinters()`: enumerates configured OS queues using Electron's `webContents.getPrintersAsync()`.
 - `getPrinterCapabilities(systemName)`: reads allowlisted, reported capability fields. Missing OS information returns `null`/unknown rather than being guessed.
 - `openPrinterSettings()`: opens the platform's own printer settings after an explicit user action.
-- `printSheet(request)`: submits the prepared worksheet-only view using the shared adapter and its visible OS print dialog.
+- `printSheet({ request, document })`: submits a validated worksheet document through a new dedicated print window. The main application window is not passed to the print adapter.
 
-## Prepared worksheet view
+## Prepared worksheet document
 
-The Sheets Layout ribbon now provides paper size (A4, US Letter or US Legal), portrait/landscape orientation and Normal, Narrow, Moderate or Wide margins. These settings are saved with the existing workbook's local `pageSettings` property.
+The Sheets Layout ribbon provides paper size (A4, US Letter or US Legal), portrait/landscape orientation and Normal, Narrow, Moderate or Wide margins. These settings are saved with the existing workbook's local `pageSettings` property. Electron's custom print margin values are in CSS pixels; the existing 48, 72, 96 and 144-pixel presets are retained.
 
-When the user chooses **Print**, Sheets creates a temporary print-only table from the active worksheet. Cell values are read through the existing Brightdesk calculation and display-formatting helpers, so formulas print as their displayed results rather than formula source text. The active worksheet's current filtered row set is respected. Cell content is added with `textContent`, not HTML insertion. The print table carries Brightdesk cell emphasis, font, fill and text colours, repeats its column-heading row in pagination, and avoids splitting a row across pages where the OS print engine can honour CSS page-break rules.
+When the user chooses **Print**, the renderer builds a structured data object from the active worksheet. Cell values are read through Brightdesk's existing calculation and display-formatting helpers, so formulas print as their displayed results rather than formula source text. The active worksheet's current filtered row set is respected. Each cell's text and limited formatting values are passed as data; arbitrary renderer HTML is not accepted.
 
-The view is bounded to 250,000 requested print cells. When printing finishes or fails, the temporary DOM is hidden and cleared in a `finally` block. The live grid, ribbon, application navigation and other product controls are hidden by the local print stylesheet while the prepared table is printed.
+The main process validates the document structure, row and column bounds, per-cell text length and the 250,000-cell print limit. It escapes worksheet text, allows only known font families and simple hexadecimal colour values, and generates a standalone HTML table with a restrictive Content Security Policy. The table repeats its column-heading row in pagination and avoids splitting rows where the OS print engine can honour CSS page-break rules.
 
-The first workflow prints the **active worksheet** and the currently visible (filtered) rows. Selecting a print range, printing all worksheets together, custom column widths, scaling-to-fit, manual page breaks and a preview UI are not part of this first implementation. The live application window is never sent as an unprepared print document.
+The standalone HTML is written to a unique local temporary directory with owner-only file permissions, loaded into a separate hidden, sandboxed Electron `BrowserWindow`, and passed to the shared printing adapter through that window's own `webContents`. The primary Sheets window is never submitted to the printer. The temporary window is closed and its local temporary directory is removed in a `finally` cleanup path.
 
-A successful shared adapter submission means only that the OS accepted the submission callback. It is not proof that paper physically printed.
+The first workflow prints the **active worksheet** and the currently visible (filtered) rows. Selecting a print range, printing all worksheets together, custom column widths, scaling-to-fit, manual page breaks and a preview UI are not part of this first implementation.
 
-Network discovery, DNS-SD helper execution and Windows WSD pairing are not exposed. This repository vendors the adapter modules, not the platform-specific compiled macOS/Windows helper binaries. The OS queue list remains useful without those discovery helpers.
+A successful shared adapter submission means only that the OS accepted the submission callback. It is not proof that paper physically printed. The behaviour of print-dialog cancellation and native window handling remains part of platform acceptance testing.
 
 ## Security and runtime boundaries
 
 - IPC is accepted only from the primary application window via the existing `senderIsMain` check.
-- The renderer receives only three narrow methods; no Node.js, filesystem or shell access is added.
+- The renderer receives only narrow printer and print methods; no Node.js, filesystem or shell access is added.
+- The print window uses context isolation, sandboxing, disabled Node integration and web security.
+- The generated HTML contains no script, remote resource, image, form or external navigation dependency.
+- Worksheet text is HTML-escaped. CSS formatting is restricted to allowlisted font families, boolean emphasis and hexadecimal colours.
+- Temporary print content stays on the local device and is removed after the print operation.
 - Printer queue names remain opaque OS keys and are not rewritten before being passed back to the adapter.
 - Printer setup is opened only when explicitly requested by the user.
 - OS capabilities are best-effort; unreported options stay unknown.
@@ -49,9 +53,10 @@ Network discovery, DNS-SD helper execution and Windows WSD pairing are not expos
 
 ## Remaining work before complete customer-facing printing
 
-1. Verify the actual print-only page layout and OS print dialog on Windows, macOS and Linux.
-2. Add print preview, selection/range printing, print-all-worksheets, scaling-to-fit, explicit column sizing and manual page breaks if those workflows are approved.
-3. Expand page settings and repeat-heading controls only after platform behaviour and usability tests.
-4. Separately review/build native discovery helpers only if local-network printer discovery and WSD pairing are required.
+1. Verify the actual standalone print document and OS print dialog on Windows, macOS and Linux.
+2. Test print-dialog cancellation and confirm temporary-window cleanup on each operating system.
+3. Add print preview, selection/range printing, print-all-worksheets, scaling-to-fit, explicit column sizing and manual page breaks if those workflows are approved.
+4. Expand page settings and repeat-heading controls only after platform behaviour and usability tests.
+5. Separately review/build native discovery helpers only if local-network printer discovery and WSD pairing are required.
 
-The first active-worksheet print action is implemented on this branch, but native acceptance testing on all three operating systems and physical-printer compatibility remain outstanding. The branch is a draft integration and is not merged to `main`.
+The active-worksheet print workflow is implemented on this branch, but native acceptance testing on all three operating systems and physical-printer compatibility remain outstanding. The branch is a draft integration and is not merged to `main`.
