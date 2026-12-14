@@ -65,3 +65,8 @@ test('the worksheet display reads an exact-parity native calculation when availa
   assert.match(app, /spreadsheetEngineClient\.getCellValue/);
   assert.match(app, /window\.BrightdeskFormula\.calculateCell/);
 });
+
+test('the app carries Excel 1900/1904 date-system metadata through XLSX import and export', () => {
+  assert.match(app, /dateSystem:\s*data\.dateSystem/);
+  assert.match(app, /dateSystem:\s*doc\.dateSystem/);
+});
