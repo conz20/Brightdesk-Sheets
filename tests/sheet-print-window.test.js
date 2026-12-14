@@ -80,6 +80,24 @@ test('dedicated print window is destroyed when print submission fails', async ()
   assert.equal(state.calls.destroyed, true);
 });
 
+test('invalid print settings are rejected before creating a temporary print window', async () => {
+  let created = false;
+  class FakeBrowserWindow {
+    constructor() { created = true; }
+  }
+
+  await assert.rejects(() => submitSheetPrint({
+    BrowserWindow: FakeBrowserWindow,
+    createPrintingService: () => ({ print: async () => ({ status: 'submitted' }) }),
+    shell: {},
+    platform: 'darwin',
+    request: { orientation: 'diagonal' },
+    document
+  }), /orientation must be portrait or landscape/i);
+
+  assert.equal(created, false);
+});
+
 test('invalid document data is rejected before creating a print window', async () => {
   let created = false;
   class FakeBrowserWindow {
