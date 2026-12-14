@@ -166,3 +166,7 @@ This repository preserves selected original source files from Microsoft's MIT-li
 For Sheets, selected C# package classes from Microsoft's MIT-licensed Open XML SDK are also preserved under `src/vendor/microsoft/open-xml-sdk/` with the upstream `LICENSE` and `NOTICE`. These are not compiled or integrated into the Electron runtime; the full upstream SDK and its .NET dependencies are larger than the selected source files.
 
 Brightdesk is an independent product; these source imports do not imply Microsoft affiliation.
+
+## Brightdesk Suite launch registration
+
+The standalone installer uses the native identifiers expected by Brightdesk Suite: macOS bundle ID `org.brightdesk.sheets`, Windows Start Menu shortcut `Programs/Brightdesk/Brightdesk Sheets.lnk`, and Linux desktop entry `org.brightdesk.sheets.desktop`. Native installation and open/close verification is still required on each operating system; configuration alone does not prove an installed application is registered correctly.
