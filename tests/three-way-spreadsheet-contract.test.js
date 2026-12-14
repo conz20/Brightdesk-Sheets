@@ -42,6 +42,6 @@ test('the Excel–GridCraft file bridge is wired experimentally with explicit li
   assert.ok(direct.includes("Brightdesk Sheets' local main process"));
   assert.ok(direct.includes('VBA execution'));
   assert.ok(direct.includes('outside this first proof'));
-  assert.ok(direct.includes('Do not execute VBA, macros'));
+  assert.ok(direct.includes('Do not execute VBA or macros'));
   assert.ok(direct.includes('not a live API into the Microsoft Excel application'));
 });
