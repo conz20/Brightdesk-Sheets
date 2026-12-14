@@ -34,7 +34,7 @@ test('preload exposes only printer listing, read-only capabilities and explicit 
   assert.match(preload, /listPrinters:\s*\(\)\s*=>\s*ipcRenderer\.invoke\('printing:list'\)/);
   assert.match(preload, /getPrinterCapabilities:\s*\(systemName\)\s*=>\s*ipcRenderer\.invoke\('printing:capabilities',\s*systemName\)/);
   assert.match(preload, /openPrinterSettings:\s*\(\)\s*=>\s*ipcRenderer\.invoke\('printing:settings'\)/);
-  assert.match(preload, /printSheet:\s*\(request\)\s*=>\s*ipcRenderer\.invoke\('printing:submit',\s*request\)/);
+  assert.match(preload, /printSheet:\s*\(payload\)\s*=>\s*ipcRenderer\.invoke\('printing:submit',\s*payload\)/);
 });
 
 test('printing service uses the locally vendored shared adapter without adding a package dependency', () => {
@@ -45,7 +45,7 @@ test('printing service uses the locally vendored shared adapter without adding a
   assert.match(service, /listPrinters/);
   assert.match(service, /getPrinterCapabilities/);
   assert.match(service, /openPrinterSettings/);
-  assert.match(service, /async print\(request\)/);
+  assert.match(service, /service\.print\s*=\s*async request/);
   assert.match(service, /adapter\.print\(request\)/);
   assert.equal(Object.hasOwn(packageJson.dependencies, '@brightdesk/printing'), false);
 });
