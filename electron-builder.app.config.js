@@ -58,7 +58,7 @@ function buildExtraResources() {
     { from: spreadsheetNativeAddon, to: 'native/brightdesk_spreadsheet_native.node' },
     ...gridCraftLicenseFiles.map(file => ({
       from: path.join(gridCraftLicenseDirectory, file),
-      to: path.join('licenses', 'GridCraft', file)
+      to: path.posix.join('licenses', 'GridCraft', file)
     }))
   ];
 }
