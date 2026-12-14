@@ -98,10 +98,10 @@
           !Number.isFinite(denominator) || denominator === 0) return null;
       number = whole + numerator / denominator;
     } else {
-      const exponentMatch = source.match(/^(.+?)([eE][+-]?\d+)?$/);
-      if (!exponentMatch) return null;
-      const mantissa = exponentMatch[1];
-      const exponent = exponentMatch[2] || '';
+      const exponentMatch = source.match(/([eE][+-]?\d+)$/);
+      const exponent = exponentMatch ? exponentMatch[1] : '';
+      const mantissa = exponent ? source.slice(0, -exponent.length) : source;
+      if (/[eE]/.test(mantissa) || (/[eE]/.test(source) && !exponent)) return null;
       const decimalParts = mantissa.split('.');
       if (decimalParts.length > 2) return null;
       const integerPart = decimalParts[0];
