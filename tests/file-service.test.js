@@ -913,3 +913,48 @@ test('XLSX import and export preserve formula expressions in worksheet cells', a
   }
 });
 
+
+test('XLSX import preserves the Excel 1904 date system and defaults to the Excel 1900 system', async () => {
+  const ExcelJS = require('exceljs');
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-xlsx-date-system-'));
+  const date1904Path = path.join(directory, 'date-1904.xlsx');
+  const date1900Path = path.join(directory, 'date-1900.xlsx');
+
+  try {
+    const date1904Workbook = new ExcelJS.Workbook();
+    date1904Workbook.properties.date1904 = true;
+    date1904Workbook.addWorksheet('Dates').getCell('A1').value = 1;
+    await date1904Workbook.xlsx.writeFile(date1904Path);
+
+    const date1900Workbook = new ExcelJS.Workbook();
+    date1900Workbook.properties.date1904 = false;
+    date1900Workbook.addWorksheet('Dates').getCell('A1').value = 1;
+    await date1900Workbook.xlsx.writeFile(date1900Path);
+
+    assert.equal((await openOfficeFile(date1904Path)).dateSystem, 'excel_1904');
+    assert.equal((await openOfficeFile(date1900Path)).dateSystem, 'excel_1900');
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('XLSX export retains the Brightdesk workbook date system', async () => {
+  const ExcelJS = require('exceljs');
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-xlsx-date-export-'));
+  const filePath = path.join(directory, 'date-1904-roundtrip.xlsx');
+
+  try {
+    await exportOfficeFile({
+      kind: 'sheets',
+      title: 'Date system round trip',
+      dateSystem: 'excel_1904',
+      worksheets: [{ id: 'dates', name: 'Dates', cells: [['Date serial'], ['1']] }]
+    }, filePath);
+
+    const reopened = new ExcelJS.Workbook();
+    await reopened.xlsx.readFile(filePath);
+    assert.equal(reopened.properties.date1904, true);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
