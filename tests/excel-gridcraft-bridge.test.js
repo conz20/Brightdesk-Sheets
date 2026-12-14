@@ -155,20 +155,17 @@ test('formula result conversion preserves supported spreadsheet error values', (
 
 test('workbooks with images, names, tables, merged cells, validation or conditional formatting are left unchanged', async () => {
   const builders = [
-    ['image', workbook => {
-      const sheet = workbook.addWorksheet('Data');
+    ['image', (workbook, sheet) => {
       const imageId = workbook.addImage({
         base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jK9sAAAAASUVORK5CYII=',
         extension: 'png'
       });
       sheet.addImage(imageId, 'C1');
     }],
-    ['defined name', workbook => {
-      workbook.addWorksheet('Data').getCell('A1').value = 1;
+    ['defined name', (workbook, sheet) => {
       workbook.definedNames.add('Data!$A$1', 'InputValue');
     }],
-    ['table', workbook => {
-      const sheet = workbook.addWorksheet('Data');
+    ['table', (workbook, sheet) => {
       sheet.addTable({
         name: 'InputTable',
         ref: 'A1',
@@ -177,17 +174,14 @@ test('workbooks with images, names, tables, merged cells, validation or conditio
         rows: [[1]]
       });
     }],
-    ['merged cells', workbook => {
-      const sheet = workbook.addWorksheet('Data');
+    ['merged cells', (workbook, sheet) => {
       sheet.mergeCells('A1:B1');
       sheet.getCell('A1').value = 1;
     }],
-    ['data validation', workbook => {
-      const sheet = workbook.addWorksheet('Data');
+    ['data validation', (workbook, sheet) => {
       sheet.getCell('A1').dataValidation = { type: 'list', formulae: ['"Yes,No"'] };
     }],
-    ['conditional formatting', workbook => {
-      const sheet = workbook.addWorksheet('Data');
+    ['conditional formatting', (workbook, sheet) => {
       sheet.addConditionalFormatting({
         ref: 'A1',
         rules: [{ type: 'expression', formulae: ['1=1'], style: { font: { bold: true } } }]
@@ -201,7 +195,7 @@ test('workbooks with images, names, tables, merged cells, validation or conditio
     sheet.getCell('A1').value = { formula: 'SUM(B1:B2)', result: 3 };
     sheet.getCell('B1').value = 1;
     sheet.getCell('B2').value = 2;
-    configure(workbook);
+    configure(workbook, sheet);
 
     const source = Buffer.from(await workbook.xlsx.writeBuffer());
     const engineHost = makeEngineHost();
