@@ -66,6 +66,16 @@
       ...(normalizedSystemFonts ? { systemFonts: normalizedSystemFonts } : {})
     });
 
+    const systemFamilyNames = new Set((normalizedSystemFonts?.families || []).map(family => family.familyName));
+    const catalogueFamilies = base.families.map(family => {
+      if (!systemFamilyNames.has(family.familyName)) return family;
+      return {
+        ...family,
+        category: family.category || 'System Fonts',
+        collections: [...new Set([...(family.collections || []), 'System Fonts'])]
+      };
+    });
+
     // A family without an installed OS face remains discoverable. Its only
     // action is the user-initiated publisher handoff, never a Brightdesk file
     // download. The shared normalizer merges installed system Aptos faces
@@ -82,7 +92,7 @@
 
     const combined = {
       ...base,
-      families: [...base.families, ...publisherEntries]
+      families: [...catalogueFamilies, ...publisherEntries]
     };
 
     return {
