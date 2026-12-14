@@ -61,6 +61,8 @@ if (!workbookModel) throw new Error('Brightdesk worksheet model was not loaded.'
 if (!sheetNavigation) throw new Error('Brightdesk sheet navigation helpers were not loaded.');
 if (!sheetHistory) throw new Error('Brightdesk sheet history helpers were not loaded.');
 if (!cellFormatting) throw new Error('Brightdesk cell formatting helpers were not loaded.');
+const sheetFontPicker = window.BrightdeskSheetsFontPicker;
+if (!sheetFontPicker) throw new Error('Brightdesk Sheets shared font picker was not loaded.');
 if (!sheetClipboard) throw new Error('Brightdesk sheet clipboard helpers were not loaded.');
 if (!sheetRange) throw new Error('Brightdesk worksheet range helpers were not loaded.');
 if (!sheetDataTools) throw new Error('Brightdesk worksheet filter and sort helpers were not loaded.');
@@ -175,8 +177,12 @@ function formattedCellValue(row, col) {
 function applyCellVisualStyle(input, row, col) {
   const address = sheetNavigation.formatCellAddress(row, col);
   const style = cellFormatting.normalizeCellStyle(activeDoc().styles?.[address]);
-  input.style.fontWeight = style.bold ? '700' : '';
-  input.style.fontStyle = style.italic ? 'italic' : '';
+  input.style.fontWeight = style.fontWeight ?? (style.bold ? '700' : '');
+  input.style.fontStyle = style.fontStyle || (style.italic ? 'italic' : '');
+  input.style.fontSize = style.fontSizePt ? `${style.fontSizePt}pt` : '';
+  input.style.fontVariationSettings = style.fontAxes
+    ? Object.entries(style.fontAxes).map(([tag, value]) => `"${tag}" ${value}`).join(', ')
+    : '';
   input.style.textDecoration = style.underline ? 'underline' : '';
   input.style.fontFamily = style.fontFamily
     ? `"${style.fontFamily}", Inter, system-ui, sans-serif`
@@ -195,6 +201,74 @@ function applySelectedCellStyle(changes) {
   renderSheet();
   renderToolbar();
   setStatus(selectedRangeStatus('Formatted', range));
+}
+function applySelectedCellAdvancedFont(value) {
+  if (!sheetFontPicker || !value || typeof value !== 'object') return false;
+  const familyName = typeof value.familyName === 'string' ? value.familyName : '';
+  if (cellFormatting.normalizeCellStyle({ fontFamily: familyName }).fontFamily !== familyName) {
+    setStatus('Choose an approved Brightdesk or locally installed font family.');
+    return false;
+  }
+  const family = sheetFontPicker.collection.families.find(item => item.familyName === familyName);
+  if (!family || family.availability === 'download-required') {
+    setStatus('This font is not included in the offline Sheets collection.');
+    return false;
+  }
+  const faceName = typeof value.faceName === 'string' ? value.faceName : '';
+  const face = family.faces.find(item => item.faceName === faceName);
+  if (!face) {
+    setStatus('Choose an available local font face.');
+    return false;
+  }
+
+  const fontSizePt = Number(value.fontSizePt);
+  const fontWeight = Number(value.weight);
+  const fontStyle = value.style;
+  if (!Number.isInteger(fontSizePt) || fontSizePt < 8 || fontSizePt > 96
+    || !Number.isFinite(fontWeight) || fontWeight < 1 || fontWeight > 1000
+    || !['normal', 'italic', 'oblique'].includes(fontStyle)) {
+    setStatus('The selected font size, weight or style is outside the supported range.');
+    return false;
+  }
+
+  const fontAxes = {};
+  const axes = value.axes && typeof value.axes === 'object' && !Array.isArray(value.axes) ? value.axes : {};
+  for (const [tag, rawValue] of Object.entries(axes)) {
+    const axis = face.axes.find(item => item.tag === tag);
+    const axisValue = Number(rawValue);
+    if (!axis || !Number.isFinite(axisValue) || axisValue < axis.min || axisValue > axis.max) {
+      setStatus('A selected variable-font axis is not supported by this face.');
+      return false;
+    }
+    if (tag === 'wght') {
+      if (Math.abs(axisValue - fontWeight) > 0.001) {
+        setStatus('The variable font weight and selected font weight must match.');
+        return false;
+      }
+    } else {
+      fontAxes[tag] = axisValue;
+    }
+  }
+
+  const supported = cellFormatting.normalizeCellStyle({
+    fontFamily: familyName, fontSizePt, fontWeight, fontStyle, fontAxes
+  });
+  if (supported.fontFamily !== familyName || supported.fontSizePt !== fontSizePt
+    || supported.fontWeight !== fontWeight || supported.fontStyle !== fontStyle) {
+    setStatus('These font settings could not be safely saved.');
+    return false;
+  }
+
+  const range = currentSheetRange();
+  applySelectedCellStyle({
+    fontFamily: familyName,
+    fontSizePt,
+    fontWeight,
+    fontStyle,
+    fontAxes
+  });
+  setStatus(selectedRangeStatus('Formatted', range) + ' with ' + familyName + '.');
+  return true;
 }
 function currentSheetRange() {
   return sheetRange.normalizeRange(state.selectedRange || {
@@ -463,9 +537,30 @@ function renderToolbar() {
       const style = selectedCellStyle();
       const formatting = ribbonGroup(toolbar, 'Cell formatting');
       for (const [caption, property] of [['B', 'bold'], ['I', 'italic'], ['U', 'underline']]) {
-        const button = addButton(formatting, caption, () => applySelectedCellStyle({ [property]: !selectedCellStyle()[property] }), property[0].toUpperCase() + property.slice(1));
-        button.setAttribute('aria-pressed', String(style[property]));
-        button.classList.toggle('active', style[property]);
+        const active = property === 'bold'
+          ? (style.fontWeight !== undefined ? style.fontWeight >= 600 : style.bold)
+          : property === 'italic'
+            ? (style.fontStyle !== undefined ? style.fontStyle !== 'normal' : style.italic)
+            : style.underline;
+        const button = addButton(formatting, caption, () => {
+          const current = selectedCellStyle();
+          if (property === 'bold') {
+            applySelectedCellStyle({
+              bold: current.fontWeight !== undefined ? current.fontWeight < 600 : !current.bold,
+              fontWeight: null
+            });
+          } else if (property === 'italic') {
+            const nextItalic = current.fontStyle !== undefined ? current.fontStyle === 'normal' : !current.italic;
+            const axes = { ...(current.fontAxes || {}) };
+            delete axes.ital;
+            delete axes.slnt;
+            applySelectedCellStyle({ italic: nextItalic, fontStyle: null, fontAxes: axes });
+          } else {
+            applySelectedCellStyle({ underline: !current.underline });
+          }
+        }, property[0].toUpperCase() + property.slice(1));
+        button.setAttribute('aria-pressed', String(active));
+        button.classList.toggle('active', active);
       }
       addCellStyleSelect(formatting, 'Font family', [
         ['', 'Default (Inter)'],
@@ -483,6 +578,41 @@ function renderToolbar() {
         ['Aptos Narrow', 'Aptos Narrow — local font only'],
         ['Aptos Serif', 'Aptos Serif — local font only']
       ], style.fontFamily || '', value => applySelectedCellStyle({ fontFamily: value || null }));
+
+      const advancedFonts = document.createElement('details');
+      advancedFonts.className = 'sheets-shared-font-picker';
+      const advancedSummary = document.createElement('summary');
+      advancedSummary.textContent = 'Advanced font settings';
+      const advancedBody = document.createElement('div');
+      advancedBody.className = 'sheets-shared-font-picker__body';
+      const note = document.createElement('p');
+      note.className = 'sheets-shared-font-picker__note';
+      note.textContent = 'Apply face, size, weight and style to the selected cell range. Variable axes remain in Brightdesk project files; XLSX carries standard font family, point size, bold and italic only.';
+      const picker = sheetFontPicker.create({
+        document,
+        initialValue: {
+          familyName: style.fontFamily || 'Inter',
+          faceName: 'Inter Regular',
+          fontSizePt: style.fontSizePt || 11,
+          weight: style.fontWeight || (style.bold ? 700 : 400),
+          style: style.fontStyle || (style.italic ? 'italic' : 'normal'),
+          axes: style.fontAxes || { opsz: 14, wght: 400 },
+          text: 'A quick preview of your worksheet font.'
+        }
+      });
+      const applyFont = document.createElement('button');
+      applyFont.type = 'button';
+      applyFont.className = 'primary sheets-shared-font-picker__apply';
+      applyFont.textContent = 'Apply to selected cells';
+      applyFont.addEventListener('click', () => applySelectedCellAdvancedFont(picker.getValue()));
+      const pickerStatus = document.createElement('p');
+      pickerStatus.className = 'sheets-shared-font-picker__status';
+      pickerStatus.setAttribute('role', 'status');
+      pickerStatus.setAttribute('aria-live', 'polite');
+      pickerStatus.textContent = 'Select a cell or range, choose a font and apply it.';
+      advancedBody.append(note, picker.element, applyFont, pickerStatus);
+      advancedFonts.append(advancedSummary, advancedBody);
+      formatting.append(advancedFonts);
       addCellStyleSelect(formatting, 'Fill', [
         ['', 'None'], ['#EDF7F1', 'Soft green'], ['#FFF4CE', 'Soft yellow'], ['#F1F3F5', 'Light grey']
       ], style.fill || '', value => applySelectedCellStyle({ fill: value || null }));
