@@ -31,15 +31,41 @@
     return value;
   }
 
+  function maskQuotedTextLiterals(formula) {
+    let masked = '';
+    let inText = false;
+    for (let index = 0; index < formula.length; index += 1) {
+      const character = formula[index];
+      if (!inText && character === '"') {
+        inText = true;
+        masked += ' ';
+      } else if (inText && character === '"') {
+        masked += ' ';
+        if (formula[index + 1] === '"') {
+          masked += ' ';
+          index += 1;
+        } else {
+          inText = false;
+        }
+      } else {
+        masked += inText ? ' ' : character;
+      }
+    }
+    return inText ? null : masked;
+  }
+
   function nativeFormulaReferenceCost(formula) {
     if (typeof formula !== 'string' || !formula.startsWith('=')) return null;
+    const maskedFormula = maskQuotedTextLiterals(formula);
+    if (maskedFormula === null) return null;
     // The first native pilot intentionally supports only the arithmetic and
-    // aggregate syntax already present in Brightdesk Sheets.
-    if (!/^=[A-Za-z0-9_.$!'():,+\-*/\s]+$/.test(formula)) return null;
-    if (/\$?[A-Z]{1,3}\s*:\s*\$?[A-Z]{1,3}(?:[),]|$)/i.test(formula)) return null;
-    if (/\$?[1-9]\d*\s*:\s*\$?[1-9]\d*(?:[),]|$)/.test(formula)) return null;
+    // aggregate syntax already present in Brightdesk Sheets. Quoted text is
+    // treated as a literal, never as a worksheet or cell reference.
+    if (!/^=[A-Za-z0-9_.$!'():,+\-*/\s]+$/.test(maskedFormula)) return null;
+    if (/\$?[A-Z]{1,3}\s*:\s*\$?[A-Z]{1,3}(?:[),]|$)/i.test(maskedFormula)) return null;
+    if (/\$?[1-9]\d*\s*:\s*\$?[1-9]\d*(?:[),]|$)/.test(maskedFormula)) return null;
 
-    for (const match of formula.matchAll(PILOT_FUNCTION_CALL)) {
+    for (const match of maskedFormula.matchAll(PILOT_FUNCTION_CALL)) {
       if (!PILOT_FUNCTIONS.has(match[1].toUpperCase())) return null;
     }
 
