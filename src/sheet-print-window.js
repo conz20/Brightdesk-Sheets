@@ -51,7 +51,8 @@ async function submitSheetPrint({
     const service = createPrintingService({
       webContents: printWindow.webContents,
       shell,
-      platform
+      platform,
+      allowPrint: true
     });
     return await service.print(request);
   } finally {
