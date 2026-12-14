@@ -71,6 +71,7 @@ const workbookHistory = sheetHistory.createHistory({ limit: 100, clone });
 let nativeSpreadsheetCalculation = null;
 let nativeSpreadsheetCalculationRevision = 0;
 let nativeSpreadsheetCalculationPendingRevision = 0;
+let nativeSpreadsheetCalculationQueued = false;
 let nativeSpreadsheetCalculationTimer = null;
 let nativeSpreadsheetUnsupportedDocument = null;
 let nativeSpreadsheetEngineUnavailable = false;
@@ -111,7 +112,6 @@ function persist() {
     if (state.app === 'sheets') {
       nativeSpreadsheetCalculation = null;
       nativeSpreadsheetCalculationRevision += 1;
-      nativeSpreadsheetCalculationPendingRevision = 0;
       nativeSpreadsheetUnsupportedDocument = null;
       if (nativeSpreadsheetCalculationTimer) clearTimeout(nativeSpreadsheetCalculationTimer);
       requestNativeSpreadsheetCalculation();
@@ -124,9 +124,11 @@ function requestNativeSpreadsheetCalculation() {
   if (state.app !== 'sheets' || nativeSpreadsheetEngineUnavailable ||
       !window.brightdesk?.calculateSpreadsheet || !spreadsheetEngineClient ||
       nativeSpreadsheetCalculation?.doc === doc ||
-      nativeSpreadsheetUnsupportedDocument === doc ||
-      (nativeSpreadsheetCalculationPendingRevision !== 0 &&
-        nativeSpreadsheetCalculationPendingRevision === nativeSpreadsheetCalculationRevision)) return;
+      nativeSpreadsheetUnsupportedDocument === doc) return;
+  if (nativeSpreadsheetCalculationPendingRevision !== 0) {
+    nativeSpreadsheetCalculationQueued = true;
+    return;
+  }
 
   const calculationRequest = spreadsheetEngineClient.createCalculationRequest(doc);
   if (!calculationRequest) {
@@ -157,11 +159,17 @@ function requestNativeSpreadsheetCalculation() {
       nativeSpreadsheetCalculation = { doc, result };
       if (state.app === 'sheets') refreshSheetValues();
     } catch (error) {
-      nativeSpreadsheetUnsupportedDocument = doc;
-      console.warn('The native spreadsheet calculation was not used; Brightdesk kept its JavaScript calculation path.', error);
+      if (revision === nativeSpreadsheetCalculationRevision && state.docs.sheets === doc) {
+        nativeSpreadsheetUnsupportedDocument = doc;
+        console.warn('The native spreadsheet calculation was not used; Brightdesk kept its JavaScript calculation path.', error);
+      }
     } finally {
       if (nativeSpreadsheetCalculationPendingRevision === revision) {
         nativeSpreadsheetCalculationPendingRevision = 0;
+        if (nativeSpreadsheetCalculationQueued) {
+          nativeSpreadsheetCalculationQueued = false;
+          if (state.app === 'sheets') requestNativeSpreadsheetCalculation();
+        }
       }
     }
   }, 80);
