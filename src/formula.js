@@ -30,7 +30,7 @@
   function numericScalarText(value) {
     if (typeof value !== 'string') return null;
     const text = value.trim();
-    if (!/^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?$/i.test(text)) return null;
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)) return null;
     const mantissa = text.split(/[eE]/, 1)[0].replace(/^[+-]/, '');
     const significantDigits = mantissa.replace('.', '').replace(/^0+/, '').length;
     if (significantDigits > 15) return null;
