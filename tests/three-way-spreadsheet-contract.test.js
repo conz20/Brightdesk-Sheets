@@ -10,33 +10,38 @@ const read = relativePath => fs.readFileSync(path.join(root, relativePath), 'utf
 
 test('the spreadsheet integration contract defines all three pairwise two-way connections', () => {
   const contract = read('docs/THREE_WAY_SPREADSHEET_INTEGRATION.md');
-  assert.match(contract, /Brightdesk Sheets ↔ Microsoft Excel/);
-  assert.match(contract, /Brightdesk Sheets ↔ GridCraft/);
-  assert.match(contract, /Microsoft Excel ↔ GridCraft/);
-  assert.match(contract, /three two-way connections/i);
-  assert.match(contract, /hosted by Brightdesk Sheets.*main process/i);
-  assert.match(contract, /does not call Microsoft's private calculation engine/i);
+
+  assert.ok(contract.includes('Brightdesk Sheets ↔ Microsoft Excel'));
+  assert.ok(contract.includes('Brightdesk Sheets ↔ GridCraft'));
+  assert.ok(contract.includes('Microsoft Excel ↔ GridCraft'));
+  assert.ok(contract.toLowerCase().includes('three two-way connections'));
+  assert.ok(contract.includes("hosted by Brightdesk Sheets' main process"));
+  assert.ok(contract.includes("does not call Microsoft's private calculation engine"));
 });
 
-test('the pinned GridCraft XLSX byte APIs are documented as inspected source, not as a Brightdesk runtime dependency', () => {
+test('the pinned GridCraft XLSX byte APIs remain inspected source, not an added Engine dependency', () => {
   const xlsxSource = read('vendor/gridcraft/crates/xlsx/src/lib.rs');
   const importNotes = read('vendor/gridcraft/IMPORT_NOTES.md');
   const direct = read('docs/EXCEL_GRIDCRAFT_DIRECT_INTERCHANGE.md');
-  assert.match(importNotes, /a13d6261ae6585032c7150415f3609950eda4cc7/);
+
+  assert.ok(importNotes.includes('a13d6261ae6585032c7150415f3609950eda4cc7'));
   assert.ok(xlsxSource.includes('All entry\n//! points work on byte slices (no file system access)'));
-  assert.match(xlsxSource, /pub fn read_xlsx\(bytes: &\[u8\]\)/);
-  assert.match(xlsxSource, /pub fn write_xlsx\(wb: &Workbook\)/);
-  assert.match(direct, /gridcraft-xlsx.*not used or added to Brightdesk Engine/i);
-  assert.match(direct, /Git-sourced.*craft-\*/i);
+  assert.ok(xlsxSource.includes('pub fn read_xlsx(bytes: &[u8])'));
+  assert.ok(xlsxSource.includes('pub fn write_xlsx(wb: &Workbook)'));
+  assert.ok(direct.toLowerCase().includes('not used or added to brightdesk engine'));
+  assert.ok(direct.includes('Git-sourced ') && direct.includes('craft-* packages'));
 });
 
 test('the Excel–GridCraft file bridge is wired experimentally with explicit limits and no VBA execution', () => {
   const direct = read('docs/EXCEL_GRIDCRAFT_DIRECT_INTERCHANGE.md');
-  assert.match(direct, /Excel → GridCraft/);
-  assert.match(direct, /GridCraft → Excel/);
-  assert.match(direct, /file-level two-way interchange path/i);
-  assert.match(direct, /experimental byte-buffer bridge implemented/i);
-  assert.match(direct, /Brightdesk Sheets.*local main process/i);
-  assert.match(direct, /VBA execution.*outside this first proof/i);
-  assert.match(direct, /not a live API into the Microsoft Excel application/i);
+
+  assert.ok(direct.includes('Excel → GridCraft'));
+  assert.ok(direct.includes('GridCraft → Excel'));
+  assert.ok(direct.toLowerCase().includes('file-level two-way connection'));
+  assert.ok(direct.includes('experimental byte-buffer bridge implemented'));
+  assert.ok(direct.includes("Brightdesk Sheets' local main process"));
+  assert.ok(direct.includes('VBA execution'));
+  assert.ok(direct.includes('outside this first proof'));
+  assert.ok(direct.includes('Do not execute VBA, macros'));
+  assert.ok(direct.includes('not a live API into the Microsoft Excel application'));
 });
