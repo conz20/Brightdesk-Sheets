@@ -109,7 +109,7 @@ test('a Sheets build ships GridCraft licences and attribution beside a staged na
     assert.ok(fs.existsSync(source), file + ' must exist in the pinned GridCraft source intake');
     assert.ok(resources.some(resource =>
       path.resolve(resource.from) === path.resolve(source) &&
-      resource.to === path.join('licenses', 'GridCraft', file)
+      resource.to === path.posix.join('licenses', 'GridCraft', file)
     ), file + ' must be included in packaged licence resources');
   }
 });
