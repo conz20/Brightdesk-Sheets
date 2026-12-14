@@ -8,9 +8,9 @@
 2. The renderer calls the narrow preload API; it receives no Node.js access and no filesystem path.
 3. Electron's main process validates the request size and forwards it to a separate utility process.
 4. In an unpackaged development run only, the utility process loads `brightdesk_spreadsheet_native.node` from the repository's local `native` directory and calls `calculateWorkbook`. Packaged applications refuse to start the native engine.
-5. The versioned response is mapped back to worksheet/cell values. The existing JavaScript formula engine remains the fallback.
+5. The versioned response is decoded and compared cell-by-cell with the existing Brightdesk JavaScript calculator across every worksheet. Sheets only accepts the complete native result when every value matches exactly and no result cells are missing or unexpected; otherwise the entire native result is discarded and JavaScript remains authoritative.
 
-The utility process keeps Rust calculation work off Electron's UI/main thread. The native addon is not loaded into the renderer. Runtime activation in an unpackaged development run additionally requires setting `BRIGHTDESK_ENABLE_NATIVE_SPREADSHEET_ENGINE=1`. The host independently refuses startup whenever Electron reports `app.isPackaged === true`, so setting the environment variable cannot activate native calculation in an installed/customer build. The JavaScript formula engine remains authoritative in packaged applications.
+The exact-parity guard is deliberately conservative: a single value difference, missing worksheet/cell, or additional spill cell rejects the whole native result. This permits safe experimental comparison without letting a calculation discrepancy silently change what is displayed. The utility process keeps Rust calculation work off Electron's UI/main thread. The native addon is not loaded into the renderer. Runtime activation in an unpackaged development run additionally requires setting `BRIGHTDESK_ENABLE_NATIVE_SPREADSHEET_ENGINE=1`. The host independently refuses startup whenever Electron reports `app.isPackaged === true`, so setting the environment variable cannot activate native calculation in an installed/customer build. The JavaScript formula engine remains authoritative in packaged applications.
 
 ## Staging the Engine addon
 
@@ -30,7 +30,7 @@ The file is copied to `native/brightdesk_spreadsheet_native.node` and is ignored
 
 ## Compatibility fallbacks
 
-The native calculation path is skipped for workbooks using Brightdesk named ranges or formula modules, and for formula results containing dynamic arrays because the current Sheets grid has not yet implemented spill-range rendering. A missing, incompatible or failed native addon never disables the existing JavaScript calculation path.
+The native calculation path is skipped for workbooks using Brightdesk named ranges or formula modules, and for formula results containing dynamic arrays because the current Sheets grid has not yet implemented spill-range rendering. Exact cell-by-cell parity is required before native values are eligible for display. A missing, incompatible, mismatched or failed native addon never disables the existing JavaScript calculation path.
 
 The workbook mapper currently uses the Excel 1900 date system. XLSX serialization, file loading/saving, styles, tables, undo/redo, clipboard, charts, printing and worksheet UI remain owned by Brightdesk Sheets. The Rust calculation request is an in-memory snapshot only.
 
