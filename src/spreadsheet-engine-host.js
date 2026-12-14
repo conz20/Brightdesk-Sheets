@@ -11,7 +11,9 @@ function createSpreadsheetEngineHost({
   path,
   dirname,
   resourcesPath,
-  enabled = false
+  enabled = false,
+  requestTimeoutMs = REQUEST_TIMEOUT_MS,
+  startupTimeoutMs = STARTUP_TIMEOUT_MS
 }) {
   if (!app || !utilityProcess || !fs || !path || !dirname) {
     throw new TypeError('The spreadsheet engine host requires Electron, filesystem and path services.');
@@ -122,7 +124,7 @@ function createSpreadsheetEngineHost({
         const timer = setTimeout(() => {
           finish(null);
           activeChild.kill();
-        }, STARTUP_TIMEOUT_MS);
+        }, startupTimeoutMs);
 
         activeChild.on('message', raw => {
           const message = unwrapMessage(raw);
@@ -174,9 +176,14 @@ function createSpreadsheetEngineHost({
     const id = nextRequestId++;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
-        pending.delete(id);
-        reject(new Error('The spreadsheet calculation exceeded its 120-second limit.'));
-      }, REQUEST_TIMEOUT_MS);
+        const error = new Error('The spreadsheet calculation exceeded its ' +
+          Math.round(requestTimeoutMs / 1000) + '-second limit.');
+        const activeChild = child;
+        child = null;
+        workerInfo = unavailable(error.message);
+        if (activeChild) activeChild.kill();
+        rejectPending(error);
+      }, requestTimeoutMs);
       pending.set(id, { resolve, reject, timer });
       try {
         child.postMessage({ type: 'calculate', id, requestJson });
