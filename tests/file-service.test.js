@@ -966,8 +966,8 @@ test('XLSX round trip preserves standard advanced font family, point size, weigh
     const imported = await openOfficeFile(filePath);
     assert.equal(imported.styles.A1.fontFamily, 'IBM Plex Sans');
     assert.equal(imported.styles.A1.fontSizePt, 16);
-    assert.equal(imported.styles.A1.fontWeight, 700);
-    assert.equal(imported.styles.A1.fontStyle, 'italic');
+    assert.equal(imported.styles.A1.bold, true);
+    assert.equal(imported.styles.A1.italic, true);
     assert.equal(Object.hasOwn(imported.styles.A1, 'fontAxes'), false);
   } finally {
     await fs.rm(directory, { recursive: true, force: true });
