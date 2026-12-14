@@ -1,0 +1,95 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { EventEmitter } = require('node:events');
+const path = require('node:path');
+const { createSpreadsheetEngineHost, MAX_REQUEST_BYTES } = require('../src/spreadsheet-engine-host');
+
+function makeHost({ addonExists = true } = {}) {
+  let spawned = 0;
+  let child;
+  const utilityProcess = {
+    fork(modulePath, args, options) {
+      spawned += 1;
+      child = new EventEmitter();
+      child.kill = () => true;
+      child.postMessage = message => {
+        queueMicrotask(() => child.emit('message', {
+          type: 'result',
+          id: message.id,
+          resultJson: JSON.stringify({ api_version: 1, worksheets: [] })
+        }));
+      };
+      queueMicrotask(() => child.emit('message', {
+        type: 'ready',
+        info: {
+          available: true,
+          name: 'Brightdesk Spreadsheet Engine',
+          apiVersion: 1,
+          localProcessing: true,
+          networkAccess: false
+        }
+      }));
+      return child;
+    }
+  };
+  const fs = {
+    async lstat() {
+      if (!addonExists) {
+        const error = new Error('missing');
+        error.code = 'ENOENT';
+        throw error;
+      }
+      return {
+        isFile: () => true,
+        isSymbolicLink: () => false,
+        size: 100
+      };
+    }
+  };
+  const host = createSpreadsheetEngineHost({
+    app: { isPackaged: false },
+    utilityProcess,
+    fs,
+    path,
+    dirname: path.join('/application', 'src'),
+    resourcesPath: '/application/resources'
+  });
+  return { host, get spawned() { return spawned; }, get child() { return child; } };
+}
+
+test('reports the native calculation process as unavailable when no addon is staged', async () => {
+  const setup = makeHost({ addonExists: false });
+  const info = await setup.host.getInfo();
+
+  assert.equal(info.available, false);
+  assert.match(info.reason, /not been staged/i);
+  assert.equal(setup.spawned, 0);
+});
+
+test('starts the isolated utility process once and forwards JSON calculation requests', async () => {
+  const setup = makeHost();
+  const info = await setup.host.getInfo();
+  assert.equal(info.available, true);
+  assert.equal(info.apiVersion, 1);
+
+  const result = await setup.host.calculate('{"api_version":1,"worksheets":[]}');
+  assert.equal(result.available, true);
+  assert.deepEqual(JSON.parse(result.resultJson), { api_version: 1, worksheets: [] });
+  assert.equal(setup.spawned, 1);
+  setup.host.close();
+});
+
+test('rejects non-string input before it reaches the utility process', async () => {
+  const setup = makeHost();
+  await assert.rejects(() => setup.host.calculate({ api_version: 1 }), /must be JSON text/i);
+  assert.equal(setup.spawned, 0);
+});
+
+test('enforces the request byte limit before sending data to the utility process', async () => {
+  const setup = makeHost();
+  const oversized = 'x'.repeat(MAX_REQUEST_BYTES + 1);
+  await assert.rejects(() => setup.host.calculate(oversized), /50 MiB input limit/i);
+  assert.equal(setup.spawned, 0);
+});
