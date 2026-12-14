@@ -53,7 +53,7 @@ test('the dedicated print window is sandboxed and renders a restrictive standalo
   assert.match(windowSource, /loadFile\(filePath\)/);
   assert.match(windowSource, /fs\.rm\(directory,\s*\{\s*recursive:\s*true,\s*force:\s*true\s*\}\)/);
   assert.match(documentSource, /Content-Security-Policy/);
-  assert.match(documentSource, /display:table-header-group/);
+  assert.match(documentSource, /display:\s*table-header-group/);
   assert.match(documentSource, /break-inside:avoid/);
   assert.match(documentSource, /escapeHtml\(/);
 });
