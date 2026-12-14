@@ -36,7 +36,7 @@
     const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
     const style = {};
     for (const key of ['bold', 'italic', 'underline']) {
-      if (typeof source[key] === 'boolean') style[key] = source[key];
+      style[key] = typeof source[key] === 'boolean' ? source[key] : false;
     }
     for (const key of ['fill', 'color']) {
       style[key] = typeof source[key] === 'string' && SAFE_COLOUR.test(source[key]) ? source[key].toUpperCase() : null;
