@@ -60,6 +60,24 @@ test('does not send canonical ISO date-time values to the native calculation pil
   assert.equal(client.createCalculationRequest(document), null);
 });
 
+test('admits quoted numeric-text aggregate arguments in the native calculation pilot', () => {
+  const request = client.createCalculationRequest({
+    worksheets: [{
+      name: 'Summary',
+      cells: [[
+        '=SUM("3")',
+        '=AVERAGE("3")',
+        '=COUNT("3")',
+        '=COUNTA("")',
+        '=SUM("A1:XFD1048576")'
+      ]]
+    }]
+  });
+
+  assert.ok(request);
+  assert.equal(request.request.worksheets[0].cells.length, 5);
+});
+
 test('does not send Brightdesk formula modules or named ranges to an engine that has not mapped them', () => {
   const document = {
     formulaDefinitions: { version: 1, namedRanges: [{ name: 'TaxRate' }], modules: [] },
