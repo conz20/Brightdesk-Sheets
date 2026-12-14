@@ -87,7 +87,7 @@ test('keeps native calculation disabled until explicitly opted in', async () => 
 });
 
 test('reports the native calculation process as unavailable when no addon is staged', async () => {
-  const setup = makeHost({ addonExists: false });
+  const setup = makeHost({ addonExists: false, enabled: true });
   const info = await setup.host.getInfo();
 
   assert.equal(info.available, false);
