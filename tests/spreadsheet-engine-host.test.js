@@ -9,6 +9,7 @@ const { createSpreadsheetEngineHost, MAX_REQUEST_BYTES } = require('../src/sprea
 function makeHost({
   addonExists = true,
   enabled = false,
+  isPackaged = false,
   respondToCalculation = true,
   requestTimeoutMs = 120000
 } = {}) {
@@ -60,7 +61,7 @@ function makeHost({
     }
   };
   const host = createSpreadsheetEngineHost({
-    app: { isPackaged: false },
+    app: { isPackaged },
     utilityProcess,
     fs,
     path,
@@ -83,6 +84,15 @@ test('keeps native calculation disabled until explicitly opted in', async () => 
 
   assert.equal(info.available, false);
   assert.match(info.reason, /disabled until/i);
+  assert.equal(setup.spawned, 0);
+});
+
+test('keeps native calculation disabled in packaged builds even when the development opt-in is set', async () => {
+  const setup = makeHost({ enabled: true, isPackaged: true });
+  const info = await setup.host.getInfo();
+
+  assert.equal(info.available, false);
+  assert.match(info.reason, /packaged builds/i);
   assert.equal(setup.spawned, 0);
 });
 
