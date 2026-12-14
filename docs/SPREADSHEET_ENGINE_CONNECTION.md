@@ -45,3 +45,8 @@ XLSX import reads ExcelJS `workbook.properties.date1904` into the Brightdesk wor
 - Finish Engine dependency notices/licensing and the per-request calculation work-budget review before production use.
 
 No native addon binary is committed, no product release is made, and no change is merged to `main` by this integration branch.
+
+
+### Dependency audit note
+
+The exact-head CI workflow passes `npm audit --audit-level=high`, but the npm audit report still contains 14 moderate-severity findings through the older `glob` dependency used by the Electron packaging and archive toolchain. The forced npm remediation proposes a breaking ExcelJS downgrade and is not acceptable. Do not claim a clean dependency audit; resolve this with a compatible, tested transitive dependency or backport update before release.
