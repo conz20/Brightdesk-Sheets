@@ -72,7 +72,7 @@ function assertCellStyles(styles) {
   if (!isPlainObject(styles) || Object.keys(styles).length > MAX_SHEET_CELLS) {
     throw new Error('The Brightdesk Sheets workbook contains invalid cell formatting.');
   }
-  const supportedFormats = new Set(['general', 'number', 'currency', 'percent', 'date']);
+  const supportedFormats = new Set(['general', 'number', 'currency', 'percent', 'date', 'datetime']);
   const allowedProperties = new Set(['bold', 'italic', 'underline', 'fill', 'color', 'numberFormat', 'fontFamily']);
   for (const [address, style] of Object.entries(styles)) {
     if (!/^[A-Z]{1,3}[1-9]\d*$/i.test(address)) {
@@ -248,11 +248,44 @@ function excelColorToHex(colour) {
   return /^[0-9a-f]{6}$/i.test(hex) ? `#${hex.toUpperCase()}` : null;
 }
 
+function hasExcelDateFormat(format) {
+  const visible = String(format || '').replace(/"[^"]*"/g, '');
+  return /d{1,2}[^a-z]*m{1,4}[^a-z]*y{2,4}/i.test(visible) ||
+    /y{2,4}[^a-z]*m{1,4}[^a-z]*d{1,2}/i.test(visible);
+}
+
+function hasExcelTimeFormat(format) {
+  const visible = String(format || '').replace(/"[^"]*"/g, '');
+  return /h{1,2}|s{1,2}/i.test(visible);
+}
+
+function hasExcelTimeComponent(value) {
+  return value instanceof Date && (
+    value.getUTCHours() !== 0 || value.getUTCMinutes() !== 0 ||
+    value.getUTCSeconds() !== 0 || value.getUTCMilliseconds() !== 0
+  );
+}
+
+function excelDateNumberFormat(cell) {
+  const value = cell?.value;
+  const isDate = hasExcelDateFormat(cell?.numFmt);
+  const hasTime = hasExcelTimeFormat(cell?.numFmt);
+  if ((isDate && hasTime) || (value instanceof Date && (hasTime || hasExcelTimeComponent(value)))) {
+    return 'datetime';
+  }
+  if (isDate || value instanceof Date) return 'date';
+  return null;
+}
+
 function readExcelCellValue(cell) {
   if (cell.formula) return `=${cell.formula}`;
   const value = cell.value;
   if (value == null) return '';
-  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  if (value instanceof Date) {
+    return excelDateNumberFormat(cell) === 'datetime'
+      ? value.toISOString()
+      : value.toISOString().slice(0, 10);
+  }
   if (typeof value !== 'object') return value;
 
   if (Array.isArray(value.richText)) {
@@ -281,7 +314,7 @@ function readExcelCellStyle(cell) {
   const format = String(cell.numFmt || '').toLowerCase();
   if (format.includes('%')) style.numberFormat = 'percent';
   else if (format.includes('$')) style.numberFormat = 'currency';
-  else if (/d{1,2}[^a-z]*m{1,4}[^a-z]*y{2,4}/i.test(format) || /y{2,4}[^a-z]*m{1,4}[^a-z]*d{1,2}/i.test(format)) style.numberFormat = 'date';
+  else if (excelDateNumberFormat(cell)) style.numberFormat = excelDateNumberFormat(cell);
   else if (format.includes('0') || format.includes('#')) style.numberFormat = 'number';
   const compact = Object.fromEntries(Object.entries(style).filter(([key, value]) => {
     if (key === 'numberFormat') return value !== 'general';
@@ -317,7 +350,8 @@ function applyExcelCellStyle(cell, style) {
     number: '#,##0.00',
     currency: '$#,##0.00',
     percent: '0.00%',
-    date: 'yyyy-mm-dd'
+    date: 'yyyy-mm-dd',
+    datetime: 'yyyy-mm-dd hh:mm:ss.000'
   };
   if (Object.hasOwn(numberFormats, style.numberFormat)) {
     cell.numFmt = numberFormats[style.numberFormat];
@@ -353,6 +387,9 @@ function validateProject(project) {
       throw new Error('The Brightdesk Notes content is invalid or exceeds the 10 MB limit.');
     }
     if (appId === 'sheets') {
+      if (doc.dateSystem !== undefined && !['excel_1900', 'excel_1904'].includes(doc.dateSystem)) {
+        throw new Error('The Brightdesk Sheets workbook has an invalid Excel date system.');
+      }
       const validateProjectGrid = rows => {
         if (!Array.isArray(rows)) throw new Error('The Brightdesk Sheets workbook has an invalid cell grid.');
         let count = 0;
@@ -580,6 +617,7 @@ async function openOfficeFile(filePath) {
     return {
       kind: 'sheets',
       title: path.basename(filePath, ext),
+      dateSystem: workbook.properties?.date1904 === true ? 'excel_1904' : 'excel_1900',
       cells: activeWorksheet.cells,
       styles: activeWorksheet.styles,
       autoFilter: activeWorksheet.autoFilter,
@@ -631,13 +669,25 @@ function htmlToBlocks(html) {
   const noTags = stripped.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
   return noTags.split(/\n+/).map(text => text.trim()).filter(Boolean);
 }
-function toExcelCellValue(value) {
+function toExcelCellValue(value, style = null) {
   if (value === '' || value == null) return null;
   if (typeof value !== 'string') return value;
   if (value.startsWith('=')) return { formula: value.slice(1) };
 
   const trimmed = value.trim();
   if (!trimmed) return value;
+
+  // Date and date-time values are stored in the workbook model as canonical UTC ISO text.
+  // Recreate UTC Date objects so ExcelJS encodes them using the selected 1900/1904 epoch.
+  if (style?.numberFormat === 'datetime' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(trimmed)) {
+    const date = new Date(trimmed);
+    if (!Number.isNaN(date.valueOf()) && date.toISOString() === trimmed) return date;
+  }
+
+  if (style?.numberFormat === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    const date = new Date(trimmed + 'T00:00:00.000Z');
+    if (!Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === trimmed) return date;
+  }
 
   // Keep identifiers and high-precision numbers as text rather than silently
   // stripping leading zeroes or rounding them to Excel's 15-digit precision.
@@ -674,6 +724,7 @@ async function exportOfficeFile(payload, filePath) {
   if (kind === 'sheets' && (ext === '.xlsx' || ext === '.xlsm')) {
     const ExcelJS = require('exceljs');
     const workbook = new ExcelJS.Workbook();
+    workbook.properties.date1904 = payload.dateSystem === 'excel_1904';
     const sourceSheets = Array.isArray(payload.worksheets) && payload.worksheets.length
       ? payload.worksheets
       : [{ name: payload.title || 'Sheet1', cells: payload.rows || [] }];
@@ -696,9 +747,10 @@ async function exportOfficeFile(payload, filePath) {
       const sheet = workbook.addWorksheet(name);
       rows.forEach((row, r) => row.forEach((value, c) => {
         const cell = sheet.getCell(r + 1, c + 1);
-        cell.value = toExcelCellValue(value);
         const address = `${columnLabel(c + 1)}${r + 1}`;
-        applyExcelCellStyle(cell, source.styles?.[address] || (index === activeTab ? payload.styles?.[address] : null));
+        const style = source.styles?.[address] || (index === activeTab ? payload.styles?.[address] : null);
+        cell.value = toExcelCellValue(value, style);
+        applyExcelCellStyle(cell, style);
       }));
       const worksheetTables = assertTableCollection(
         source.tables ?? (index === activeTab ? payload.tables : undefined),
@@ -710,7 +762,11 @@ async function exportOfficeFile(payload, filePath) {
         if (table.headerRow === false || table.totalsRow === true) continue;
         const tableRows = [];
         for (let row = table.range.top + 1; row <= table.range.bottom; row += 1) {
-          tableRows.push(rows[row].slice(table.range.left, table.range.right + 1).map(toExcelCellValue));
+          tableRows.push(rows[row].slice(table.range.left, table.range.right + 1).map((value, offset) => {
+            const address = `${columnLabel(table.range.left + offset + 1)}${row + 1}`;
+            const style = source.styles?.[address] || (index === activeTab ? payload.styles?.[address] : null);
+            return toExcelCellValue(value, style);
+          }));
         }
         sheet.addTable({
           name: table.name,

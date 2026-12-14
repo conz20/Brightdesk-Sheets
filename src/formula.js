@@ -14,10 +14,13 @@
     if (typeof value === 'number') return Number.isFinite(value) ? value : null;
     if (typeof value !== 'string') return null;
     const text = value.trim();
-    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)) return null;
-
-    // Keep text identifiers and values Excel cannot represent exactly as text.
+    // Keep zero-padded text identifiers; a leading apostrophe is handled by
+    // scalar arithmetic coercion rather than automatic cell-value parsing.
     if (/^[+-]?0\d/.test(text)) return null;
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)) {
+      return numericScalarText(text);
+    }
+
     const mantissa = text.split(/[eE]/, 1)[0].replace(/^[+-]/, '');
     const significantDigits = mantissa.replace('.', '').replace(/^0+/, '').length;
     if (significantDigits > 15) return null;
@@ -25,6 +28,114 @@
     const number = Number(text);
     if (!Number.isFinite(number) || (number === 0 && significantDigits > 0)) return null;
     return number;
+  }
+
+  function numericScalarText(value) {
+    if (typeof value !== 'string') return null;
+    let source = value.trim();
+    if (!source) return null;
+
+    let negative = false;
+    let currency = false;
+    let percent = false;
+    if (source.startsWith('$')) {
+      currency = true;
+      source = source.slice(1).trimStart();
+    }
+
+    if (source.startsWith('(')) {
+      if (source.endsWith(')%')) {
+        percent = true;
+        source = source.slice(1, -2).trim();
+      } else if (source.endsWith(')')) {
+        source = source.slice(1, -1).trim();
+      } else {
+        return null;
+      }
+      if (source.startsWith('$')) {
+        if (currency) return null;
+        currency = true;
+        source = source.slice(1).trimStart();
+      }
+      if (source.startsWith('-') || source.startsWith('+') || source.startsWith('(')) return null;
+      if (!percent && source.endsWith('%')) {
+        percent = true;
+        source = source.slice(0, -1).trimEnd();
+      }
+      negative = true;
+    } else {
+      if (source.startsWith('-')) {
+        negative = true;
+        source = source.slice(1).trimStart();
+      } else if (source.startsWith('+')) {
+        source = source.slice(1).trimStart();
+      }
+      if (source.startsWith('$')) {
+        if (currency) return null;
+        currency = true;
+        source = source.slice(1).trimStart();
+        if (!negative && source.startsWith('-')) {
+          negative = true;
+          source = source.slice(1).trimStart();
+        }
+      }
+      if (source.endsWith('%')) {
+        percent = true;
+        source = source.slice(0, -1).trimEnd();
+      }
+    }
+
+    if (currency && percent) return null;
+
+    let number;
+    const fraction = source.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+    if (fraction) {
+      if (currency || percent) return null;
+      const whole = Number(fraction[1]);
+      const numerator = Number(fraction[2]);
+      const denominator = Number(fraction[3]);
+      if (!Number.isFinite(whole) || !Number.isFinite(numerator) ||
+          !Number.isFinite(denominator) || denominator === 0) return null;
+      number = whole + numerator / denominator;
+    } else {
+      const exponentMatch = source.match(/([eE][+-]?\d+)$/);
+      const exponent = exponentMatch ? exponentMatch[1] : '';
+      const mantissa = exponent ? source.slice(0, -exponent.length) : source;
+      if (/[eE]/.test(mantissa) || (/[eE]/.test(source) && !exponent)) return null;
+      const decimalParts = mantissa.split('.');
+      if (decimalParts.length > 2) return null;
+      const integerPart = decimalParts[0];
+      const fractionalPart = decimalParts.length === 2 ? decimalParts[1] : null;
+      let normalizedInteger = integerPart;
+      if (integerPart.includes(',')) {
+        const groups = integerPart.split(',');
+        if (!/^\d{1,3}$/.test(groups[0]) ||
+            groups.slice(1).some(group => !/^\d{3}$/.test(group))) return null;
+        normalizedInteger = groups.join('');
+      } else if (integerPart && !/^\d+$/.test(integerPart)) {
+        return null;
+      }
+      if (fractionalPart !== null && fractionalPart !== '' && !/^\d+$/.test(fractionalPart)) return null;
+      const normalized = (normalizedInteger || '') +
+        (fractionalPart === null ? '' : '.' + fractionalPart) + exponent;
+      if (!/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(normalized)) return null;
+      const significantDigits = mantissa.replace(/,/g, '').replace('.', '').replace(/^0+/, '').length;
+      if (significantDigits > 15) return null;
+      number = Number(normalized);
+      if (!Number.isFinite(number) || (number === 0 && significantDigits > 0)) return null;
+    }
+
+    if (percent) number /= 100;
+    if (negative) number = -number;
+    return Number.isFinite(number) ? number : null;
+  }
+
+  function arithmeticReferenceNumber(value) {
+    if (value === '' || value === null || value === undefined) return 0;
+    if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+    if (typeof value !== 'string') return null;
+    if (value.startsWith("'")) return numericScalarText(value.slice(1));
+    return numericCellValue(value);
   }
 
   function arithmetic(expression) {
@@ -64,6 +175,7 @@
       let value = factor();
       while (['*', '/', '%'].includes(tokens[at])) {
         const op = tokens[at++], next = factor();
+        if ((op === '/' || op === '%') && next === 0) throw new Error('#DIV/0!');
         value = op === '*' ? value * next : op === '/' ? value / next : value % next;
       }
       return value;
@@ -86,19 +198,34 @@
     const result = [];
     let start = 0;
     let quoted = false;
+    let doubleQuoted = false;
     for (let index = 0; index < value.length; index++) {
-      if (value[index] === "'") {
+      if (value[index] === '"' && !quoted) {
+        if (doubleQuoted && value[index + 1] === '"') { index += 1; continue; }
+        doubleQuoted = !doubleQuoted;
+      } else if (value[index] === "'" && !doubleQuoted) {
         if (quoted && value[index + 1] === "'") { index += 1; continue; }
         quoted = !quoted;
-      } else if (value[index] === ',' && !quoted) {
+      } else if (value[index] === ',' && !quoted && !doubleQuoted) {
         result.push(value.slice(start, index).trim());
         start = index + 1;
       }
     }
     if (quoted) throw new Error('Invalid quoted worksheet name');
+    if (doubleQuoted) throw new Error('Invalid quoted text argument');
     result.push(value.slice(start).trim());
     return result;
   }
+
+  function parseTextLiteral(argument) {
+    const source = String(argument).trim();
+    if (source.length < 2 || source[0] !== '"' || source.at(-1) !== '"') return { matched: false };
+    const content = source.slice(1, -1);
+    if (/(^|[^"])"/.test(content.replace(/""/g, ''))) return { matched: false };
+    return { matched: true, value: content.replace(/""/g, '"') };
+  }
+
+  const EMPTY_TEXT_ARGUMENT = Symbol('empty-text-argument');
 
   function parseReference(reference) {
     const value = String(reference).trim();
@@ -180,14 +307,14 @@
       });
     }
 
-    function getRange(reference) {
+    function getRange(reference, allowErrors = false) {
       const parsed = parseRange(reference);
       if (!parsed) {
         const constant = numericCellValue(reference);
         if (constant !== null) return [constant];
         const value = getRef(reference);
-        if (typeof value === 'string' && value.startsWith('#')) {
-          throw new Error('Referenced cell contains an error');
+        if (typeof value === 'string' && value.startsWith('#') && !allowErrors) {
+          throw new Error(value);
         }
         return [value];
       }
@@ -200,7 +327,7 @@
             activeWorksheetId: target.id,
             activeWorksheetName: target.name
           });
-          if (typeof result === 'string' && result.startsWith('#')) throw new Error('Referenced cell contains an error');
+          if (typeof result === 'string' && result.startsWith('#') && !allowErrors) throw new Error(result);
           values.push(result);
         }
       }
@@ -214,30 +341,49 @@
       const fn = formula.match(/^(SUM|AVERAGE|MIN|MAX|COUNT|COUNTA)\((.*)\)$/i);
       let result;
       if (fn) {
-        const values = splitArguments(fn[2]).flatMap(getRange);
+        const functionName = fn[1].toUpperCase();
+        const ignoresReferenceErrors = functionName === 'COUNT' || functionName === 'COUNTA';
+        const values = splitArguments(fn[2]).flatMap(argument => {
+          const literal = parseTextLiteral(argument);
+          if (!literal.matched) return getRange(argument, ignoresReferenceErrors);
+          if (functionName === 'COUNTA' && literal.value === '') return [EMPTY_TEXT_ARGUMENT];
+          if (functionName === 'COUNT' || functionName === 'COUNTA') {
+            const numeric = numericScalarText(literal.value);
+            return [numeric === null ? literal.value : numeric];
+          }
+          const number = numericScalarText(literal.value);
+          if (number === null) throw new Error('#VALUE!');
+          return [number];
+        });
         const numbers = values
           .map(numericCellValue)
           .filter(value => value !== null);
-        switch (fn[1].toUpperCase()) {
+        switch (functionName) {
           case 'SUM': result = numbers.reduce((sum, number) => sum + number, 0); break;
           case 'AVERAGE': result = numbers.length ? numbers.reduce((sum, number) => sum + number, 0) / numbers.length : 0; break;
           case 'MIN': result = numbers.length ? numbers.reduce((smallest, number) => Math.min(smallest, number), Infinity) : 0; break;
           case 'MAX': result = numbers.length ? numbers.reduce((largest, number) => Math.max(largest, number), -Infinity) : 0; break;
           case 'COUNT': result = numbers.length; break;
-          case 'COUNTA': result = values.filter(value => value !== '' && value !== null && value !== undefined).length; break;
+          case 'COUNTA': result = values.filter(value =>
+            value === EMPTY_TEXT_ARGUMENT || (value !== '' && value !== null && value !== undefined)
+          ).length; break;
         }
       } else {
         const referencePattern = /(?:'((?:[^']|'')+)'|([A-Z_][A-Z0-9_.]*))!([A-Z]+[1-9]\d*)|(?<![A-Z0-9_.])([A-Z]+[1-9]\d*)/gi;
         const expression = formula.replace(referencePattern, (match, quotedSheet, plainSheet, crossSheetAddress, localAddress) => {
           const value = getRef(crossSheetAddress || localAddress, quotedSheet ? quotedSheet.replace(/''/g, "'") : (plainSheet || null));
-          if (typeof value !== 'number') throw new Error('Cell is not numeric');
-          return String(value);
+          if (typeof value === 'string' && value.startsWith('#')) throw new Error(value);
+          const number = arithmeticReferenceNumber(value);
+          if (number === null) throw new Error('Cell is not numeric');
+          return String(number);
         });
         if (!/^[\d\s.eE+\-*/()%]+$/.test(expression)) throw new Error('Unsupported expression');
         result = arithmetic(expression);
       }
       return Number.isFinite(result) ? Number(result.toPrecision(15)) : '#VALUE!';
-    } catch {
+    } catch (error) {
+      const code = typeof error?.message === 'string' ? error.message : '';
+      if (/^#(?:NULL!|DIV\/0!|VALUE!|REF!|NAME\?|NUM!|N\/A|SPILL!|CALC!)$/.test(code)) return code;
       return '#VALUE!';
     } finally {
       stack.delete(id);

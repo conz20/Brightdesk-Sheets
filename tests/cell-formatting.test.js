@@ -78,6 +78,14 @@ test('formats valid ISO dates and leaves invalid date text unchanged', () => {
   assert.equal(formatCellDisplay('not-a-date', { numberFormat: 'date' }), 'not-a-date');
 });
 
+test('preserves and displays supported ISO date-time values', () => {
+  const style = normalizeCellStyle({ numberFormat: 'datetime' });
+  assert.equal(style.numberFormat, 'datetime');
+  const formatted = formatCellDisplay('2024-01-02T12:30:15.250Z', style);
+  assert.match(formatted, /02\/01\/2024/);
+  assert.match(formatted, /12:30:15\.250/);
+});
+
 test('updates one cell style without mutating other cells', () => {
   const styles = { A1: { bold: true }, B2: { italic: true } };
   const updated = updateCellStyle(styles, 'A1', { italic: true, fill: '#E8F4EC' });

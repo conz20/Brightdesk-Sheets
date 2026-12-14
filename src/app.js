@@ -48,6 +48,7 @@ const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wr
 const pageLayout = window.BrightdeskPageLayout;
 const commonJsonStorage = window.BrightdeskCommonLibs;
 const workbookModel = window.BrightdeskWorkbookModel;
+const spreadsheetEngineClient = window.BrightdeskSpreadsheetEngineClient;
 const sheetNavigation = window.BrightdeskSheetNavigation;
 const sheetHistory = window.BrightdeskSheetHistory;
 const cellFormatting = window.BrightdeskCellFormatting;
@@ -67,6 +68,13 @@ if (!sheetDataTools) throw new Error('Brightdesk worksheet filter and sort helpe
 if (!sheetTables) throw new Error('Brightdesk structured table helpers were not loaded.');
 if (!sheetFill) throw new Error('Brightdesk Fill Down/Right helpers were not loaded.');
 const workbookHistory = sheetHistory.createHistory({ limit: 100, clone });
+let nativeSpreadsheetCalculation = null;
+let nativeSpreadsheetCalculationRevision = 0;
+let nativeSpreadsheetCalculationPendingRevision = 0;
+let nativeSpreadsheetCalculationQueued = false;
+let nativeSpreadsheetCalculationTimer = null;
+let nativeSpreadsheetUnsupportedDocument = null;
+let nativeSpreadsheetEngineUnavailable = false;
 
 function clone(value) { return commonJsonStorage.cloneJsonValue(value); }
 function activeDoc() { return state.docs[state.app]; }
@@ -101,8 +109,74 @@ function persist() {
       workbookModel.syncActiveWorksheet(state.docs.sheets);
     }
     commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs);
+    if (state.app === 'sheets') {
+      nativeSpreadsheetCalculation = null;
+      nativeSpreadsheetCalculationRevision += 1;
+      nativeSpreadsheetUnsupportedDocument = null;
+      if (nativeSpreadsheetCalculationTimer) clearTimeout(nativeSpreadsheetCalculationTimer);
+      requestNativeSpreadsheetCalculation();
+    }
     setStatus('Saved on this device');
   } catch (error) { setStatus('Could not save locally'); console.error(error); }
+}
+function requestNativeSpreadsheetCalculation() {
+  const doc = state.docs.sheets;
+  if (state.app !== 'sheets' || nativeSpreadsheetEngineUnavailable ||
+      !window.brightdesk?.calculateSpreadsheet || !spreadsheetEngineClient ||
+      nativeSpreadsheetCalculation?.doc === doc ||
+      nativeSpreadsheetUnsupportedDocument === doc) return;
+  if (nativeSpreadsheetCalculationPendingRevision !== 0) {
+    nativeSpreadsheetCalculationQueued = true;
+    return;
+  }
+
+  const calculationRequest = spreadsheetEngineClient.createCalculationRequest(doc);
+  if (!calculationRequest) {
+    nativeSpreadsheetUnsupportedDocument = doc;
+    return;
+  }
+
+  if (nativeSpreadsheetCalculationTimer) clearTimeout(nativeSpreadsheetCalculationTimer);
+  nativeSpreadsheetCalculation = null;
+  nativeSpreadsheetCalculationRevision += 1;
+  const revision = nativeSpreadsheetCalculationRevision;
+
+  nativeSpreadsheetCalculationTimer = setTimeout(async () => {
+    nativeSpreadsheetCalculationTimer = null;
+    nativeSpreadsheetCalculationPendingRevision = revision;
+    try {
+      const response = await window.brightdesk.calculateSpreadsheet(calculationRequest.json);
+      if (revision !== nativeSpreadsheetCalculationRevision || state.docs.sheets !== doc) return;
+      if (!response?.available) {
+        nativeSpreadsheetEngineUnavailable = true;
+        return;
+      }
+      const result = spreadsheetEngineClient.decodeCalculationResult(response.resultJson);
+      if (!result || !spreadsheetEngineClient.matchesJavaScriptCalculation(
+        doc,
+        result,
+        window.BrightdeskFormula.calculateCell
+      )) {
+        nativeSpreadsheetUnsupportedDocument = doc;
+        return;
+      }
+      nativeSpreadsheetCalculation = { doc, result };
+      if (state.app === 'sheets') refreshSheetValues();
+    } catch (error) {
+      if (revision === nativeSpreadsheetCalculationRevision && state.docs.sheets === doc) {
+        nativeSpreadsheetUnsupportedDocument = doc;
+        console.warn('The native spreadsheet calculation was not used; Brightdesk kept its JavaScript calculation path.', error);
+      }
+    } finally {
+      if (nativeSpreadsheetCalculationPendingRevision === revision) {
+        nativeSpreadsheetCalculationPendingRevision = 0;
+        if (nativeSpreadsheetCalculationQueued) {
+          nativeSpreadsheetCalculationQueued = false;
+          if (state.app === 'sheets') requestNativeSpreadsheetCalculation();
+        }
+      }
+    }
+  }, 80);
 }
 function loadLocal() {
   try {
@@ -155,6 +229,13 @@ function letter(n) { let result = ''; for (n++; n > 0; n = Math.floor((n - 1) / 
 function cellRaw(row, col) { return String(activeDoc().cells?.[row]?.[col] ?? ''); }
 function cellNumeric(row, col) {
   const doc = activeDoc();
+  if (state.app === 'sheets' && nativeSpreadsheetCalculation?.doc === doc) {
+    const activeWorksheet = doc.worksheets?.find(sheet => sheet.id === doc.activeWorksheetId);
+    const calculatedValue = activeWorksheet
+      ? spreadsheetEngineClient.getCellValue(nativeSpreadsheetCalculation.result, activeWorksheet.name, row, col)
+      : undefined;
+    if (calculatedValue !== undefined) return calculatedValue;
+  }
   return window.BrightdeskFormula.calculateCell(doc.cells || [], row, col, new Set(), {
     worksheets: Array.isArray(doc.worksheets) ? doc.worksheets : [],
     activeWorksheetId: doc.activeWorksheetId,
@@ -490,7 +571,7 @@ function renderToolbar() {
         ['', 'Default'], ['#1E6847', 'Dark green'], ['#24334B', 'Navy'], ['#8A3434', 'Dark red']
       ], style.color || '', value => applySelectedCellStyle({ color: value || null }));
       addCellStyleSelect(formatting, 'Number', [
-        ['general', 'General'], ['number', 'Number'], ['currency', 'Currency (AUD)'], ['percent', 'Percentage'], ['date', 'Date']
+        ['general', 'General'], ['number', 'Number'], ['currency', 'Currency (AUD)'], ['percent', 'Percentage'], ['date', 'Date'], ['datetime', 'Date & time']
       ], style.numberFormat, value => applySelectedCellStyle({ numberFormat: value }));
       addButton(formatting, 'Clear format', clearSelectedCellStyle, 'Clear formatting on the selected cell');
       const editing = group('editing');
@@ -506,7 +587,7 @@ function renderToolbar() {
       addButton(insert, 'Table', createStructuredTable, 'Create a formatted table from the selected cell range');
     } else if (tab === 'formulas') {
       const fn = group('functions');
-      ['SUM','AVERAGE','MIN','MAX','COUNT'].forEach(name => addButton(fn, name, () => insertColumnFormula(name), `Insert ${name} formula for the selected column`));
+      ['SUM','AVERAGE','MIN','MAX','COUNT','COUNTA'].forEach(name => addButton(fn, name, () => insertColumnFormula(name), `Insert ${name} formula for the selected column`));
     } else if (tab === 'data') {
       const data = group('sort');
       addButton(data, label('sortAZ'), () => sortSheetColumn(false));
@@ -1861,7 +1942,12 @@ function render() {
     if (state.app === 'pages') applyPageLayout(); else editor.removeAttribute('style');
     $('notes-editor').value = state.app === 'notes' ? (doc.text || '') : '';
     updateDocumentLanguage();
-    if (state.app === 'sheets') { renderSheet(); applySheetZoom(); updateSheetFormulaBar(); }
+    if (state.app === 'sheets') {
+      requestNativeSpreadsheetCalculation();
+      renderSheet();
+      applySheetZoom();
+      updateSheetFormulaBar();
+    }
     if (state.app === 'slides') renderSlides();
     if (isTodo) renderTodoWorkspace();
     else if (isLists) renderListsWorkspace();
@@ -1899,7 +1985,7 @@ function exportPayload(){
   if(state.app==='pages')return {kind:'pages',title,html:editor.innerHTML,blocks:collectDocxBlocks()};
   if(state.app==='sheets') {
     workbookModel.syncActiveWorksheet(doc);
-    return { kind: 'sheets', title, rows: doc.cells || [], worksheets: doc.worksheets, activeWorksheetId: doc.activeWorksheetId };
+    return { kind: 'sheets', title, rows: doc.cells || [], worksheets: doc.worksheets, activeWorksheetId: doc.activeWorksheetId, dateSystem: doc.dateSystem };
   }
   if(state.app==='slides')return {kind:'slides',title,slides:doc.slides||[]};
   return {kind:'notes',title,text:$('notes-editor').value||''};
@@ -1928,7 +2014,8 @@ function importProject(data){
       cells: (sheet.cells || []).map(row => row.map(value => String(value ?? '')))
     })) : undefined;
     state.docs.sheets = workbookModel.normalizeWorkbook({
-      title: data.title || 'Imported spreadsheet', cells, worksheets, activeWorksheetId: data.activeWorksheetId
+      title: data.title || 'Imported spreadsheet', cells, worksheets, activeWorksheetId: data.activeWorksheetId,
+      dateSystem: data.dateSystem
     }, defaults.sheets.cells);
     resetSheetSelection();
   }
@@ -1937,7 +2024,38 @@ function importProject(data){
   state.app=kind; state.ribbonTab='home';
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-async function openFile(){try{const data=await window.brightdesk.openFile();if(!data)return;importProject(data);persist();render();setStatus('File opened');}catch(error){alert(`Could not open file: ${error.message}`);}}
+async function openFile(){
+  try {
+    const data = await window.brightdesk.openFile();
+    if (!data) return;
+    importProject(data);
+    persist();
+
+    if (state.app === 'sheets' && typeof data.gridcraftCalculationJson === 'string' &&
+        spreadsheetEngineClient && window.BrightdeskFormula?.calculateCell) {
+      const document = state.docs.sheets;
+      const calculation = spreadsheetEngineClient.decodeCalculationResult(data.gridcraftCalculationJson);
+      const matches = calculation && spreadsheetEngineClient.matchesJavaScriptCalculation(
+        document,
+        calculation,
+        window.BrightdeskFormula.calculateCell
+      );
+      if (matches) {
+        if (nativeSpreadsheetCalculationTimer) clearTimeout(nativeSpreadsheetCalculationTimer);
+        nativeSpreadsheetCalculationTimer = null;
+        nativeSpreadsheetCalculation = { doc: document, result: calculation };
+        nativeSpreadsheetCalculationPendingRevision = 0;
+        nativeSpreadsheetUnsupportedDocument = null;
+        nativeSpreadsheetEngineUnavailable = false;
+      }
+    }
+
+    render();
+    setStatus('File opened');
+  } catch (error) {
+    alert(`Could not open file: ${error.message}`);
+  }
+}
 async function saveProject(){try{persist();const result=await window.brightdesk.saveProject({title:$('doc-title').value,docs:state.docs});if(!result?.canceled)setStatus('Project saved');}catch(error){alert(`Could not save project: ${error.message}`);}}
 function setApp(app){if((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app))return;state.app=app;state.view='workspace';state.ribbonTab='home';render();persist();}
 

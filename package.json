@@ -80,7 +80,8 @@
     "dist:product:mac": "node scripts/build-app.js sheets mac",
     "verify:product:mac": "node scripts/verify-standalone-apps.js mac release/apps sheets",
     "dist:product:linux": "node scripts/build-app.js sheets linux",
-    "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps sheets"
+    "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps sheets",
+    "native:stage:spreadsheet": "node scripts/stage-spreadsheet-native.js"
   },
   "dependencies": {
     "docx": "9.16.2",
@@ -166,7 +167,16 @@
       "welcome": "installer/mac-welcome.txt",
       "conclusion": "installer/mac-conclusion.txt",
       "installLocation": "/Applications"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "native",
+        "to": "native",
+        "filter": [
+          "**/*.node"
+        ]
+      }
+    ]
   },
   "desktopName": "org.brightdesk.suite.desktop",
   "brightdeskAppId": "sheets"

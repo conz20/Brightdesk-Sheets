@@ -5,7 +5,7 @@
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
 
-  const NUMBER_FORMATS = new Set(['general', 'number', 'currency', 'percent', 'date']);
+  const NUMBER_FORMATS = new Set(['general', 'number', 'currency', 'percent', 'date', 'datetime']);
   const FONT_FAMILIES = new Set([
     'Inter',
     'Roboto',
@@ -58,6 +58,21 @@
       const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
       if (date.getUTCFullYear() !== Number(year) || date.getUTCMonth() !== Number(month) - 1 || date.getUTCDate() !== Number(day)) return raw;
       return new Intl.DateTimeFormat('en-AU', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' }).format(date);
+    }
+    if (style.numberFormat === 'datetime') {
+      const date = new Date(raw);
+      if (Number.isNaN(date.valueOf()) || date.toISOString() !== raw) return raw;
+      return new Intl.DateTimeFormat('en-AU', {
+        timeZone: 'UTC',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        fractionalSecondDigits: 3,
+        hourCycle: 'h23'
+      }).format(date);
     }
     const number = Number(raw);
     if (!Number.isFinite(number)) return raw;

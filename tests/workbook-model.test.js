@@ -22,6 +22,20 @@ test('migrates a legacy single-sheet workbook without losing cell values or titl
   assert.equal(workbook.activeWorksheetId, workbook.worksheets[0].id);
 });
 
+test('retains date-time number formatting when normalizing workbook models', () => {
+  const workbook = normalizeWorkbook({
+    worksheets: [{
+      id: 'dates',
+      name: 'Dates',
+      cells: [['2024-01-02T12:30:15.250Z']],
+      styles: { A1: { numberFormat: 'datetime' } }
+    }]
+  });
+
+  assert.equal(workbook.worksheets[0].styles.A1.numberFormat, 'datetime');
+  assert.equal(workbook.styles.A1.numberFormat, 'datetime');
+});
+
 test('keeps saved worksheets and restores the saved active worksheet', () => {
   const workbook = normalizeWorkbook({
     activeWorksheetId: 'expenses',
@@ -345,4 +359,10 @@ test('formulas still calculate after a referenced worksheet is renamed', () => {
   assert.equal(calculateCell(workbook.cells, 0, 0, new Set(), context), 30);
   assert.equal(calculateCell(workbook.cells, 0, 1, new Set(), context), 30);
   assert.equal(calculateCell(workbook.cells, 0, 2, new Set(), context), 10);
+});
+
+test('normalizes and preserves the Excel workbook date system', () => {
+  assert.equal(normalizeWorkbook({ cells: [['A1']] }).dateSystem, 'excel_1900');
+  assert.equal(normalizeWorkbook({ dateSystem: 'excel_1904', cells: [['A1']] }).dateSystem, 'excel_1904');
+  assert.equal(normalizeWorkbook({ dateSystem: 'unsupported', cells: [['A1']] }).dateSystem, 'excel_1900');
 });

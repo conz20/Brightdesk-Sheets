@@ -121,6 +121,139 @@ test('single-cell aggregate references propagate formula errors like one-cell ra
   assert.equal(calculateCell(cells, 0, 2), '#VALUE!');
 });
 
+test('division by zero returns Excel-compatible #DIV/0!', () => {
+  assert.equal(calculateCell([['=1/0']], 0, 0), '#DIV/0!');
+  assert.equal(calculateCell([['=0/0']], 0, 0), '#DIV/0!');
+});
+
+test('COUNT ignores formula errors in referenced ranges while COUNTA counts them', () => {
+  const cells = [
+    ['=1/0'],
+    ['=COUNT(A1:A1)'],
+    ['=COUNTA(A1:A1)'],
+    ['=SUM(A1:A1)']
+  ];
+
+  assert.equal(calculateCell(cells, 0, 0), '#DIV/0!');
+  assert.equal(calculateCell(cells, 1, 0), 0);
+  assert.equal(calculateCell(cells, 2, 0), 1);
+  assert.equal(calculateCell(cells, 3, 0), '#DIV/0!');
+});
+
+test('blank cells coerce to zero when used in arithmetic references', () => {
+  const cells = [['', '=A1+1', '=1+A1', '=A1*2']];
+
+  assert.equal(calculateCell(cells, 0, 1), 1);
+  assert.equal(calculateCell(cells, 0, 2), 1);
+  assert.equal(calculateCell(cells, 0, 3), 0);
+});
+
+test('blank cells on another worksheet coerce to zero in cross-sheet arithmetic', () => {
+  const worksheets = [
+    { id: 'inputs', name: 'Inputs', cells: [['']] },
+    { id: 'summary', name: 'Summary', cells: [['=Inputs!A1+1']] }
+  ];
+
+  assert.equal(calculateCell(worksheets[1].cells, 0, 0, new Set(), {
+    worksheets,
+    activeWorksheetId: 'summary'
+  }), 1);
+});
+
+test('cross-sheet numeric text coerces in arithmetic but remains text in range aggregates', () => {
+  const worksheets = [
+    { id: 'inputs', name: 'Inputs', cells: [["'3"]] },
+    {
+      id: 'summary',
+      name: 'Summary',
+      cells: [[
+        '=Inputs!A1+1',
+        '=SUM(Inputs!A1:A1)',
+        '=COUNT(Inputs!A1:A1)',
+        '=COUNTA(Inputs!A1:A1)'
+      ]]
+    }
+  ];
+
+  const context = { worksheets, activeWorksheetId: 'summary' };
+  assert.equal(calculateCell(worksheets[1].cells, 0, 0, new Set(), context), 4);
+  assert.equal(calculateCell(worksheets[1].cells, 0, 1, new Set(), context), 0);
+  assert.equal(calculateCell(worksheets[1].cells, 0, 2, new Set(), context), 0);
+  assert.equal(calculateCell(worksheets[1].cells, 0, 3, new Set(), context), 1);
+});
+
+test('numeric text cells coerce in arithmetic but remain text inside aggregate ranges', () => {
+  const cells = [["'3", '=A1+1', '=SUM(A1:A1)', '=COUNT(A1:A1)', '=COUNTA(A1:A1)']];
+
+  assert.equal(calculateCell(cells, 0, 1), 4);
+  assert.equal(calculateCell(cells, 0, 2), 0);
+  assert.equal(calculateCell(cells, 0, 3), 0);
+  assert.equal(calculateCell(cells, 0, 4), 1);
+});
+
+test('aggregate functions coerce direct numeric text arguments but preserve reference rules', () => {
+  const cells = [[
+    '=SUM("3")',
+    '=AVERAGE("3")',
+    '=COUNT("3")',
+    '=COUNT("text")',
+    '=COUNTA("")',
+    '=SUM("text")'
+  ]];
+
+  assert.equal(calculateCell(cells, 0, 0), 3);
+  assert.equal(calculateCell(cells, 0, 1), 3);
+  assert.equal(calculateCell(cells, 0, 2), 1);
+  assert.equal(calculateCell(cells, 0, 3), 0);
+  assert.equal(calculateCell(cells, 0, 4), 1);
+  assert.equal(calculateCell(cells, 0, 5), '#VALUE!');
+});
+
+test('coerces common Excel numeric text formats without coercing referenced range text', () => {
+  const cells = [[
+    "'1,200",
+    '=A1+1',
+    '=SUM("1,200")',
+    '=AVERAGE("50%")',
+    '=SUM("$5")',
+    '=SUM("1 1/2")',
+    '=SUM("($5)")',
+    '=COUNT("1,200")',
+    '=SUM(A1:A1)',
+    '=COUNT(A1:A1)',
+    '=COUNTA(A1:A1)'
+  ]];
+
+  assert.equal(calculateCell(cells, 0, 1), 1201);
+  assert.equal(calculateCell(cells, 0, 2), 1200);
+  assert.equal(calculateCell(cells, 0, 3), 0.5);
+  assert.equal(calculateCell(cells, 0, 4), 5);
+  assert.equal(calculateCell(cells, 0, 5), 1.5);
+  assert.equal(calculateCell(cells, 0, 6), -5);
+  assert.equal(calculateCell(cells, 0, 7), 1);
+  assert.equal(calculateCell(cells, 0, 8), 0);
+  assert.equal(calculateCell(cells, 0, 9), 0);
+  assert.equal(calculateCell(cells, 0, 10), 1);
+});
+
+test('rejects malformed grouped, currency-percent and zero-denominator numeric text', () => {
+  const cells = [
+    ["'1,20", '=A1+1'],
+    ["'$5%", '=A2+1'],
+    ["'1 1/0", '=A3+1'],
+    ['00123', '=A4+1'],
+    ['=SUM("1,20")', '=SUM("$5%")', '=SUM("1 1/0")']
+  ];
+
+  assert.equal(calculateCell(cells, 0, 1), '#VALUE!');
+  assert.equal(calculateCell(cells, 1, 1), '#VALUE!');
+  assert.equal(calculateCell(cells, 2, 1), '#VALUE!');
+  assert.equal(calculateCell(cells, 3, 1), '#VALUE!');
+  assert.equal(calculateCell(cells, 4, 0), '#VALUE!');
+  assert.equal(calculateCell(cells, 4, 1), '#VALUE!');
+  assert.equal(calculateCell(cells, 4, 2), '#VALUE!');
+});
+
 test('numeric cell values remain available to direct references and aggregate formulas', () => {
   const cells = [['10', '1.5', '', '=A1+B1', '=SUM(A1:B1)', '=COUNT(A1:B1)']];
 
