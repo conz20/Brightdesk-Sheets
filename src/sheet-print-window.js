@@ -18,6 +18,8 @@ async function submitSheetPrint({
   if (typeof BrowserWindow !== 'function') throw new TypeError('Electron BrowserWindow is required for worksheet printing.');
   if (typeof createPrintingService !== 'function') throw new TypeError('The Brightdesk Printing service factory is required.');
   const html = createSheetPrintHtml(document);
+  const { normalizePrintRequest } = await import('./vendor/brightdesk-printing/src/validate-print-request.mjs');
+  const safeRequest = normalizePrintRequest(request);
   const directory = await fs.mkdtemp(path.join(tempDirectory, 'brightdesk-sheet-print-'));
   const filePath = path.join(directory, 'worksheet.html');
   let printWindow;
@@ -54,7 +56,7 @@ async function submitSheetPrint({
       platform,
       allowPrint: true
     });
-    return await service.print(request);
+    return await service.print(safeRequest);
   } finally {
     try {
       if (printWindow && !(typeof printWindow.isDestroyed === 'function' && printWindow.isDestroyed())) {
