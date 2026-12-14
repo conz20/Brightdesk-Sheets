@@ -215,3 +215,40 @@ test('keeps workbooks on the JavaScript path when aggregate formula text exceeds
 
   assert.equal(request, null);
 });
+
+test('keeps unsupported formula functions on the Brightdesk JavaScript path', () => {
+  const request = client.createCalculationRequest({
+    worksheets: [{ name: 'Sheet1', cells: [['=SEQUENCE(1000000)']] }]
+  });
+
+  assert.equal(request, null);
+});
+
+test('keeps whole-column and whole-row formulas on the Brightdesk JavaScript path', () => {
+  for (const formula of ['=SUM(A:A)', '=SUM(1:100)']) {
+    const request = client.createCalculationRequest({
+      worksheets: [{ name: 'Sheet1', cells: [[formula]] }]
+    });
+    assert.equal(request, null);
+  }
+});
+
+test('keeps workbooks on JavaScript when combined formula range references exceed the native pilot budget', () => {
+  const formulas = Array.from({ length: 5 }, () => '=SUM(A1:A250000)');
+  const request = client.createCalculationRequest({
+    worksheets: [{ name: 'Sheet1', cells: [formulas] }]
+  });
+
+  assert.equal(request, null);
+});
+
+test('allows the bounded Brightdesk formula pilot syntax for arithmetic and supported aggregates', () => {
+  const request = client.createCalculationRequest({
+    worksheets: [
+      { name: 'Inputs', cells: [['4'], ['6']] },
+      { name: 'Summary', cells: [['=SUM(Inputs!A1:A2)+2']] }
+    ]
+  });
+
+  assert.ok(request);
+});
