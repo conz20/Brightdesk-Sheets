@@ -47,6 +47,10 @@ function createPrintingService({
     async openPrinterSettings() {
       const adapter = await getAdapter();
       return adapter.openPrinterSettings();
+    },
+    async print(request) {
+      const adapter = await getAdapter();
+      return adapter.print(request);
     }
   });
 }
