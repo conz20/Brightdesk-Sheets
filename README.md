@@ -59,6 +59,12 @@ These are configured build targets, not confirmation that a package has passed i
 
 **Known boundaries:** This is not full Excel compatibility. VBA/macros, pivot tables, charts, broad advanced formula coverage, a customer-facing formula-library editor, data validation, complex workbook fidelity and complete PowerPoint/Excel round-trip compatibility are not promised. Clipboard paste transfers values/formula text, not cell formatting, and formula adjustment is limited to the supported A1-style subset. CSV does not preserve formatting, multiple worksheets, tables or filter settings.
 
+
+
+### Experimental native calculation connection
+
+A draft integration now defines an optional local Rust calculation path behind a separate Electron utility process. The existing JavaScript formula engine remains the normal and authoritative calculation path. The native module is not part of the standard desktop installers; even when a target-platform binary is staged, runtime use remains disabled unless an explicit development opt-in is supplied. It is not approved for customer use until formula-parity, save/reopen, resource-bound and Windows/macOS/Linux verification passes. See [the Engine connection notes](docs/SPREADSHEET_ENGINE_CONNECTION.md).
+
 ## Download
 
 The latest desktop installers are published from this repository’s verified release workflow when a release is approved.
@@ -89,7 +95,7 @@ Use win on Windows or linux on Linux instead of mac.
 
 ## Project structure
 
-- src/ — Brightdesk desktop renderer and product modules.
+- src/ — Brightdesk desktop renderer and product modules, including the optional spreadsheet calculation bridge and utility-process worker.
 - `assets/icons/sheets.svg` — original Brightdesk Sheets application icon.
 - `assets/previews/sheets-workspace.svg` — workspace interface design.
 - scripts/ — build and release verification tools.
