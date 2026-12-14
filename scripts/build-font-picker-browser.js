@@ -22,7 +22,7 @@ function buildBrowserSource(source) {
 
   const body = sourceLines.map(line => line.startsWith('export function ')
     ? line.slice('export '.length)
-    : line).join('\n');
+    : line).join('\n').replace(/\n$/, '');
   if (body.split('\n').some(line => line.startsWith('import ') || line.startsWith('export '))) {
     throw new Error('The browser font-picker build must not contain ESM imports or exports.');
   }
