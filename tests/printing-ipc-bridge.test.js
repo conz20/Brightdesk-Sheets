@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 test('main process owns the shared printer adapter and validates every renderer IPC sender', () => {
   const main = fs.readFileSync(path.join(root, 'src/main.js'), 'utf8');
 
-  for (const channel of ['printing:list', 'printing:capabilities', 'printing:settings']) {
+  for (const channel of ['printing:list', 'printing:capabilities', 'printing:settings', 'printing:submit']) {
     const index = main.indexOf("ipcMain.handle('" + channel + "'");
     assert.ok(index >= 0, channel + ' handler must be registered');
     const handler = main.slice(index, index + 500);
@@ -23,7 +23,7 @@ test('main process owns the shared printer adapter and validates every renderer 
   assert.match(main, /printingService\.listPrinters\(\)/);
   assert.match(main, /printingService\.getPrinterCapabilities\(/);
   assert.match(main, /printingService\.openPrinterSettings\(\)/);
-  assert.doesNotMatch(main, /printingService\.print\(/, 'the live app window must never be submitted as a print document');
+  assert.match(main, /printingService\.print\(request\)/);
 });
 
 test('preload exposes only printer listing, read-only capabilities and explicit OS settings', () => {
@@ -32,7 +32,7 @@ test('preload exposes only printer listing, read-only capabilities and explicit 
   assert.match(preload, /listPrinters:\s*\(\)\s*=>\s*ipcRenderer\.invoke\('printing:list'\)/);
   assert.match(preload, /getPrinterCapabilities:\s*\(systemName\)\s*=>\s*ipcRenderer\.invoke\('printing:capabilities',\s*systemName\)/);
   assert.match(preload, /openPrinterSettings:\s*\(\)\s*=>\s*ipcRenderer\.invoke\('printing:settings'\)/);
-  assert.doesNotMatch(preload, /submitPrintJob|printDocument|printing:submit/);
+  assert.match(preload, /printSheet:\s*\(request\)\s*=>\s*ipcRenderer\.invoke\('printing:submit',\s*request\)/);
 });
 
 test('printing service uses the locally vendored shared adapter without adding a package dependency', () => {
@@ -43,6 +43,7 @@ test('printing service uses the locally vendored shared adapter without adding a
   assert.match(service, /listPrinters/);
   assert.match(service, /getPrinterCapabilities/);
   assert.match(service, /openPrinterSettings/);
-  assert.doesNotMatch(service, /(?:return|await)\s+adapter\.print\(/);
+  assert.match(service, /async print\(request\)/);
+  assert.match(service, /adapter\.print\(request\)/);
   assert.equal(Object.hasOwn(packageJson.dependencies, '@brightdesk/printing'), false);
 });
