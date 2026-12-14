@@ -269,3 +269,12 @@ test('admits every aggregate function already supported by Brightdesk Sheets', (
   assert.ok(request);
   assert.equal(request.request.worksheets[0].cells.length, formulas.length);
 });
+
+test('defaults the calculation request to the Excel 1900 date system when no workbook setting exists', () => {
+  const request = client.createCalculationRequest({
+    worksheets: [{ name: 'Dates', cells: [['1']] }]
+  });
+
+  assert.ok(request);
+  assert.equal(request.request.date_system, 'excel_1900');
+});
