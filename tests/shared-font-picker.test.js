@@ -17,9 +17,9 @@ const blobSha = content => crypto.createHash('sha1')
 const PINS = {
   designSystem: {
     repository: 'conz20/Brightdesk-Design-System',
-    commit: '30f18f9c5b080a94f956203cc8a5f5f39227cd66',
-    picker: { path: 'components/font-picker.js', blob: 'cde7a66e32bc7822d33797440a42bc168a6b36b7' },
-    css: { path: 'css/font-picker.css', blob: '5d71f51341729feca77629199f2356c3281f89f0' }
+    commit: '5411a58916a0a2449da171afa8bc4c6f33f4c852',
+    picker: { path: 'components/font-picker.js', blob: 'db1c5d2e895f4be4a213148b2112a6d19da2c80f' },
+    css: { path: 'css/font-picker.css', blob: '11b7bb25d4041e5bc30fd083fd225d1a40d7337e' }
   },
   typePreview: {
     repository: 'conz20/Brightdesk-Type-Preview',
@@ -32,7 +32,12 @@ const PINS = {
     repository: 'conz20/Brightdesk-Fonts',
     commit: 'b5c7e6af04005bfac64013d7bb2c4db968dd886b',
     catalogue: { path: 'catalogue/fonts.json', blob: 'b1a445e356bd4e390a4a990b65c8acfbfc95106d' },
-    details: { path: 'catalogue/font-details.json', blob: '2d1b42ee7fc2cbbf065361b257bef92d31939335' }
+    details: { path: 'catalogue/font-details.json', blob: '2d1b42ee7fc2cbbf065361b257bef92d31939335' },
+    publisherRegistry: {
+      commit: '3946452796f619e3587794c4bad8b5adb92dfe97',
+      path: 'sources/publisher-source-registry.json',
+      blob: 'bb6fc6863284e77b8d22f693a81bd085392c0157'
+    }
   }
 };
 
@@ -46,7 +51,8 @@ test('Sheets vendors the shared font foundation from the exact pinned Brightdesk
     ['src/vendor/brightdesk-type-preview/font-catalogue.mjs', PINS.typePreview.catalogue.blob],
     ['src/vendor/brightdesk-type-preview/system-fonts.mjs', PINS.typePreview.systemFonts.blob],
     ['src/vendor/brightdesk-fonts/fonts.json', PINS.fonts.catalogue.blob],
-    ['src/vendor/brightdesk-fonts/font-details.json', PINS.fonts.details.blob]
+    ['src/vendor/brightdesk-fonts/font-details.json', PINS.fonts.details.blob],
+    ['src/vendor/brightdesk-fonts/publisher-source-registry.json', PINS.fonts.publisherRegistry.blob]
   ];
   for (const [file, expected] of files) {
     assert.equal(blobSha(read(file)), expected, file + ' must match its immutable upstream blob');
@@ -72,6 +78,19 @@ test('Sheets vendors the shared font foundation from the exact pinned Brightdesk
   assert.equal(blobSha(read('src/vendor/brightdesk-type-preview/native-system-fonts.mjs')), PINS.typePreview.nativeSystemFonts.blob);
   assert.equal(provenance.fonts.files[0].gitBlobSha, PINS.fonts.catalogue.blob);
   assert.equal(provenance.fonts.files[1].gitBlobSha, PINS.fonts.details.blob);
+  assert.equal(provenance.designSystem.commit, PINS.designSystem.commit);
+  assert.equal(provenance.designSystem.browserGenerator, 'scripts/build-font-picker-browser.js');
+  assert.equal(provenance.fonts.publisherSourceRegistry.repository, PINS.fonts.repository);
+  assert.equal(provenance.fonts.publisherSourceRegistry.commit, PINS.fonts.publisherRegistry.commit);
+  assert.equal(provenance.fonts.publisherSourceRegistry.gitBlobSha, PINS.fonts.publisherRegistry.blob);
+});
+
+test('the vendored browser bundle is reproducible from the pinned ESM source', () => {
+  const { execFileSync } = require('node:child_process');
+  execFileSync(process.execPath, ['scripts/build-font-picker-browser.js', '--check'], {
+    cwd: root,
+    stdio: 'pipe'
+  });
 });
 
 test('the vendored browser bundles are local classic scripts with no runtime network imports', () => {
@@ -96,7 +115,7 @@ test('the vendored browser bundles are local classic scripts with no runtime net
   assert.match(read('src/index.html'), /connect-src 'none'/);
 });
 
-test('the local picker exposes the eight font families bundled in Sheets as ready choices', () => {
+test('the shared picker combines bundled fonts with discoverable Aptos publisher entries', () => {
   const context = {};
   context.window = context;
   context.globalThis = context;
@@ -107,16 +126,110 @@ test('the local picker exposes the eight font families bundled in Sheets as read
 
   const collection = context.BrightdeskSheetsFontPicker.collection;
   assert.equal(collection.source, 'combined');
+  const bundled = collection.families.filter(family => FONT_FAMILIES.includes(family.familyName));
   assert.deepEqual(
-    Array.from(collection.families, family => family.familyName),
+    Array.from(bundled, family => family.familyName),
     [...FONT_FAMILIES].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }))
   );
-  assert.equal(collection.families.length, FONT_IDS.length);
-  for (const family of collection.families) {
+  assert.equal(bundled.length, FONT_IDS.length);
+  for (const family of bundled) {
     assert.ok(family.faces.length > 0, family.familyName + ' must contain inspected faces');
     assert.equal(family.availability, undefined, family.familyName + ' must already be bundled locally');
   }
-  assert.equal(collection.families.some(family => /^Aptos(?: |$)/.test(family.familyName)), false);
+
+  const aptosFamilies = collection.families.filter(family => /^Aptos(?: |$)/.test(family.familyName));
+  assert.deepEqual(Array.from(aptosFamilies, family => family.familyName), [
+    'Aptos', 'Aptos Display', 'Aptos Mono', 'Aptos Narrow', 'Aptos Serif'
+  ]);
+  for (const family of aptosFamilies) {
+    assert.equal(family.availability, 'publisher-source-required');
+    assert.equal(family.publisherName, 'Microsoft');
+    assert.equal(family.publisherSourceId, 'microsoft-aptos');
+    assert.deepEqual(family.faces, []);
+  }
+});
+
+test('the shared picker exposes Aptos faces only after trusted local OS discovery reports them', () => {
+  const context = {};
+  context.window = context;
+  context.globalThis = context;
+  vm.runInNewContext(read('src/vendor/brightdesk-fonts/catalogue-data.js'), context);
+  vm.runInNewContext(read('src/vendor/brightdesk-type-preview/type-preview.browser.js'), context);
+  vm.runInNewContext(read('src/vendor/brightdesk-design-system/font-picker.browser.js'), context);
+  vm.runInNewContext(read('src/sheets-font-picker.js'), context);
+
+  const discovery = {
+    available: true,
+    status: 'available',
+    source: 'system',
+    platform: 'windows',
+    provider: 'windows-directwrite',
+    families: [
+      {
+        familyName: 'Aptos',
+        faces: [{
+          faceName: 'Aptos',
+          postScriptName: 'Aptos',
+          style: 'normal',
+          weight: 400,
+          italic: false,
+          oblique: false,
+          axes: []
+        }]
+      },
+      {
+        familyName: 'Segoe UI',
+        faces: [{
+          faceName: 'Segoe UI',
+          postScriptName: 'SegoeUI',
+          style: 'normal',
+          weight: 400,
+          italic: false,
+          oblique: false,
+          axes: []
+        }]
+      }
+    ]
+  };
+
+  const collection = context.BrightdeskSheetsFontPicker.setSystemFonts(discovery);
+  const aptos = collection.families.find(family => family.familyName === 'Aptos');
+  const systemFamily = collection.families.find(family => family.familyName === 'Segoe UI');
+
+  assert.ok(aptos);
+  assert.equal(aptos.availability, undefined);
+  assert.equal(aptos.faces.length, 1);
+  assert.equal(aptos.faces[0].faceName, 'Aptos');
+  assert.ok(aptos.collections.includes('Microsoft Compatibility'));
+  assert.equal(systemFamily.availability, undefined);
+  assert.equal(systemFamily.faces[0].faceName, 'Segoe UI');
+});
+
+test('the shared picker rejects incomplete or untrusted OS discovery results', () => {
+  const context = {};
+  context.window = context;
+  context.globalThis = context;
+  vm.runInNewContext(read('src/vendor/brightdesk-fonts/catalogue-data.js'), context);
+  vm.runInNewContext(read('src/vendor/brightdesk-type-preview/type-preview.browser.js'), context);
+  vm.runInNewContext(read('src/vendor/brightdesk-design-system/font-picker.browser.js'), context);
+  vm.runInNewContext(read('src/sheets-font-picker.js'), context);
+
+  const initial = context.BrightdeskSheetsFontPicker.collection;
+  const invalid = {
+    available: true,
+    status: 'available',
+    source: 'system',
+    platform: 'windows',
+    provider: 'macos-coretext',
+    families: [{
+      familyName: 'Aptos',
+      faces: [{ faceName: 'Aptos', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] }]
+    }]
+  };
+
+  const result = context.BrightdeskSheetsFontPicker.setSystemFonts(invalid);
+  assert.deepEqual(Array.from(result.families, family => family.familyName), Array.from(initial.families, family => family.familyName));
+  assert.equal(result.families.find(family => family.familyName === 'Aptos').availability, 'publisher-source-required');
 });
 
 test('Sheets loads the shared picker after cell-formatting and before its application', () => {
@@ -154,6 +267,25 @@ test('Sheets applies advanced font settings to the selected range and renders sa
   assert.match(app, /isSelectableFont\(/);
   assert.match(app, /discoverSystemFonts\(\)/);
   assert.doesNotMatch(app, /Aptos — local font only/);
+  assert.match(app, /sheetFontPicker\.setSystemFonts\(sheetsSystemFontCollection\)/);
+  assert.match(app, /openOfficialFontSource\(request\.publisherSourceId\)/);
+  assert.match(app, /connectionMode: sheetsFontConnectionMode\(\)/);
+  assert.match(app, /publisher-source-required/);
+});
+
+test('Sheets opens only the curated Microsoft Aptos source from the trusted host process', () => {
+  const main = read('src/main.js');
+  const preload = read('src/preload.js');
+  const wrapper = read('src/sheets-font-picker.js');
+
+  assert.match(main, /fonts:open-official-source/);
+  assert.match(main, /senderIsMainFrame\(event\)/);
+  assert.match(main, /resolveOfficialFontPublisherUrl\(sourceId\)/);
+  assert.match(main, /shell\.openExternal\(url\)/);
+  assert.match(preload, /openOfficialFontSource: \(sourceId\) => ipcRenderer\.invoke\('fonts:open-official-source', sourceId\)/);
+  assert.match(wrapper, /publisherSourceId: 'microsoft-aptos'/);
+  assert.doesNotMatch(wrapper, /https?:\/\//);
+  assert.doesNotMatch(preload, /openOfficialFontSource: \([^)]*url/i);
 });
 
 test('Sheets CSS and existing package rules keep the picker offline and installer-local', () => {
