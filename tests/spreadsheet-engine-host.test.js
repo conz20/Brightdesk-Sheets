@@ -14,11 +14,13 @@ function makeHost({
 } = {}) {
   let spawned = 0;
   let child;
+  let killed = false;
   const utilityProcess = {
     fork(modulePath, args, options) {
       spawned += 1;
       child = new EventEmitter();
       child.kill = () => {
+        killed = true;
         queueMicrotask(() => child.emit('exit', 1));
         return true;
       };
@@ -67,7 +69,12 @@ function makeHost({
     enabled,
     requestTimeoutMs
   });
-  return { host, get spawned() { return spawned; }, get child() { return child; } };
+  return {
+    host,
+    get spawned() { return spawned; },
+    get child() { return child; },
+    get killed() { return killed; }
+  };
 }
 
 test('keeps native calculation disabled until explicitly opted in', async () => {
@@ -111,9 +118,9 @@ test('terminates a worker that exceeds its calculation time budget', async () =>
 
   await assert.rejects(
     () => setup.host.calculate('{"api_version":1,"worksheets":[]}'),
-    /exceeded its 0-second limit/i
+    /exceeded its 1-second limit/i
   );
-  assert.equal(setup.child.listenerCount('exit') > 0, true);
+  assert.equal(setup.killed, true);
 });
 
 test('rejects non-string input before it reaches the utility process', async () => {
