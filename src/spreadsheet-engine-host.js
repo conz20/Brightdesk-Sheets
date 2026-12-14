@@ -4,7 +4,15 @@ const MAX_REQUEST_BYTES = 50 * 1024 * 1024;
 const REQUEST_TIMEOUT_MS = 120000;
 const STARTUP_TIMEOUT_MS = 10000;
 
-function createSpreadsheetEngineHost({ app, utilityProcess, fs, path, dirname, resourcesPath }) {
+function createSpreadsheetEngineHost({
+  app,
+  utilityProcess,
+  fs,
+  path,
+  dirname,
+  resourcesPath,
+  enabled = false
+}) {
   if (!app || !utilityProcess || !fs || !path || !dirname) {
     throw new TypeError('The spreadsheet engine host requires Electron, filesystem and path services.');
   }
@@ -77,6 +85,10 @@ function createSpreadsheetEngineHost({ app, utilityProcess, fs, path, dirname, r
   }
 
   async function ensureWorker() {
+    if (!enabled) {
+      workerInfo = unavailable('Native calculation is disabled until Brightdesk Sheets formula-parity tests are approved.');
+      return null;
+    }
     if (workerInfo?.available === true && child) return workerInfo;
     if (workerInfo?.available === false) return null;
     if (startupPromise) return startupPromise;
