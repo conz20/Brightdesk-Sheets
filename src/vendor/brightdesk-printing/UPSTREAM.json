@@ -1,0 +1,60 @@
+{
+  "repository": "conz20/Brightdesk-Printing",
+  "commit": "ea52753202c59845daf777a54d3728045242be4e",
+  "packageVersion": "0.1.0",
+  "license": "MIT",
+  "licenseEvidence": "package.json declares MIT; no separate LICENSE file is present in the upstream repository tree.",
+  "thirdPartyRuntimeDependencies": [],
+  "vendoredAt": "src/vendor/brightdesk-printing",
+  "integrationBoundary": {
+    "enabledOperations": [
+      "listPrinters",
+      "getPrinterCapabilities",
+      "openPrinterSettings"
+    ],
+    "notExposed": [
+      "discoverNetworkPrinters",
+      "pairNetworkPrinter",
+      "print"
+    ],
+    "reason": "Network discovery requires platform-native helper binaries that are not included in this product bridge. Printing requires a Sheets-owned prepared print document/window; the main application window is never submitted for printing."
+  },
+  "files": {
+    "index.mjs": {
+      "sourcePath": "index.mjs",
+      "gitBlobSha": "f2bd4b0c6b724f761106748be17bd6bc02667f09"
+    },
+    "index.d.ts": {
+      "sourcePath": "index.d.ts",
+      "gitBlobSha": "a0517e0983dd85bd53aec0b524e0c6f22827ddae"
+    },
+    "package.json": {
+      "sourcePath": "package.json",
+      "gitBlobSha": "04999f3e579502e512bcfdbfa0882c4587e90979"
+    },
+    "src/electron-print-adapter.mjs": {
+      "sourcePath": "src/electron-print-adapter.mjs",
+      "gitBlobSha": "d753cc6119340659086e1d01861b0522c909558a"
+    },
+    "src/ipp-printer-discovery.mjs": {
+      "sourcePath": "src/ipp-printer-discovery.mjs",
+      "gitBlobSha": "02462e24ba108b972ef8e186a539434eb2b0d299"
+    },
+    "src/printer-capabilities.mjs": {
+      "sourcePath": "src/printer-capabilities.mjs",
+      "gitBlobSha": "d6986bc575b0aa308f8d36c4b339cce3bf78745b"
+    },
+    "src/printer-settings.mjs": {
+      "sourcePath": "src/printer-settings.mjs",
+      "gitBlobSha": "56aed5a54336a90b092c3620a63ddfeaec072545"
+    },
+    "src/printing-error.mjs": {
+      "sourcePath": "src/printing-error.mjs",
+      "gitBlobSha": "c7195dcf01c2fb423e1a433ae711d850e0af09ce"
+    },
+    "src/validate-print-request.mjs": {
+      "sourcePath": "src/validate-print-request.mjs",
+      "gitBlobSha": "a8af9df8a71574da34cb0358139d37912c330c43"
+    }
+  }
+}
