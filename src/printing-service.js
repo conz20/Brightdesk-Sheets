@@ -32,9 +32,9 @@ function createPrintingService({
     }
   }
 
-  // Do not expose adapter.print() here. The main application window is not a
-  // print document. Sheets must first create its own prepared print view that
-  // owns page layout, margins, repeated headers and page breaks.
+  // The application window is printed only while the renderer has prepared
+  // and shown its dedicated worksheet-only print view. The app shell and live
+  // grid are hidden by the local print stylesheet during this operation.
   return Object.freeze({
     async listPrinters() {
       const adapter = await getAdapter();
