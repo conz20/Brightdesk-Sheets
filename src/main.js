@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = require('electron');
 const packageConfig = require('../package.json');
 const { APP_SLUGS } = require('./standalone-downloads');
 const path = require('node:path');
@@ -9,6 +9,7 @@ const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require(
 const { DictionaryService } = require('./dictionary-service');
 const { getUpdaterPreferences } = require('./update-policy');
 const { createSystemFontDiscovery } = require('./system-font-discovery');
+const { resolveOfficialFontPublisherUrl } = require('./font-publisher-source');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -110,6 +111,14 @@ ipcMain.handle('app:version', event => { if (!senderIsMain(event)) throw new Err
 ipcMain.handle('system-fonts:discover', async event => {
   if (!senderIsMainFrame(event)) throw new Error('Unauthorized system font discovery request.');
   return systemFontDiscovery.discover();
+});
+
+ipcMain.handle('fonts:open-official-source', async (event, sourceId) => {
+  if (!senderIsMainFrame(event)) throw new Error('Unauthorized official font source request.');
+  const url = resolveOfficialFontPublisherUrl(sourceId);
+  if (!url) throw new Error('That official font publisher source is not approved.');
+  await shell.openExternal(url);
+  return { ok: true };
 });
 
 
