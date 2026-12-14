@@ -2024,7 +2024,38 @@ function importProject(data){
   state.app=kind; state.ribbonTab='home';
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-async function openFile(){try{const data=await window.brightdesk.openFile();if(!data)return;importProject(data);persist();render();setStatus('File opened');}catch(error){alert(`Could not open file: ${error.message}`);}}
+async function openFile(){
+  try {
+    const data = await window.brightdesk.openFile();
+    if (!data) return;
+    importProject(data);
+    persist();
+
+    if (state.app === 'sheets' && typeof data.gridcraftCalculationJson === 'string' &&
+        spreadsheetEngineClient && window.BrightdeskFormula?.calculateCell) {
+      const document = state.docs.sheets;
+      const calculation = spreadsheetEngineClient.decodeCalculationResult(data.gridcraftCalculationJson);
+      const matches = calculation && spreadsheetEngineClient.matchesJavaScriptCalculation(
+        document,
+        calculation,
+        window.BrightdeskFormula.calculateCell
+      );
+      if (matches) {
+        if (nativeSpreadsheetCalculationTimer) clearTimeout(nativeSpreadsheetCalculationTimer);
+        nativeSpreadsheetCalculationTimer = null;
+        nativeSpreadsheetCalculation = { doc: document, result: calculation };
+        nativeSpreadsheetCalculationPendingRevision = 0;
+        nativeSpreadsheetUnsupportedDocument = null;
+        nativeSpreadsheetEngineUnavailable = false;
+      }
+    }
+
+    render();
+    setStatus('File opened');
+  } catch (error) {
+    alert(`Could not open file: ${error.message}`);
+  }
+}
 async function saveProject(){try{persist();const result=await window.brightdesk.saveProject({title:$('doc-title').value,docs:state.docs});if(!result?.canceled)setStatus('Project saved');}catch(error){alert(`Could not save project: ${error.message}`);}}
 function setApp(app){if((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app))return;state.app=app;state.view='workspace';state.ribbonTab='home';render();persist();}
 

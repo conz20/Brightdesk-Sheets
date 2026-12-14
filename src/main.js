@@ -9,6 +9,9 @@ const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require(
 const { DictionaryService } = require('./dictionary-service');
 const { getUpdaterPreferences } = require('./update-policy');
 const { createSpreadsheetEngineHost } = require('./spreadsheet-engine-host');
+const { createExcelGridCraftBridge } = require('./excel-gridcraft-bridge');
+const spreadsheetEngineClient = require('./spreadsheet-engine-client');
+const { calculateCell } = require('./formula');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -25,6 +28,12 @@ const spreadsheetEngineHost = createSpreadsheetEngineHost({
   dirname: __dirname,
   resourcesPath: process.resourcesPath,
   enabled: process.env.BRIGHTDESK_ENABLE_NATIVE_SPREADSHEET_ENGINE === '1'
+});
+const excelGridCraftBridge = createExcelGridCraftBridge({
+  ExcelJS: require('exceljs'),
+  engineHost: spreadsheetEngineHost,
+  spreadsheetEngineClient,
+  calculateCell
 });
 const standaloneAppNames = {
   pages: 'Pages', sheets: 'Sheets', slides: 'Decks', notes: 'Notes',
@@ -280,7 +289,25 @@ ipcMain.handle('file:open', async event => {
     filters: [{ name: 'Office files', extensions: ['docx','xlsx','xlsm','csv','tsv','pptx','txt','md','html','bdesk'] }, { name: 'All files', extensions: ['*'] }]
   });
   if (result.canceled || !result.filePaths[0]) return null;
-  return openOfficeFile(result.filePaths[0]);
+  const filePath = result.filePaths[0];
+  const data = await openOfficeFile(filePath);
+  if (path.extname(filePath).toLowerCase() === '.xlsx' && data?.kind === 'sheets') {
+    try {
+      const sourceBytes = await fs.readFile(filePath);
+      const interchange = await excelGridCraftBridge.recalculateXlsxBuffer(sourceBytes);
+      if (interchange.available && interchange.verified) {
+        data.gridcraftCalculationJson = interchange.resultJson;
+        data.gridcraftInterchange = {
+          worksheetCount: interchange.worksheetCount,
+          formulaCount: interchange.formulaCount,
+          dateSystem: interchange.dateSystem
+        };
+      }
+    } catch (error) {
+      console.warn('The Excel–GridCraft interchange was not used; the original workbook remains unchanged.', error);
+    }
+  }
+  return data;
 });
 ipcMain.handle('file:export', async (event, payload) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
@@ -295,6 +322,17 @@ ipcMain.handle('file:export', async (event, payload) => {
   if (result.canceled || !result.filePath) return { canceled: true };
   const filePath = ensureExtension(result.filePath, filters[0]?.extensions?.[0]);
   await exportOfficeFile(payload, filePath);
+  if (payload.kind === 'sheets' && path.extname(filePath).toLowerCase() === '.xlsx') {
+    try {
+      const sourceBytes = await fs.readFile(filePath);
+      const interchange = await excelGridCraftBridge.recalculateXlsxBuffer(sourceBytes);
+      if (interchange.available && interchange.verified) {
+        await fs.writeFile(filePath, interchange.buffer);
+      }
+    } catch (error) {
+      console.warn('The Excel–GridCraft interchange was not used; the Brightdesk XLSX export remains available.', error);
+    }
+  }
   return { canceled: false, filePath };
 });
 ipcMain.handle('project:save', async (event, project) => {
