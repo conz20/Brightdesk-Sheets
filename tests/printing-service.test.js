@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { createPrintingService } = require('../src/printing-service');
 
 test('creates the shared adapter lazily and reuses one adapter for the window', async () => {
-  const webContents = { id: 42 };
+  const webContents = { id: 42, async getPrintersAsync() { return []; } };
   const shell = { openExternal() {} };
   const calls = [];
   const adapter = {
@@ -65,7 +65,7 @@ test('rejects an unavailable main-window webContents before trying to load the a
 test('propagates adapter errors without converting them into success states', async () => {
   const expected = new Error('printer list unavailable');
   const service = createPrintingService({
-    webContents: {},
+    webContents: { async getPrintersAsync() { return []; } },
     adapterFactory: () => ({
       async listPrinters() { throw expected; },
       async getPrinterCapabilities() {},
