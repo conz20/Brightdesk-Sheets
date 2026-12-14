@@ -152,7 +152,11 @@ function requestNativeSpreadsheetCalculation() {
         return;
       }
       const result = spreadsheetEngineClient.decodeCalculationResult(response.resultJson);
-      if (!result) {
+      if (!result || !spreadsheetEngineClient.matchesJavaScriptCalculation(
+        doc,
+        result,
+        window.BrightdeskFormula.calculateCell
+      )) {
         nativeSpreadsheetUnsupportedDocument = doc;
         return;
       }
