@@ -11,7 +11,9 @@ function makeHost({
   enabled = false,
   isPackaged = false,
   respondToCalculation = true,
-  requestTimeoutMs = 120000
+  requestTimeoutMs = 120000,
+  maxResultBytes = 50 * 1024 * 1024,
+  resultJson = JSON.stringify({ api_version: 1, worksheets: [] })
 } = {}) {
   let spawned = 0;
   let child;
@@ -30,7 +32,7 @@ function makeHost({
         queueMicrotask(() => child.emit('message', {
           type: 'result',
           id: message.id,
-          resultJson: JSON.stringify({ api_version: 1, worksheets: [] })
+          resultJson
         }));
       };
       queueMicrotask(() => child.emit('message', {
@@ -68,7 +70,8 @@ function makeHost({
     dirname: path.join('/application', 'src'),
     resourcesPath: '/application/resources',
     enabled,
-    requestTimeoutMs
+    requestTimeoutMs,
+    maxResultBytes
   });
   return {
     host,
@@ -144,4 +147,20 @@ test('enforces the request byte limit before sending data to the utility process
   const oversized = 'x'.repeat(MAX_REQUEST_BYTES + 1);
   await assert.rejects(() => setup.host.calculate(oversized), /50 MiB input limit/i);
   assert.equal(setup.spawned, 0);
+});
+
+
+test('rejects oversized calculation result JSON and terminates the worker', async () => {
+  const setup = makeHost({
+    enabled: true,
+    maxResultBytes: 32,
+    resultJson: JSON.stringify({ api_version: 1, worksheets: [{ name: 'Sheet1', cells: [] }] })
+  });
+  await setup.host.getInfo();
+
+  await assert.rejects(
+    () => setup.host.calculate('{"api_version":1,"worksheets":[]}'),
+    /32-byte output limit/i
+  );
+  assert.equal(setup.killed, true);
 });
