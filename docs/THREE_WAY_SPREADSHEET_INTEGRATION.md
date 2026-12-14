@@ -7,22 +7,26 @@
 
 ## The three-way relationship
 
-Brightdesk Sheets is the product and the central workbook authority. All three relationships are required:
+The three-way relationship must always be described and implemented in this exact order:
 
 ```text
-                    BRIGHTDESK SHEETS
-                    /              \
-           two-way link          two-way link
-                /                    \
-      MICROSOFT EXCEL  <-------->  GRIDCRAFT
-                    shared compatibility
-                    contract mediated by
-                    Brightdesk Sheets
+       1. BRIGHTDESK SHEETS
+         Main application
+                ↕
+       2. MICROSOFT EXCEL
+    Primary design and compatibility
+                ↕
+          3. GRIDCRAFT
+   Third-party spreadsheet technology
 ```
 
-1. **Brightdesk Sheets ↔ Microsoft Excel:** local Excel workbook compatibility, especially XLSX import/export, formulas, cell values, worksheets, formatting and familiar spreadsheet workflows.
-2. **Brightdesk Sheets ↔ GridCraft:** a versioned, Brightdesk-owned calculation request/response contract. Sheets sends a bounded workbook snapshot to the local Brightdesk Engine adapter; selected GridCraft calculation/model crates perform calculations and return typed results.
-3. **Microsoft Excel ↔ GridCraft:** shared workbook semantics mediated by Brightdesk Sheets. An Excel workbook is imported into the Brightdesk workbook model, the same normalized workbook snapshot is supplied to GridCraft through Brightdesk Engine, and calculated values return to the Brightdesk workbook before it is exported as XLSX. Excel-compatible fixtures and expected results validate this route.
+**1. Brightdesk Sheets — the main product.** It owns the customer-facing application, original identity, workbook schema, editing experience, local files, save/reopen behaviour and the final calculation results presented to the user.
+
+**2. Microsoft Excel — the primary reference.** It defines the familiar spreadsheet experience and the compatibility target for workbook interchange, formulas, values, worksheets, formatting and expected workflows. The relationship is two-way through supported local XLSX import/export and shared compatibility tests.
+
+**3. GridCraft — the third integration.** Selected calculation/model technology is called through the Brightdesk Engine adapter. Sheets supplies a bounded workbook snapshot and receives typed results. GridCraft is an implementation source behind Brightdesk; it does not become the product or own the interface.
+
+All three must work together. The shared workbook semantics let an Excel workbook imported into Brightdesk Sheets be calculated through the selected GridCraft implementation, returned to Sheets and exported again in an Excel-compatible format. The Excel–GridCraft relationship is coordinated by Brightdesk Sheets and Brightdesk Engine; it is not a direct call to Microsoft's private Excel calculation engine.
 
 The third relationship is not a direct call from GridCraft into Microsoft's private Excel application or calculation engine. Brightdesk owns the neutral contract that allows compatible workbook behaviour to be tested and shared. Excel remains a compatibility target, not a runtime dependency.
 
