@@ -116,6 +116,63 @@
     return cells && cells.has(key) ? cells.get(key) : undefined;
   }
 
+  // A native result is eligible for display only when the current Brightdesk
+  // calculator independently produces exactly the same value for every input
+  // cell. This intentionally favours a safe fallback over native-only results.
+  function matchesJavaScriptCalculation(document, calculation, calculateCell) {
+    if (!document || typeof document !== 'object' || typeof calculateCell !== 'function' ||
+        !(calculation?.worksheets instanceof Map)) return false;
+
+    const hasWorksheetCollection = Array.isArray(document.worksheets) && document.worksheets.length > 0;
+    const sourceWorksheets = hasWorksheetCollection
+      ? document.worksheets
+      : [{ id: document.activeWorksheetId || 'brightdesk-active-sheet', name: 'Sheet1', cells: document.cells || [] }];
+    const formulaWorksheets = hasWorksheetCollection ? document.worksheets : [];
+    if (calculation.worksheets.size !== sourceWorksheets.length) return false;
+
+    const seenNames = new Set();
+    for (const worksheet of sourceWorksheets) {
+      if (!worksheet || typeof worksheet.name !== 'string' || !Array.isArray(worksheet.cells) ||
+          seenNames.has(worksheet.name)) return false;
+      seenNames.add(worksheet.name);
+
+      const nativeCells = calculation.worksheets.get(worksheet.name);
+      if (!(nativeCells instanceof Map)) return false;
+      let expectedCellCount = 0;
+
+      for (let row = 0; row < worksheet.cells.length; row += 1) {
+        const values = worksheet.cells[row];
+        if (!Array.isArray(values)) return false;
+        for (let column = 0; column < values.length; column += 1) {
+          const raw = values[column];
+          if (raw === '' || raw === null || raw === undefined) continue;
+
+          const key = row + ':' + column;
+          expectedCellCount += 1;
+          if (!nativeCells.has(key)) return false;
+
+          let javascriptValue;
+          try {
+            javascriptValue = calculateCell(worksheet.cells, row, column, new Set(), {
+              worksheets: formulaWorksheets,
+              activeWorksheetId: worksheet.id || document.activeWorksheetId,
+              formulaDefinitions: document.formulaDefinitions
+            });
+          } catch {
+            return false;
+          }
+          if (!Object.is(nativeCells.get(key), javascriptValue)) return false;
+        }
+      }
+
+      // Extra native cells can represent spill output or unsupported behaviour
+      // that the current Brightdesk grid cannot safely display.
+      if (nativeCells.size !== expectedCellCount) return false;
+    }
+
+    return true;
+  }
+
   return {
     API_VERSION,
     MAX_WORKSHEETS,
