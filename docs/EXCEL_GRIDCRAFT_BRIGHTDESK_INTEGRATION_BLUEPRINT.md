@@ -283,3 +283,22 @@ This is the practical meaning of all three being connected: they exchange compat
 8. Expand XLSX round-trip coverage as each feature is introduced, then run platform and performance verification before describing it as available.
 
 **Authority rule:** Brightdesk Sheets remains the only product interface and the owner of workbook state, user settings, files, accessibility, release process and customer-facing presentation. Excel is the compatibility reference/file-exchange peer. GridCraft is a selectively adopted engineering source. No source gets authority to replace Brightdesk's identity or customer workflow.
+
+
+## Latest Excel developments to monitor (14 December 2026)
+
+Microsoft's December 1, 2026 Excel announcement describes new entity and dot functions rolling out to Insiders. These represent richer typed values and property access. Research a Brightdesk-owned typed-value and structured-property model, but do not copy Microsoft proprietary implementation details or assume the Insider feature is generally available.
+
+Microsoft's September 29, 2026 update describes lists and arrays in cells, nested arrays, and the FLATTEN, HAS, HASANY and HASALL functions. Add these to the formula/value-model compatibility backlog, with carefully specified semantics, spill behaviour, formatting, sorting/filtering and XLSX interoperability tests. The release describes Insider rollout, so treat this as a forward-compatibility target rather than a universal baseline.
+
+Microsoft's November 24, 2026 update describes more explanatory formula-error cards. Brightdesk should provide its own clear, accessible formula diagnostic messages, with the underlying error code and suggested correction where safe.
+
+Microsoft's latest announcements also describe Copilot and other AI-assisted analysis features. Those are **not** included as a Brightdesk runtime requirement: Brightdesk's local-first privacy boundary excludes remote AI, telemetry and customer workbook uploads. Any future local assistance must be separately reviewed and must work without sending workbook data to a remote service.
+
+Primary references:
+- https://techcommunity.microsoft.com/blog/excelblog/a-more-powerful-excel-new-functions-and-copilot-capabilities/4573868 (1 December 2026)
+- https://techcommunity.microsoft.com/blog/ExcelBlog/whats-new-in-excel-september-2026/4549755 (29 September 2026)
+- https://techcommunity.microsoft.com/blog/excelblog/whats-new-in-excel-november-2026/4573867 (24 November 2026)
+- https://learn.microsoft.com/en-us/office/open-xml/spreadsheet/structure-of-a-spreadsheetml-document (SpreadsheetML package structure)
+
+The SpreadsheetML documentation is especially relevant to the Excel adapter: workbooks are package structures that can include worksheets, tables, chartsheets and pivot-table definitions. Compatibility must be tested at the package-part and relationship level, not merely by checking displayed cell values.
