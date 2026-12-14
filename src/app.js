@@ -615,7 +615,7 @@ function renderToolbar() {
       advancedBody.className = 'sheets-shared-font-picker__body';
       const note = document.createElement('p');
       note.className = 'sheets-shared-font-picker__note';
-      note.textContent = 'Apply face, size, weight and style to the selected cell range. Variable axes remain in Brightdesk project files; XLSX carries standard font family, point size, bold and italic only.';
+      note.textContent = 'Apply face, size, weight and style to the selected cell range. Aptos remains in the existing font-family menu as an OS-installed option, not in this bundled picker. Variable axes remain in Brightdesk project files; XLSX carries family, point size, bold and italic only.';
       const picker = sheetFontPicker.create({
         document,
         initialValue: sheetFontPickerInitialValue(style)
