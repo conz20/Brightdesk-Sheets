@@ -128,7 +128,7 @@ test('shared print adapter refuses a printer queue that disappeared after select
   );
 });
 
-test('printing host service exposes discovery and settings, but not an unprepared window print action', () => {
+test('main-window printing host exposes printer management but no print action', () => {
   const { createPrintingService } = require('../src/printing-service');
   const service = createPrintingService({
     webContents: { getPrintersAsync: async () => [] },
@@ -139,7 +139,6 @@ test('printing host service exposes discovery and settings, but not an unprepare
   assert.deepEqual(Object.keys(service).sort(), [
     'getPrinterCapabilities',
     'listPrinters',
-    'openPrinterSettings',
-    'print'
+    'openPrinterSettings'
   ]);
 });
