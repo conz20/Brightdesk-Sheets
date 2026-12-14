@@ -101,7 +101,7 @@ The Sheets bridge preserves the workbook's Excel 1900 or 1904 date system throug
 
 The Sheets bridge now performs a cell-by-cell comparison of the complete native result against the existing Brightdesk JavaScript calculator across every worksheet. It rejects the entire native result if any value differs, a worksheet/cell is missing, or extra result cells appear. This prevents an experimental GridCraft result from silently changing displayed workbook values. Before any operation is considered production-ready, also maintain parity fixtures against Brightdesk and Excel-compatible expected behaviour across supported functions, cross-sheet references, dates, errors, recalculation, undo/redo and XLSX round trips.
 
-The Electron host uses a separate utility process, a request-size limit and a wall-clock timeout. A timeout terminates the worker process. The native module is currently opt-in for unpackaged development only; packaged/customer builds refuse to activate it. No native binary is committed.
+The Electron host uses a separate utility process, a 50 MiB request-size limit, an independent 50 MiB UTF-8 result-JSON limit and a wall-clock timeout. An oversized worker result is rejected before client decoding, pending work is failed closed and the worker is terminated; a timeout also terminates the worker process. The native module is currently opt-in for unpackaged development only; packaged/customer builds refuse to activate it. No native binary is committed.
 
 Before packaged activation, complete:
 - exact selected-source and transitive dependency/licence review;
