@@ -62,6 +62,39 @@ if (!sheetNavigation) throw new Error('Brightdesk sheet navigation helpers were 
 if (!sheetHistory) throw new Error('Brightdesk sheet history helpers were not loaded.');
 if (!cellFormatting) throw new Error('Brightdesk cell formatting helpers were not loaded.');
 const sheetFontPicker = window.BrightdeskSheetsFontPicker;
+const sheetsFontAvailability = window.BrightdeskSheetsFontAvailability;
+if (!sheetsFontAvailability) throw new Error('Brightdesk Sheets local font availability checks were not loaded.');
+const SHEETS_FONT_FAMILY_LABELS = Object.freeze({
+  Inter: 'Inter',
+  Roboto: 'Roboto',
+  'Open Sans': 'Open Sans',
+  'IBM Plex Sans': 'IBM Plex Sans',
+  'Playfair Display': 'Playfair Display',
+  Archivo: 'Archivo',
+  'Geist Mono': 'Geist Mono',
+  'Carter One': 'Carter One',
+  Aptos: 'Aptos — local system font',
+  'Aptos Display': 'Aptos Display — local system font',
+  'Aptos Mono': 'Aptos Mono — local system font',
+  'Aptos Narrow': 'Aptos Narrow — local system font',
+  'Aptos Serif': 'Aptos Serif — local system font'
+});
+let sheetsSystemFontCollection = null;
+let sheetsInstalledAptosFamilies = [];
+
+async function refreshSheetsSystemFontAvailability() {
+  try {
+    sheetsSystemFontCollection = typeof window.brightdesk?.discoverSystemFonts === 'function'
+      ? await window.brightdesk.discoverSystemFonts()
+      : null;
+  } catch (error) {
+    sheetsSystemFontCollection = null;
+    console.warn('Brightdesk could not confirm local Aptos availability; system font choices stay hidden.', error);
+  }
+  sheetsInstalledAptosFamilies = sheetsFontAvailability.getInstalledAptosFamilies(sheetsSystemFontCollection);
+  renderToolbar();
+}
+
 if (!sheetFontPicker) throw new Error('Brightdesk Sheets shared font picker was not loaded.');
 if (!sheetClipboard) throw new Error('Brightdesk sheet clipboard helpers were not loaded.');
 if (!sheetRange) throw new Error('Brightdesk worksheet range helpers were not loaded.');
@@ -191,6 +224,11 @@ function applyCellVisualStyle(input, row, col) {
   input.style.color = style.color || '';
 }
 function applySelectedCellStyle(changes) {
+  if (changes && typeof changes.fontFamily === 'string'
+    && !sheetsFontAvailability.isSelectableFont(changes.fontFamily, SHEETS_FONT_FAMILY_LABELS, sheetsInstalledAptosFamilies)) {
+    setStatus('That system font is not confirmed as installed on this computer.');
+    return;
+  }
   const range = currentSheetRange();
   const currentStyles = activeDoc().styles || {};
   const nextStyles = cellFormatting.updateCellStylesInRange(currentStyles, range, changes);
@@ -590,21 +628,13 @@ function renderToolbar() {
         button.setAttribute('aria-pressed', String(active));
         button.classList.toggle('active', active);
       }
+      const availableFontEntries = sheetsFontAvailability.getSelectableFontEntries(
+        SHEETS_FONT_FAMILY_LABELS,
+        sheetsSystemFontCollection
+      );
       addCellStyleSelect(formatting, 'Font family', [
         ['', 'Default (Inter)'],
-        ['Inter', 'Inter'],
-        ['Roboto', 'Roboto'],
-        ['Open Sans', 'Open Sans'],
-        ['IBM Plex Sans', 'IBM Plex Sans'],
-        ['Playfair Display', 'Playfair Display'],
-        ['Archivo', 'Archivo'],
-        ['Geist Mono', 'Geist Mono'],
-        ['Carter One', 'Carter One'],
-        ['Aptos', 'Aptos — local font only'],
-        ['Aptos Display', 'Aptos Display — local font only'],
-        ['Aptos Mono', 'Aptos Mono — local font only'],
-        ['Aptos Narrow', 'Aptos Narrow — local font only'],
-        ['Aptos Serif', 'Aptos Serif — local font only']
+        ...availableFontEntries
       ], style.fontFamily || '', value => applySelectedCellStyle({ fontFamily: value || null }));
 
       const advancedFonts = document.createElement('details');
@@ -2247,4 +2277,5 @@ loadLocal();$('platform').textContent=`Brightdesk desktop · ${window.brightdesk
   try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
   render();
+  void refreshSheetsSystemFontAvailability();
 })();
