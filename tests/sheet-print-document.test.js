@@ -89,7 +89,7 @@ test('print document rejects malformed or oversized worksheet data', () => {
   })), /250,000-cell print limit/i);
   assert.throws(() => createSheetPrintHtml(sampleDocument({
     rows: [{ number: 1, cells: [{ text: 'x'.repeat(32769) }, { text: '' }] }]
-  })), /cell text is too long/i);
+  })), /Print cell A1 is too long for a print document/i);
 });
 
 test('print document rejects sparse worksheet rows and cells', () => {
