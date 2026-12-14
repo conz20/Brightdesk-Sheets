@@ -7,10 +7,10 @@
 1. Brightdesk Sheets serializes its normalized workbook into the version 1 Brightdesk calculation request.
 2. The renderer calls the narrow preload API; it receives no Node.js access and no filesystem path.
 3. Electron's main process validates the request size and forwards it to a separate utility process.
-4. The utility process loads `brightdesk_spreadsheet_native.node` from the packaged `resources/native` directory and calls `calculateWorkbook`.
+4. In an unpackaged development run only, the utility process loads `brightdesk_spreadsheet_native.node` from the repository's local `native` directory and calls `calculateWorkbook`. Packaged applications refuse to start the native engine.
 5. The versioned response is mapped back to worksheet/cell values. The existing JavaScript formula engine remains the fallback.
 
-The utility process keeps Rust calculation work off Electron's UI/main thread. The native addon is not loaded into the renderer. Runtime activation additionally requires setting `BRIGHTDESK_ENABLE_NATIVE_SPREADSHEET_ENGINE=1`; without that explicit opt-in, the JavaScript formula engine remains authoritative even when a native binary is present. Do not enable this flag in a customer build until the verification gates below are complete.
+The utility process keeps Rust calculation work off Electron's UI/main thread. The native addon is not loaded into the renderer. Runtime activation in an unpackaged development run additionally requires setting `BRIGHTDESK_ENABLE_NATIVE_SPREADSHEET_ENGINE=1`. The host independently refuses startup whenever Electron reports `app.isPackaged === true`, so setting the environment variable cannot activate native calculation in an installed/customer build. The JavaScript formula engine remains authoritative in packaged applications.
 
 ## Staging the Engine addon
 
@@ -26,7 +26,7 @@ Alternatively, stage a previously built target-platform addon:
 BRIGHTDESK_SPREADSHEET_NATIVE_SOURCE=/path/to/brightdesk_spreadsheet_native.node npm run native:stage:spreadsheet
 ```
 
-The file is copied to `native/brightdesk_spreadsheet_native.node` and is ignored by Git. Electron Builder adds it outside the ASAR archive only when the file exists. Build Windows, Linux and macOS binaries on matching build systems. A macOS universal package requires a universal/fat addon built for both architectures; this staging script does not create a universal binary.
+The file is copied to `native/brightdesk_spreadsheet_native.node` and is ignored by Git. Electron Builder can add it outside the ASAR archive for package-qualification work when the file exists, but the packaged runtime remains hard-disabled by the host gate. Build Windows, Linux and macOS binaries on matching build systems. A macOS universal package requires a universal/fat addon built for both architectures; this staging script does not create a universal binary.
 
 ## Compatibility fallbacks
 
