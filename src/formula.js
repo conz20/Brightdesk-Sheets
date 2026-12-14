@@ -14,10 +14,13 @@
     if (typeof value === 'number') return Number.isFinite(value) ? value : null;
     if (typeof value !== 'string') return null;
     const text = value.trim();
-    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)) return null;
-
-    // Keep text identifiers and values Excel cannot represent exactly as text.
+    // Keep zero-padded text identifiers; a leading apostrophe is handled by
+    // scalar arithmetic coercion rather than automatic cell-value parsing.
     if (/^[+-]?0\d/.test(text)) return null;
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)) {
+      return numericScalarText(text);
+    }
+
     const mantissa = text.split(/[eE]/, 1)[0].replace(/^[+-]/, '');
     const significantDigits = mantissa.replace('.', '').replace(/^0+/, '').length;
     if (significantDigits > 15) return null;
@@ -29,12 +32,101 @@
 
   function numericScalarText(value) {
     if (typeof value !== 'string') return null;
-    const text = value.trim();
-    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)) return null;
-    const mantissa = text.split(/[eE]/, 1)[0].replace(/^[+-]/, '');
-    const significantDigits = mantissa.replace('.', '').replace(/^0+/, '').length;
-    if (significantDigits > 15) return null;
-    const number = Number(text);
+    let source = value.trim();
+    if (!source) return null;
+
+    let negative = false;
+    let currency = false;
+    let percent = false;
+    if (source.startsWith('$')) {
+      currency = true;
+      source = source.slice(1).trimStart();
+    }
+
+    if (source.startsWith('(')) {
+      if (source.endsWith(')%')) {
+        percent = true;
+        source = source.slice(1, -2).trim();
+      } else if (source.endsWith(')')) {
+        source = source.slice(1, -1).trim();
+      } else {
+        return null;
+      }
+      if (source.startsWith('$')) {
+        if (currency) return null;
+        currency = true;
+        source = source.slice(1).trimStart();
+      }
+      if (source.startsWith('-') || source.startsWith('+') || source.startsWith('(')) return null;
+      if (!percent && source.endsWith('%')) {
+        percent = true;
+        source = source.slice(0, -1).trimEnd();
+      }
+      negative = true;
+    } else {
+      if (source.startsWith('-')) {
+        negative = true;
+        source = source.slice(1).trimStart();
+      } else if (source.startsWith('+')) {
+        source = source.slice(1).trimStart();
+      }
+      if (source.startsWith('$')) {
+        if (currency) return null;
+        currency = true;
+        source = source.slice(1).trimStart();
+        if (!negative && source.startsWith('-')) {
+          negative = true;
+          source = source.slice(1).trimStart();
+        }
+      }
+      if (source.endsWith('%')) {
+        percent = true;
+        source = source.slice(0, -1).trimEnd();
+      }
+    }
+
+    if (currency && percent) return null;
+
+    let number;
+    const fraction = source.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+    if (fraction) {
+      if (currency || percent) return null;
+      const whole = Number(fraction[1]);
+      const numerator = Number(fraction[2]);
+      const denominator = Number(fraction[3]);
+      if (!Number.isFinite(whole) || !Number.isFinite(numerator) ||
+          !Number.isFinite(denominator) || denominator === 0) return null;
+      number = whole + numerator / denominator;
+    } else {
+      const exponentMatch = source.match(/^(.+?)([eE][+-]?\d+)?$/);
+      if (!exponentMatch) return null;
+      const mantissa = exponentMatch[1];
+      const exponent = exponentMatch[2] || '';
+      const decimalParts = mantissa.split('.');
+      if (decimalParts.length > 2) return null;
+      const integerPart = decimalParts[0];
+      const fractionalPart = decimalParts.length === 2 ? decimalParts[1] : null;
+      let normalizedInteger = integerPart;
+      if (integerPart.includes(',')) {
+        const groups = integerPart.split(',');
+        if (!/^\d{1,3}$/.test(groups[0]) ||
+            groups.slice(1).some(group => !/^\d{3}$/.test(group))) return null;
+        normalizedInteger = groups.join('');
+      } else if (integerPart && !/^\d+$/.test(integerPart)) {
+        return null;
+      }
+      if (fractionalPart !== null && fractionalPart !== '' && !/^\d+$/.test(fractionalPart)) return null;
+      const normalized = (normalizedInteger || '') +
+        (fractionalPart === null ? '' : '.' + fractionalPart) + exponent;
+      if (!/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(normalized)) return null;
+      const significantDigits = mantissa.replace(/,/g, '').replace('.', '').replace(/^0+/, '').length;
+      if (significantDigits > 15) return null;
+      number = Number(normalized);
+      if (!Number.isFinite(number) || (number === 0 && significantDigits > 0)) return null;
+    }
+
+    if (percent) number /= 100;
+    if (negative) number = -number;
     return Number.isFinite(number) ? number : null;
   }
 
@@ -255,7 +347,10 @@
           const literal = parseTextLiteral(argument);
           if (!literal.matched) return getRange(argument, ignoresReferenceErrors);
           if (functionName === 'COUNTA' && literal.value === '') return [EMPTY_TEXT_ARGUMENT];
-          if (functionName === 'COUNT' || functionName === 'COUNTA') return [literal.value];
+          if (functionName === 'COUNT' || functionName === 'COUNTA') {
+            const numeric = numericScalarText(literal.value);
+            return [numeric === null ? literal.value : numeric];
+          }
           const number = numericScalarText(literal.value);
           if (number === null) throw new Error('#VALUE!');
           return [number];
