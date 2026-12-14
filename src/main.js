@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, utilityProcess } = require('electron');
 const packageConfig = require('../package.json');
 const { APP_SLUGS } = require('./standalone-downloads');
 const path = require('node:path');
@@ -8,6 +8,7 @@ const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = req
 const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require('./language-service');
 const { DictionaryService } = require('./dictionary-service');
 const { getUpdaterPreferences } = require('./update-policy');
+const { createSpreadsheetEngineHost } = require('./spreadsheet-engine-host');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -16,6 +17,14 @@ const updatePublishingConfigured = Array.isArray(packageConfig.build?.publish) &
 let updateCheckInProgress = false;
 let lastUpdateCheckAt = 0;
 let dictionaryService;
+const spreadsheetEngineHost = createSpreadsheetEngineHost({
+  app,
+  utilityProcess,
+  fs,
+  path,
+  dirname: __dirname,
+  resourcesPath: process.resourcesPath
+});
 const standaloneAppNames = {
   pages: 'Pages', sheets: 'Sheets', slides: 'Decks', notes: 'Notes',
   database: 'Database', forms: 'Forms', lists: 'Lists', planner: 'Planner',
@@ -308,9 +317,18 @@ ipcMain.handle('file:pdf', async (event, payload) => {
   const pdf = await mainWindow.webContents.printToPDF({ printBackground: true, pageSize: 'A4', margins: { top: 0.55, bottom: 0.55, left: 0.6, right: 0.6 } });
   await fs.writeFile(filePath, pdf); return { canceled: false, filePath };
 });
+ipcMain.handle('spreadsheet:info', async event => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  return spreadsheetEngineHost.getInfo();
+});
+ipcMain.handle('spreadsheet:calculate', async (event, requestJson) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  return spreadsheetEngineHost.calculate(requestJson);
+});
 ipcMain.handle('updates:check', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); return checkForUpdates({ force: true }); });
 ipcMain.handle('updates:download', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); if (!autoUpdater) return { ok: false }; await autoUpdater.downloadUpdate(); return { ok: true }; });
 ipcMain.handle('updates:install', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); if (!autoUpdater) return { ok: false }; autoUpdater.quitAndInstall(); return { ok: true }; });
 
 app.whenReady().then(async () => { app.setName(packageConfig.productName || 'Brightdesk'); dictionaryService = new DictionaryService(app.getPath('userData')); Menu.setApplicationMenu(null); termsAccepted = await hasCurrentTermsAcceptance(); if (termsAccepted) { createWindow(); initUpdater(); } else { createAgreementWindow(); } app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) { if (termsAccepted) createWindow(); else createAgreementWindow(); } }); });
+app.on('before-quit', () => spreadsheetEngineHost.close());
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
