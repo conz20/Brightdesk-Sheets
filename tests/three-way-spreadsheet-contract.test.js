@@ -34,7 +34,7 @@ test('the Excel–GridCraft file bridge is wired experimentally with explicit li
   const direct = read('docs/EXCEL_GRIDCRAFT_DIRECT_INTERCHANGE.md');
   assert.match(direct, /Excel → GridCraft/);
   assert.match(direct, /GridCraft → Excel/);
-  assert.match(direct, /file-level two-way connection/i);
+  assert.match(direct, /file-level two-way interchange path/i);
   assert.match(direct, /experimental byte-buffer bridge implemented/i);
   assert.match(direct, /Brightdesk Sheets.*local main process/i);
   assert.match(direct, /VBA execution.*outside this first proof/i);
