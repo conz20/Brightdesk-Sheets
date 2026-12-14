@@ -23,7 +23,9 @@ test('main process owns the shared printer adapter and validates every renderer 
   assert.match(main, /printingService\.listPrinters\(\)/);
   assert.match(main, /printingService\.getPrinterCapabilities\(/);
   assert.match(main, /printingService\.openPrinterSettings\(\)/);
-  assert.match(main, /printingService\.print\(request\)/);
+  assert.match(main, /submitSheetPrint\(/);
+  assert.match(main, /appWebContents:\s*mainWindow\.webContents/);
+  assert.doesNotMatch(main, /return printingService\.print\(request\)/);
 });
 
 test('preload exposes only printer listing, read-only capabilities and explicit OS settings', () => {
