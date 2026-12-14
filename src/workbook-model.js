@@ -22,6 +22,7 @@ function cloneCellStyles(styles) {
   if (!styles || typeof styles !== 'object' || Array.isArray(styles)) return {};
   const result = {};
   const numberFormats = new Set(['general', 'number', 'currency', 'percent', 'date']);
+  const fontFamilies = new Set(["Inter","Roboto","Open Sans","IBM Plex Sans","Playfair Display","Archivo","Geist Mono","Carter One","Aptos","Aptos Display","Aptos Mono","Aptos Narrow","Aptos Serif"]);
   for (const [address, value] of Object.entries(styles)) {
     if (!/^[A-Z]{1,3}[1-9]\d*$/i.test(address) || !value || typeof value !== 'object' || Array.isArray(value)) continue;
     const style = {};
@@ -32,6 +33,7 @@ function cloneCellStyles(styles) {
       if (typeof value[key] === 'string' && /^#[0-9a-f]{6}$/i.test(value[key])) style[key] = value[key].toUpperCase();
     }
     if (numberFormats.has(value.numberFormat)) style.numberFormat = value.numberFormat;
+    if (value.fontFamily === null || fontFamilies.has(value.fontFamily)) style.fontFamily = value.fontFamily;
     if (Object.keys(style).length) result[address.toUpperCase()] = style;
   }
   return result;
@@ -96,6 +98,14 @@ function cloneTables(value) {
   return result;
 }
 
+function cloneFormulaDefinitions(value) {
+  const formulaLibrary = globalThis.BrightdeskFormulaLibrary;
+  if (formulaLibrary && typeof formulaLibrary.cloneDefinitions === 'function') {
+    return formulaLibrary.cloneDefinitions(value);
+  }
+  return { version: 1, namedRanges: [], modules: [] };
+}
+
 function makeUniqueName(candidate, usedNames) {
   const base = String(candidate || '').trim().slice(0, 31) || 'Sheet';
   if (!usedNames.has(base.toLocaleLowerCase())) return base;
@@ -111,6 +121,7 @@ function makeUniqueName(candidate, usedNames) {
 function normalizeWorkbook(document, fallbackCells = createEmptyGrid()) {
   const source = document && typeof document === 'object' ? document : {};
   const normalized = { ...source };
+  normalized.formulaDefinitions = cloneFormulaDefinitions(source.formulaDefinitions);
   const sourceSheets = Array.isArray(source.worksheets) && source.worksheets.length
     ? source.worksheets
     : [{ id: 'sheet-1', name: 'Sheet1', cells: source.cells || fallbackCells }];

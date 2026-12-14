@@ -49,14 +49,15 @@ These are configured build targets, not confirmation that a package has passed i
 
 - Work across multiple worksheets in one workbook: add, switch, rename, reorder and delete sheets. The last worksheet cannot be deleted.
 - Use the Name Box to go to a cell, the formula bar to edit values/formulas, and Shift-click to select a rectangular cell range.
-- Format selected cells with bold, italic, underline, safe text/fill colours, Number, Currency (AUD), Percentage and Date formats.
+- Format selected cells with bold, italic, underline and eight offline font families: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Carter One, Archivo and Geist Mono. Aptos families can be referenced when already installed on the device; Aptos is never bundled by Brightdesk and falls back to Inter when missing. XLSX stores the selected family name, not a copy of the font binary.
 - Copy/cut/paste cell ranges using tab/newline clipboard data, fill ranges down/right, and undo/redo supported workbook edits.
 - Create named structured tables with Brightdesk green header/banded-row styling; rename or convert supported tables back to ranges.
 - Filter worksheet columns with searchable multi-select filter menus, including blanks and combined criteria, and sort records while keeping supported formulas and formatting attached to their data.
 - Use basic arithmetic and supported SUM, AVERAGE, MIN, MAX, COUNT and COUNTA functions, including supported cross-worksheet references.
+- Formula-library groundwork now preserves workbook named ranges and reusable custom functions grouped into local formula modules. The calculation engine can expand these definitions offline; a customer-facing formula-library manager/editor is not yet available.
 - Save and reopen multi-worksheet Brightdesk projects locally. Import/export multiple worksheets, supported cell styles, named tables and standard AutoFilter ranges through XLSX. CSV remains a single-sheet data exchange.
 
-**Known boundaries:** This is not full Excel compatibility. VBA/macros, pivot tables, charts, advanced formula coverage, data validation, complex workbook fidelity and complete PowerPoint/Excel round-trip compatibility are not promised. Clipboard paste transfers values/formula text, not cell formatting, and formula adjustment is limited to the supported A1-style subset. CSV does not preserve formatting, multiple worksheets, tables or filter settings.
+**Known boundaries:** This is not full Excel compatibility. VBA/macros, pivot tables, charts, broad advanced formula coverage, a customer-facing formula-library editor, data validation, complex workbook fidelity and complete PowerPoint/Excel round-trip compatibility are not promised. Clipboard paste transfers values/formula text, not cell formatting, and formula adjustment is limited to the supported A1-style subset. CSV does not preserve formatting, multiple worksheets, tables or filter settings.
 
 ## Download
 
@@ -74,7 +75,7 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 Use Node.js **26.14.0**.
 
-The desktop shell uses Electron **45.6.1**. Run `npm ci` to install the exact dependency versions recorded in the lockfile.
+The desktop shell uses Electron **45.6.1**. Run `npm ci` to install the exact dependency versions recorded in the lockfile. The lockfile also pins ExcelJS's nested `unzipper` dependency to the patched **0.12.5** release.
 
     npm ci
     npm start
@@ -114,6 +115,8 @@ The Windows, macOS and Linux installer matrix remains available through a manual
 
 The [GridCraft reference study and Brightdesk Sheets roadmap](docs/GRIDCRAFT_REFERENCE_AND_SHEETS_ROADMAP.md) records feature research, the current verified first-use scope, proposed priorities, acceptance evidence and implementation boundaries. It is a development roadmap, not a claim of GridCraft or Excel parity.
 
+The [GridCraft source integration plan](docs/GRIDCRAFT_BRIGHTDESK_INTEGRATION_PLAN.md) records the pinned source, preserved legal notices, selected calculation-engine candidates and the checks required before any imported code is used in the product.
+
 ## Documentation freshness
 
 The root README is maintained alongside the product, not as an end-of-project task. Every pull request that changes application code, tests, UI, design assets, screenshots, icons, configuration, dependencies, packaging, or build/release workflows must also update this README in the same pull request. Keep feature status, screenshots and visual references, application icons, setup/build instructions, platform compatibility, and repository links aligned with the latest verified implementation. Describe planned or untested functionality as planned, never as completed. The **README freshness** GitHub Actions check requires a root `README.md` update whenever a pull request or direct push to `main` changes a non-Markdown file; a passing check confirms inclusion, while reviewers remain responsible for checking factual accuracy and current visuals.
@@ -152,6 +155,14 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 The Brightdesk Sheets development and release-check runtime is **Node.js 26.14.0 LTS**, aligned across the package, lockfile, runtime setup and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
 
 The desktop application uses Electron **45.6.1** (stable) and electron-builder **26.18.1**. Electron bundles Node.js **24.23.0** internally; that embedded runtime is separate from the Node.js 26.14.0 development runtime. Customers do not need Node.js installed to use the desktop application.
+
+## Imported Microsoft source code
+
+This repository preserves selected original source files from Microsoft's MIT-licensed Fluent UI Web Components library under `src/vendor/microsoft/fluentui-web-components/`. They are being held for engineering review and are not yet loaded by the Brightdesk runtime. Before use, the complete FAST and Fluent UI dependency set must be bundled locally, Brightdesk styling and accessibility reviewed, and product tests passed. See [the Microsoft source import map](docs/MICROSOFT_SOURCE_IMPORT_MAP.md).
+
+For Sheets, selected C# package classes from Microsoft's MIT-licensed Open XML SDK are also preserved under `src/vendor/microsoft/open-xml-sdk/` with the upstream `LICENSE` and `NOTICE`. These are not compiled or integrated into the Electron runtime; the full upstream SDK and its .NET dependencies are larger than the selected source files.
+
+Brightdesk is an independent product; these source imports do not imply Microsoft affiliation.
 
 ## Project #4 activity notifications
 
