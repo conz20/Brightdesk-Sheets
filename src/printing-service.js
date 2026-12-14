@@ -4,13 +4,17 @@ function createPrintingService({
   webContents,
   shell,
   platform = process.platform,
-  adapterFactory
+  adapterFactory,
+  allowPrint = false
 } = {}) {
   if (!webContents || typeof webContents.getPrintersAsync !== 'function') {
     throw new TypeError('Brightdesk Printing requires live Electron webContents with getPrintersAsync().');
   }
   if (adapterFactory !== undefined && typeof adapterFactory !== 'function') {
     throw new TypeError('adapterFactory must be a function when supplied.');
+  }
+  if (typeof allowPrint !== 'boolean') {
+    throw new TypeError('allowPrint must be a boolean.');
   }
 
   let adapterPromise;
@@ -32,10 +36,7 @@ function createPrintingService({
     }
   }
 
-  // The application window is printed only while the renderer has prepared
-  // and shown its dedicated worksheet-only print view. The app shell and live
-  // grid are hidden by the local print stylesheet during this operation.
-  return Object.freeze({
+  const service = {
     async listPrinters() {
       const adapter = await getAdapter();
       return adapter.listPrinters();
@@ -47,12 +48,18 @@ function createPrintingService({
     async openPrinterSettings() {
       const adapter = await getAdapter();
       return adapter.openPrinterSettings();
-    },
-    async print(request) {
+    }
+  };
+
+  // Printing is opt-in and is enabled only for the dedicated worksheet window.
+  if (allowPrint) {
+    service.print = async request => {
       const adapter = await getAdapter();
       return adapter.print(request);
-    }
-  });
+    };
+  }
+
+  return Object.freeze(service);
 }
 
 module.exports = { createPrintingService };
