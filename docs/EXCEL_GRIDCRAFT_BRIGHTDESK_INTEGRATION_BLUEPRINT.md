@@ -302,3 +302,20 @@ Primary references:
 - https://learn.microsoft.com/en-us/office/open-xml/spreadsheet/structure-of-a-spreadsheetml-document (SpreadsheetML package structure)
 
 The SpreadsheetML documentation is especially relevant to the Excel adapter: workbooks are package structures that can include worksheets, tables, chartsheets and pivot-table definitions. Compatibility must be tested at the package-part and relationship level, not merely by checking displayed cell values.
+
+
+## Live repository hand-off status (14 December 2026)
+
+The implementation is now split across three deliberately separate draft changes, all pinned to the same GridCraft source revision:
+
+| Layer | Repository change | Current evidence | Remaining gate |
+|---|---|---|---|
+| Preserved upstream source | [Brightdesk Sheets PR #87](https://github.com/conz20/Brightdesk-Sheets/pull/87) | Clean branch from current `main`; vendor archive and legal notices; toolchain-discovery regression test. | Exact-head Sheets CI, licence verification and review before source-only merge. |
+| Brightdesk calculation service | [Brightdesk Engine PR #24](https://github.com/conz20/Brightdesk-Engine/pull/24) | Git submodule is pinned to `a13d6261ae6585032c7150415f3609950eda4cc7`; versioned Brightdesk API and separate Node-API addon exist. Workspace MSRV metadata now says Rust 1.95 to match the dependency; the pinned toolchain remains 1.100.1. | Rust compilation, tests and formatting/Clippy; complete dependency notices; cancellable work budget; cross-platform native builds and semantic parity. Latest Actions attempt still failed before a runner was assigned, with no job steps, so there is no successful Rust build result. |
+| Brightdesk product connector | [Brightdesk Sheets PR #83](https://github.com/conz20/Brightdesk-Sheets/pull/83) | Exact-head Sheets workflow and README freshness checks passed on commit `16ae3389bba2e03a2603205c991fe9274ea8579f`; JavaScript fallback remains authoritative. | Engine binary build/staging, end-to-end workbook mapping, formula parity, save/reopen, XLSX and Windows/macOS/Linux packaged tests. |
+
+The older [Sheets PR #79](https://github.com/conz20/Brightdesk-Sheets/pull/79) is the original 74-commit import branch. At this review it is 74 commits ahead and 20 behind current `main`, and GitHub reports it as not mergeable. Do not merge it. PR #87 is the clean source-only replacement built on current `main`; it deliberately preserves current package files and roadmap instead of carrying forward stale root changes.
+
+The archive and engine submodule use the **same exact upstream Git commit**, so the source copy used for engineering review and the source pinned by the Engine adapter cannot silently drift apart.
+
+**Release rule:** none of these draft PRs turns on the native engine in customer builds. Brightdesk Sheets remains the single user-facing application, with its existing JavaScript calculation path and local workbook/file model active until every relevant gate passes.
