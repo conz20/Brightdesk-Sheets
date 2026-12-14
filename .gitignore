@@ -1,0 +1,4 @@
+native/*.node
+native/*.dll
+native/*.so
+native/*.dylib
