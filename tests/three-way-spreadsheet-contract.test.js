@@ -28,7 +28,7 @@ test('the pinned GridCraft XLSX byte APIs are documented as inspected source, no
   assert.match(xlsxSource, /pub fn read_xlsx\(bytes: &\[u8\]\)/);
   assert.match(xlsxSource, /pub fn write_xlsx\(wb: &Workbook\)/);
   assert.match(direct, /gridcraft-xlsx.*not used or added to Brightdesk Engine/i);
-  assert.match(direct, /Git-sourced `craft-` packages/i);
+  assert.match(direct, /Git-sourced `craft-\*` packages/i);
 });
 
 test('the Excel–GridCraft file bridge is wired experimentally with explicit limits and no VBA execution', () => {
