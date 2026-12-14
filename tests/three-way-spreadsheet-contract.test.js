@@ -23,7 +23,7 @@ test('the pinned GridCraft source exposes byte-based XLSX reader and writer APIs
   const importNotes = read('vendor/gridcraft/IMPORT_NOTES.md');
 
   assert.match(importNotes, /a13d6261ae6585032c7150415f3609950eda4cc7/);
-  assert.match(xlsxSource, /All entry\s*\n//! points work on byte slices \(no file system access\)/);
+  assert.ok(xlsxSource.includes('All entry\n//! points work on byte slices (no file system access)'));
   assert.match(xlsxSource, /pub fn read_xlsx\(bytes: &\[u8\]\)/);
   assert.match(xlsxSource, /pub fn write_xlsx\(wb: &Workbook\)/);
 });
