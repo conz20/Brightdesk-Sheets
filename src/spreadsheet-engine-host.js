@@ -48,10 +48,14 @@ function createSpreadsheetEngineHost({ app, utilityProcess, fs, path, dirname, r
     pending.clear();
   }
 
-  function onWorkerMessage(rawMessage) {
-    const message = rawMessage && Object.prototype.hasOwnProperty.call(rawMessage, 'data')
+  function unwrapMessage(rawMessage) {
+    return rawMessage && typeof rawMessage === 'object' && 'data' in rawMessage
       ? rawMessage.data
       : rawMessage;
+  }
+
+  function onWorkerMessage(rawMessage) {
+    const message = unwrapMessage(rawMessage);
     if (!message || typeof message !== 'object') return;
 
     if (message.type === 'ready') {
@@ -74,6 +78,7 @@ function createSpreadsheetEngineHost({ app, utilityProcess, fs, path, dirname, r
 
   async function ensureWorker() {
     if (workerInfo?.available === true && child) return workerInfo;
+    if (workerInfo?.available === false) return null;
     if (startupPromise) return startupPromise;
 
     startupPromise = (async () => {
@@ -108,8 +113,9 @@ function createSpreadsheetEngineHost({ app, utilityProcess, fs, path, dirname, r
         }, STARTUP_TIMEOUT_MS);
 
         activeChild.on('message', raw => {
-          onWorkerMessage(raw);
-          if (raw?.type === 'ready') finish(workerInfo?.available ? workerInfo : null);
+          const message = unwrapMessage(raw);
+          onWorkerMessage(message);
+          if (message?.type === 'ready') finish(workerInfo?.available ? workerInfo : null);
         });
         activeChild.on('error', error => {
           workerInfo = unavailable(error.message || 'The calculation process could not start.');
