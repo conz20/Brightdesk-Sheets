@@ -177,7 +177,7 @@ function createSpreadsheetEngineHost({
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         const error = new Error('The spreadsheet calculation exceeded its ' +
-          Math.round(requestTimeoutMs / 1000) + '-second limit.');
+          Math.max(1, Math.ceil(requestTimeoutMs / 1000)) + '-second limit.');
         const activeChild = child;
         child = null;
         workerInfo = unavailable(error.message);
