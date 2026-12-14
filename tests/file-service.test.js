@@ -254,11 +254,13 @@ test('Brightdesk project validation accepts safe cell formatting and rejects inv
     docs: { sheets: {
       activeWorksheetId: 'one',
       worksheets: [{ id: 'one', name: 'Overview', cells: [['100']], styles: {
-        A1: { bold: true, italic: false, underline: true, fill: '#EDF7F1', color: '#1E6847', numberFormat: 'currency', fontFamily: 'Aptos Display' }
+        A1: { bold: true, italic: false, underline: true, fill: '#EDF7F1', color: '#1E6847', numberFormat: 'currency', fontFamily: 'Aptos Display' },
+        B1: { numberFormat: 'datetime' }
       } }]
     } }
   };
   assert.equal(validateProject(valid), valid);
+  assert.equal(validateProject(valid).docs.sheets.worksheets[0].styles.B1.numberFormat, 'datetime');
 
   const invalidStyle = value => ({ docs: { sheets: {
     activeWorksheetId: 'one',
