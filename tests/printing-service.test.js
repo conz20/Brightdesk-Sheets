@@ -19,6 +19,7 @@ test('creates the shared adapter lazily and reuses one adapter for the window', 
     webContents,
     shell,
     platform: 'linux',
+    allowPrint: true,
     adapterFactory: (contents, options) => {
       factoryCalls += 1;
       assert.equal(contents, webContents);
@@ -41,6 +42,18 @@ test('creates the shared adapter lazily and reuses one adapter for the window', 
     ['settings'],
     ['print', printRequest]
   ]);
+});
+
+test('main-window printer management service does not expose a print operation', () => {
+  const service = createPrintingService({
+    webContents: { async getPrintersAsync() { return []; } },
+    adapterFactory: () => ({})
+  });
+
+  assert.deepEqual(Object.keys(service).sort(), [
+    'getPrinterCapabilities', 'listPrinters', 'openPrinterSettings'
+  ]);
+  assert.equal(Object.hasOwn(service, 'print'), false);
 });
 
 test('uses the vendored shared adapter when no test factory is supplied', async () => {
