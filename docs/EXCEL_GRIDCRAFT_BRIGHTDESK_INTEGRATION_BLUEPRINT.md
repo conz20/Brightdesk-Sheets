@@ -192,3 +192,94 @@ Brightdesk Sheets is ready to claim a capability only when:
 - the README and feature status reflect the verified implementation.
 
 **Current status:** research and blueprint added; no Excel source copied; no GridCraft runtime connection made; no claim of Excel feature parity. The next code task is Stage 1 reconciliation and selected-crate audit, followed by a small formula-engine proof of concept.
+
+## Three-way integration topology: Brightdesk is the hub
+
+The requested three-way connection is implemented as a **hub-and-spoke architecture**, not as a chain and not as three independently running spreadsheet applications that must call one another.
+
+```text
+                 Microsoft Excel
+             XLSX / SpreadsheetML
+           open · edit · save · validate
+                       |
+                       v
+              Brightdesk Excel adapter
+                       |
+                       v
+GridCraft ----> Brightdesk integration contract <---- Brightdesk-native features
+selected engine       and canonical workbook model
+components             |
+                       v
+               Brightdesk Sheets UI
+          the only primary customer interface
+                       |
+                       v
+             Brightdesk local workbook
+          save · history · export · print
+```
+
+### What each connection means
+
+**1. Brightdesk Sheets ↔ GridCraft-derived technology**
+
+- Import and pin the GridCraft source snapshot for evaluation, retaining its original required notices and provenance.
+- Select engine/model/formula/calculation/chart components individually after code, dependency, licence and security review.
+- Adapt approved components behind Brightdesk-owned interfaces and data types; do not expose upstream product names or upstream UI.
+- Exchange versioned workbook snapshots, calculation requests, results, typed errors and supported deltas through a Brightdesk-owned local bridge.
+- Keep Brightdesk's workbook schema, persistence, file service, undo/redo and interface authoritative. GridCraft-derived logic must not write customer files or silently migrate persisted data.
+- Keep original Brightdesk colours and extend them with useful selected palettes and formatting behaviour after visual review.
+- Do not include the upstream standalone app, egui interface, updater, launcher, cloud services, MCP/agent host or control channel as a required runtime dependency.
+
+**2. Brightdesk Sheets ↔ Microsoft Excel**
+
+- Treat Excel as the principal external workbook compatibility target, connected through the documented Office Open XML / SpreadsheetML package format (XLSX), plus CSV/TSV and clipboard exchange where appropriate.
+- Build import/export adapters that map workbook sheets, cells, formulas, styles, number formats, names, tables, validations, conditional formatting, drawings/charts, pivot metadata and print settings into Brightdesk's canonical model as each area is implemented.
+- Preserve unsupported package parts where safe, or explicitly report any feature or content that cannot be retained. Never silently discard information.
+- Maintain an automated fixture corpus of workbooks created by Excel and verify open/save/reopen behaviour, formulas, calculated values and package relationships.
+- Where installed Microsoft Excel is available in a developer's test environment, use it for optional manual interoperability checks. Brightdesk customers must not need Excel installed.
+- Do not claim a live, bidirectional runtime link to Excel. Excel does not expose its proprietary calculation engine or desktop UI as a general local API for Brightdesk to embed. The supported connection is standards-based workbook exchange and tested interoperability, unless a separately reviewed, optional Office integration is designed later.
+
+**3. GridCraft-derived engine ↔ Excel workbook compatibility (mediated by Brightdesk)**
+
+- Excel workbooks are parsed by the Brightdesk file adapter into the canonical workbook representation.
+- The selected GridCraft-derived calculation engine receives only the Brightdesk-defined workbook snapshot/request and returns results using the same versioned contract.
+- Brightdesk applies results to its own workbook model, renders them in the Brightdesk interface and saves/export them through its own file adapters.
+- Excel can then reopen the exported XLSX. This gives a practical three-way workflow without GridCraft or Excel controlling the product.
+
+### Shared contract boundaries
+
+Create a Brightdesk-owned contract for:
+
+- Workbook, worksheet, cell, range, style, number format, name, table, chart and formula representations.
+- Formula parsing/evaluation, dependency updates, recalculation scheduling, cancellation and typed errors.
+- Import/export capability reporting and explicit unsupported-feature/loss diagnostics.
+- Data validation, conditional formatting, chart/pivot metadata and print settings as these models mature.
+- Version negotiation, schema migration rules, bounded payload sizes and deterministic results.
+
+Every adapter must map to the same canonical Brightdesk model. Do not create separate long-lived workbook copies that diverge. The UI is only Brightdesk Sheets; engine and file-format adapters remain non-UI services.
+
+### Three directions of exchange
+
+| Direction | Data / capability exchanged | Mechanism |
+|---|---|---|
+| GridCraft-derived source → Brightdesk | Approved calculation, formula, model, chart and table implementation | Reviewed source import, build integration and Brightdesk adapter |
+| Brightdesk → GridCraft-derived engine | Workbook snapshots, formula requests, recalculation commands | Versioned local bridge; no customer data sent to an external service |
+| Excel → Brightdesk | Workbooks, sheets, formulas, styles, tables, charts and supported package parts | XLSX/SpreadsheetML import and CSV/TSV import |
+| Brightdesk → Excel | Supported workbook content and calculated results | XLSX/SpreadsheetML export and compatibility fixtures |
+| GridCraft-derived engine → Excel-compatible output | Calculation results and supported workbook features | Applied by Brightdesk's model and written by Brightdesk's XLSX adapter |
+| Excel-compatible input → GridCraft-derived engine | Imported formula/workbook data after Brightdesk mapping | Brightdesk file adapter followed by the same engine contract |
+
+This is the practical meaning of all three being connected: they exchange compatible code, workbook data, calculated results and feature requirements through Brightdesk-controlled contracts. It is not a promise that the proprietary Excel application and upstream GridCraft application will run as peer services inside Brightdesk.
+
+### Order of implementation
+
+1. Make current Brightdesk main the protected base and reconcile the pinned source import without losing newer work.
+2. Complete the GridCraft product-identity, source-provenance, dependency and licence audit. Preserve required legal notices.
+3. Define the canonical Brightdesk workbook/engine contract and capture the existing main-branch workbook behaviour in tests.
+4. Build Excel XLSX import/export compatibility fixtures and loss reporting using the current Brightdesk file layer; do not replace the working adapter prematurely.
+5. Pilot the smallest approved GridCraft calculation/formula crate set behind the new contract. Run differential formula tests against Brightdesk's existing engine and Excel-compatible fixtures.
+6. Route Brightdesk Sheets UI formula/edit requests through the adapter only for the tested supported subset; retain a safe fallback until parity is demonstrated.
+7. Add features in vertical slices: formulas and recalc; styles and validation; tables and filters; charts and conditional formatting; pivots and data models; data shaping; what-if analysis; printing and accessibility.
+8. Expand XLSX round-trip coverage as each feature is introduced, then run platform and performance verification before describing it as available.
+
+**Authority rule:** Brightdesk Sheets remains the only product interface and the owner of workbook state, user settings, files, accessibility, release process and customer-facing presentation. Excel is the compatibility reference/file-exchange peer. GridCraft is a selectively adopted engineering source. No source gets authority to replace Brightdesk's identity or customer workflow.
