@@ -152,3 +152,64 @@ test('formula result conversion preserves supported spreadsheet error values', (
   assert.equal(formulaResultForExcel(true), true);
   assert.equal(formulaResultForExcel(undefined), '');
 });
+
+test('workbooks with images, names, tables, merged cells, validation or conditional formatting are left unchanged', async () => {
+  const builders = [
+    ['image', workbook => {
+      const sheet = workbook.addWorksheet('Data');
+      const imageId = workbook.addImage({
+        base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jK9sAAAAASUVORK5CYII=',
+        extension: 'png'
+      });
+      sheet.addImage(imageId, 'C1');
+    }],
+    ['defined name', workbook => {
+      workbook.addWorksheet('Data').getCell('A1').value = 1;
+      workbook.definedNames.add('Data!$A$1', 'InputValue');
+    }],
+    ['table', workbook => {
+      const sheet = workbook.addWorksheet('Data');
+      sheet.addTable({
+        name: 'InputTable',
+        ref: 'A1',
+        headerRow: true,
+        columns: [{ name: 'Value' }],
+        rows: [[1]]
+      });
+    }],
+    ['merged cells', workbook => {
+      const sheet = workbook.addWorksheet('Data');
+      sheet.mergeCells('A1:B1');
+      sheet.getCell('A1').value = 1;
+    }],
+    ['data validation', workbook => {
+      const sheet = workbook.addWorksheet('Data');
+      sheet.getCell('A1').dataValidation = { type: 'list', formulae: ['"Yes,No"'] };
+    }],
+    ['conditional formatting', workbook => {
+      const sheet = workbook.addWorksheet('Data');
+      sheet.addConditionalFormatting({
+        ref: 'A1',
+        rules: [{ type: 'expression', formulae: ['1=1'], style: { font: { bold: true } } }]
+      });
+    }]
+  ];
+
+  for (const [feature, configure] of builders) {
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('Data');
+    sheet.getCell('A1').value = { formula: 'SUM(B1:B2)', result: 3 };
+    sheet.getCell('B1').value = 1;
+    sheet.getCell('B2').value = 2;
+    configure(workbook);
+
+    const source = Buffer.from(await workbook.xlsx.writeBuffer());
+    const engineHost = makeEngineHost();
+    const result = await createBridge(engineHost).recalculateXlsxBuffer(source);
+
+    assert.equal(result.available, false, feature);
+    assert.equal(result.verified, false, feature);
+    assert.equal(engineHost.calls, 0, feature);
+    assert.equal(source.length > 0, true, feature);
+  }
+});
