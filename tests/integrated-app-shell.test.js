@@ -35,3 +35,11 @@ test('product centre uses approved Brightdesk desktop wording',()=>{
   assert.doesNotMatch(html,/YOUR APPS|Get apps|Desktop app|Back to apps/i);
   assert.doesNotMatch(app,/Keep at least one app installed|Choose at least one app to install|Desktop app ·/i);
 });
+
+test('Brightdesk Sheets ribbon exposes its complete existing aggregate formula set', () => {
+  const formulasTab = app.match(/if \(tab === 'formulas'\) \{([\s\S]*?)\n    \} else if \(tab === 'data'\)/);
+  assert.ok(formulasTab, 'Sheets has a dedicated Formulas ribbon tab');
+  for (const name of ['SUM', 'AVERAGE', 'MIN', 'MAX', 'COUNT', 'COUNTA']) {
+    assert.ok(formulasTab[1].includes("'" + name + "'"), name + ' appears in the Formulas ribbon');
+  }
+});
