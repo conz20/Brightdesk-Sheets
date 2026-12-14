@@ -32,7 +32,7 @@ The file is copied to `native/brightdesk_spreadsheet_native.node` and is ignored
 
 The native calculation path is skipped for workbooks using Brightdesk named ranges or formula modules, and for formula results containing dynamic arrays because the current Sheets grid has not yet implemented spill-range rendering. Exact cell-by-cell parity is required before native values are eligible for display. A missing, incompatible, mismatched or failed native addon never disables the existing JavaScript calculation path.
 
-The workbook mapper currently uses the Excel 1900 date system. XLSX serialization, file loading/saving, styles, tables, undo/redo, clipboard, charts, printing and worksheet UI remain owned by Brightdesk Sheets. The Rust calculation request is an in-memory snapshot only.
+XLSX import reads ExcelJS `workbook.properties.date1904` into the Brightdesk workbook-level `dateSystem`; workbook normalization preserves it, XLSX export writes it back, and the versioned calculation request carries either `excel_1900` or `excel_1904`. Both date systems are therefore represented across the Sheets/Engine contract. The regression tests for this new route are pending the exact latest CI result. XLSX parsing, file loading/saving, styles, tables, undo/redo, clipboard, charts, printing and worksheet UI remain owned by Brightdesk Sheets. The Rust calculation request is an in-memory snapshot only.
 
 ## Verification still required
 
