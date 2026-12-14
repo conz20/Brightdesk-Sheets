@@ -331,6 +331,12 @@ ipcMain.handle('printing:settings', async event => {
   return printingService.openPrinterSettings();
 });
 
+ipcMain.handle('printing:submit', async (event, request) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (!printingService) throw new Error('The printer service is not available yet.');
+  return printingService.print(request);
+});
+
 ipcMain.handle('updates:check', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); return checkForUpdates({ force: true }); });
 ipcMain.handle('updates:download', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); if (!autoUpdater) return { ok: false }; await autoUpdater.downloadUpdate(); return { ok: true }; });
 ipcMain.handle('updates:install', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); if (!autoUpdater) return { ok: false }; autoUpdater.quitAndInstall(); return { ok: true }; });
