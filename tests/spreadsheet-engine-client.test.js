@@ -225,7 +225,7 @@ test('keeps unsupported formula functions on the Brightdesk JavaScript path', ()
 });
 
 test('keeps whole-column and whole-row formulas on the Brightdesk JavaScript path', () => {
-  for (const formula of ['=SUM(A:A)', '=SUM(1:100)']) {
+  for (const formula of ['=SUM(A:A)', '=SUM(1:100)', '=SUM(Data!A:A)', '=SUM(Data!1:100)']) {
     const request = client.createCalculationRequest({
       worksheets: [{ name: 'Sheet1', cells: [[formula]] }]
     });
