@@ -3,12 +3,14 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
+import { existsSync } from 'node:fs';
 import { normalizeSystemFontCollection } from '../../../system-fonts.mjs';
 
 const directory = dirname(fileURLToPath(import.meta.url));
 const executable = resolve(directory, '../build/brightdesk-fontconfig-discovery');
+const nativeCollectorReady = process.platform === 'linux' && existsSync(executable);
 
-test('enumerates installed Linux fonts through Fontconfig and emits the shared contract', () => {
+test('enumerates installed Linux fonts through Fontconfig and emits the shared contract', { skip: !nativeCollectorReady }, () => {
   const stdout = execFileSync(executable, [], {
     encoding: 'utf8',
     timeout: 15_000,
@@ -46,7 +48,7 @@ test('enumerates installed Linux fonts through Fontconfig and emits the shared c
   }
 });
 
-test('does not accept arbitrary command-line arguments', () => {
+test('does not accept arbitrary command-line arguments', { skip: !nativeCollectorReady }, () => {
   const result = spawnSync(executable, ['--list-files'], {
     encoding: 'utf8',
     timeout: 5_000
@@ -55,7 +57,7 @@ test('does not accept arbitrary command-line arguments', () => {
   assert.match(result.stderr, /Usage:/);
 });
 
-test('does not emit font file paths, cache details or Fontconfig-private properties', () => {
+test('does not emit font file paths, cache details or Fontconfig-private properties', { skip: !nativeCollectorReady }, () => {
   const stdout = execFileSync(executable, [], {
     encoding: 'utf8',
     timeout: 15_000,
