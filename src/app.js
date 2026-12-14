@@ -81,6 +81,20 @@ const SHEETS_FONT_FAMILY_LABELS = Object.freeze({
 });
 let sheetsSystemFontCollection = null;
 let sheetsInstalledAptosFamilies = [];
+let activeSheetsFontPicker = null;
+
+function sheetsFontConnectionMode() {
+  return window.navigator && window.navigator.onLine === false ? 'offline' : 'online';
+}
+
+function refreshSheetsFontConnectionMode() {
+  if (activeSheetsFontPicker) {
+    activeSheetsFontPicker.setConnectionMode(sheetsFontConnectionMode());
+  }
+}
+
+window.addEventListener('online', refreshSheetsFontConnectionMode);
+window.addEventListener('offline', refreshSheetsFontConnectionMode);
 
 async function refreshSheetsSystemFontAvailability() {
   try {
@@ -92,6 +106,7 @@ async function refreshSheetsSystemFontAvailability() {
     console.warn('Brightdesk could not confirm local Aptos availability; system font choices stay hidden.', error);
   }
   sheetsInstalledAptosFamilies = sheetsFontAvailability.getInstalledAptosFamilies(sheetsSystemFontCollection);
+  sheetFontPicker.setSystemFonts(sheetsSystemFontCollection);
   renderToolbar();
 }
 
@@ -242,8 +257,12 @@ function applySelectedCellStyle(changes) {
 }
 function sheetFontPickerInitialValue(style) {
   const families = sheetFontPicker.collection.families;
-  const family = families.find(item => item.familyName === style.fontFamily)
+  const requestedFamily = families.find(item => item.familyName === style.fontFamily
+    && item.availability !== 'publisher-source-required'
+    && Array.isArray(item.faces) && item.faces.length > 0);
+  const family = requestedFamily
     || families.find(item => item.familyName === 'Inter')
+    || families.find(item => Array.isArray(item.faces) && item.faces.length > 0)
     || families[0];
   const preferredStyle = style.fontStyle || (style.italic ? 'italic' : 'normal');
   const face = family.faces.find(item => preferredStyle !== 'normal' && /italic/i.test(item.faceName))
@@ -276,8 +295,12 @@ function applySelectedCellAdvancedFont(value) {
     return false;
   }
   const family = sheetFontPicker.collection.families.find(item => item.familyName === familyName);
+  if (family && family.availability === 'publisher-source-required') {
+    setStatus('This font is not installed. Use Open official source in the font browser and follow the publisher installation instructions.');
+    return false;
+  }
   if (!family || family.availability === 'download-required') {
-    setStatus('This font is not included in the offline Sheets collection.');
+    setStatus('This font is not installed in the local Sheets font collection.');
     return false;
   }
   const faceName = typeof value.faceName === 'string' ? value.faceName : '';
@@ -645,11 +668,19 @@ function renderToolbar() {
       advancedBody.className = 'sheets-shared-font-picker__body';
       const note = document.createElement('p');
       note.className = 'sheets-shared-font-picker__note';
-      note.textContent = 'Apply face, size, weight and style to the selected cell range. Aptos remains in the existing font-family menu as an OS-installed option, not in this bundled picker. Variable axes remain in Brightdesk project files; XLSX carries family, point size, bold and italic only.';
+      note.textContent = 'Browse Brightdesk fonts and fonts installed on this computer in one place. Aptos appears as a selectable system font only when locally installed; otherwise, use Open official source to visit Microsoft. Brightdesk does not host Aptos files. Variable axes remain in Brightdesk project files; XLSX carries family, point size, bold and italic only.';
       const picker = sheetFontPicker.create({
         document,
-        initialValue: sheetFontPickerInitialValue(style)
+        initialValue: sheetFontPickerInitialValue(style),
+        connectionMode: sheetsFontConnectionMode(),
+        onOpenSource: request => {
+          if (!window.brightdesk || typeof window.brightdesk.openOfficialFontSource !== 'function') {
+            throw new Error('The official publisher source is not available in this Brightdesk build.');
+          }
+          return window.brightdesk.openOfficialFontSource(request.publisherSourceId);
+        }
       });
+      activeSheetsFontPicker = picker;
       const applyFont = document.createElement('button');
       applyFont.type = 'button';
       applyFont.className = 'primary sheets-shared-font-picker__apply';
