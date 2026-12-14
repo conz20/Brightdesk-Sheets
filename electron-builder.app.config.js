@@ -71,6 +71,9 @@ module.exports = {
     conclusion: 'installer/mac-conclusion.txt',
     installLocation: '/Applications'
   },
+  deb: {
+    depends: ['default', 'libfontconfig1']
+  },
   linux: {
     syncDesktopName: true,
     target: ['AppImage', 'deb'],
