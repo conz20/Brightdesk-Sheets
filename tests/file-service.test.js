@@ -995,3 +995,38 @@ test('XLSX import and export preserve date-formatted cells in the 1904 date syst
     await fs.rm(directory, { recursive: true, force: true });
   }
 });
+
+test('Brightdesk project files preserve the workbook Excel 1904 date system', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-project-date-system-'));
+  const filePath = path.join(directory, 'date-system.bdesk');
+  const project = {
+    title: 'Date-system workbook',
+    docs: {
+      sheets: {
+        title: 'Date-system workbook',
+        kind: 'sheets',
+        dateSystem: 'excel_1904',
+        worksheets: [{
+          id: 'dates',
+          name: 'Dates',
+          cells: [['2024-01-02']],
+          styles: { A1: { numberFormat: 'date' } },
+          autoFilter: { enabled: false, filters: {} },
+          tables: []
+        }],
+        activeWorksheetId: 'dates',
+        cells: [['2024-01-02']],
+        styles: { A1: { numberFormat: 'date' } }
+      }
+    }
+  };
+
+  try {
+    await exportOfficeFile({ project }, filePath);
+    const reopened = await openOfficeFile(filePath);
+    assert.equal(reopened.docs.sheets.dateSystem, 'excel_1904');
+    assert.deepEqual(reopened, project);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
