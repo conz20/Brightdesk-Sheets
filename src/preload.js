@@ -23,5 +23,8 @@ contextBridge.exposeInMainWorld('brightdesk', {
   setProofingLanguage: (code) => ipcRenderer.invoke('languages:set-proofing', code),
   listDictionaries: () => ipcRenderer.invoke('dictionaries:list'),
   listDictionaryCatalogue: () => ipcRenderer.invoke('dictionaries:catalog'),
-  checkSpelling: (payload) => ipcRenderer.invoke('dictionaries:check', payload)
+  checkSpelling: (payload) => ipcRenderer.invoke('dictionaries:check', payload),
+  listPrinters: () => ipcRenderer.invoke('printing:list'),
+  getPrinterCapabilities: (systemName) => ipcRenderer.invoke('printing:capabilities', systemName),
+  openPrinterSettings: () => ipcRenderer.invoke('printing:settings')
 });
