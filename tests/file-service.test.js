@@ -973,3 +973,38 @@ test('XLSX round trip preserves standard advanced font family, point size, weigh
     await fs.rm(directory, { recursive: true, force: true });
   }
 });
+
+
+test('Brightdesk project files preserve advanced font axes and typography values', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-font-axis-project-'));
+  const filePath = path.join(directory, 'font-axis-workbook.bdesk');
+  const fontStyle = {
+    fontFamily: 'Inter',
+    fontSizePt: 18,
+    fontWeight: 650,
+    fontStyle: 'italic',
+    fontAxes: { opsz: 18, wdth: 92 }
+  };
+  const project = {
+    title: 'Font axes',
+    docs: { sheets: {
+      activeWorksheetId: 'first',
+      cells: [['Title']],
+      styles: { A1: fontStyle },
+      worksheets: [{
+        id: 'first',
+        name: 'First',
+        cells: [['Title']],
+        styles: { A1: fontStyle }
+      }]
+    } }
+  };
+  try {
+    await exportOfficeFile({ project }, filePath);
+    const reopened = await openOfficeFile(filePath);
+    assert.deepEqual(reopened.docs.sheets.styles.A1, fontStyle);
+    assert.deepEqual(reopened.docs.sheets.worksheets[0].styles.A1, fontStyle);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
