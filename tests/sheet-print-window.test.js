@@ -65,7 +65,7 @@ test('worksheet printing uses a separate sandboxed BrowserWindow, never the app 
   await assert.rejects(() => fs.access(state.calls.filePath));
 });
 
-test('dedicated print window is closed when print submission fails', async () => {
+test('dedicated print window is destroyed when print submission fails', async () => {
   const state = fixture({ printError: new Error('print failed') });
 
   await assert.rejects(() => submitSheetPrint({
@@ -77,7 +77,7 @@ test('dedicated print window is closed when print submission fails', async () =>
     document
   }), /print failed/);
 
-  assert.equal(state.calls.closed, true);
+  assert.equal(state.calls.destroyed, true);
 });
 
 test('invalid document data is rejected before creating a print window', async () => {
