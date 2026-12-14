@@ -6,7 +6,7 @@ const { EventEmitter } = require('node:events');
 const path = require('node:path');
 const { createSpreadsheetEngineHost, MAX_REQUEST_BYTES } = require('../src/spreadsheet-engine-host');
 
-function makeHost({ addonExists = true } = {}) {
+function makeHost({ addonExists = true, enabled = false } = {}) {
   let spawned = 0;
   let child;
   const utilityProcess = {
@@ -54,10 +54,20 @@ function makeHost({ addonExists = true } = {}) {
     fs,
     path,
     dirname: path.join('/application', 'src'),
-    resourcesPath: '/application/resources'
+    resourcesPath: '/application/resources',
+    enabled
   });
   return { host, get spawned() { return spawned; }, get child() { return child; } };
 }
+
+test('keeps native calculation disabled until explicitly opted in', async () => {
+  const setup = makeHost();
+  const info = await setup.host.getInfo();
+
+  assert.equal(info.available, false);
+  assert.match(info.reason, /disabled until/i);
+  assert.equal(setup.spawned, 0);
+});
 
 test('reports the native calculation process as unavailable when no addon is staged', async () => {
   const setup = makeHost({ addonExists: false });
@@ -69,7 +79,7 @@ test('reports the native calculation process as unavailable when no addon is sta
 });
 
 test('starts the isolated utility process once and forwards JSON calculation requests', async () => {
-  const setup = makeHost();
+  const setup = makeHost({ enabled: true });
   const info = await setup.host.getInfo();
   assert.equal(info.available, true);
   assert.equal(info.apiVersion, 1);
