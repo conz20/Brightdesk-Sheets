@@ -20,7 +20,7 @@ test('toolchain discovery ignores vendored upstream workspaces but still detects
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-toolchain-scope-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'vendor', 'gridcraft'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'vendor', 'gridcraft', 'Cargo.toml'), '[workspace.package]\\nrust-version = "1.95"\\n');
+  fs.writeFileSync(path.join(root, 'vendor', 'gridcraft', 'Cargo.toml'), '[workspace.package]\nrust-version = "1.95"\n');
   assert.equal(hasFirstPartyRustManifest(root), false, 'a vendored upstream workspace must not redefine Brightdesk toolchain policy');
   fs.mkdirSync(path.join(root, 'native'), { recursive: true });
   fs.writeFileSync(path.join(root, 'native', 'Cargo.toml'), '[package]\\nrust-version = "1.100.1"\\n');
