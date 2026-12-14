@@ -11,7 +11,7 @@ This connection gives Excel workbook files a two-way route to the GridCraft calc
 - **Excel → GridCraft:** Excel saves an `.xlsx` workbook. Brightdesk Sheets' local main process reads the bytes with the existing ExcelJS dependency, maps supported worksheets and formula inputs into a Brightdesk-owned versioned request, and sends the request through the local Engine Node-API adapter to GridCraft.
 - **GridCraft → Excel:** GridCraft returns typed calculated values. Brightdesk checks the complete result against its existing JavaScript calculator. When every cell matches, ExcelJS writes those verified values into the cached formula results of a new `.xlsx` byte buffer. Microsoft Excel can open the resulting workbook.
 
-This is a **file-level two-way interchange path**, not a live API into the Microsoft Excel application. It does not use Microsoft's private calculation engine, Office COM automation, Microsoft Graph, Microsoft 365, an Excel account, cloud services or network processing.
+This is a **file-level two-way connection** hosted by Brightdesk Sheets' local main process as an XLSX interchange path, not a live API into the Microsoft Excel application. It does not use Microsoft's private calculation engine, Office COM automation, Microsoft Graph, Microsoft 365, an Excel account, cloud services or network processing.
 
 The bridge is hosted by Brightdesk Sheets' local main process because that is where the approved file dialogs, byte access and Engine connection already exist. It is a separate pairwise connection from the Sheets user-interface calculation path; Brightdesk Sheets remains the host product and workbook authority.
 
@@ -50,7 +50,7 @@ The current formula pilot is limited to 512 formula cells, 65,536 combined UTF-1
 
 The whole GridCraft result must exactly match Brightdesk's JavaScript calculations across all worksheets. One different value, missing cell, unexpected cell, unsupported value or malformed response rejects the complete result. There is no partial acceptance and no source file rewrite when a check fails.
 
-The bridge preserves the Excel 1900/1904 workbook date-system flag and keeps supported formula cells, cached results and ExcelJS-representable formatting. This is not a promise of complete Excel fidelity: unsupported workbook features or package parts may not survive an ExcelJS round trip. Macro-enabled `.xlsm`, VBA execution, external links, embedded scripts and data connections are outside this first proof. The bridge only handles `.xlsx` through its integration call sites.
+The bridge preserves the Excel 1900/1904 workbook date-system flag and keeps supported formula cells, cached results and ExcelJS-representable formatting. This is not a promise of complete Excel fidelity: unsupported workbook features or package parts may not survive an ExcelJS round trip. Macro-enabled `.xlsm`, VBA execution, external links, embedded scripts and data connections are outside this first proof. Do not execute VBA, macros, external links, embedded scripts or data connections. The bridge only handles `.xlsx` through its integration call sites.
 
 ## Regression coverage
 
