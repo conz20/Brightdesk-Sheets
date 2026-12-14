@@ -1068,6 +1068,8 @@ function deleteWorksheetWithConfirmation(worksheetId) {
   } catch (error) { window.alert(error.message); }
 }
 const MAX_PRINT_CELLS = 250000;
+const MAX_PRINT_CELL_TEXT = 32768;
+const MAX_PRINT_TOTAL_TEXT = 4 * 1024 * 1024;
 
 function prepareSheetPrintDocument() {
   if (state.app !== 'sheets') {
@@ -1086,17 +1088,31 @@ function prepareSheetPrintDocument() {
   const activeWorksheet = Array.isArray(workbook.worksheets)
     ? workbook.worksheets.find(sheet => sheet.id === workbook.activeWorksheetId)
     : null;
+  const title = String(workbook.title || $('doc-title').value || defaults.sheets.title);
+  const subtitle = String(activeWorksheet?.name || 'Sheet1');
+  let totalTextLength = title.length + subtitle.length;
+  if (totalTextLength > MAX_PRINT_TOTAL_TEXT) {
+    throw new RangeError('This worksheet contains too much text to prepare safely for printing.');
+  }
 
   return {
-    title: String(workbook.title || $('doc-title').value || defaults.sheets.title),
-    subtitle: String(activeWorksheet?.name || 'Sheet1'),
+    title,
+    subtitle,
     columns: maxColumns,
     rows: visibleRows.map(rowIndex => ({
       number: rowIndex + 1,
       cells: Array.from({ length: maxColumns }, (_, column) => {
         const address = sheetNavigation.formatCellAddress(rowIndex, column);
+        const text = String(formattedCellValue(rowIndex, column));
+        if (text.length > MAX_PRINT_CELL_TEXT) {
+          throw new RangeError('A worksheet cell contains too much text to print.');
+        }
+        totalTextLength += text.length;
+        if (totalTextLength > MAX_PRINT_TOTAL_TEXT) {
+          throw new RangeError('This worksheet contains too much text to prepare safely for printing.');
+        }
         return {
-          text: String(formattedCellValue(rowIndex, column)),
+          text,
           style: cellFormatting.normalizeCellStyle(workbook.styles?.[address])
         };
       })
