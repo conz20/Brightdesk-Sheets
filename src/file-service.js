@@ -294,9 +294,11 @@ function readExcelCellStyle(cell) {
       : null,
     color: excelColorToHex(cell.font?.color),
     fontFamily: SUPPORTED_FONT_FAMILIES.has(cell.font?.name) ? cell.font.name : null,
-    fontSizePt: Number.isInteger(cell.font?.size) && cell.font.size >= 8 && cell.font.size <= 96 ? cell.font.size : undefined,
     numberFormat: 'general'
   };
+  if (Number.isInteger(cell.font?.size) && cell.font.size >= 8 && cell.font.size <= 96) {
+    style.fontSizePt = cell.font.size;
+  }
   const format = String(cell.numFmt || '').toLowerCase();
   if (format.includes('%')) style.numberFormat = 'percent';
   else if (format.includes('$')) style.numberFormat = 'currency';
