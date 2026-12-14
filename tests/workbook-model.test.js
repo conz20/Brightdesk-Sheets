@@ -346,3 +346,9 @@ test('formulas still calculate after a referenced worksheet is renamed', () => {
   assert.equal(calculateCell(workbook.cells, 0, 1, new Set(), context), 30);
   assert.equal(calculateCell(workbook.cells, 0, 2, new Set(), context), 10);
 });
+
+test('normalizes and preserves the Excel workbook date system', () => {
+  assert.equal(normalizeWorkbook({ cells: [['A1']] }).dateSystem, 'excel_1900');
+  assert.equal(normalizeWorkbook({ dateSystem: 'excel_1904', cells: [['A1']] }).dateSystem, 'excel_1904');
+  assert.equal(normalizeWorkbook({ dateSystem: 'unsupported', cells: [['A1']] }).dateSystem, 'excel_1900');
+});
