@@ -82,7 +82,7 @@
       (Array.isArray(value.modules) && value.modules.length > 0);
   }
 
-  const ISO_DATE_TIME_VALUE = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$/;
+  const ISO_DATE_TIME_VALUE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 
   function hasDateTimeCellFormat(styles) {
     if (!styles || typeof styles !== 'object' || Array.isArray(styles)) return false;
