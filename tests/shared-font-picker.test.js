@@ -145,7 +145,7 @@ test('the shared picker combines bundled fonts with discoverable Aptos publisher
     assert.equal(family.availability, 'publisher-source-required');
     assert.equal(family.publisherName, 'Microsoft');
     assert.equal(family.publisherSourceId, 'microsoft-aptos');
-    assert.deepEqual(family.faces, []);
+    assert.deepEqual(Array.from(family.faces), []);
   }
 });
 
