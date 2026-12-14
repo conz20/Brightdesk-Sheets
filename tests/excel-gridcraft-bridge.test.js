@@ -157,7 +157,7 @@ test('workbooks with images, names, tables, merged cells, validation or conditio
   const builders = [
     ['image', (workbook, sheet) => {
       const imageId = workbook.addImage({
-        base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jK9sAAAAASUVORK5CYII=',
+        base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGP4DwQACfsD/fteaysAAAAASUVORK5CYII=',
         extension: 'png'
       });
       sheet.addImage(imageId, 'C1');
