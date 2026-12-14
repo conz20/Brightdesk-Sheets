@@ -58,7 +58,8 @@ async function submitSheetPrint({
   } finally {
     try {
       if (printWindow && !(typeof printWindow.isDestroyed === 'function' && printWindow.isDestroyed())) {
-        printWindow.close();
+        if (typeof printWindow.destroy === 'function') printWindow.destroy();
+        else printWindow.close();
       }
     } finally {
       await fs.rm(directory, { recursive: true, force: true }).catch(error => {
