@@ -80,7 +80,8 @@ function createSheetPrintHtml(input) {
   }
 
   let totalTextLength = title.length + subtitle.length;
-  const rowMarkup = input.rows.map((row, rowIndex) => {
+  const rowMarkup = Array.from({ length: input.rows.length }, (_, rowIndex) => {
+    const row = input.rows[rowIndex];
     if (!row || typeof row !== 'object' || Array.isArray(row)
       || !Number.isInteger(row.number) || row.number < 1 || row.number > MAX_PRINT_ROWS) {
       throw new TypeError(`Print row ${rowIndex + 1} must have a valid worksheet row number.`);
@@ -89,7 +90,8 @@ function createSheetPrintHtml(input) {
       throw new TypeError(`Print row ${row.number} must contain exactly ${input.columns} cells.`);
     }
 
-    const cells = row.cells.map((cell, columnIndex) => {
+    const cells = Array.from({ length: input.columns }, (_, columnIndex) => {
+      const cell = row.cells[columnIndex];
       if (!cell || typeof cell !== 'object' || Array.isArray(cell)) {
         throw new TypeError(`Print cell ${columnLabel(columnIndex)}${row.number} must be an object.`);
       }
