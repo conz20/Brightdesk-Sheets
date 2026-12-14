@@ -14,7 +14,13 @@ const XLSX_ERROR_CODES = new Set([
 function excelCellInput(cell) {
   const value = cell?.value;
   if (value === null || value === undefined) return '';
-  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  if (value instanceof Date) {
+    // The first pilot maps date-only cells through the workbook date system.
+    // Do not silently discard an Excel time-of-day (fractional day) value.
+    if (value.getUTCHours() !== 0 || value.getUTCMinutes() !== 0 ||
+        value.getUTCSeconds() !== 0 || value.getUTCMilliseconds() !== 0) return null;
+    return value.toISOString().slice(0, 10);
+  }
   if (typeof value === 'string') return value;
   if (typeof value === 'number') return Number.isFinite(value) ? String(value) : null;
   if (typeof value === 'boolean') return String(value);
