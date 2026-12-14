@@ -36,13 +36,36 @@
     const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
     const style = {};
     for (const key of ['bold', 'italic', 'underline']) {
-      if (typeof source[key] === 'boolean') style[key] = source[key];
+      style[key] = typeof source[key] === 'boolean' ? source[key] : false;
     }
     for (const key of ['fill', 'color']) {
       style[key] = typeof source[key] === 'string' && SAFE_COLOUR.test(source[key]) ? source[key].toUpperCase() : null;
     }
     style.fontFamily = FONT_FAMILIES.has(source.fontFamily) ? source.fontFamily : null;
     style.numberFormat = NUMBER_FORMATS.has(source.numberFormat) ? source.numberFormat : 'general';
+
+    const fontSizePt = Number(source.fontSizePt);
+    if (Number.isInteger(fontSizePt) && fontSizePt >= 8 && fontSizePt <= 96) {
+      style.fontSizePt = fontSizePt;
+    }
+    const fontWeight = Number(source.fontWeight);
+    if (Number.isFinite(fontWeight) && fontWeight >= 1 && fontWeight <= 1000) {
+      style.fontWeight = fontWeight;
+    }
+    if (['normal', 'italic', 'oblique'].includes(source.fontStyle)) {
+      style.fontStyle = source.fontStyle;
+    }
+    if (source.fontAxes && typeof source.fontAxes === 'object' && !Array.isArray(source.fontAxes)) {
+      const axes = {};
+      for (const [tag, rawValue] of Object.entries(source.fontAxes).slice(0, 5)) {
+        const axisValue = Number(rawValue);
+        if (/^(opsz|wdth|slnt|ital|GRAD)$/.test(tag) &&
+            Number.isFinite(axisValue) && Math.abs(axisValue) <= 1000) {
+          axes[tag] = axisValue;
+        }
+      }
+      if (Object.keys(axes).length) style.fontAxes = axes;
+    }
     return style;
   }
 

@@ -150,3 +150,57 @@ test('fill operations remove destination formatting when the source cell is unfo
   }, { top: 0, left: 0, bottom: 2, right: 0 });
   assert.deepEqual(styles, {});
 });
+
+
+test('normalizes safe advanced font family, size, weight, style and variation axes', () => {
+  assert.deepEqual(normalizeCellStyle({
+    fontFamily: 'Archivo',
+    fontSizePt: 18,
+    fontWeight: 650,
+    fontStyle: 'italic',
+    fontAxes: { opsz: 18, wdth: 92 }
+  }), {
+    bold: false,
+    italic: false,
+    underline: false,
+    fill: null,
+    color: null,
+    fontFamily: 'Archivo',
+    numberFormat: 'general',
+    fontSizePt: 18,
+    fontWeight: 650,
+    fontStyle: 'italic',
+    fontAxes: { opsz: 18, wdth: 92 }
+  });
+});
+
+test('drops unsupported advanced font values and unapproved variation axes', () => {
+  const normalized = normalizeCellStyle({
+    fontSizePt: 97,
+    fontWeight: 1001,
+    fontStyle: 'expression(alert(1))',
+    fontAxes: { wght: 650, opsz: 1001, wdth: 92, evil: 1 }
+  });
+  assert.equal(Object.hasOwn(normalized, 'fontSizePt'), false);
+  assert.equal(Object.hasOwn(normalized, 'fontWeight'), false);
+  assert.equal(Object.hasOwn(normalized, 'fontStyle'), false);
+  assert.deepEqual(normalized.fontAxes, { wdth: 92 });
+});
+
+test('preserves advanced font settings across a selected cell range and fill operations', () => {
+  const advanced = {
+    fontFamily: 'IBM Plex Sans',
+    fontSizePt: 16,
+    fontWeight: 650,
+    fontStyle: 'italic',
+    fontAxes: { wdth: 95 }
+  };
+  const ranged = updateCellStylesInRange({}, {
+    top: 0, left: 0, bottom: 1, right: 1
+  }, advanced);
+  assert.deepEqual(normalizeCellStyle(ranged.A1), normalizeCellStyle(advanced));
+  assert.deepEqual(normalizeCellStyle(ranged.B2), normalizeCellStyle(advanced));
+  const filled = fillCellStylesDown(ranged, { top: 0, left: 0, bottom: 2, right: 1 });
+  assert.deepEqual(normalizeCellStyle(filled.A3), normalizeCellStyle(advanced));
+  assert.deepEqual(normalizeCellStyle(filled.B3), normalizeCellStyle(advanced));
+});

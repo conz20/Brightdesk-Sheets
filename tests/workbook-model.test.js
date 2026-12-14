@@ -346,3 +346,59 @@ test('formulas still calculate after a referenced worksheet is renamed', () => {
   assert.equal(calculateCell(workbook.cells, 0, 1, new Set(), context), 30);
   assert.equal(calculateCell(workbook.cells, 0, 2, new Set(), context), 10);
 });
+
+
+test('preserves advanced font settings when switching between worksheets', () => {
+  const firstFont = {
+    fontFamily: 'IBM Plex Sans',
+    fontSizePt: 16,
+    fontWeight: 650,
+    fontStyle: 'italic',
+    fontAxes: { wdth: 92, opsz: 16 }
+  };
+  const secondFont = {
+    fontFamily: 'Roboto',
+    fontSizePt: 12,
+    fontWeight: 400,
+    fontStyle: 'normal',
+    fontAxes: { wdth: 100 }
+  };
+  const workbook = normalizeWorkbook({
+    activeWorksheetId: 'first',
+    worksheets: [
+      { id: 'first', name: 'First', cells: [['Title']], styles: { A1: firstFont } },
+      { id: 'second', name: 'Second', cells: [['Value']], styles: { A1: secondFont } }
+    ]
+  });
+
+  assert.deepEqual(workbook.styles.A1, firstFont);
+  activateWorksheet(workbook, 'second');
+  assert.deepEqual(workbook.styles.A1, secondFont);
+  activateWorksheet(workbook, 'first');
+  assert.deepEqual(workbook.styles.A1, firstFont);
+  assert.deepEqual(workbook.worksheets[0].styles.A1, firstFont);
+  assert.deepEqual(workbook.worksheets[1].styles.A1, secondFont);
+});
+
+test('workbook model drops unapproved font axes while cloning saved cell styles', () => {
+  const workbook = normalizeWorkbook({
+    cells: [['Value']],
+    styles: {
+      A1: {
+        fontFamily: 'Inter',
+        fontSizePt: 13,
+        fontWeight: 500,
+        fontStyle: 'normal',
+        fontAxes: { wght: 500, opsz: 14, evil: 9, wdth: 1001 }
+      }
+    }
+  });
+
+  assert.deepEqual(workbook.styles.A1, {
+    fontFamily: 'Inter',
+    fontSizePt: 13,
+    fontWeight: 500,
+    fontStyle: 'normal',
+    fontAxes: { opsz: 14 }
+  });
+});

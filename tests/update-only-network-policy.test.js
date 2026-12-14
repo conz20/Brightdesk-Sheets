@@ -18,7 +18,22 @@ test('product UI does not offer separate desktop installer downloads', () => {
 
 test('renderer bridge and main process do not expose external installer downloads', () => {
   assert.doesNotMatch(preload, /downloadDesktopInstaller|downloadStandaloneApp|downloads:(desktop-installer|standalone-app)/);
-  assert.doesNotMatch(main, /downloads:(desktop-installer|standalone-app)|shell\.openExternal/);
+  assert.doesNotMatch(main, /downloads:(desktop-installer|standalone-app)/);
+
+  // The only permitted external open is a user-clicked, fixed Microsoft Aptos
+  // publisher page resolved from an opaque registry ID in the trusted main
+  // process. It is not an installer download or a renderer-supplied URL.
+  const sourceHandlerStart = main.indexOf("ipcMain.handle('fonts:open-official-source'");
+  assert.ok(sourceHandlerStart >= 0);
+  const sourceHandlerEnd = main.indexOf('\n});', sourceHandlerStart);
+  assert.ok(sourceHandlerEnd > sourceHandlerStart);
+  const sourceHandler = main.slice(sourceHandlerStart, sourceHandlerEnd + 4);
+  assert.ok(sourceHandler.includes('senderIsMainFrame(event)'));
+  assert.ok(sourceHandler.includes('resolveOfficialFontPublisherUrl(sourceId)'));
+  assert.ok(sourceHandler.includes('shell.openExternal(url)'));
+  assert.equal(main.split('shell.openExternal(').length - 1, 1);
+  assert.ok(preload.includes('openOfficialFontSource: (sourceId)'));
+  assert.ok(!preload.includes('openExternal') && !preload.includes('https://'));
 });
 
 test('official update checking remains available', () => {

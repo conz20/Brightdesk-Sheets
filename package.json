@@ -15,11 +15,11 @@
     "check:node": "node scripts/check-node26.js",
     "start": "electron .",
     "test": "node --test",
-    "dist": "npm run verify:licenses && electron-builder --publish never",
-    "dist:win": "npm run verify:licenses && electron-builder --win nsis --x64 --publish never",
-    "dist:mac": "npm run verify:licenses && electron-builder --mac dmg pkg zip --universal --publish never",
-    "dist:linux": "npm run verify:licenses && electron-builder --linux AppImage deb --x64 --publish never",
-    "release": "npm run verify:licenses && electron-builder --publish never",
+    "dist": "npm run verify:licenses && npm run native:build && electron-builder --publish never",
+    "dist:win": "npm run verify:licenses && npm run native:build && electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "npm run verify:licenses && npm run native:build && electron-builder --mac dmg pkg zip --universal --publish never",
+    "dist:linux": "npm run verify:licenses && npm run native:build && electron-builder --linux AppImage deb --x64 --publish never",
+    "release": "npm run verify:licenses && npm run native:build && electron-builder --publish never",
     "verify:licenses": "node scripts/verify-licenses.js",
     "postinstall": "npm run verify:licenses",
     "dist:apps:win": "node scripts/build-apps.js win",
@@ -80,7 +80,10 @@
     "dist:product:mac": "node scripts/build-app.js sheets mac",
     "verify:product:mac": "node scripts/verify-standalone-apps.js mac release/apps sheets",
     "dist:product:linux": "node scripts/build-app.js sheets linux",
-    "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps sheets"
+    "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps sheets",
+    "native:build": "node scripts/build-system-font-discovery.js",
+    "build:font-picker-browser": "node scripts/build-font-picker-browser.js",
+    "check:font-picker-browser": "node scripts/build-font-picker-browser.js --check"
   },
   "dependencies": {
     "docx": "9.16.2",
@@ -166,6 +169,18 @@
       "welcome": "installer/mac-welcome.txt",
       "conclusion": "installer/mac-conclusion.txt",
       "installLocation": "/Applications"
+    },
+    "extraResources": [
+      {
+        "from": "native/system-font-discovery",
+        "to": "native/system-font-discovery"
+      }
+    ],
+    "deb": {
+      "depends": [
+        "default",
+        "libfontconfig1"
+      ]
     }
   },
   "desktopName": "org.brightdesk.suite.desktop",

@@ -1,0 +1,161 @@
+{
+  "designSystem": {
+    "repository": "conz20/Brightdesk-Design-System",
+    "commit": "a1c323b8d6f91d40ab7ae75975809dc95726f452",
+    "files": [
+      {
+        "sourcePath": "components/font-picker.js",
+        "vendorPath": "src/vendor/brightdesk-design-system/font-picker.js",
+        "gitBlobSha": "8ceb7e2c0d20d1a7af10a9d5d75d69488588c90d"
+      },
+      {
+        "sourcePath": "css/font-picker.css",
+        "vendorPath": "src/vendor/brightdesk-design-system/font-picker.css",
+        "gitBlobSha": "11b7bb25d4041e5bc30fd083fd225d1a40d7337e"
+      }
+    ],
+    "browserBuild": "src/vendor/brightdesk-design-system/font-picker.browser.js",
+    "browserGenerator": "scripts/build-font-picker-browser.js"
+  },
+  "typePreview": {
+    "repository": "conz20/Brightdesk-Type-Preview",
+    "commit": "b7cdf9f457ce67cf0cc9c234399f7a3ed1fbc5f8",
+    "files": [
+      {
+        "sourcePath": "src/font-catalogue.mjs",
+        "vendorPath": "src/vendor/brightdesk-type-preview/font-catalogue.mjs",
+        "gitBlobSha": "f0c6d7ac42e07df7ae20bc291cd1d82ddb1dcf88"
+      },
+      {
+        "sourcePath": "src/system-fonts.mjs",
+        "vendorPath": "src/vendor/brightdesk-type-preview/system-fonts.mjs",
+        "gitBlobSha": "a6f8e7decbfa473fd4ec87f29a9061822a9efcf8"
+      }
+    ],
+    "browserBuild": "src/vendor/brightdesk-type-preview/type-preview.browser.js",
+    "systemFontDiscovery": {
+      "contractSourceCommit": "911557657bdfc10f034877851a0f90c1bab1c6e2",
+      "nativeCollectorSourceCommit": "82cdccb37a01a6be6eb066b74aafd912aa346432",
+      "contractFiles": [
+        {
+          "sourcePath": "src/system-fonts.mjs",
+          "vendorPath": "src/vendor/brightdesk-type-preview/system-fonts.mjs",
+          "gitBlobSha": "a6f8e7decbfa473fd4ec87f29a9061822a9efcf8"
+        },
+        {
+          "sourcePath": "src/native-system-fonts.mjs",
+          "vendorPath": "src/vendor/brightdesk-type-preview/native-system-fonts.mjs",
+          "gitBlobSha": "b6dcfb57ac5da022164cdd4eb1619320f678f30f"
+        }
+      ],
+      "nativeCollectorFiles": [
+        {
+          "platform": "linux",
+          "sourcePath": "native/linux-font-discovery/Makefile",
+          "gitBlobSha": "26d61c9b55b62e385a068a4caab3679102a8e27e"
+        },
+        {
+          "platform": "linux",
+          "sourcePath": "native/linux-font-discovery/README.md",
+          "gitBlobSha": "2e93e9ed234ec47f047af7da5daa77fe5e17dfa3"
+        },
+        {
+          "platform": "linux",
+          "sourcePath": "native/linux-font-discovery/src/main.c",
+          "gitBlobSha": "92751bb36c406d2baa407c4f087a9e57a19c4ea8"
+        },
+        {
+          "platform": "linux",
+          "sourcePath": "native/linux-font-discovery/test/collector.test.mjs",
+          "gitBlobSha": "dea9b95300c9aed412b4cb83dccaa09db70eb082"
+        },
+        {
+          "platform": "macos",
+          "sourcePath": "native/macos-font-discovery/Package.swift",
+          "gitBlobSha": "b62c72b7ce42c5519d2a5fd4f53252ad1cd9535f"
+        },
+        {
+          "platform": "macos",
+          "sourcePath": "native/macos-font-discovery/README.md",
+          "gitBlobSha": "20640200930243afa945cd976810577a39bc8b01"
+        },
+        {
+          "platform": "macos",
+          "sourcePath": "native/macos-font-discovery/Sources/BrightdeskFontDiscovery/main.swift",
+          "gitBlobSha": "fa5837cb43fe5bed669c0a7263d35b880893d46a"
+        },
+        {
+          "platform": "macos",
+          "sourcePath": "native/macos-font-discovery/Sources/BrightdeskFontDiscoveryCore/FontDiscovery.swift",
+          "gitBlobSha": "a868ebe4d0caf8f6afb36711940c8d4273080c7b"
+        },
+        {
+          "platform": "macos",
+          "sourcePath": "native/macos-font-discovery/test/collector.test.mjs",
+          "gitBlobSha": "99c21665d30ad4d8799f815337ec2f7134701462"
+        },
+        {
+          "platform": "windows",
+          "sourcePath": "native/windows-font-discovery/CMakeLists.txt",
+          "gitBlobSha": "4d2485e6d7f011c7621f11f789416eda68cf892e"
+        },
+        {
+          "platform": "windows",
+          "sourcePath": "native/windows-font-discovery/README.md",
+          "gitBlobSha": "9dda6d793be5a2f028448b0ed7e2fd875705f85e"
+        },
+        {
+          "platform": "windows",
+          "sourcePath": "native/windows-font-discovery/src/main.cpp",
+          "gitBlobSha": "056fc735b548edd046416b59eb74b8338d324e40"
+        },
+        {
+          "platform": "windows",
+          "sourcePath": "native/windows-font-discovery/test/collector.test.mjs",
+          "gitBlobSha": "1e6d1304e6da1a3705a94164688032b85ae7ed2b"
+        }
+      ]
+    }
+  },
+  "fonts": {
+    "repository": "conz20/Brightdesk-Fonts",
+    "commit": "b5c7e6af04005bfac64013d7bb2c4db968dd886b",
+    "files": [
+      {
+        "sourcePath": "catalogue/fonts.json",
+        "vendorPath": "src/vendor/brightdesk-fonts/fonts.json",
+        "gitBlobSha": "b1a445e356bd4e390a4a990b65c8acfbfc95106d"
+      },
+      {
+        "sourcePath": "catalogue/font-details.json",
+        "vendorPath": "src/vendor/brightdesk-fonts/font-details.json",
+        "gitBlobSha": "2d1b42ee7fc2cbbf065361b257bef92d31939335"
+      }
+    ],
+    "browserBuild": "src/vendor/brightdesk-fonts/catalogue-data.js",
+    "locallyInstalledPackageIds": [
+      "inter",
+      "roboto",
+      "opensans",
+      "ibmplexsans",
+      "playfairdisplay",
+      "archivo",
+      "geist-mono",
+      "carter-one"
+    ],
+    "publisherSourceRegistry": {
+      "repository": "conz20/Brightdesk-Fonts",
+      "commit": "3946452796f619e3587794c4bad8b5adb92dfe97",
+      "sourcePath": "sources/publisher-source-registry.json",
+      "vendorPath": "src/vendor/brightdesk-fonts/publisher-source-registry.json",
+      "gitBlobSha": "bb6fc6863284e77b8d22f693a81bd085392c0157"
+    }
+  },
+  "generated": {
+    "format": "classic-script-IIFE",
+    "noRuntimeNetwork": true,
+    "noFontDownloadHandler": true,
+    "variableAxes": "Stored in native Brightdesk project data; standard XLSX export preserves family, point size, bold and italic only.",
+    "publisherSourceHandling": "Trusted main-process source ID resolution; renderer receives no publisher URL; Microsoft Aptos download remains user-managed and external to Brightdesk."
+  }
+}

@@ -1,0 +1,60 @@
+/* Brightdesk Sheets integration for the shared offline typography picker. */
+.sheets-shared-font-picker {
+  display: block;
+  width: min(100%, 400px);
+  min-width: min(100%, 300px);
+  margin-top: 7px;
+  color: var(--bd-ui-text, #40516a);
+  font-size: 12px;
+}
+
+.sheets-shared-font-picker > summary {
+  width: fit-content;
+  padding: 5px 2px;
+  color: var(--bd-ui-ink, #1c2940);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.sheets-shared-font-picker > summary:focus-visible {
+  outline: 2px solid var(--bd-ui-focus, #315fce);
+  outline-offset: 3px;
+}
+
+.sheets-shared-font-picker__body {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--bd-ui-line, #e1e7ef);
+  border-radius: var(--bd-ui-radius, 10px);
+  background: var(--bd-ui-surface, #fff);
+}
+
+.sheets-shared-font-picker__note,
+.sheets-shared-font-picker__status {
+  margin: 0;
+  color: var(--bd-ui-muted, #718097);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.sheets-shared-font-picker__apply {
+  justify-self: start;
+  min-height: 36px;
+  padding: 7px 12px;
+}
+
+@media (max-width: 720px) {
+  .sheets-shared-font-picker {
+    width: 340px;
+    min-width: 300px;
+  }
+
+  .sheets-shared-font-picker__body {
+    max-width: 340px;
+    padding: 9px;
+  }
+}
