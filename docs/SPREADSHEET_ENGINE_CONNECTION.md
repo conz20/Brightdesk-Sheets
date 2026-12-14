@@ -1,6 +1,6 @@
 # Brightdesk Sheets — native calculation connection
 
-**Status:** integration scaffold and JavaScript bridge committed on a draft branch. The native module is optional and is not included until it is staged for the target operating system.
+**Status:** integration scaffold and JavaScript bridge committed on a draft branch. The native module is optional, is not included until staged for the target operating system, and is **disabled by default** until the formula-parity and multi-platform gates pass.
 
 ## Connection
 
@@ -10,7 +10,7 @@
 4. The utility process loads `brightdesk_spreadsheet_native.node` from the packaged `resources/native` directory and calls `calculateWorkbook`.
 5. The versioned response is mapped back to worksheet/cell values. The existing JavaScript formula engine remains the fallback.
 
-The utility process keeps Rust calculation work off Electron's UI/main thread. The native addon is not loaded into the renderer.
+The utility process keeps Rust calculation work off Electron's UI/main thread. The native addon is not loaded into the renderer. Runtime activation additionally requires setting `BRIGHTDESK_ENABLE_NATIVE_SPREADSHEET_ENGINE=1`; without that explicit opt-in, the JavaScript formula engine remains authoritative even when a native binary is present. Do not enable this flag in a customer build until the verification gates below are complete.
 
 ## Staging the Engine addon
 
@@ -41,6 +41,7 @@ The workbook mapper currently uses the Excel 1900 date system. XLSX serializatio
 - Stage the matching binary and verify packaged-resource loading on all three operating systems.
 - Compare representative formula results against the current JavaScript engine, then expand the native-enabled formula set only after parity tests.
 - Verify filtering, save/reopen, multi-sheet formulas, date handling and large-workbook responsiveness with the packaged addon.
+- Keep the native-engine opt-in disabled in customer builds until representative formula parity and all platform checks are approved.
 - Finish Engine dependency notices/licensing and the per-request calculation work-budget review before production use.
 
 No native addon binary is committed, no product release is made, and no change is merged to `main` by this integration branch.
