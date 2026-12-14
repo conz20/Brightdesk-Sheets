@@ -77,9 +77,14 @@ test('print document rejects malformed or oversized worksheet data', () => {
   assert.throws(() => createSheetPrintHtml(sampleDocument({
     rows: [{ number: 1, cells: [{ text: 'only one cell' }] }]
   })), /exactly 2 cells/i);
+  const wideRow = Array(16384).fill({ text: '' });
+  const oversizedRows = Array.from({ length: 16 }, (_, index) => ({
+    number: index + 1,
+    cells: wideRow
+  }));
   assert.throws(() => createSheetPrintHtml(sampleDocument({
-    columns: MAX_PRINT_CELLS,
-    rows: Array(2).fill({ number: 1, cells: Array(MAX_PRINT_CELLS).fill({ text: '' }) })
+    columns: 16384,
+    rows: oversizedRows
   })), /250,000-cell limit/i);
   assert.throws(() => createSheetPrintHtml(sampleDocument({
     rows: [{ number: 1, cells: [{ text: 'x'.repeat(32769) }, { text: '' }] }]
