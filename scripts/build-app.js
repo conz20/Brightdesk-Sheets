@@ -18,6 +18,16 @@ if (!apps.has(appId) || !targets[platform]) {
   process.exit(2);
 }
 
+if (process.env.BRIGHTDESK_SYSTEM_FONT_HELPER_BUILT !== '1') {
+  const helper = spawnSync(process.execPath, [path.join(__dirname, 'build-system-font-discovery.js')], {
+    cwd: path.resolve(__dirname, '..'),
+    stdio: 'inherit',
+    env: process.env
+  });
+  if (helper.error) throw helper.error;
+  if (helper.status !== 0) process.exit(helper.status ?? 1);
+}
+
 const npmExec = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 const result = spawnSync(npmExec, ['electron-builder', ...targets[platform], '--publish', 'never', '--config', path.resolve(__dirname, '..', 'electron-builder.app.config.js')], {
   cwd: path.resolve(__dirname, '..'),
