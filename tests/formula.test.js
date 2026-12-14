@@ -236,6 +236,24 @@ test('coerces common Excel numeric text formats without coercing referenced rang
   assert.equal(calculateCell(cells, 0, 10), 1);
 });
 
+test('rejects malformed grouped, currency-percent and zero-denominator numeric text', () => {
+  const cells = [
+    ["'1,20", '=A1+1'],
+    ["'$5%", '=A2+1'],
+    ["'1 1/0", '=A3+1'],
+    ['00123', '=A4+1'],
+    ['=SUM("1,20")', '=SUM("$5%")', '=SUM("1 1/0")']
+  ];
+
+  assert.equal(calculateCell(cells, 0, 1), '#VALUE!');
+  assert.equal(calculateCell(cells, 1, 1), '#VALUE!');
+  assert.equal(calculateCell(cells, 2, 1), '#VALUE!');
+  assert.equal(calculateCell(cells, 3, 1), '#VALUE!');
+  assert.equal(calculateCell(cells, 4, 0), '#VALUE!');
+  assert.equal(calculateCell(cells, 4, 1), '#VALUE!');
+  assert.equal(calculateCell(cells, 4, 2), '#VALUE!');
+});
+
 test('numeric cell values remain available to direct references and aggregate formulas', () => {
   const cells = [['10', '1.5', '', '=A1+B1', '=SUM(A1:B1)', '=COUNT(A1:B1)']];
 
