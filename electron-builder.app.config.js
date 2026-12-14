@@ -1,6 +1,7 @@
 'use strict';
 
 const path = require('node:path');
+const fs = require('node:fs');
 
 const appId = process.env.BRIGHTDESK_APP_ID;
 const appNames = {
@@ -41,6 +42,9 @@ module.exports = {
   extraMetadata: { brightdeskAppId: appId, productName: 'Brightdesk ' + appName, desktopName: `org.brightdesk.${appId}.desktop` },
   asar: true,
   files: ['src/**/*', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'],
+  extraResources: appId === 'sheets' && fs.existsSync(path.join(__dirname, 'native', 'brightdesk_spreadsheet_native.node'))
+    ? [{ from: path.join(__dirname, 'native', 'brightdesk_spreadsheet_native.node'), to: 'native/brightdesk_spreadsheet_native.node' }]
+    : [],
   directories: { output: path.join('release', 'apps', appId) },
   publish: [],
   win: {

@@ -117,6 +117,11 @@ The [GridCraft reference study and Brightdesk Sheets roadmap](docs/GRIDCRAFT_REF
 
 The [GridCraft source integration plan](docs/GRIDCRAFT_BRIGHTDESK_INTEGRATION_PLAN.md) records the pinned source, preserved legal notices, selected calculation-engine candidates and the checks required before any imported code is used in the product.
 
+
+## Three-way spreadsheet integration
+
+The [three-way integration contract](docs/THREE_WAY_SPREADSHEET_INTEGRATION.md) defines how Brightdesk Sheets connects Excel-compatible workbook interchange and workflows with the selected GridCraft calculation technology. Brightdesk Sheets remains the product and workbook authority. The native bridge is experimental, disabled in packaged builds, and not approved until formula-parity, dependency, offline and cross-platform checks pass.
+
 ## Documentation freshness
 
 The root README is maintained alongside the product, not as an end-of-project task. Every pull request that changes application code, tests, UI, design assets, screenshots, icons, configuration, dependencies, packaging, or build/release workflows must also update this README in the same pull request. Keep feature status, screenshots and visual references, application icons, setup/build instructions, platform compatibility, and repository links aligned with the latest verified implementation. Describe planned or untested functionality as planned, never as completed. The **README freshness** GitHub Actions check requires a root `README.md` update whenever a pull request or direct push to `main` changes a non-Markdown file; a passing check confirms inclusion, while reviewers remain responsible for checking factual accuracy and current visuals.

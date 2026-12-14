@@ -1,0 +1,47 @@
+# Brightdesk Sheets — native calculation connection
+
+**Status:** integration scaffold and JavaScript bridge committed on a draft branch. The native module is optional, is not included until staged for the target operating system, and is **disabled by default** until the formula-parity and multi-platform gates pass.
+
+## Connection
+
+1. Brightdesk Sheets serializes its normalized workbook into the version 1 Brightdesk calculation request.
+2. The renderer calls the narrow preload API; it receives no Node.js access and no filesystem path.
+3. Electron's main process validates the request size and forwards it to a separate utility process.
+4. In an unpackaged development run only, the utility process loads `brightdesk_spreadsheet_native.node` from the repository's local `native` directory and calls `calculateWorkbook`. Packaged applications refuse to start the native engine.
+5. The versioned response is mapped back to worksheet/cell values. The existing JavaScript formula engine remains the fallback.
+
+The utility process keeps Rust calculation work off Electron's UI/main thread. The native addon is not loaded into the renderer. Runtime activation in an unpackaged development run additionally requires setting `BRIGHTDESK_ENABLE_NATIVE_SPREADSHEET_ENGINE=1`. The host independently refuses startup whenever Electron reports `app.isPackaged === true`, so setting the environment variable cannot activate native calculation in an installed/customer build. The JavaScript formula engine remains authoritative in packaged applications.
+
+## Staging the Engine addon
+
+Use a Brightdesk-Engine checkout that contains the `brightdesk-spreadsheet-native` package and the pinned GridCraft submodule. On a build machine for the target platform:
+
+```sh
+BRIGHTDESK_ENGINE_DIR=/path/to/Brightdesk-Engine npm run native:stage:spreadsheet
+```
+
+Alternatively, stage a previously built target-platform addon:
+
+```sh
+BRIGHTDESK_SPREADSHEET_NATIVE_SOURCE=/path/to/brightdesk_spreadsheet_native.node npm run native:stage:spreadsheet
+```
+
+The file is copied to `native/brightdesk_spreadsheet_native.node` and is ignored by Git. Electron Builder can add it outside the ASAR archive for package-qualification work when the file exists, but the packaged runtime remains hard-disabled by the host gate. Build Windows, Linux and macOS binaries on matching build systems. A macOS universal package requires a universal/fat addon built for both architectures; this staging script does not create a universal binary.
+
+## Compatibility fallbacks
+
+The native calculation path is skipped for workbooks using Brightdesk named ranges or formula modules, and for formula results containing dynamic arrays because the current Sheets grid has not yet implemented spill-range rendering. A missing, incompatible or failed native addon never disables the existing JavaScript calculation path.
+
+The workbook mapper currently uses the Excel 1900 date system. XLSX serialization, file loading/saving, styles, tables, undo/redo, clipboard, charts, printing and worksheet UI remain owned by Brightdesk Sheets. The Rust calculation request is an in-memory snapshot only.
+
+## Verification still required
+
+- Run `npm test` on Node 26.14.0 and the full Sheets CI workflow.
+- Build and smoke-test the Engine native addon on Windows, macOS (both architectures), and Linux.
+- Stage the matching binary and verify packaged-resource loading on all three operating systems.
+- Compare representative formula results against the current JavaScript engine, then expand the native-enabled formula set only after parity tests.
+- Verify filtering, save/reopen, multi-sheet formulas, date handling and large-workbook responsiveness with the packaged addon.
+- Keep the native-engine opt-in disabled in customer builds until representative formula parity and all platform checks are approved.
+- Finish Engine dependency notices/licensing and the per-request calculation work-budget review before production use.
+
+No native addon binary is committed, no product release is made, and no change is merged to `main` by this integration branch.

@@ -1,0 +1,101 @@
+# Brightdesk Sheets — three-way spreadsheet integration
+
+**Status:** approved architecture; runtime implementation remains behind verification gates.
+**Product owner:** Brightdesk Sheets.
+**Calculation provider:** Brightdesk Engine, using selected GridCraft source.
+**Compatibility target:** Microsoft Excel workbook and workflow compatibility.
+
+## The three-way relationship
+
+Brightdesk Sheets is the product and the central workbook authority. All three relationships are required:
+
+```text
+                    BRIGHTDESK SHEETS
+                    /              \
+           two-way link          two-way link
+                /                    \
+      MICROSOFT EXCEL  <-------->  GRIDCRAFT
+                    shared compatibility
+                    contract mediated by
+                    Brightdesk Sheets
+```
+
+1. **Brightdesk Sheets ↔ Microsoft Excel:** local Excel workbook compatibility, especially XLSX import/export, formulas, cell values, worksheets, formatting and familiar spreadsheet workflows.
+2. **Brightdesk Sheets ↔ GridCraft:** a versioned, Brightdesk-owned calculation request/response contract. Sheets sends a bounded workbook snapshot to the local Brightdesk Engine adapter; selected GridCraft calculation/model crates perform calculations and return typed results.
+3. **Microsoft Excel ↔ GridCraft:** shared workbook semantics mediated by Brightdesk Sheets. An Excel workbook is imported into the Brightdesk workbook model, the same normalized workbook snapshot is supplied to GridCraft through Brightdesk Engine, and calculated values return to the Brightdesk workbook before it is exported as XLSX. Excel-compatible fixtures and expected results validate this route.
+
+The third relationship is not a direct call from GridCraft into Microsoft's private Excel application or calculation engine. Brightdesk owns the neutral contract that allows compatible workbook behaviour to be tested and shared. Excel remains a compatibility target, not a runtime dependency.
+
+## Product and technology ownership
+
+### Brightdesk Sheets owns
+- the customer-facing application, original branding, interface, ribbon, menus, grid and keyboard interactions;
+- the authoritative workbook schema, worksheet identity, stored cell inputs, formatting, tables, filters, selection and undo/redo;
+- local project storage, file open/save, XLSX import/export and CSV exchange;
+- validation, resource limits, error presentation and compatibility fallbacks;
+- the final decision about which calculation operations are enabled.
+
+### Microsoft Excel contributes a compatibility target
+- familiar worksheet workflows and expected interaction patterns;
+- XLSX workbook interchange and compatibility expectations;
+- formula, value, date, number-format, table, worksheet and chart behaviour to test against;
+- publicly documented specifications and feature behaviour.
+
+Brightdesk must not require Microsoft 365, an Excel installation, an Office account, a remote Office service or private Microsoft code. Brightdesk uses its own implementation and assets.
+
+### GridCraft contributes selected reusable technology
+- selected calculation, formula, number-format and workbook-model source from the pinned upstream revision;
+- functionality behind the Brightdesk Engine adapter, not GridCraft's standalone user interface;
+- upstream licence and attribution obligations, retained with the imported source.
+
+Do not adopt GridCraft's standalone app, UI framework, branding, updater, MCP/automation host, cloud features or packaging as Brightdesk product behaviour.
+
+## Intended end-to-end workbook route
+
+1. The user opens an XLSX workbook in Brightdesk Sheets. Its local file service reads supported content and maps it into Brightdesk's workbook schema.
+2. Brightdesk Sheets validates and normalizes that schema, preserving the active worksheet and supported cell inputs.
+3. The Sheets calculation client creates a versioned, serialisable snapshot. It does not send file handles, filesystem paths or the mutable live workbook across the native boundary.
+4. The isolated Electron utility process forwards the request to the separate local Node-API module in Brightdesk Engine.
+5. Brightdesk Engine validates the request and calls the selected GridCraft calculation/model implementation.
+6. GridCraft returns values through Brightdesk-owned DTOs. GridCraft types are not the long-term public product API.
+7. Sheets validates the response and maps supported results into its display layer. Unsupported or unverified operations stay on the existing Brightdesk JavaScript calculation path.
+8. The workbook remains owned and saved by Brightdesk Sheets. When requested, Sheets exports supported workbook content back to XLSX using its own file service.
+
+## Version 1 calculation boundary
+
+The first adapter is deliberately narrower than a complete Excel workbook engine:
+
+- request API version: `1`;
+- full-workbook snapshot with named worksheets and zero-based cell coordinates;
+- Engine DTO supports `excel_1900` and `excel_1904` date-system values;
+- maximum 256 worksheets, 250,000 input/result cells and 50 MiB request payload;
+- maximum 32,767 UTF-16 code units per input cell;
+- typed scalar, error and array result DTOs;
+- no filesystem, network, telemetry, remote processing, accounts, cloud sync or updater access.
+
+The Sheets bridge currently serializes the Excel 1900 date system and excludes workbooks with Brightdesk formula modules/named ranges or dynamic-array formulas from the experimental native path. XLSX import must preserve the source workbook date system before 1904-system workbooks can safely use this path. Dynamic arrays remain on the JavaScript path until Brightdesk has spill-range rendering and parity tests.
+
+## Safety and rollout gates
+
+The native calculation path must not replace the proven JavaScript calculation path merely because a native response is syntactically valid. Before any operation becomes authoritative, compare its results with Brightdesk's current behaviour and Excel-compatible expected fixtures across supported functions, cross-sheet references, dates, errors, recalculation, undo/redo and XLSX round trips.
+
+The Electron host uses a separate utility process, a request-size limit and a wall-clock timeout. A timeout terminates the worker process. The native module is currently opt-in for unpackaged development only; packaged/customer builds refuse to activate it. No native binary is committed.
+
+Before packaged activation, complete:
+- exact selected-source and transitive dependency/licence review;
+- Rust compile, unit and Node-API smoke tests on Linux, Windows and both macOS architectures;
+- packaged offline smoke tests on all supported operating systems;
+- formula/value/error/date parity against Brightdesk and Excel-compatible fixtures;
+- XLSX open-calculate-export-reopen tests, including multi-sheet workbooks and supported formatting/tables;
+- worker crash, timeout, malformed request, oversized request and fallback tests;
+- approval of the feature-specific calculation scope.
+
+## Current verified state
+
+- The pinned GridCraft source snapshot and upstream licence/NOTICE records are present on Brightdesk Sheets `main`.
+- The Sheets-side native bridge, isolated host/worker, staging script and focused JavaScript tests are proposed on the integration branch.
+- The Brightdesk Engine spreadsheet DTO, GridCraft-backed implementation and Node-API adapter are proposed separately in Brightdesk Engine PR #27.
+- Sheets CI checks passed for the earlier GridCraft source-intake merge. The native Engine build has not yet run: its latest GitHub Actions job failed before any job steps were assigned to a runner.
+- The native calculation path is not production-approved or enabled in packaged builds. A complete, verified three-way runtime connection has not yet been achieved.
+
+Do not change these statuses to complete until the gates above have run and been recorded against exact commits.

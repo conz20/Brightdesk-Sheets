@@ -23,5 +23,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
   setProofingLanguage: (code) => ipcRenderer.invoke('languages:set-proofing', code),
   listDictionaries: () => ipcRenderer.invoke('dictionaries:list'),
   listDictionaryCatalogue: () => ipcRenderer.invoke('dictionaries:catalog'),
-  checkSpelling: (payload) => ipcRenderer.invoke('dictionaries:check', payload)
+  checkSpelling: (payload) => ipcRenderer.invoke('dictionaries:check', payload),
+  getSpreadsheetEngineInfo: () => ipcRenderer.invoke('spreadsheet:info'),
+  calculateSpreadsheet: (requestJson) => ipcRenderer.invoke('spreadsheet:calculate', requestJson)
 });
