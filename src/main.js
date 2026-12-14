@@ -23,7 +23,8 @@ const spreadsheetEngineHost = createSpreadsheetEngineHost({
   fs,
   path,
   dirname: __dirname,
-  resourcesPath: process.resourcesPath
+  resourcesPath: process.resourcesPath,
+  enabled: process.env.BRIGHTDESK_ENABLE_NATIVE_SPREADSHEET_ENGINE === '1'
 });
 const standaloneAppNames = {
   pages: 'Pages', sheets: 'Sheets', slides: 'Decks', notes: 'Notes',
