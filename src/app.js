@@ -571,7 +571,7 @@ function renderToolbar() {
         ['', 'Default'], ['#1E6847', 'Dark green'], ['#24334B', 'Navy'], ['#8A3434', 'Dark red']
       ], style.color || '', value => applySelectedCellStyle({ color: value || null }));
       addCellStyleSelect(formatting, 'Number', [
-        ['general', 'General'], ['number', 'Number'], ['currency', 'Currency (AUD)'], ['percent', 'Percentage'], ['date', 'Date']
+        ['general', 'General'], ['number', 'Number'], ['currency', 'Currency (AUD)'], ['percent', 'Percentage'], ['date', 'Date'], ['datetime', 'Date & time']
       ], style.numberFormat, value => applySelectedCellStyle({ numberFormat: value }));
       addButton(formatting, 'Clear format', clearSelectedCellStyle, 'Clear formatting on the selected cell');
       const editing = group('editing');
