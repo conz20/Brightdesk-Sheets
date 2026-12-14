@@ -1985,7 +1985,7 @@ function exportPayload(){
   if(state.app==='pages')return {kind:'pages',title,html:editor.innerHTML,blocks:collectDocxBlocks()};
   if(state.app==='sheets') {
     workbookModel.syncActiveWorksheet(doc);
-    return { kind: 'sheets', title, rows: doc.cells || [], worksheets: doc.worksheets, activeWorksheetId: doc.activeWorksheetId };
+    return { kind: 'sheets', title, rows: doc.cells || [], worksheets: doc.worksheets, activeWorksheetId: doc.activeWorksheetId, dateSystem: doc.dateSystem };
   }
   if(state.app==='slides')return {kind:'slides',title,slides:doc.slides||[]};
   return {kind:'notes',title,text:$('notes-editor').value||''};
@@ -2014,7 +2014,8 @@ function importProject(data){
       cells: (sheet.cells || []).map(row => row.map(value => String(value ?? '')))
     })) : undefined;
     state.docs.sheets = workbookModel.normalizeWorkbook({
-      title: data.title || 'Imported spreadsheet', cells, worksheets, activeWorksheetId: data.activeWorksheetId
+      title: data.title || 'Imported spreadsheet', cells, worksheets, activeWorksheetId: data.activeWorksheetId,
+      dateSystem: data.dateSystem
     }, defaults.sheets.cells);
     resetSheetSelection();
   }
