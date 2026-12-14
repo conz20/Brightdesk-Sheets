@@ -108,7 +108,14 @@ function persist() {
       workbookModel.syncActiveWorksheet(state.docs.sheets);
     }
     commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs);
-    if (state.app === 'sheets') requestNativeSpreadsheetCalculation();
+    if (state.app === 'sheets') {
+      nativeSpreadsheetCalculation = null;
+      nativeSpreadsheetCalculationRevision += 1;
+      nativeSpreadsheetCalculationPendingRevision = 0;
+      nativeSpreadsheetUnsupportedDocument = null;
+      if (nativeSpreadsheetCalculationTimer) clearTimeout(nativeSpreadsheetCalculationTimer);
+      requestNativeSpreadsheetCalculation();
+    }
     setStatus('Saved on this device');
   } catch (error) { setStatus('Could not save locally'); console.error(error); }
 }
@@ -118,7 +125,8 @@ function requestNativeSpreadsheetCalculation() {
       !window.brightdesk?.calculateSpreadsheet || !spreadsheetEngineClient ||
       nativeSpreadsheetCalculation?.doc === doc ||
       nativeSpreadsheetUnsupportedDocument === doc ||
-      nativeSpreadsheetCalculationPendingRevision === nativeSpreadsheetCalculationRevision) return;
+      (nativeSpreadsheetCalculationPendingRevision !== 0 &&
+        nativeSpreadsheetCalculationPendingRevision === nativeSpreadsheetCalculationRevision)) return;
 
   const calculationRequest = spreadsheetEngineClient.createCalculationRequest(doc);
   if (!calculationRequest) {
@@ -133,6 +141,7 @@ function requestNativeSpreadsheetCalculation() {
   nativeSpreadsheetCalculationPendingRevision = revision;
 
   nativeSpreadsheetCalculationTimer = setTimeout(async () => {
+    nativeSpreadsheetCalculationTimer = null;
     try {
       const response = await window.brightdesk.calculateSpreadsheet(calculationRequest.json);
       if (revision !== nativeSpreadsheetCalculationRevision || state.docs.sheets !== doc) return;
