@@ -1,9 +1,11 @@
 (function attachBrightdeskFontPicker(root) {
   'use strict';
+
 const VALID_STYLES = new Set(['normal', 'italic', 'oblique']);
 const MIN_FONT_SIZE = 8;
 const MAX_FONT_SIZE = 96;
 const DEFAULT_SPECIMEN = 'The quick brown fox jumps over the lazy dog.';
+const VALID_CONNECTION_MODES = new Set(['online', 'offline']);
 
 function fail(message) {
   throw new TypeError('Brightdesk Design System: ' + message);
@@ -17,6 +19,11 @@ function requireText(value, label) {
   if (typeof value !== 'string' || value.trim().length === 0) {
     fail(label + ' must be a non-empty string.');
   }
+  return value;
+}
+
+function normalizeConnectionMode(value) {
+  if (!VALID_CONNECTION_MODES.has(value)) fail('connectionMode must be online or offline.');
   return value;
 }
 
@@ -77,7 +84,7 @@ function normalizeFontFamilies(collection) {
   const byName = new Map();
   for (const [familyIndex, family] of collection.families.entries()) {
     if (!isRecord(family)) fail('families[' + familyIndex + '] must be an object.');
-    requireAllowedKeys(family, ['familyName', 'category', 'collections', 'faces', 'availability', 'packageId', 'version'], 'families[' + familyIndex + ']');
+    requireAllowedKeys(family, ['familyName', 'category', 'collections', 'faces', 'availability', 'packageId', 'version', 'publisherName', 'publisherSourceId'], 'families[' + familyIndex + ']');
     const familyName = requireText(family.familyName, 'families[' + familyIndex + '].familyName');
     const category = family.category === undefined
       ? undefined
@@ -87,23 +94,46 @@ function normalizeFontFamilies(collection) {
       : normalizeStringList(family.collections, 'families[' + familyIndex + '].collections');
     const collections = [...new Set([...(category ? [category] : []), ...suppliedCollections])];
     const availability = family.availability || (collection.source === 'catalogue' ? 'download-required' : 'ready');
-    if (!['ready', 'download-required'].includes(availability)) {
-      fail('families[' + familyIndex + '].availability must be ready or download-required.');
+    if (!['ready', 'download-required', 'publisher-source-required'].includes(availability)) {
+      fail('families[' + familyIndex + '].availability must be ready, download-required or publisher-source-required.');
     }
     if (['system', 'bundled'].includes(collection.source) && availability !== 'ready') {
-      fail('local system and bundled fonts cannot require a download.');
+      fail('local system and bundled fonts cannot require an external source or download.');
     }
     let packageId;
     let version;
+    let publisherName;
+    let publisherSourceId;
     if (availability === 'download-required') {
       packageId = normalizePackageIdentity(family.packageId, 'families[' + familyIndex + '].packageId', /^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/);
       version = normalizePackageIdentity(family.version, 'families[' + familyIndex + '].version', /^[A-Za-z0-9][A-Za-z0-9._+-]{0,79}$/);
-    } else if (family.packageId !== undefined || family.version !== undefined) {
-      packageId = normalizePackageIdentity(family.packageId, 'families[' + familyIndex + '].packageId', /^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/);
-      version = normalizePackageIdentity(family.version, 'families[' + familyIndex + '].version', /^[A-Za-z0-9][A-Za-z0-9._+-]{0,79}$/);
+      if (family.publisherName !== undefined || family.publisherSourceId !== undefined) {
+        fail('Brightdesk-downloadable fonts cannot also declare a publisher source.');
+      }
+    } else if (availability === 'publisher-source-required') {
+      if (!['catalogue', 'combined'].includes(collection.source)) {
+        fail('publisher-source fonts must come from a catalogue or combined collection.');
+      }
+      publisherName = requireText(family.publisherName, 'families[' + familyIndex + '].publisherName');
+      publisherSourceId = normalizePackageIdentity(
+        family.publisherSourceId,
+        'families[' + familyIndex + '].publisherSourceId',
+        /^[a-z0-9][a-z0-9._-]{0,127}$/
+      );
+      if (family.packageId !== undefined || family.version !== undefined) {
+        fail('publisher-source fonts cannot declare a Brightdesk package identity.');
+      }
+    } else if (
+      family.packageId !== undefined || family.version !== undefined ||
+      family.publisherName !== undefined || family.publisherSourceId !== undefined
+    ) {
+      fail('ready fonts cannot declare download or publisher-source metadata.');
     }
-    if (!Array.isArray(family.faces) || family.faces.length === 0) {
-      fail('families[' + familyIndex + '].faces must contain at least one face record.');
+    if (!Array.isArray(family.faces) ||
+      (availability === 'publisher-source-required' ? family.faces.length !== 0 : family.faces.length === 0)) {
+      fail(availability === 'publisher-source-required'
+        ? 'publisher-source fonts must not claim local font faces.'
+        : 'families[' + familyIndex + '].faces must contain at least one face record.');
     }
 
     const key = familyName.toLocaleLowerCase('en-US');
@@ -118,6 +148,8 @@ function normalizeFontFamilies(collection) {
         availability,
         packageId,
         version,
+        publisherName,
+        publisherSourceId,
         _faceKeys: new Set()
       };
       byName.set(key, normalized);
@@ -133,7 +165,7 @@ function normalizeFontFamilies(collection) {
       } else if (!normalized.category && category) {
         normalized.category = category;
       }
-      if (availability === 'ready' && normalized.availability === 'download-required') {
+      if (availability === 'ready' && normalized.availability !== 'ready') {
         normalized.faces = [];
         normalized._faceKeys.clear();
       }
@@ -141,10 +173,17 @@ function normalizeFontFamilies(collection) {
         normalized.availability = 'ready';
         delete normalized.packageId;
         delete normalized.version;
+        delete normalized.publisherName;
+        delete normalized.publisherSourceId;
       } else if (normalized.availability === 'ready') {
         includeFaces = false;
-      } else if (normalized.packageId !== packageId || normalized.version !== version) {
+      } else if (normalized.availability !== availability) {
+        fail('duplicate catalogue family records have conflicting availability types.');
+      } else if (availability === 'download-required' && (normalized.packageId !== packageId || normalized.version !== version)) {
         fail('duplicate catalogue family records have conflicting Brightdesk package identities.');
+      } else if (availability === 'publisher-source-required' &&
+        (normalized.publisherName !== publisherName || normalized.publisherSourceId !== publisherSourceId)) {
+        fail('duplicate catalogue family records have conflicting publisher-source identities.');
       }
     }
 
@@ -225,12 +264,13 @@ function normalizeFontFamilies(collection) {
   }
 
   return [...byName.values()]
-    .map(({ familyName, category, _collections, faces, availability, packageId, version }) => ({
+    .map(({ familyName, category, _collections, faces, availability, packageId, version, publisherName, publisherSourceId }) => ({
       familyName,
       ...(category ? { category } : {}),
       ...(_collections.size ? { collections: [..._collections].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })) } : {}),
       faces: faces.sort((a, b) => a.style.localeCompare(b.style) || a.weight - b.weight || a.faceName.localeCompare(b.faceName)),
-      ...(availability === 'download-required' ? { availability, packageId, version } : {})
+      ...(availability === 'download-required' ? { availability, packageId, version } : {}),
+      ...(availability === 'publisher-source-required' ? { availability, publisherName, publisherSourceId } : {})
     }))
     .sort((a, b) => a.familyName.localeCompare(b.familyName, 'en', { sensitivity: 'base' }));
 }
@@ -286,7 +326,10 @@ function createFontPicker({
   collection,
   initialValue = {},
   onChange,
-  onDownload
+  onDownload,
+  onRefresh,
+  onOpenSource,
+  connectionMode = 'offline'
 } = {}) {
   if (!document || typeof document.createElement !== 'function') {
     fail('a document with createElement() is required.');
@@ -297,6 +340,13 @@ function createFontPicker({
   if (onDownload !== undefined && typeof onDownload !== 'function') {
     fail('onDownload must be a function when provided.');
   }
+  if (onRefresh !== undefined && typeof onRefresh !== 'function') {
+    fail('onRefresh must be a function when provided.');
+  }
+  if (onOpenSource !== undefined && typeof onOpenSource !== 'function') {
+    fail('onOpenSource must be a function when provided.');
+  }
+  let currentConnectionMode = normalizeConnectionMode(connectionMode);
   if (!isRecord(initialValue)) fail('initialValue must be an object.');
 
   let collectionSource = collection === undefined ? 'system' : collection.source;
@@ -334,6 +384,10 @@ function createFontPicker({
   specimenInput.type = 'text';
   specimenInput.maxLength = 240;
 
+  const connectionStatus = createElement(document, 'p', 'bd-font-picker__connection', 'connection-status');
+  connectionStatus.setAttribute('role', 'status');
+  connectionStatus.setAttribute('aria-live', 'polite');
+
   const availabilityStatus = createElement(document, 'p', 'bd-font-picker__availability', 'availability');
   availabilityStatus.setAttribute('role', 'status');
   availabilityStatus.setAttribute('aria-live', 'polite');
@@ -343,6 +397,16 @@ function createFontPicker({
   downloadButton.type = 'button';
   downloadButton.textContent = 'Download font';
   downloadButton.hidden = true;
+
+  const refreshButton = createElement(document, 'button', 'bd-font-picker__download bd-font-picker__refresh', 'refresh');
+  refreshButton.type = 'button';
+  refreshButton.textContent = 'Check for font updates';
+  refreshButton.hidden = currentConnectionMode !== 'online' || !onRefresh;
+
+  const sourceButton = createElement(document, 'button', 'bd-font-picker__download bd-font-picker__source', 'open-source');
+  sourceButton.type = 'button';
+  sourceButton.textContent = 'Open official source';
+  sourceButton.hidden = true;
 
   const preview = createElement(document, 'p', 'bd-font-picker__preview', 'preview');
   preview.setAttribute('role', 'region');
@@ -360,8 +424,11 @@ function createFontPicker({
   );
   root.append(
     controls,
+    connectionStatus,
     availabilityStatus,
+    refreshButton,
     downloadButton,
+    sourceButton,
     axisControls,
     createLabel(document, 'Preview text', specimenInput, 'bd-font-picker__specimen-field'),
     preview
@@ -369,9 +436,19 @@ function createFontPicker({
 
   let axisInputs = new Map();
   const pendingDownloads = new Set();
+  const pendingPublisherSources = new Set();
+  let pendingRefresh = false;
 
   function selectedFamily() {
     return families.find(family => family.familyName === familySelect.value) || null;
+  }
+
+  function updateConnectionUi() {
+    connectionStatus.textContent = currentConnectionMode === 'online'
+      ? 'Online — browsing the saved font catalogue. Check for updates to discover more fonts.'
+      : 'Offline — browsing the saved font catalogue. Search and preview locally available fonts.';
+    refreshButton.hidden = currentConnectionMode !== 'online' || !onRefresh;
+    refreshButton.disabled = currentConnectionMode !== 'online' || pendingRefresh;
   }
 
   function familyCollections(family) {
@@ -490,10 +567,12 @@ function createFontPicker({
       renderAxisControls(null);
       return;
     }
-    if (family.availability === 'download-required') {
+    if (family.availability === 'download-required' || family.availability === 'publisher-source-required') {
       const option = createElement(document, 'option');
       option.value = '';
-      option.textContent = 'Download to use this font';
+      option.textContent = family.availability === 'publisher-source-required'
+        ? 'Open the official source and install this font'
+        : 'Download to use this font';
       option.disabled = true;
       faceSelect.append(option);
       faceSelect.value = '';
@@ -538,7 +617,9 @@ function createFontPicker({
       option.value = family.familyName;
       option.textContent = family.availability === 'download-required'
         ? family.familyName + ' (Download required)'
-        : family.familyName;
+        : (family.availability === 'publisher-source-required'
+          ? family.familyName + ' (Official source)'
+          : family.familyName);
       familySelect.append(option);
     }
 
@@ -574,19 +655,40 @@ function createFontPicker({
     const family = selectedFamily();
     const hasFamily = Boolean(value.familyName);
     const isDownloadRequired = Boolean(family && family.availability === 'download-required');
-    const isReady = hasFamily && !isDownloadRequired;
+    const isPublisherSourceRequired = Boolean(family && family.availability === 'publisher-source-required');
+    const isUnavailable = isDownloadRequired || isPublisherSourceRequired;
+    const isReady = hasFamily && !isUnavailable;
 
     for (const control of [faceSelect, sizeInput, weightInput, italicInput, specimenInput]) {
       control.disabled = !isReady;
     }
-    availabilityStatus.hidden = !isDownloadRequired;
+    availabilityStatus.hidden = !isUnavailable;
     downloadButton.hidden = !isDownloadRequired;
-    downloadButton.disabled = !onDownload || pendingDownloads.has(family && family.familyName);
+    downloadButton.disabled = currentConnectionMode !== 'online' || !onDownload || pendingDownloads.has(family && family.familyName);
+    sourceButton.hidden = !isPublisherSourceRequired;
+    sourceButton.disabled = currentConnectionMode !== 'online' || !onOpenSource || pendingPublisherSources.has(family && family.publisherSourceId);
+
+    if (isPublisherSourceRequired) {
+      availabilityStatus.textContent = currentConnectionMode === 'offline'
+        ? 'Offline — reconnect to open the official ' + family.publisherName + ' source. Brightdesk does not host this font.'
+        : (onOpenSource
+          ? family.publisherName + ' provides this font directly. Brightdesk cannot host or redistribute these files.'
+          : 'The official ' + family.publisherName + ' source is not connected by this product.');
+      preview.textContent = 'Install this font from its official publisher before using it.';
+      preview.style.fontFamily = '';
+      preview.style.fontSize = '';
+      preview.style.fontWeight = '';
+      preview.style.fontStyle = '';
+      preview.style.fontVariationSettings = 'normal';
+      return;
+    }
 
     if (isDownloadRequired) {
-      availabilityStatus.textContent = onDownload
-        ? 'Download and install this font before using it.'
-        : 'This font needs to be downloaded through Brightdesk updates before it can be used.';
+      availabilityStatus.textContent = currentConnectionMode === 'offline'
+        ? 'Offline — this font is in the saved catalogue. Reconnect to download it through approved Brightdesk updates.'
+        : (onDownload
+          ? 'Download and install this font before using it.'
+          : 'This font needs an approved Brightdesk download handler before it can be used.');
       preview.textContent = 'Download and install this font to use it.';
       preview.style.fontFamily = '';
       preview.style.fontSize = '';
@@ -658,7 +760,7 @@ function createFontPicker({
 
   function requestDownload() {
     const family = selectedFamily();
-    if (!family || family.availability !== 'download-required' || !onDownload) return;
+    if (!family || family.availability !== 'download-required' || !onDownload || currentConnectionMode !== 'online') return;
 
     const request = Object.freeze({
       familyName: family.familyName,
@@ -667,7 +769,7 @@ function createFontPicker({
     });
     pendingDownloads.add(family.familyName);
     apply(false);
-    availabilityStatus.textContent = 'Requesting font package from Brightdesk updates.';
+    availabilityStatus.textContent = 'Requesting an approved font package from Brightdesk updates.';
 
     const finish = nextCollection => {
       pendingDownloads.delete(family.familyName);
@@ -702,6 +804,76 @@ function createFontPicker({
     }
   }
 
+  async function requestRefresh() {
+    if (currentConnectionMode !== 'online' || !onRefresh || pendingRefresh) return;
+    pendingRefresh = true;
+    updateConnectionUi();
+    availabilityStatus.hidden = false;
+    availabilityStatus.textContent = 'Checking for approved Brightdesk font catalogue updates.';
+    try {
+      const nextCollection = await onRefresh();
+      if (!isRecord(nextCollection) || !Array.isArray(nextCollection.families)) {
+        fail('onRefresh must return a normalized font collection.');
+      }
+      setCollection(nextCollection);
+      availabilityStatus.hidden = false;
+      availabilityStatus.textContent = 'The Brightdesk font catalogue has been refreshed.';
+      return nextCollection;
+    } catch (error) {
+      const message = error && typeof error.message === 'string' ? error.message.slice(0, 200) : 'Please try again.';
+      availabilityStatus.hidden = false;
+      availabilityStatus.textContent = 'Font catalogue refresh failed. ' + message;
+      return undefined;
+    } finally {
+      pendingRefresh = false;
+      updateConnectionUi();
+    }
+  }
+
+  function requestPublisherSource() {
+    const family = selectedFamily();
+    if (!family || family.availability !== 'publisher-source-required' ||
+      !onOpenSource || currentConnectionMode !== 'online') return;
+
+    const request = Object.freeze({
+      familyName: family.familyName,
+      publisherName: family.publisherName,
+      publisherSourceId: family.publisherSourceId
+    });
+    pendingPublisherSources.add(family.publisherSourceId);
+    apply(false);
+    availabilityStatus.hidden = false;
+    availabilityStatus.textContent = 'Opening the official ' + family.publisherName + ' source. Download and installation are handled by the publisher.';
+
+    const finish = () => {
+      pendingPublisherSources.delete(family.publisherSourceId);
+      apply(false);
+      if (selectedFamily() && selectedFamily().familyName === family.familyName) {
+        availabilityStatus.hidden = false;
+        availabilityStatus.textContent = 'The official publisher source request completed. Download and install the font using the publisher\'s instructions.';
+      }
+    };
+    const reject = error => {
+      pendingPublisherSources.delete(family.publisherSourceId);
+      apply(false);
+      const message = error && typeof error.message === 'string' ? error.message.slice(0, 200) : 'Please try again.';
+      if (selectedFamily() && selectedFamily().familyName === family.familyName) {
+        availabilityStatus.hidden = false;
+        availabilityStatus.textContent = 'Could not open the official publisher source. ' + message;
+      }
+    };
+
+    try {
+      const result = onOpenSource(request);
+      if (result && typeof result.then === 'function') return result.then(finish).catch(reject);
+      finish();
+      return result;
+    } catch (error) {
+      reject(error);
+      return undefined;
+    }
+  }
+
   searchInput.addEventListener('input', () => {
     rebuildFamilyOptions(currentValue().familyName, currentValue());
     apply(false);
@@ -715,6 +887,8 @@ function createFontPicker({
     update();
   });
   downloadButton.addEventListener('click', requestDownload);
+  refreshButton.addEventListener('click', requestRefresh);
+  sourceButton.addEventListener('click', requestPublisherSource);
   faceSelect.addEventListener('change', handleFaceChange);
   sizeInput.addEventListener('input', update);
   weightInput.addEventListener('input', update);
@@ -746,6 +920,7 @@ function createFontPicker({
     italicInput.checked = Boolean(selectedFace() && selectedFace().italic);
   }
   if (initialValue.weight === undefined && !(isRecord(initialValue.axes) && initialValue.axes.wght !== undefined)) updateInitialAxisWeight();
+  updateConnectionUi();
   apply(false);
 
   return {
@@ -754,9 +929,27 @@ function createFontPicker({
     getAvailability() {
       const family = selectedFamily();
       if (!family) return { familyName: '', status: 'none' };
-      return family.availability === 'download-required'
-        ? { familyName: family.familyName, status: 'download-required', packageId: family.packageId, version: family.version }
-        : { familyName: family.familyName, status: 'ready' };
+      if (family.availability === 'download-required') {
+        return { familyName: family.familyName, status: 'download-required', packageId: family.packageId, version: family.version };
+      }
+      if (family.availability === 'publisher-source-required') {
+        return {
+          familyName: family.familyName,
+          status: 'publisher-source-required',
+          publisherName: family.publisherName,
+          publisherSourceId: family.publisherSourceId
+        };
+      }
+      return { familyName: family.familyName, status: 'ready' };
+    },
+    getConnectionMode() {
+      return currentConnectionMode;
+    },
+    setConnectionMode(nextMode) {
+      currentConnectionMode = normalizeConnectionMode(nextMode);
+      updateConnectionUi();
+      apply(false);
+      return currentConnectionMode;
     },
     setCollection,
     setValue(nextValue) {
@@ -784,7 +977,6 @@ function createFontPicker({
     }
   };
 }
-
   root.BrightdeskFontPicker = Object.freeze({
     normalizeFontFamilies,
     escapeFontFamily,
