@@ -25,6 +25,8 @@ test('print document data is built from calculated values and visible filtered r
   assert.match(builder, /formattedCellValue\(/);
   assert.match(builder, /cellFormatting\.normalizeCellStyle\(/);
   assert.match(builder, /MAX_PRINT_CELLS/);
+  assert.match(builder, /MAX_PRINT_CELL_TEXT/);
+  assert.match(builder, /MAX_PRINT_TOTAL_TEXT/);
   assert.match(builder, /rows:\s*visibleRows\.map/);
 });
 
