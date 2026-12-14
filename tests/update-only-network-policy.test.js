@@ -28,12 +28,12 @@ test('renderer bridge and main process do not expose external installer download
   const sourceHandlerEnd = main.indexOf('\n});', sourceHandlerStart);
   assert.ok(sourceHandlerEnd > sourceHandlerStart);
   const sourceHandler = main.slice(sourceHandlerStart, sourceHandlerEnd + 4);
-  assert.match(sourceHandler, /senderIsMainFrame\\(event\\)/);
-  assert.match(sourceHandler, /resolveOfficialFontPublisherUrl\\(sourceId\\)/);
-  assert.match(sourceHandler, /shell\\.openExternal\\(url\\)/);
-  assert.equal((main.match(/shell\\.openExternal\\(/g) || []).length, 1);
-  assert.match(preload, /openOfficialFontSource: \\(sourceId\\)/);
-  assert.doesNotMatch(preload, /openExternal|https?:\\/\\//);
+  assert.match(sourceHandler, /senderIsMainFrame\(event\)/);
+  assert.match(sourceHandler, /resolveOfficialFontPublisherUrl\(sourceId\)/);
+  assert.match(sourceHandler, /shell\.openExternal\(url\)/);
+  assert.equal((main.match(/shell\.openExternal\(/g) || []).length, 1);
+  assert.match(preload, /openOfficialFontSource: \(sourceId\)/);
+  assert.doesNotMatch(preload, /openExternal|https?:\/\//);
 });
 
 test('official update checking remains available', () => {
