@@ -64,6 +64,7 @@
       let value = factor();
       while (['*', '/', '%'].includes(tokens[at])) {
         const op = tokens[at++], next = factor();
+        if ((op === '/' || op === '%') && next === 0) throw new Error('#DIV/0!');
         value = op === '*' ? value * next : op === '/' ? value / next : value % next;
       }
       return value;
@@ -180,14 +181,14 @@
       });
     }
 
-    function getRange(reference) {
+    function getRange(reference, allowErrors = false) {
       const parsed = parseRange(reference);
       if (!parsed) {
         const constant = numericCellValue(reference);
         if (constant !== null) return [constant];
         const value = getRef(reference);
-        if (typeof value === 'string' && value.startsWith('#')) {
-          throw new Error('Referenced cell contains an error');
+        if (typeof value === 'string' && value.startsWith('#') && !allowErrors) {
+          throw new Error(value);
         }
         return [value];
       }
@@ -200,7 +201,7 @@
             activeWorksheetId: target.id,
             activeWorksheetName: target.name
           });
-          if (typeof result === 'string' && result.startsWith('#')) throw new Error('Referenced cell contains an error');
+          if (typeof result === 'string' && result.startsWith('#') && !allowErrors) throw new Error(result);
           values.push(result);
         }
       }
@@ -214,11 +215,13 @@
       const fn = formula.match(/^(SUM|AVERAGE|MIN|MAX|COUNT|COUNTA)\((.*)\)$/i);
       let result;
       if (fn) {
-        const values = splitArguments(fn[2]).flatMap(getRange);
+        const functionName = fn[1].toUpperCase();
+        const ignoresReferenceErrors = functionName === 'COUNT' || functionName === 'COUNTA';
+        const values = splitArguments(fn[2]).flatMap(argument => getRange(argument, ignoresReferenceErrors));
         const numbers = values
           .map(numericCellValue)
           .filter(value => value !== null);
-        switch (fn[1].toUpperCase()) {
+        switch (functionName) {
           case 'SUM': result = numbers.reduce((sum, number) => sum + number, 0); break;
           case 'AVERAGE': result = numbers.length ? numbers.reduce((sum, number) => sum + number, 0) / numbers.length : 0; break;
           case 'MIN': result = numbers.length ? numbers.reduce((smallest, number) => Math.min(smallest, number), Infinity) : 0; break;
@@ -230,6 +233,7 @@
         const referencePattern = /(?:'((?:[^']|'')+)'|([A-Z_][A-Z0-9_.]*))!([A-Z]+[1-9]\d*)|(?<![A-Z0-9_.])([A-Z]+[1-9]\d*)/gi;
         const expression = formula.replace(referencePattern, (match, quotedSheet, plainSheet, crossSheetAddress, localAddress) => {
           const value = getRef(crossSheetAddress || localAddress, quotedSheet ? quotedSheet.replace(/''/g, "'") : (plainSheet || null));
+          if (typeof value === 'string' && value.startsWith('#')) throw new Error(value);
           if (typeof value !== 'number') throw new Error('Cell is not numeric');
           return String(value);
         });
@@ -237,7 +241,9 @@
         result = arithmetic(expression);
       }
       return Number.isFinite(result) ? Number(result.toPrecision(15)) : '#VALUE!';
-    } catch {
+    } catch (error) {
+      const code = typeof error?.message === 'string' ? error.message : '';
+      if (/^#(?:NULL!|DIV\/0!|VALUE!|REF!|NAME\?|NUM!|N\/A|SPILL!|CALC!|CYCLE!)$/.test(code)) return code;
       return '#VALUE!';
     } finally {
       stack.delete(id);
