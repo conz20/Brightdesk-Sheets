@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
-import { normalizeSystemFontCollection } from '../../../src/system-fonts.mjs';
+import { normalizeSystemFontCollection } from '../../../system-fonts.mjs';
 
 const directory = dirname(fileURLToPath(import.meta.url));
 const executable = resolve(directory, '../build/brightdesk-fontconfig-discovery');
