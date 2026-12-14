@@ -86,7 +86,7 @@ test('print document rejects malformed or oversized worksheet data', () => {
   assert.throws(() => createSheetPrintHtml(sampleDocument({
     columns: 16384,
     rows: oversizedRows
-  })), /250,000-cell limit/i);
+  })), /250,000-cell print limit/i);
   assert.throws(() => createSheetPrintHtml(sampleDocument({
     rows: [{ number: 1, cells: [{ text: 'x'.repeat(32769) }, { text: '' }] }]
   })), /cell text is too long/i);
