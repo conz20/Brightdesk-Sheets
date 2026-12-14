@@ -635,13 +635,21 @@ function htmlToBlocks(html) {
   const noTags = stripped.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
   return noTags.split(/\n+/).map(text => text.trim()).filter(Boolean);
 }
-function toExcelCellValue(value) {
+function toExcelCellValue(value, style = null) {
   if (value === '' || value == null) return null;
   if (typeof value !== 'string') return value;
   if (value.startsWith('=')) return { formula: value.slice(1) };
 
   const trimmed = value.trim();
   if (!trimmed) return value;
+
+  // A date cell is stored in the Brightdesk model as an ISO calendar date.
+  // Recreate a UTC date value so ExcelJS can encode it using the workbook's
+  // selected 1900/1904 epoch instead of exporting the date as plain text.
+  if (style?.numberFormat === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    const date = new Date(trimmed + 'T00:00:00.000Z');
+    if (!Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === trimmed) return date;
+  }
 
   // Keep identifiers and high-precision numbers as text rather than silently
   // stripping leading zeroes or rounding them to Excel's 15-digit precision.
@@ -701,9 +709,10 @@ async function exportOfficeFile(payload, filePath) {
       const sheet = workbook.addWorksheet(name);
       rows.forEach((row, r) => row.forEach((value, c) => {
         const cell = sheet.getCell(r + 1, c + 1);
-        cell.value = toExcelCellValue(value);
         const address = `${columnLabel(c + 1)}${r + 1}`;
-        applyExcelCellStyle(cell, source.styles?.[address] || (index === activeTab ? payload.styles?.[address] : null));
+        const style = source.styles?.[address] || (index === activeTab ? payload.styles?.[address] : null);
+        cell.value = toExcelCellValue(value, style);
+        applyExcelCellStyle(cell, style);
       }));
       const worksheetTables = assertTableCollection(
         source.tables ?? (index === activeTab ? payload.tables : undefined),
@@ -715,7 +724,11 @@ async function exportOfficeFile(payload, filePath) {
         if (table.headerRow === false || table.totalsRow === true) continue;
         const tableRows = [];
         for (let row = table.range.top + 1; row <= table.range.bottom; row += 1) {
-          tableRows.push(rows[row].slice(table.range.left, table.range.right + 1).map(toExcelCellValue));
+          tableRows.push(rows[row].slice(table.range.left, table.range.right + 1).map((value, offset) => {
+            const address = `${columnLabel(table.range.left + offset + 1)}${row + 1}`;
+            const style = source.styles?.[address] || (index === activeTab ? payload.styles?.[address] : null);
+            return toExcelCellValue(value, style);
+          }));
         }
         sheet.addTable({
           name: table.name,
