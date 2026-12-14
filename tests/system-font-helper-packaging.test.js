@@ -15,7 +15,9 @@ function createPackagedResources(t, platform) {
     mac: 'brightdesk-font-discovery',
     linux: 'brightdesk-fontconfig-discovery'
   };
-  const resources = path.join(root, 'Brightdesk Sheets', 'resources');
+  const resources = platform === 'mac'
+    ? path.join(root, 'Brightdesk Sheets.app', 'Contents', 'Resources')
+    : path.join(root, 'Brightdesk Sheets', 'resources');
   const helper = path.join(resources, 'native', 'system-font-discovery', names[platform]);
   fs.mkdirSync(path.dirname(helper), { recursive: true });
   fs.writeFileSync(path.join(resources, 'app.asar'), 'archive');
