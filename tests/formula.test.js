@@ -209,6 +209,33 @@ test('aggregate functions coerce direct numeric text arguments but preserve refe
   assert.equal(calculateCell(cells, 0, 5), '#VALUE!');
 });
 
+test('coerces common Excel numeric text formats without coercing referenced range text', () => {
+  const cells = [[
+    "'1,200",
+    '=A1+1',
+    '=SUM("1,200")',
+    '=AVERAGE("50%")',
+    '=SUM("$5")',
+    '=SUM("1 1/2")',
+    '=SUM("($5)")',
+    '=COUNT("1,200")',
+    '=SUM(A1:A1)',
+    '=COUNT(A1:A1)',
+    '=COUNTA(A1:A1)'
+  ]];
+
+  assert.equal(calculateCell(cells, 0, 1), 1201);
+  assert.equal(calculateCell(cells, 0, 2), 1200);
+  assert.equal(calculateCell(cells, 0, 3), 0.5);
+  assert.equal(calculateCell(cells, 0, 4), 5);
+  assert.equal(calculateCell(cells, 0, 5), 1.5);
+  assert.equal(calculateCell(cells, 0, 6), -5);
+  assert.equal(calculateCell(cells, 0, 7), 1);
+  assert.equal(calculateCell(cells, 0, 8), 0);
+  assert.equal(calculateCell(cells, 0, 9), 0);
+  assert.equal(calculateCell(cells, 0, 10), 1);
+});
+
 test('numeric cell values remain available to direct references and aggregate formulas', () => {
   const cells = [['10', '1.5', '', '=A1+B1', '=SUM(A1:B1)', '=COUNT(A1:B1)']];
 
