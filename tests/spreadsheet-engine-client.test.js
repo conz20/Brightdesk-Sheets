@@ -278,3 +278,42 @@ test('defaults the calculation request to the Excel 1900 date system when no wor
   assert.ok(request);
   assert.equal(request.request.date_system, 'excel_1900');
 });
+
+test('requires all six native aggregate results to exactly match Brightdesk JavaScript calculation', () => {
+  const document = {
+    activeWorksheetId: 'data',
+    worksheets: [{
+      id: 'data',
+      name: 'Data',
+      cells: [
+        ['1', '=SUM(A1:A3)'],
+        ['2', '=AVERAGE(A1:A3)'],
+        ['3', '=MIN(A1:A3)'],
+        ['text', '=MAX(A1:A3)'],
+        ['', '=COUNT(A1:A4)'],
+        ['', '=COUNTA(A1:A4)']
+      ]
+    }]
+  };
+  const result = client.decodeCalculationResult({
+    api_version: 1,
+    worksheets: [{
+      name: 'Data',
+      cells: [
+        { row: 0, column: 0, value: { type: 'number', value: 1 } },
+        { row: 1, column: 0, value: { type: 'number', value: 2 } },
+        { row: 2, column: 0, value: { type: 'number', value: 3 } },
+        { row: 3, column: 0, value: { type: 'text', value: 'text' } },
+        { row: 0, column: 1, value: { type: 'number', value: 6 } },
+        { row: 1, column: 1, value: { type: 'number', value: 2 } },
+        { row: 2, column: 1, value: { type: 'number', value: 1 } },
+        { row: 3, column: 1, value: { type: 'number', value: 3 } },
+        { row: 4, column: 1, value: { type: 'number', value: 3 } },
+        { row: 5, column: 1, value: { type: 'number', value: 4 } }
+      ]
+    }]
+  });
+
+  assert.ok(result);
+  assert.equal(client.matchesJavaScriptCalculation(document, result, calculateCell), true);
+});
