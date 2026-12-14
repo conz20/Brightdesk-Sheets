@@ -958,3 +958,40 @@ test('XLSX export retains the Brightdesk workbook date system', async () => {
     await fs.rm(directory, { recursive: true, force: true });
   }
 });
+
+test('XLSX import and export preserve date-formatted cells in the 1904 date system', async () => {
+  const ExcelJS = require('exceljs');
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-xlsx-date-cell-'));
+  const sourcePath = path.join(directory, 'source.xlsx');
+  const roundTripPath = path.join(directory, 'round-trip.xlsx');
+
+  try {
+    const source = new ExcelJS.Workbook();
+    source.properties.date1904 = true;
+    const sourceCell = source.addWorksheet('Dates').getCell('A1');
+    sourceCell.value = new Date(Date.UTC(2024, 0, 2));
+    sourceCell.numFmt = 'yyyy-mm-dd';
+    await source.xlsx.writeFile(sourcePath);
+
+    const imported = await openOfficeFile(sourcePath);
+    assert.equal(imported.dateSystem, 'excel_1904');
+    assert.equal(imported.worksheets[0].cells[0][0], '2024-01-02');
+    assert.equal(imported.worksheets[0].styles.A1.numberFormat, 'date');
+
+    await exportOfficeFile({
+      kind: 'sheets',
+      title: imported.title,
+      dateSystem: imported.dateSystem,
+      worksheets: imported.worksheets
+    }, roundTripPath);
+
+    const reopened = new ExcelJS.Workbook();
+    await reopened.xlsx.readFile(roundTripPath);
+    assert.equal(reopened.properties.date1904, true);
+    const reopenedDate = reopened.getWorksheet('Dates').getCell('A1').value;
+    assert.ok(reopenedDate instanceof Date);
+    assert.equal(reopenedDate.toISOString().slice(0, 10), '2024-01-02');
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
