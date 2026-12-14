@@ -48,10 +48,47 @@ jobs:
       - run: npm test
       - run: npm run release:preflight
       - run: npm audit --audit-level=high
+  native-font-discovery:
+    name: Build and test ${{ matrix.platform }} system-font discovery
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            runner: windows-latest
+          - platform: macos
+            runner: macos-latest
+          - platform: linux
+            runner: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+          cache: npm
+      - name: Install Linux Fontconfig runtime
+        if: matrix.platform == 'linux'
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends fontconfig libfontconfig1
+      - name: Build and stage the native collector for this runner
+        run: node scripts/build-system-font-discovery.js
+      - name: Verify the actual operating-system font inventory through the trusted host adapter
+        env:
+          BRIGHTDESK_REQUIRE_SYSTEM_FONT_HELPER: "1"
+        run: node --test tests/sheets-system-font-discovery-live.test.js
+      - name: Run Linux Fontconfig collector acceptance tests
+        if: matrix.platform == 'linux'
+        run: node --test src/vendor/brightdesk-type-preview/native/linux-font-discovery/test/collector.test.mjs
+      - name: Run macOS Core Text collector acceptance tests
+        if: matrix.platform == 'macos'
+        run: node --test src/vendor/brightdesk-type-preview/native/macos-font-discovery/test/collector.test.mjs
+      - name: Run Windows DirectWrite collector acceptance tests
+        if: matrix.platform == 'windows'
+        run: node --test src/vendor/brightdesk-type-preview/native/windows-font-discovery/test/collector.test.mjs
   build:
     name: Build ${{ matrix.platform }} desktop installer
     if: github.event_name == 'workflow_dispatch' && inputs.build_installers == true
-    needs: test
+    needs: [test, native-font-discovery]
     strategy:
       fail-fast: false
       matrix:
@@ -71,6 +108,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run dist:product:${{ matrix.platform }}
+      - run: node scripts/verify-system-font-helper-packaging.js ${{ matrix.platform == 'windows' && 'win' || matrix.platform == 'macos' && 'mac' || 'linux' }} release/apps/sheets 1
       - run: npm run verify:product:${{ matrix.platform }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
