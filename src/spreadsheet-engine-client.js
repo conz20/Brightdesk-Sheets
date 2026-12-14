@@ -14,9 +14,67 @@
   // cooperative cancellation and performance budgets are independently verified.
   const MAX_FORMULA_CELLS = 512;
   const MAX_FORMULA_TEXT_UNITS = 65536;
+  const MAX_FORMULA_RANGE_CELLS = 250000;
+  const MAX_FORMULA_REFERENCE_CELLS = 1000000;
   const MAX_ROWS = 1048576;
   const MAX_COLUMNS = 16384;
   const DYNAMIC_ARRAY_FUNCTION = /=(?:SEQUENCE|FILTER|UNIQUE|SORT|SORTBY|RANDARRAY|TRANSPOSE|TOCOL|TOROW|TAKE|DROP|CHOOSECOLS|CHOOSEROWS|HSTACK|VSTACK|WRAPROWS|WRAPCOLS)\s*\(/i;
+
+  const PILOT_FUNCTIONS = new Set(['SUM', 'AVERAGE', 'MIN', 'MAX', 'COUNT', 'COUNTA']);
+  const PILOT_RANGE_REFERENCE = /(?:(?:'[^']+'|[A-Za-z_][A-Za-z0-9_.]*)!)?\$?([A-Z]{1,3})\$?([1-9]\d*):\$?([A-Z]{1,3})\$?([1-9]\d*)/gi;
+  const PILOT_CELL_REFERENCE = /(?:(?:'[^']+'|[A-Za-z_][A-Za-z0-9_.]*)!)?\$?([A-Z]{1,3})\$?([1-9]\d*)/gi;
+  const PILOT_FUNCTION_CALL = /([A-Za-z_][A-Za-z0-9_.]*)\s*\(/g;
+
+  function columnNumber(label) {
+    let value = 0;
+    for (const character of label.toUpperCase()) value = value * 26 + character.charCodeAt(0) - 64;
+    return value;
+  }
+
+  function nativeFormulaReferenceCost(formula) {
+    if (typeof formula !== 'string' || !formula.startsWith('=')) return null;
+    // The first native pilot intentionally supports only the arithmetic and
+    // aggregate syntax already present in Brightdesk Sheets.
+    if (!/^=[A-Za-z0-9_.$!'():,+\-*/\s]+$/.test(formula)) return null;
+    if (/(?:^|[,(])\s*\$?[A-Z]{1,3}\s*:\s*\$?[A-Z]{1,3}(?:[),]|$)/i.test(formula)) return null;
+    if (/(?:^|[,(])\s*\$?[1-9]\d*\s*:\s*\$?[1-9]\d*(?:[),]|$)/.test(formula)) return null;
+
+    for (const match of formula.matchAll(PILOT_FUNCTION_CALL)) {
+      if (!PILOT_FUNCTIONS.has(match[1].toUpperCase())) return null;
+    }
+
+    let referenceCells = 0;
+    const ranges = [];
+    for (const match of formula.matchAll(PILOT_RANGE_REFERENCE)) {
+      const firstColumn = columnNumber(match[1]);
+      const firstRow = Number(match[2]);
+      const lastColumn = columnNumber(match[3]);
+      const lastRow = Number(match[4]);
+      if (firstColumn < 1 || lastColumn < 1 || firstColumn > MAX_COLUMNS || lastColumn > MAX_COLUMNS ||
+          firstRow < 1 || lastRow < 1 || firstRow > MAX_ROWS || lastRow > MAX_ROWS) return null;
+      const cells = (Math.abs(lastRow - firstRow) + 1) * (Math.abs(lastColumn - firstColumn) + 1);
+      if (cells > MAX_FORMULA_RANGE_CELLS) return null;
+      referenceCells += cells;
+      ranges.push([match.index, match.index + match[0].length]);
+    }
+
+    // Count standalone cell references separately without counting the two
+    // endpoints of a range a second time.
+    let remaining = '';
+    let offset = 0;
+    for (const [start, end] of ranges) {
+      remaining += formula.slice(offset, start) + ' '.repeat(end - start);
+      offset = end;
+    }
+    remaining += formula.slice(offset);
+    for (const match of remaining.matchAll(PILOT_CELL_REFERENCE)) {
+      const column = columnNumber(match[1]);
+      const row = Number(match[2]);
+      if (column < 1 || column > MAX_COLUMNS || row < 1 || row > MAX_ROWS) return null;
+      referenceCells += 1;
+    }
+    return referenceCells;
+  }
 
   function hasCustomFormulaDefinitions(value) {
     if (!value || typeof value !== 'object') return false;
@@ -37,6 +95,7 @@
     let inputCellCount = 0;
     let formulaCount = 0;
     let formulaTextUnits = 0;
+    let formulaReferenceCells = 0;
     for (const worksheet of worksheets) {
       if (!worksheet || typeof worksheet.name !== 'string' || !worksheet.name.trim() ||
           [...worksheet.name].length > 31 || /[:\\/?*\[\]]/.test(worksheet.name) ||
@@ -56,7 +115,11 @@
           if (input.startsWith('=')) {
             formulaCount += 1;
             formulaTextUnits += input.length;
-            if (formulaCount > MAX_FORMULA_CELLS || formulaTextUnits > MAX_FORMULA_TEXT_UNITS) return null;
+            const referenceCost = nativeFormulaReferenceCost(input);
+            if (referenceCost === null) return null;
+            formulaReferenceCells += referenceCost;
+            if (formulaCount > MAX_FORMULA_CELLS || formulaTextUnits > MAX_FORMULA_TEXT_UNITS ||
+                formulaReferenceCells > MAX_FORMULA_REFERENCE_CELLS) return null;
           }
           inputCellCount += 1;
           if (inputCellCount > MAX_WORKBOOK_CELLS) return null;
@@ -192,6 +255,8 @@
     MAX_CELL_TEXT_UNITS,
     MAX_FORMULA_CELLS,
     MAX_FORMULA_TEXT_UNITS,
+    MAX_FORMULA_RANGE_CELLS,
+    MAX_FORMULA_REFERENCE_CELLS,
     createCalculationRequest,
     decodeCalculationResult,
     getCellValue,
