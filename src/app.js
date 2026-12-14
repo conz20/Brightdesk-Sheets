@@ -587,7 +587,7 @@ function renderToolbar() {
       addButton(insert, 'Table', createStructuredTable, 'Create a formatted table from the selected cell range');
     } else if (tab === 'formulas') {
       const fn = group('functions');
-      ['SUM','AVERAGE','MIN','MAX','COUNT'].forEach(name => addButton(fn, name, () => insertColumnFormula(name), `Insert ${name} formula for the selected column`));
+      ['SUM','AVERAGE','MIN','MAX','COUNT','COUNTA'].forEach(name => addButton(fn, name, () => insertColumnFormula(name), `Insert ${name} formula for the selected column`));
     } else if (tab === 'data') {
       const data = group('sort');
       addButton(data, label('sortAZ'), () => sortSheetColumn(false));
