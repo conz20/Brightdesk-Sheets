@@ -202,6 +202,34 @@ function applySelectedCellStyle(changes) {
   renderToolbar();
   setStatus(selectedRangeStatus('Formatted', range));
 }
+function sheetFontPickerInitialValue(style) {
+  const families = sheetFontPicker.collection.families;
+  const family = families.find(item => item.familyName === style.fontFamily)
+    || families.find(item => item.familyName === 'Inter')
+    || families[0];
+  const preferredStyle = style.fontStyle || (style.italic ? 'italic' : 'normal');
+  const face = family.faces.find(item => preferredStyle !== 'normal' && /italic/i.test(item.faceName))
+    || family.faces.find(item => preferredStyle === 'normal' && !/italic/i.test(item.faceName))
+    || family.faces[0];
+  const weightAxis = face.axes.find(axis => axis.tag === 'wght');
+  const weight = style.fontWeight ?? (style.bold ? 700 : (weightAxis?.default ?? 400));
+  const axes = {};
+  for (const axis of face.axes) {
+    if (axis.tag === 'wght') axes.wght = weight;
+    else if (style.fontAxes && Object.hasOwn(style.fontAxes, axis.tag)) axes[axis.tag] = style.fontAxes[axis.tag];
+    else axes[axis.tag] = axis.default;
+  }
+  return {
+    familyName: family.familyName,
+    faceName: face.faceName,
+    fontSizePt: style.fontSizePt || 11,
+    weight,
+    style: preferredStyle,
+    axes,
+    text: 'A quick preview of your worksheet font.'
+  };
+}
+
 function applySelectedCellAdvancedFont(value) {
   if (!sheetFontPicker || !value || typeof value !== 'object') return false;
   const familyName = typeof value.familyName === 'string' ? value.familyName : '';
@@ -590,15 +618,7 @@ function renderToolbar() {
       note.textContent = 'Apply face, size, weight and style to the selected cell range. Variable axes remain in Brightdesk project files; XLSX carries standard font family, point size, bold and italic only.';
       const picker = sheetFontPicker.create({
         document,
-        initialValue: {
-          familyName: style.fontFamily || 'Inter',
-          faceName: 'Inter Regular',
-          fontSizePt: style.fontSizePt || 11,
-          weight: style.fontWeight || (style.bold ? 700 : 400),
-          style: style.fontStyle || (style.italic ? 'italic' : 'normal'),
-          axes: style.fontAxes || { opsz: 14, wght: 400 },
-          text: 'A quick preview of your worksheet font.'
-        }
+        initialValue: sheetFontPickerInitialValue(style)
       });
       const applyFont = document.createElement('button');
       applyFont.type = 'button';
