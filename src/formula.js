@@ -27,6 +27,25 @@
     return number;
   }
 
+  function numericScalarText(value) {
+    if (typeof value !== 'string') return null;
+    const text = value.trim();
+    if (!/^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?$/i.test(text)) return null;
+    const mantissa = text.split(/[eE]/, 1)[0].replace(/^[+-]/, '');
+    const significantDigits = mantissa.replace('.', '').replace(/^0+/, '').length;
+    if (significantDigits > 15) return null;
+    const number = Number(text);
+    return Number.isFinite(number) ? number : null;
+  }
+
+  function arithmeticReferenceNumber(value) {
+    if (value === '' || value === null || value === undefined) return 0;
+    if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+    if (typeof value !== 'string') return null;
+    if (value.startsWith("'")) return numericScalarText(value.slice(1));
+    return numericCellValue(value);
+  }
+
   function arithmetic(expression) {
     const source = String(expression ?? '');
     const tokens = [];
@@ -87,19 +106,34 @@
     const result = [];
     let start = 0;
     let quoted = false;
+    let doubleQuoted = false;
     for (let index = 0; index < value.length; index++) {
-      if (value[index] === "'") {
+      if (value[index] === '"' && !quoted) {
+        if (doubleQuoted && value[index + 1] === '"') { index += 1; continue; }
+        doubleQuoted = !doubleQuoted;
+      } else if (value[index] === "'" && !doubleQuoted) {
         if (quoted && value[index + 1] === "'") { index += 1; continue; }
         quoted = !quoted;
-      } else if (value[index] === ',' && !quoted) {
+      } else if (value[index] === ',' && !quoted && !doubleQuoted) {
         result.push(value.slice(start, index).trim());
         start = index + 1;
       }
     }
     if (quoted) throw new Error('Invalid quoted worksheet name');
+    if (doubleQuoted) throw new Error('Invalid quoted text argument');
     result.push(value.slice(start).trim());
     return result;
   }
+
+  function parseTextLiteral(argument) {
+    const source = String(argument).trim();
+    if (source.length < 2 || source[0] !== '"' || source.at(-1) !== '"') return { matched: false };
+    const content = source.slice(1, -1);
+    if (/(^|[^"])"/.test(content.replace(/""/g, ''))) return { matched: false };
+    return { matched: true, value: content.replace(/""/g, '"') };
+  }
+
+  const EMPTY_TEXT_ARGUMENT = Symbol('empty-text-argument');
 
   function parseReference(reference) {
     const value = String(reference).trim();
@@ -217,7 +251,15 @@
       if (fn) {
         const functionName = fn[1].toUpperCase();
         const ignoresReferenceErrors = functionName === 'COUNT' || functionName === 'COUNTA';
-        const values = splitArguments(fn[2]).flatMap(argument => getRange(argument, ignoresReferenceErrors));
+        const values = splitArguments(fn[2]).flatMap(argument => {
+          const literal = parseTextLiteral(argument);
+          if (!literal.matched) return getRange(argument, ignoresReferenceErrors);
+          if (functionName === 'COUNTA' && literal.value === '') return [EMPTY_TEXT_ARGUMENT];
+          if (functionName === 'COUNT' || functionName === 'COUNTA') return [literal.value];
+          const number = numericScalarText(literal.value);
+          if (number === null) throw new Error('#VALUE!');
+          return [number];
+        });
         const numbers = values
           .map(numericCellValue)
           .filter(value => value !== null);
@@ -227,15 +269,18 @@
           case 'MIN': result = numbers.length ? numbers.reduce((smallest, number) => Math.min(smallest, number), Infinity) : 0; break;
           case 'MAX': result = numbers.length ? numbers.reduce((largest, number) => Math.max(largest, number), -Infinity) : 0; break;
           case 'COUNT': result = numbers.length; break;
-          case 'COUNTA': result = values.filter(value => value !== '' && value !== null && value !== undefined).length; break;
+          case 'COUNTA': result = values.filter(value =>
+            value === EMPTY_TEXT_ARGUMENT || (value !== '' && value !== null && value !== undefined)
+          ).length; break;
         }
       } else {
         const referencePattern = /(?:'((?:[^']|'')+)'|([A-Z_][A-Z0-9_.]*))!([A-Z]+[1-9]\d*)|(?<![A-Z0-9_.])([A-Z]+[1-9]\d*)/gi;
         const expression = formula.replace(referencePattern, (match, quotedSheet, plainSheet, crossSheetAddress, localAddress) => {
           const value = getRef(crossSheetAddress || localAddress, quotedSheet ? quotedSheet.replace(/''/g, "'") : (plainSheet || null));
           if (typeof value === 'string' && value.startsWith('#')) throw new Error(value);
-          if (typeof value !== 'number') throw new Error('Cell is not numeric');
-          return String(value);
+          const number = arithmeticReferenceNumber(value);
+          if (number === null) throw new Error('Cell is not numeric');
+          return String(number);
         });
         if (!/^[\d\s.eE+\-*/()%]+$/.test(expression)) throw new Error('Unsupported expression');
         result = arithmetic(expression);
