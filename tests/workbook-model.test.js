@@ -22,6 +22,20 @@ test('migrates a legacy single-sheet workbook without losing cell values or titl
   assert.equal(workbook.activeWorksheetId, workbook.worksheets[0].id);
 });
 
+test('retains date-time number formatting when normalizing workbook models', () => {
+  const workbook = normalizeWorkbook({
+    worksheets: [{
+      id: 'dates',
+      name: 'Dates',
+      cells: [['2024-01-02T12:30:15.250Z']],
+      styles: { A1: { numberFormat: 'datetime' } }
+    }]
+  });
+
+  assert.equal(workbook.worksheets[0].styles.A1.numberFormat, 'datetime');
+  assert.equal(workbook.styles.A1.numberFormat, 'datetime');
+});
+
 test('keeps saved worksheets and restores the saved active worksheet', () => {
   const workbook = normalizeWorkbook({
     activeWorksheetId: 'expenses',
