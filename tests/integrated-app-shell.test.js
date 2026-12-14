@@ -70,3 +70,58 @@ test('the app carries Excel 1900/1904 date-system metadata through XLSX import a
   assert.match(app, /dateSystem:\s*data\.dateSystem/);
   assert.match(app, /dateSystem:\s*doc\.dateSystem/);
 });
+
+function loadBuilderConfigWithStagedNativeAddon(appId, missingLicense = null) {
+  const configPath = path.join(root, 'electron-builder.app.config.js');
+  const nativeAddonPath = path.join(root, 'native', 'brightdesk_spreadsheet_native.node');
+  const gridCraftLicenseDirectory = path.join(root, 'vendor', 'gridcraft');
+  const previousAppId = process.env.BRIGHTDESK_APP_ID;
+  const originalExistsSync = fs.existsSync;
+  process.env.BRIGHTDESK_APP_ID = appId;
+
+  fs.existsSync = candidate => {
+    const resolved = path.resolve(candidate);
+    if (resolved === path.resolve(nativeAddonPath)) return true;
+    if (missingLicense && resolved === path.resolve(gridCraftLicenseDirectory, missingLicense)) return false;
+    return originalExistsSync.call(fs, candidate);
+  };
+
+  try {
+    delete require.cache[require.resolve(configPath)];
+    return require(configPath);
+  } finally {
+    fs.existsSync = originalExistsSync;
+    delete require.cache[require.resolve(configPath)];
+    if (previousAppId === undefined) delete process.env.BRIGHTDESK_APP_ID;
+    else process.env.BRIGHTDESK_APP_ID = previousAppId;
+  }
+}
+
+test('a Sheets build ships GridCraft licences and attribution beside a staged native addon', () => {
+  const config = loadBuilderConfigWithStagedNativeAddon('sheets');
+  const resources = config.extraResources;
+  const files = ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'ATTRIBUTION.md', 'UPSTREAM_ATTRIBUTION.md'];
+  assert.equal(resources.length, files.length + 1);
+  assert.equal(resources[0].to, 'native/brightdesk_spreadsheet_native.node');
+
+  for (const file of files) {
+    const source = path.join(root, 'vendor', 'gridcraft', file);
+    assert.ok(fs.existsSync(source), file + ' must exist in the pinned GridCraft source intake');
+    assert.ok(resources.some(resource =>
+      path.resolve(resource.from) === path.resolve(source) &&
+      resource.to === path.join('licenses', 'GridCraft', file)
+    ), file + ' must be included in packaged licence resources');
+  }
+});
+
+test('other Brightdesk products do not package GridCraft native resources', () => {
+  const config = loadBuilderConfigWithStagedNativeAddon('pages');
+  assert.deepEqual(config.extraResources, []);
+});
+
+test('a Sheets native addon cannot be packaged when a GridCraft licence or notice is missing', () => {
+  assert.throws(
+    () => loadBuilderConfigWithStagedNativeAddon('sheets', 'NOTICE'),
+    /cannot be packaged without its upstream licence and attribution files/
+  );
+});
