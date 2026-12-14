@@ -252,3 +252,20 @@ test('allows the bounded Brightdesk formula pilot syntax for arithmetic and supp
 
   assert.ok(request);
 });
+
+test('admits every aggregate function already supported by Brightdesk Sheets', () => {
+  const formulas = [
+    '=SUM(A1:A3)',
+    '=AVERAGE(A1:A3)',
+    '=MIN(A1:A3)',
+    '=MAX(A1:A3)',
+    '=COUNT(A1:A3)',
+    '=COUNTA(A1:A3)'
+  ];
+  const request = client.createCalculationRequest({
+    worksheets: [{ name: 'Sheet1', cells: [formulas] }]
+  });
+
+  assert.ok(request);
+  assert.equal(request.request.worksheets[0].cells.length, formulas.length);
+});
