@@ -1,6 +1,7 @@
 'use strict';
 
 const MAX_REQUEST_BYTES = 50 * 1024 * 1024;
+const MAX_RESULT_BYTES = 50 * 1024 * 1024;
 const REQUEST_TIMEOUT_MS = 120000;
 const STARTUP_TIMEOUT_MS = 10000;
 
@@ -13,10 +14,15 @@ function createSpreadsheetEngineHost({
   resourcesPath,
   enabled = false,
   requestTimeoutMs = REQUEST_TIMEOUT_MS,
-  startupTimeoutMs = STARTUP_TIMEOUT_MS
+  startupTimeoutMs = STARTUP_TIMEOUT_MS,
+  maxResultBytes = MAX_RESULT_BYTES
 }) {
   if (!app || !utilityProcess || !fs || !path || !dirname) {
     throw new TypeError('The spreadsheet engine host requires Electron, filesystem and path services.');
+  }
+
+  if (!Number.isSafeInteger(maxResultBytes) || maxResultBytes < 1 || maxResultBytes > MAX_RESULT_BYTES) {
+    throw new RangeError('The spreadsheet result byte limit must be between 1 byte and 50 MiB.');
   }
 
   let child = null;
@@ -80,6 +86,19 @@ function createSpreadsheetEngineHost({
     pending.delete(message.id);
     clearTimeout(entry.timer);
     if (message.type === 'result' && typeof message.resultJson === 'string') {
+      const resultBytes = Buffer.byteLength(message.resultJson, 'utf8');
+      if (resultBytes > maxResultBytes) {
+        const error = new RangeError(
+          'The spreadsheet result exceeds the ' + maxResultBytes + '-byte output limit.'
+        );
+        const activeChild = child;
+        child = null;
+        workerInfo = unavailable(error.message);
+        entry.reject(error);
+        rejectPending(error);
+        if (activeChild) activeChild.kill();
+        return;
+      }
       entry.resolve({ available: true, resultJson: message.resultJson });
     } else {
       entry.reject(new Error(typeof message.error === 'string' ? message.error : 'The spreadsheet calculation process failed.'));
@@ -209,4 +228,4 @@ function createSpreadsheetEngineHost({
   return { getInfo, calculate, close };
 }
 
-module.exports = { createSpreadsheetEngineHost, MAX_REQUEST_BYTES };
+module.exports = { createSpreadsheetEngineHost, MAX_REQUEST_BYTES, MAX_RESULT_BYTES };
