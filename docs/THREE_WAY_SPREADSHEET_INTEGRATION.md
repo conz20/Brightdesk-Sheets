@@ -1,6 +1,6 @@
 # Brightdesk Sheets — three-way spreadsheet integration
 
-**Status:** approved architecture; runtime implementation remains behind verification gates.
+**Status:** three-way peer architecture defined; Sheets-side bridge is a draft, while the direct Excel–GridCraft XLSX bridge is specified but not yet wired into Brightdesk Engine.
 **Product owner:** Brightdesk Sheets.
 **Calculation provider:** Brightdesk Engine, using selected GridCraft source.
 **Compatibility target:** Microsoft Excel workbook and workflow compatibility.
@@ -24,11 +24,17 @@ The three-way relationship must always be described and implemented in this exac
 
 **2. Microsoft Excel — the primary reference.** It defines the familiar spreadsheet experience and the compatibility target for workbook interchange, formulas, values, worksheets, formatting and expected workflows. The relationship is two-way through supported local XLSX import/export and shared compatibility tests.
 
-**3. GridCraft — the third integration.** Selected calculation/model technology is called through the Brightdesk Engine adapter. Sheets supplies a bounded workbook snapshot and receives typed results. GridCraft is an implementation source behind Brightdesk; it does not become the product or own the interface.
+**3. GridCraft — the third integration.** Selected calculation/model technology is called through the Brightdesk Engine adapter. Sheets sends a bounded workbook snapshot and receives typed results. GridCraft is an implementation source behind Brightdesk; it does not become the customer-facing product or own its interface.
 
-All three must work together. The shared workbook semantics let an Excel workbook imported into Brightdesk Sheets be calculated through the selected GridCraft implementation, returned to Sheets and exported again in an Excel-compatible format. The Excel–GridCraft relationship is coordinated by Brightdesk Sheets and Brightdesk Engine; it is not a direct call to Microsoft's private Excel calculation engine.
+### The three direct, two-way connections
 
-The third relationship is not a direct call from GridCraft into Microsoft's private Excel application or calculation engine. Brightdesk owns the neutral contract that allows compatible workbook behaviour to be tested and shared. Excel remains a compatibility target, not a runtime dependency.
+1. **Brightdesk Sheets ↔ Microsoft Excel:** Brightdesk imports and exports supported XLSX workbooks. Workbook structures, formulas, values, dates and formatting are checked against Excel-compatible fixtures.
+2. **Brightdesk Sheets ↔ GridCraft:** Sheets sends a versioned in-memory workbook snapshot through the Brightdesk Engine adapter and receives typed calculation results. The existing JavaScript calculation remains authoritative unless the experimental native result passes the exact parity gate.
+3. **Microsoft Excel ↔ GridCraft:** Excel and GridCraft exchange actual XLSX workbook packages directly. Excel can save an .xlsx workbook that GridCraft's XLSX reader consumes; GridCraft can write an .xlsx workbook that Excel can open. This peer link does not require an active Brightdesk Sheets session.
+
+The direct Excel–GridCraft file link is based on the pinned GridCraft source's byte-based gridcraft-xlsx APIs: read_xlsx(bytes) and write_xlsx(workbook). Those public source entry points are present in the pinned source snapshot. They are **not yet connected to the Brightdesk Engine Node-API adapter**. The separate implementation and qualification work is tracked in [the direct Excel–GridCraft interchange plan](EXCEL_GRIDCRAFT_DIRECT_INTERCHANGE.md).
+
+This is a direct **workbook interchange** connection, not live remote control of the Excel application. It does not call Microsoft's private calculation engine, COM automation, Microsoft Graph, Microsoft 365 or an online Office service. Excel and GridCraft share workbook files and compatibility fixtures; neither has to run as a background service for Brightdesk Sheets to work.
 
 ## Product and technology ownership
 
@@ -99,6 +105,7 @@ Before packaged activation, complete:
 ## Current verified state
 
 - The pinned GridCraft source snapshot and upstream licence/NOTICE records are present on Brightdesk Sheets `main`.
+- The pinned source includes GridCraft's byte-oriented XLSX reader and writer APIs. The independent Excel–GridCraft peer connection is now specified in [the direct interchange plan](EXCEL_GRIDCRAFT_DIRECT_INTERCHANGE.md), but its Brightdesk Engine adapter and runtime tests are not implemented yet.
 - The Sheets-side native bridge, isolated host/worker, exact-parity gate, Excel 1900/1904 date handling, XLSX typed-date round trips and local `.bdesk` date-system save/reopen preservation are on the integration branch. The latest full workflow passed on exact PR head `3abec3d40bc98e65bcb082fabc4f251f672d9e7c`: **423 tests, 421 passed, 0 failed and 2 skipped**; lockfile verification, clean dependency install, licence verification, release preflight and the configured high-severity npm audit gate passed. This run includes the formula allowlist, whole-row/whole-column rejection, 1,000,000-reference budget, 250,000-cell per-range cap, positive checks for all six supported aggregate formulas and the Formulas-ribbon COUNTA command. Installer-build and release-publish jobs were skipped because they are manual opt-in actions.
 - The npm audit report still lists **14 moderate-severity dependency findings** under the shared older `glob` dependency in the packaging/archive dependency tree. The configured `--audit-level=high` step passed, but this is not a clean audit. The suggested forced npm fix would downgrade ExcelJS to a breaking old release, so no forced downgrade or unverified override was applied. A compatible remediation remains open.
 - The Brightdesk Engine spreadsheet DTO, GridCraft-backed implementation, formula whitelist, reference budgets and Node-API adapter are proposed separately in Brightdesk Engine PR #27. The Linux workflow is now pinned to Ubuntu 24.04, but its latest job still failed before runner allocation (`runner_id: 0`, no steps). No Rust compile, unit tests, formatting, Clippy or native addon smoke test is claimed.
