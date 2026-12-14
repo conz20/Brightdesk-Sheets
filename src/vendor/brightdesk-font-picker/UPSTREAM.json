@@ -1,12 +1,12 @@
 {
   "designSystem": {
     "repository": "conz20/Brightdesk-Design-System",
-    "commit": "5411a58916a0a2449da171afa8bc4c6f33f4c852",
+    "commit": "a1c323b8d6f91d40ab7ae75975809dc95726f452",
     "files": [
       {
         "sourcePath": "components/font-picker.js",
         "vendorPath": "src/vendor/brightdesk-design-system/font-picker.js",
-        "gitBlobSha": "db1c5d2e895f4be4a213148b2112a6d19da2c80f"
+        "gitBlobSha": "8ceb7e2c0d20d1a7af10a9d5d75d69488588c90d"
       },
       {
         "sourcePath": "css/font-picker.css",
