@@ -174,3 +174,7 @@ The standalone installer uses the native identifiers expected by Brightdesk Suit
 ## Installer build script
 
 `scripts/build-app.js` starts electron-builder's own CLI with the running Node.js binary rather than `npx` through a shell, so installer builds on Windows also work from folders whose paths contain spaces or shell characters. `tests/build-app-invocation.test.js` covers this.
+
+## Local dependency folder
+
+The `.gitignore` file keeps the locally installed `node_modules/` folder out of the repository, so dependency installs never show up as untracked changes.
