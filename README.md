@@ -182,3 +182,7 @@ The `.gitignore` file keeps the locally installed `node_modules/` folder out of 
 ### Windows uninstaller patch
 
 `scripts/patch-electron-builder-nsis.js` now expects electron-builder 26.18.1, the version that this repository installs. It previously expected 26.18.0 and stopped the Docker installer build. `tests/nsis-uninstaller-patch.test.js` fails if the two versions differ again.
+
+### Page start-up check
+
+The window stopped loading part-way because several page scripts declared the same names in one shared scope, and part of the Forms markup was missing. Each shared script now keeps its names to itself. `tests/page-startup.test.js` loads every page script from `src/index.html` together, the way the window does, and fails if one script stops another, if a script looks up an element the page lacks, or if the Forms markup is left unclosed. Focus mode no longer stops with an error.

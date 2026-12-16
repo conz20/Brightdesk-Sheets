@@ -1,3 +1,5 @@
+// Keeps this script's names out of the scope that all page scripts share.
+(() => {
 'use strict';
 
 function cloneValue(value) {
@@ -84,3 +86,4 @@ function canRedo(history) {
 const api = { createHistory, capture, undo, redo, canUndo, canRedo };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof window !== 'undefined') window.BrightdeskSheetHistory = api;
+})();

@@ -455,7 +455,7 @@ function renderToolbar() {
       const view = group('zoom');
       addButton(view, label('zoomOut'), () => changeEditorZoom(-10)); addButton(view, '100%', () => { state.editorZoom = 100; applyEditorZoom(); }); addButton(view, label('zoomIn'), () => changeEditorZoom(10));
       addButton(view, label('focusMode'), () => { state.focusMode = !state.focusMode; $('workspace').classList.toggle('focus-mode', state.focusMode);
-    $('workspace').classList.toggle('todo-mode', isTodo); });
+    $('workspace').classList.toggle('todo-mode', state.app === 'todo'); });
     }
   } else if (app === 'sheets') {
     if (tab === 'home') {
