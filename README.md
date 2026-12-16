@@ -186,3 +186,5 @@ The `.gitignore` file keeps the locally installed `node_modules/` folder out of 
 ### Page start-up check
 
 The window stopped loading part-way because several page scripts declared the same names in one shared scope, and part of the Forms markup was missing. Each shared script now keeps its names to itself. `tests/page-startup.test.js` loads every page script from `src/index.html` together, the way the window does, and fails if one script stops another, if a script looks up an element the page lacks, or if the Forms markup is left unclosed. Focus mode no longer stops with an error.
+
+Every label that the window asks for now has English text. Some ribbon labels showed their internal code before, and the start-up test fails if that happens again.

@@ -64,3 +64,14 @@ test('focus mode uses the active product instead of a name that does not exist',
   assert.match(app, /classList\.toggle\('todo-mode', state\.app === 'todo'\)/);
   assert.doesNotMatch(app, /classList\.toggle\('todo-mode', isTodo\)/);
 });
+
+test('every label that app.js asks for has English text', () => {
+  const app = fs.readFileSync(path.join(src, 'app.js'), 'utf8');
+  const table = fs.readFileSync(path.join(src, 'i18n.js'), 'utf8');
+  const english = JSON.parse(fs.readFileSync(path.join(src, 'languages', 'en-AU.json'), 'utf8')).translations;
+  const keys = [...app.matchAll(/(?<![\w$.])t\('([a-zA-Z]+\.[a-zA-Z0-9.]+)'\)/g)].map(match => match[1]);
+  keys.push(...[...app.matchAll(/(?<![\w$.])(?:label|group)\('([a-zA-Z]+)'\)/g)].map(match => 'common.' + match[1]));
+  assert.ok(keys.length > 20);
+  const missing = [...new Set(keys)].filter(key => !table.includes(`'${key}':`) && !table.includes(`"${key}":`) && !(key in english));
+  assert.deepEqual(missing, []);
+});
