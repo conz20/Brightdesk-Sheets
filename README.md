@@ -62,6 +62,14 @@ These are configured build targets, not confirmation that a package has passed i
 
 **Known boundaries:** This is not full Excel compatibility. VBA/macros, pivot tables, charts, broad advanced formula coverage, a customer-facing formula-library editor, data validation, complex workbook fidelity and complete PowerPoint/Excel round-trip compatibility are not promised. Clipboard paste transfers values/formula text, not cell formatting, and formula adjustment is limited to the supported A1-style subset. CSV does not preserve formatting, multiple worksheets, tables or filter settings.
 
+## Shared operating-system printing connection
+
+Brightdesk Sheets now connects to the shared [Brightdesk Printing](https://github.com/conz20/Brightdesk-Printing) adapter. The Layout ribbon lets the user choose A4, US Letter or US Legal paper, portrait or landscape orientation, and Normal, Narrow, Moderate or Wide margins. **Print** prepares the active worksheet as structured local data and renders it in a separate, sandboxed print window before opening the visible operating-system print dialog. The primary application window is never submitted for printing. Calculated and formatted cell display values are printed; formula source text is not copied into the print document. Current worksheet filters are respected and column headings repeat where supported. The short-lived HTML document is written to a restricted local temporary directory and removed after the print operation finishes or fails.
+
+The first workflow covers the active worksheet and filtered visible rows. A print preview, selected-range printing, print-all-worksheets, manual page breaks, scaling-to-fit and custom column sizing are not implemented yet. The shared adapter also exposes OS printer listing, read-only reported capabilities and explicit opening of operating-system printer settings. Network-printer discovery and Windows WSD pairing are not exposed; platform helper binaries are not bundled here.
+
+The service runs in Electron's main process, and the renderer receives only narrow methods through the preload bridge. No third-party runtime package was added. This connection does not add PDF conversion, import GridCraft's PDF writer, install printer drivers, add queues automatically, or claim that a submitted job has physically printed. See [the printing integration notes](docs/PRINTING_INTEGRATION.md).
+
 ## Download
 
 The latest desktop installers are published from this repository’s verified release workflow when a release is approved.

@@ -46,6 +46,7 @@ const state = {
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
 const pageLayout = window.BrightdeskPageLayout;
+const sheetPrintSettings = window.BrightdeskSheetPrintSettings;
 const commonJsonStorage = window.BrightdeskCommonLibs;
 const workbookModel = window.BrightdeskWorkbookModel;
 const sheetNavigation = window.BrightdeskSheetNavigation;
@@ -66,6 +67,7 @@ if (!sheetRange) throw new Error('Brightdesk worksheet range helpers were not lo
 if (!sheetDataTools) throw new Error('Brightdesk worksheet filter and sort helpers were not loaded.');
 if (!sheetTables) throw new Error('Brightdesk structured table helpers were not loaded.');
 if (!sheetFill) throw new Error('Brightdesk Fill Down/Right helpers were not loaded.');
+if (!sheetPrintSettings) throw new Error('Brightdesk sheet print settings helper was not loaded.');
 const workbookHistory = sheetHistory.createHistory({ limit: 100, clone });
 
 function clone(value) { return commonJsonStorage.cloneJsonValue(value); }
@@ -384,7 +386,7 @@ function jumpToSheetCell(reference) {
 }
 const ribbonTabs = {
   pages: ['home', 'insert', 'layout', 'review', 'view'],
-  sheets: ['home', 'insert', 'formulas', 'data', 'view'],
+  sheets: ['home', 'insert', 'formulas', 'data', 'layout', 'view'],
   slides: ['home', 'insert', 'design', 'slideShow', 'view'],
   notes: ['home', 'insert', 'view']
 };
@@ -522,6 +524,47 @@ function renderToolbar() {
       renameTable.disabled = !table;
       const convertTable = addButton(data, 'Convert to Range', convertStructuredTableToRange, 'Keep the table data and formatting but remove table behaviour');
       convertTable.disabled = !table;
+    } else if (tab === 'layout') {
+      const page = ribbonGroup(toolbar, 'Page setup');
+      const addPrintPageSelect = (caption, key, options) => {
+        const wrap = document.createElement('label');
+        wrap.className = 'page-setting';
+        wrap.textContent = caption;
+        const select = document.createElement('select');
+        select.className = 'page-setting-select';
+        select.setAttribute('aria-label', caption);
+        options.forEach(([value, text]) => {
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = text;
+          select.append(option);
+        });
+        const current = pageLayout.normalizePageLayout(activeDoc().pageSettings || {});
+        select.value = current[key];
+        select.addEventListener('change', () => {
+          activeDoc().pageSettings = pageLayout.normalizePageLayout({
+            ...activeDoc().pageSettings,
+            [key]: select.value
+          });
+          persist();
+          setStatus('Print page settings saved on this device');
+        });
+        wrap.append(select);
+        page.append(wrap);
+      };
+      addPrintPageSelect('Paper', 'size', [['A4', 'A4'], ['Letter', 'US Letter'], ['Legal', 'US Legal']]);
+      addPrintPageSelect('Orientation', 'orientation', [['portrait', 'Portrait'], ['landscape', 'Landscape']]);
+      addPrintPageSelect('Margins', 'margin', [['normal', 'Normal'], ['narrow', 'Narrow'], ['moderate', 'Moderate'], ['wide', 'Wide']]);
+      const output = group('export');
+      addButton(output, t('common.print'), printActiveSheet, t('common.print'));
+      addButton(output, t('common.printerSettings'), async () => {
+        try {
+          const result = await window.brightdesk.openPrinterSettings();
+          setStatus(result?.status === 'opened' ? 'Opened operating-system printer settings' : 'Printer settings were not opened');
+        } catch (error) {
+          setStatus(error.message || 'Could not open printer settings');
+        }
+      }, t('common.printerSettings'));
     } else {
       const view = group('zoom');
       addButton(view, label('zoomOut'), () => changeSheetZoom(-10)); addButton(view, `${state.sheetZoom}%`, () => { state.sheetZoom = 100; applySheetZoom(); }); addButton(view, label('zoomIn'), () => changeSheetZoom(10));
@@ -1024,6 +1067,85 @@ function deleteWorksheetWithConfirmation(worksheetId) {
     persist();
   } catch (error) { window.alert(error.message); }
 }
+const MAX_PRINT_CELLS = 250000;
+const MAX_PRINT_CELL_TEXT = 32768;
+const MAX_PRINT_TOTAL_TEXT = 4 * 1024 * 1024;
+
+function prepareSheetPrintDocument() {
+  if (state.app !== 'sheets') {
+    throw new Error('Open Brightdesk Sheets before preparing a spreadsheet print document.');
+  }
+
+  const workbook = activeDoc();
+  const rows = Array.isArray(workbook.cells) ? workbook.cells : [];
+  const maxColumns = Math.max(rows.reduce((maximum, row) => Math.max(maximum, Array.isArray(row) ? row.length : 0), 0), 12);
+  const visibleRows = visibleSheetRowIndexes();
+  const requestedCellCount = visibleRows.length * maxColumns;
+  if (requestedCellCount > MAX_PRINT_CELLS) {
+    throw new RangeError('This worksheet is too large to prepare for printing in one operation.');
+  }
+
+  const activeWorksheet = Array.isArray(workbook.worksheets)
+    ? workbook.worksheets.find(sheet => sheet.id === workbook.activeWorksheetId)
+    : null;
+  const title = String(workbook.title || $('doc-title').value || defaults.sheets.title);
+  const subtitle = String(activeWorksheet?.name || 'Sheet1');
+  let totalTextLength = title.length + subtitle.length;
+  if (totalTextLength > MAX_PRINT_TOTAL_TEXT) {
+    throw new RangeError('This worksheet contains too much text to prepare safely for printing.');
+  }
+
+  return {
+    title,
+    subtitle,
+    columns: maxColumns,
+    rows: visibleRows.map(rowIndex => ({
+      number: rowIndex + 1,
+      cells: Array.from({ length: maxColumns }, (_, column) => {
+        const address = sheetNavigation.formatCellAddress(rowIndex, column);
+        const text = String(formattedCellValue(rowIndex, column));
+        if (text.length > MAX_PRINT_CELL_TEXT) {
+          throw new RangeError('A worksheet cell contains too much text to print.');
+        }
+        totalTextLength += text.length;
+        if (totalTextLength > MAX_PRINT_TOTAL_TEXT) {
+          throw new RangeError('This worksheet contains too much text to prepare safely for printing.');
+        }
+        return {
+          text,
+          style: cellFormatting.normalizeCellStyle(workbook.styles?.[address])
+        };
+      })
+    }))
+  };
+}
+
+async function printActiveSheet() {
+  try {
+    if (state.app !== 'sheets' || state.view !== 'workspace') {
+      throw new Error('Open a worksheet before printing.');
+    }
+    if (!window.brightdesk || typeof window.brightdesk.printSheet !== 'function') {
+      throw new Error('The operating-system printing service is not available in this build.');
+    }
+
+    persist();
+    const document = prepareSheetPrintDocument();
+    const request = sheetPrintSettings.createPrintRequest(activeDoc().pageSettings || {}, pageLayout);
+    const result = await window.brightdesk.printSheet({ request, document });
+    if (result?.status === 'submitted') {
+      setStatus('Print request accepted by the operating system.');
+    } else {
+      setStatus('Print request was not submitted.');
+    }
+    return result;
+  } catch (error) {
+    setStatus(error.message || 'The worksheet could not be submitted for printing.');
+    console.error('Brightdesk Sheets print submission failed.', error);
+    return null;
+  }
+}
+
 function renderSheetTabs() {
   const container = $('sheet-tabs');
   if (!container) return;
