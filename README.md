@@ -196,3 +196,11 @@ On Windows and Linux, Electron's built-in spell checker used to download diction
 ### Saved work after a sudden stop
 
 `src/storage-durability.js` writes saved work to disk every second. Before this, work shown as saved could be lost if the program was forced to stop within a few seconds. Changes from the last second or so can still be lost.
+
+### Language files after an update
+
+The program used to refuse to start when the language file on the computer differed from its own, which every update with new wording would have caused. `src/language-pack-store.js` now replaces that file with the copy inside the program. A changed file is never used.
+
+### Installer icon
+
+The Windows, macOS and Linux installers use `assets/icons/sheets.svg`. Before, they carried the default Electron icon.
