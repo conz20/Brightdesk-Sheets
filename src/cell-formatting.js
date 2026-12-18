@@ -6,6 +6,7 @@
   'use strict';
 
   const NUMBER_FORMATS = new Set(['general', 'number', 'currency', 'percent', 'date']);
+  const FONT_SIZES = new Set([8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36]);
   const FONT_FAMILIES = new Set([
     'Inter',
     'Roboto',
@@ -43,6 +44,9 @@
     }
     style.fontFamily = FONT_FAMILIES.has(source.fontFamily) ? source.fontFamily : null;
     style.numberFormat = NUMBER_FORMATS.has(source.numberFormat) ? source.numberFormat : 'general';
+    if (['left', 'center', 'right'].includes(source.align)) style.align = source.align;
+    if (FONT_SIZES.has(source.fontSize)) style.fontSize = source.fontSize;
+    if (source.border === 'all') style.border = 'all';
     return style;
   }
 

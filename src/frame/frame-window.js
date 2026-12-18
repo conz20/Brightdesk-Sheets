@@ -1,0 +1,398 @@
+// The shared Brightdesk window: title bar, AutoSave switch, tabs, menus, Share, light and dark, and command search.
+// Each product gives it a few functions through start(). Nothing here runs on load.
+(() => {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const THEMES = [
+    ['light', 'Light'],
+    ['dark', 'Dark'],
+    ['system', 'Match my computer']
+  ];
+  const THEME_KEY = 'brightdesk-window-theme';
+  const AUTOSAVE_KEY = 'brightdesk-autosave';
+  let systemDark = null;
+  let product = null;
+  let autosave = null;
+  let saveWord = '';
+  let saveWordTimer = null;
+
+  function make(tag, { text, ...properties } = {}, children = []) {
+    const element = Object.assign(document.createElement(tag), properties);
+    if (text !== undefined) element.textContent = text;
+    element.append(...children);
+    return element;
+  }
+
+  const icon = (name, size) => window.BrightdeskFrameIcons.createIcon(name, size);
+
+  /* ---------- light and dark ---------- */
+  const currentTheme = () => {
+    const stored = localStorage.getItem(THEME_KEY);
+    return THEMES.some(([id]) => id === stored) ? stored : 'light';
+  };
+  const isDark = () => currentTheme() === 'dark' || (currentTheme() === 'system' && systemDark.matches);
+
+  function applyTheme() {
+    document.documentElement.classList.toggle('bd-dark', isDark());
+    void window.brightdesk.setTitleBarDark(isDark()).catch(error => console.warn('The window buttons could not be recoloured.', error));
+  }
+
+  function setTheme(theme) {
+    localStorage.setItem(THEME_KEY, theme);
+    applyTheme();
+    product.renderRibbon();
+  }
+
+  /* ---------- AutoSave ---------- */
+  function showSaveState({ enabled, unsaved, failed }) {
+    $('bd-autosave').setAttribute('aria-checked', String(enabled));
+    $('bd-autosave-word').textContent = enabled ? 'On' : 'Off';
+    saveWord = failed ? 'Could not save locally' : unsaved ? 'Not saved' : 'Saved on this device';
+    $('save-status').textContent = saveWord;
+    void window.brightdesk.setUnsavedChanges(unsaved).catch(error => console.warn('The close reminder could not be updated.', error));
+  }
+
+  // Short messages share the place of the save state, so the save state comes back after a moment.
+  function showMessage(message) {
+    $('save-status').textContent = message;
+    clearTimeout(saveWordTimer);
+    saveWordTimer = setTimeout(() => {
+      $('save-status').textContent = saveWord;
+    }, 4000);
+  }
+
+  /* ---------- ribbon pieces ---------- */
+  function tool(container, { icon: drawing, mark, markClass = '', caption, hint = caption, size = 'icon', action, pressed, menu, disabled }) {
+    const button = make('button', {
+      type: 'button',
+      className: `bd-tool bd-tool-${size}`,
+      title: hint
+    });
+    if (drawing) button.append(icon(drawing, size === 'large' ? 25 : 17));
+    if (mark) {
+      const sign = make('span', {
+        className: `bd-mark ${markClass}`,
+        text: mark
+      });
+      sign.setAttribute('aria-hidden', 'true');
+      button.append(sign);
+    }
+    if (size === 'icon') button.setAttribute('aria-label', caption);
+    else button.append(make('span', { className: 'bd-caption', text: caption }));
+    if (pressed !== undefined) button.setAttribute('aria-pressed', String(pressed));
+    if (menu) {
+      button.classList.add('has-menu');
+      button.setAttribute('aria-haspopup', 'true');
+    }
+    button.disabled = disabled === true;
+    // Keep the place in the document while the button is used.
+    button.addEventListener('mousedown', event => event.preventDefault());
+    button.addEventListener('click', () => action(button));
+    container.append(button);
+    return button;
+  }
+
+  function group(toolbar, label) {
+    const commands = make('div', { className: 'bd-group-tools' });
+    const box = make('div', { className: 'bd-group' }, [commands, make('span', { className: 'bd-group-label', text: label })]);
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', label);
+    toolbar.append(box);
+    return commands;
+  }
+
+  function stack(container, className = 'bd-stack') {
+    const place = make('div', { className });
+    container.append(place);
+    return place;
+  }
+
+  function choice(container, { caption, choices, value, width, pick }) {
+    const select = make('select', { className: 'bd-select', title: caption });
+    select.setAttribute('aria-label', caption);
+    select.append(...choices.map(([id, text]) => make('option', { value: id, text })));
+    select.value = value;
+    if (width) select.style.width = `${width}px`;
+    select.addEventListener('change', () => pick(select.value));
+    container.append(select);
+    return select;
+  }
+
+  function menu(button, label, choices, className = '') {
+    document.querySelector('.bd-menu')?.remove();
+    const list = make('div', {
+      className: `bd-menu ${className}`,
+      popover: 'auto'
+    });
+    list.setAttribute('role', 'group');
+    list.setAttribute('aria-label', label);
+    choices.forEach(({ caption, swatch, current, pick }) => {
+      const item = make('button', { type: 'button' });
+      if (swatch !== undefined) {
+        const chip = make('span', { className: 'bd-swatch' });
+        chip.style.background = swatch || 'transparent';
+        item.append(chip);
+      }
+      item.append(caption);
+      if (current) item.setAttribute('aria-current', 'true');
+      item.addEventListener('mousedown', event => event.preventDefault());
+      item.addEventListener('click', () => {
+        list.hidePopover();
+        pick();
+      });
+      list.append(item);
+    });
+    list.addEventListener('toggle', event => {
+      if (event.newState === 'closed') list.remove();
+    });
+    document.body.append(list);
+    list.showPopover();
+    const place = button.getBoundingClientRect();
+    list.style.left = `${Math.max(6, Math.min(place.left, window.innerWidth - list.offsetWidth - 6))}px`;
+    list.style.top = `${Math.min(place.bottom + 4, window.innerHeight - list.offsetHeight - 6)}px`;
+    list.querySelector('button')?.focus();
+    return list;
+  }
+
+  function dialog({ title, content, action, onAction }) {
+    const box = make('dialog', { className: 'bd-dialog' });
+    box.setAttribute('aria-label', title);
+    const problem = make('p', { className: 'bd-problem' });
+    problem.setAttribute('role', 'alert');
+    const cancel = make('button', {
+      type: 'button',
+      text: action ? 'Cancel' : 'Close'
+    });
+    cancel.addEventListener('click', () => box.close());
+    const buttons = make('div', { className: 'bd-dialog-buttons' }, [cancel]);
+    if (action) buttons.append(make('button', { type: 'submit', className: 'is-main', text: action }));
+    const form = make('form', { method: 'dialog' }, [make('h2', { text: title }), ...content, problem, buttons]);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const answer = onAction?.();
+      if (typeof answer === 'string') {
+        problem.textContent = answer;
+        return;
+      }
+      box.close();
+    });
+    box.append(form);
+    box.addEventListener('close', () => box.remove());
+    document.body.append(box);
+    box.showModal();
+    return box;
+  }
+
+  /* ---------- email ---------- */
+  async function email(asPdf) {
+    try {
+      if (asPdf && !(await product.savePdf())) return;
+      const { shortened } = await window.brightdesk.composeEmail({
+        subject: $('doc-title').value,
+        body: asPdf ? '' : product.emailText(),
+        showPdf: asPdf
+      });
+      showMessage(asPdf ? 'Drag the PDF into your new email' : shortened ? 'Email opened. It was too long, so only the start is in it' : 'Email opened');
+    } catch (error) {
+      showMessage('No email program could be opened on this computer.');
+      console.warn(error);
+    }
+  }
+
+  /* ---------- tabs row ---------- */
+  function openFileMenu(button) {
+    menu(button, 'File', [
+      { caption: 'Open…', pick: () => $('open-button').click() },
+      { caption: 'Save', pick: () => save() },
+      {
+        caption: 'Save a copy as a project…',
+        pick: () => $('save-project').click()
+      },
+      {
+        caption: product.exportCaption,
+        pick: () => $('export-button').click()
+      },
+      { caption: 'Save as PDF…', pick: () => void product.savePdf() },
+      { caption: 'Email as text', pick: () => void email(false) },
+      { caption: 'Email as PDF', pick: () => void email(true) },
+      { caption: 'Languages', pick: () => $('manage-languages').click() },
+      { caption: 'Check for updates', pick: () => $('updates-button').click() }
+    ]);
+  }
+
+  function openShareMenu(button) {
+    menu(button, 'Share', [
+      { caption: 'Email as text', pick: () => void email(false) },
+      { caption: 'Email as PDF', pick: () => void email(true) },
+      { caption: 'Save as PDF', pick: () => void product.savePdf() },
+      {
+        caption: product.exportCaption,
+        pick: () => $('export-button').click()
+      }
+    ]);
+  }
+
+  /* ---------- command search ---------- */
+  function findCommands(words) {
+    const open = product.currentTab();
+    const found = [];
+    product.tabs().forEach(([id, name]) => {
+      product.openTab(id);
+      document.querySelectorAll('#toolbar .bd-tool:not(:disabled)').forEach((button, index) => {
+        const caption = button.getAttribute('aria-label') || button.querySelector('.bd-caption')?.textContent || '';
+        if (caption.toLowerCase().includes(words) && !found.some(item => item.caption === caption)) found.push({ caption, name, id, index });
+      });
+    });
+    product.openTab(open);
+    return found.slice(0, 8);
+  }
+
+  function arrangeSearch() {
+    const input = make('input', {
+      id: 'bd-search',
+      type: 'search',
+      placeholder: 'Search commands',
+      autocomplete: 'off'
+    });
+    input.setAttribute('aria-label', 'Search commands');
+    const run = ({ id, index }) => {
+      input.value = '';
+      product.openTab(id);
+      document.querySelectorAll('#toolbar .bd-tool:not(:disabled)')[index].click();
+    };
+    input.addEventListener('input', () => {
+      document.querySelector('.bd-menu')?.remove();
+      const words = input.value.trim().toLowerCase();
+      if (words.length < 2) return;
+      const found = findCommands(words);
+      if (!found.length) return;
+      menu(
+        input,
+        'Commands',
+        found.map(item => ({
+          caption: `${item.caption}  ·  ${item.name}`,
+          pick: () => run(item)
+        }))
+      );
+      input.focus();
+    });
+    input.addEventListener('keydown', event => {
+      const first = document.querySelector('.bd-menu button');
+      if (event.key === 'Enter') first?.click();
+      if (event.key === 'ArrowDown' && first) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+    return input;
+  }
+
+  function save() {
+    return autosave.save();
+  }
+
+  function start(choices) {
+    product = choices;
+    systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+    document.documentElement.classList.add('bd-window', `bd-${product.id}`);
+    const quick = (name, caption, action) => {
+      const button = make('button', { type: 'button', title: caption }, [icon(name, 17)]);
+      button.setAttribute('aria-label', caption);
+      button.addEventListener('mousedown', event => event.preventDefault());
+      button.addEventListener('click', action);
+      return button;
+    };
+    const toggle = make('button', { type: 'button' }, [make('span')]);
+    toggle.id = 'bd-autosave';
+    const autosaveWord = make('span', { text: 'On' });
+    autosaveWord.id = 'bd-autosave-word';
+    toggle.setAttribute('role', 'switch');
+    toggle.setAttribute('aria-label', 'AutoSave');
+    toggle.addEventListener('click', () => {
+      const on = !autosave.isEnabled();
+      localStorage.setItem(AUTOSAVE_KEY, on ? 'on' : 'off');
+      autosave.setEnabled(on);
+    });
+    const logo = make('img', {
+      src: product.icon,
+      alt: '',
+      width: 22,
+      height: 22
+    });
+    const name = make('div', { className: 'bd-title-document' }, [$('doc-title'), $('save-status')]);
+    const topbar = make('header', { className: 'bd-topbar' }, [
+      logo,
+      make('span', { className: 'bd-autosave-control' }, ['AutoSave', toggle, autosaveWord]),
+      make('span', { className: 'bd-quick' }, [quick('save', 'Save', save), quick('undo', 'Undo', product.undo), quick('redo', 'Redo', product.redo)]),
+      name,
+      arrangeSearch()
+    ]);
+    document.querySelector('.main').prepend(topbar);
+
+    const file = make('button', {
+      type: 'button',
+      className: 'bd-file',
+      text: 'File'
+    });
+    file.setAttribute('aria-haspopup', 'true');
+    file.addEventListener('click', () => openFileMenu(file));
+    const share = make('button', { type: 'button', className: 'bd-share' }, [icon('share', 15), 'Share']);
+    share.setAttribute('aria-haspopup', 'true');
+    share.addEventListener('click', () => openShareMenu(share));
+    const tabs = $('ribbon-tabs');
+    const row = make('div', { className: 'bd-tabs-row' });
+    tabs.before(row);
+    row.append(file, tabs, share);
+
+    const on = localStorage.getItem(AUTOSAVE_KEY) !== 'off';
+    autosave = window.BrightdeskAutosave.createAutosave({
+      enabled: on,
+      read: product.read,
+      write: product.write,
+      onChange: showSaveState
+    });
+    showSaveState({ enabled: on, unsaved: false, failed: false });
+    window.brightdesk.onFinishClose(choice => choice !== 'save' || save());
+    document.addEventListener('keydown', event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        document.activeElement?.blur();
+        save();
+      }
+    });
+    systemDark.addEventListener('change', applyTheme);
+    applyTheme();
+  }
+
+  function addAppearance(toolbar) {
+    const tools = group(toolbar, 'Appearance');
+    THEMES.forEach(([id, caption]) =>
+      tool(tools, {
+        icon: `theme-${id}`,
+        caption,
+        size: 'large',
+        pressed: currentTheme() === id,
+        action: () => setTheme(id)
+      })
+    );
+  }
+
+  window.BrightdeskFrame = Object.freeze({
+    start,
+    make,
+    icon,
+    tool,
+    group,
+    stack,
+    choice,
+    menu,
+    dialog,
+    email,
+    showMessage,
+    addAppearance,
+    isStarted: () => product !== null,
+    changed: () => autosave.change(),
+    markStored: () => autosave.markStored()
+  });
+})();

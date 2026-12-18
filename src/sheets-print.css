@@ -1,0 +1,10 @@
+/* Brightdesk Sheets: only the filled cells go on paper or into a PDF */
+@page { background: #fff; }
+html, body { height: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
+body { display: block !important; }
+body > :not(#sheets-print) { display: none !important; }
+#sheets-print { display: table !important; max-width: 100%; color: #1f1f24; background: #fff; border-collapse: collapse; font: 14.67px/1.25 Inter, system-ui, sans-serif; }
+#sheets-print td { min-width: 60px; padding: 3px 6px; overflow-wrap: break-word; vertical-align: bottom; white-space: pre-wrap; }
+#sheets-print td.is-number { text-align: right; }
+#sheets-print td.has-border { border: 1px solid #1f1f24; }
+#sheets-print tr { break-inside: avoid; }

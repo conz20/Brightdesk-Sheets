@@ -33,6 +33,9 @@ function cloneCellStyles(styles) {
       if (typeof value[key] === 'string' && /^#[0-9a-f]{6}$/i.test(value[key])) style[key] = value[key].toUpperCase();
     }
     if (numberFormats.has(value.numberFormat)) style.numberFormat = value.numberFormat;
+    if (['left', 'center', 'right'].includes(value.align)) style.align = value.align;
+    if ([8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36].includes(value.fontSize)) style.fontSize = value.fontSize;
+    if (value.border === 'all') style.border = 'all';
     if (value.fontFamily === null || fontFamilies.has(value.fontFamily)) style.fontFamily = value.fontFamily;
     if (Object.keys(style).length) result[address.toUpperCase()] = style;
   }
