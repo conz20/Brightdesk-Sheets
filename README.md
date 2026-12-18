@@ -51,7 +51,7 @@ These are configured build targets, not confirmation that a package has passed i
 
 ## Current first-use workflows
 
-- Import legacy SYLK (`.slk`) spreadsheets as a single worksheet. Import is limited to 50 MB and 250,000 cells; supported values, formulas and basic number-format categories are retained, while column widths are reported as unsupported.
+- Import legacy SYLK (`.slk`) spreadsheets as a single worksheet. Import is limited to 50 MB and 250,000 cells; supported values, formulas and basic number-format categories are retained, while column widths are reported as unsupported. Import formatting is preserved in the workbook, and the app displays a notice when unsupported content was skipped.
 
 - Work across multiple worksheets in one workbook: add, switch, rename, reorder and delete sheets. The last worksheet cannot be deleted.
 - Use the Name Box to go to a cell, the formula bar to edit values/formulas, and Shift-click to select a rectangular cell range.
