@@ -42,6 +42,15 @@ const SHEETS_FUNCTIONS = [
   ['MAX', 'Largest', 'The largest number']
 ];
 
+const SHEETS_TOTALS = [
+  ['average', 'Average'],
+  ['count', 'Count'],
+  ['numbers', 'Numerical count', true],
+  ['minimum', 'Minimum', true],
+  ['maximum', 'Maximum', true],
+  ['sum', 'Sum']
+];
+
 const sheetsTabName = id => ({ review: 'Review', help: 'Help' })[id] || t(`ribbon.${id}`);
 
 // Blank cells added only by looking around do not count as unsaved work.
@@ -142,8 +151,13 @@ function startSheetsWindow() {
   check.setAttribute('aria-label', 'Enter');
   check.addEventListener('click', () => $('formula-input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
   document.querySelector('.sheet-formula-symbol').before(check);
+  addSheetTabStyles();
+  const mode = frame.make('span', { id: 'sheets-mode', text: 'Ready' });
+  $('sheet-status-selection').before(mode);
+  followSheetsMode(mode);
   const sums = frame.make('span');
   sums.id = 'sheets-sums';
+  sums.append(...SHEETS_TOTALS.map(([id]) => frame.make('span', { id: `sheets-total-${id}` })));
   $('sheet-status-selection').after(sums);
   const slider = frame.make('input', {
     type: 'range',
@@ -156,6 +170,49 @@ function startSheetsWindow() {
   slider.setAttribute('aria-label', 'Zoom');
   slider.addEventListener('input', () => changeSheetZoom(Number(slider.value) - state.sheetZoom));
   $('sheet-zoom-out').after(slider);
+  window.BrightdeskStatusMenu.attach({
+    bar: $('sheet-status-bar'),
+    key: 'sheets',
+    locksAfter: $('sheet-status-selection'),
+    items: [
+      { id: 'mode', caption: 'Cell mode', parts: [mode], value: () => mode.textContent },
+      { id: 'selection', caption: 'Selected cells', parts: [$('sheet-status-selection')], value: () => $('sheet-status-selection').textContent },
+      {},
+      { id: 'caps', caption: 'Caps Lock', lock: 'CapsLock', off: true },
+      { id: 'num', caption: 'Num Lock', lock: 'NumLock', off: true },
+      { id: 'scroll', caption: 'Scroll Lock', lock: 'ScrollLock', off: true },
+      {},
+      ...SHEETS_TOTALS.map(([id, caption, off]) => ({
+        id,
+        caption,
+        off,
+        parts: [$(`sheets-total-${id}`)],
+        value: () => $(`sheets-total-${id}`).textContent.replace(/^.*: /, '')
+      })),
+      {},
+      { id: 'slider', caption: 'Zoom slider', parts: [$('sheet-zoom-out'), slider, $('sheet-zoom-in')] },
+      { id: 'zoom', caption: 'Zoom', parts: [$('sheet-zoom-reset')], value: () => $('sheet-zoom-value').textContent }
+    ]
+  });
+}
+
+// Excel's words for what typing will do now: Ready, Enter or Edit.
+function followSheetsMode(place) {
+  const isCell = target => target.matches?.('.grid-cell') || target.id === 'formula-input';
+  const say = word => {
+    place.textContent = word;
+  };
+  document.addEventListener('input', event => {
+    if (isCell(event.target) && place.textContent === 'Ready') say('Enter');
+  });
+  document.addEventListener('dblclick', event => isCell(event.target) && say('Edit'));
+  document.addEventListener('focusin', () => say(document.activeElement.id === 'formula-input' ? 'Edit' : 'Ready'));
+  document.addEventListener('focusout', event => isCell(event.target) && say('Ready'));
+  document.addEventListener('keydown', event => {
+    if (!isCell(event.target)) return;
+    if (event.key === 'F2') say('Edit');
+    if (event.key === 'Enter' || event.key === 'Escape') say('Ready');
+  });
 }
 
 // Paper and PDF show the filled cells, without the window, headings or empty rows.
@@ -253,7 +310,19 @@ function updateSheetsStatus() {
   }
   const show = value => new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value);
   const sum = numbers.reduce((total, value) => total + value, 0);
-  place.textContent = filled < 2 ? '' : numbers.length ? `Average: ${show(sum / numbers.length)}    Count: ${filled}    Sum: ${show(sum)}` : `Count: ${filled}`;
+  const several = filled > 1;
+  const counted = several && numbers.length > 0;
+  const totals = {
+    average: counted && show(sum / numbers.length),
+    count: several && String(filled),
+    numbers: several && String(numbers.length),
+    minimum: counted && show(numbers.reduce((low, value) => Math.min(low, value))),
+    maximum: counted && show(numbers.reduce((high, value) => Math.max(high, value))),
+    sum: counted && show(sum)
+  };
+  SHEETS_TOTALS.forEach(([id, caption]) => {
+    $(`sheets-total-${id}`).textContent = totals[id] ? `${caption}: ${totals[id]}` : '';
+  });
 }
 
 /* ---------- commands ---------- */

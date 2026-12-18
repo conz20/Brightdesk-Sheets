@@ -8,6 +8,7 @@
 const DEFAULT_ROW_COUNT = 20;
 const DEFAULT_COLUMN_COUNT = 12;
 const MAX_WORKSHEETS = 256;
+const TAB_COLOUR_PATTERN = /^#[0-9A-F]{6}$/i;
 
 function cloneGrid(cells, fallback = createEmptyGrid()) {
   if (!Array.isArray(cells)) return cloneGrid(fallback, createEmptyGrid());
@@ -152,11 +153,16 @@ function normalizeWorkbook(document, fallbackCells = createEmptyGrid()) {
       cells: cloneGrid(sheet?.cells, fallbackCells),
       styles: cloneCellStyles(sheet?.styles ?? (index === activeStyleIndex ? source.styles : null)),
       autoFilter: cloneAutoFilterState(sheet?.autoFilter ?? (index === activeStyleIndex ? source.autoFilter : null)),
-      tables: cloneTables(sheet?.tables ?? (index === activeStyleIndex ? source.tables : null))
+      tables: cloneTables(sheet?.tables ?? (index === activeStyleIndex ? source.tables : null)),
+      ...(sheet?.hidden === true ? { hidden: true } : {}),
+      ...(TAB_COLOUR_PATTERN.test(sheet?.tabColour) ? { tabColour: sheet.tabColour } : {})
     };
   });
 
-  const active = normalized.worksheets.find(sheet => sheet.id === requestedActiveId) || normalized.worksheets[0];
+  // A workbook always shows at least one sheet, and the open sheet is always one that shows.
+  if (normalized.worksheets.every(sheet => sheet.hidden)) delete normalized.worksheets[Math.max(0, requestedActiveIndex)].hidden;
+  const visible = normalized.worksheets.filter(sheet => !sheet.hidden);
+  const active = visible.find(sheet => sheet.id === requestedActiveId) || visible[0];
   normalized.activeWorksheetId = active.id;
   // Keep the legacy `cells` property as the active-sheet view for older readers.
   normalized.cells = cloneGrid(active.cells, fallbackCells);
@@ -189,6 +195,77 @@ function activateWorksheet(document, worksheetId) {
   document.autoFilter = cloneAutoFilterState(target.autoFilter);
   document.tables = cloneTables(target.tables);
   return document;
+}
+
+const visibleWorksheets = document => document.worksheets.filter(sheet => !sheet.hidden);
+
+function requireWorksheet(document, worksheetId) {
+  const sheet = document?.worksheets?.find(item => item.id === worksheetId);
+  if (!sheet) throw new Error('The selected worksheet could not be found.');
+  return sheet;
+}
+
+function nextWorksheetId(document) {
+  const usedIds = new Set(document.worksheets.map(sheet => sheet.id));
+  let number = 1;
+  while (usedIds.has(`sheet-${number}`)) number += 1;
+  return `sheet-${number}`;
+}
+
+// The nearest sheet that shows: to the right first, then to the left.
+function nearestVisibleWorksheet(document, index) {
+  return document.worksheets.slice(index).find(sheet => !sheet.hidden) || document.worksheets.slice(0, index).findLast(sheet => !sheet.hidden);
+}
+
+function setWorksheetHidden(document, worksheetId, hidden) {
+  const sheet = requireWorksheet(document, worksheetId);
+  if (!hidden) {
+    delete sheet.hidden;
+    return activateWorksheet(document, worksheetId);
+  }
+  if (visibleWorksheets(document).every(item => item === sheet)) throw new Error('A workbook must show at least one sheet.');
+  sheet.hidden = true;
+  if (document.activeWorksheetId !== worksheetId) return document;
+  return activateWorksheet(document, nearestVisibleWorksheet(document, document.worksheets.indexOf(sheet)).id);
+}
+
+function setWorksheetTabColour(document, worksheetId, colour) {
+  const sheet = requireWorksheet(document, worksheetId);
+  if (colour === null) delete sheet.tabColour;
+  else if (TAB_COLOUR_PATTERN.test(colour)) sheet.tabColour = colour;
+  else throw new Error('That tab colour cannot be used.');
+  return document;
+}
+
+// Copies everything on the sheet. Table names must be different in one workbook, so the copy gets new ones.
+function copyWorksheet(document, worksheetId, targetIndex) {
+  if (document.worksheets.length >= MAX_WORKSHEETS) throw new RangeError(`A workbook cannot contain more than ${MAX_WORKSHEETS} worksheets.`);
+  syncActiveWorksheet(document);
+  const source = requireWorksheet(document, worksheetId);
+  const id = nextWorksheetId(document);
+  const copy = {
+    ...source,
+    id,
+    name: makeUniqueName(source.name, new Set(document.worksheets.map(sheet => sheet.name.toLocaleLowerCase()))),
+    cells: cloneGrid(source.cells),
+    styles: cloneCellStyles(source.styles),
+    autoFilter: cloneAutoFilterState(source.autoFilter),
+    tables: cloneTables(source.tables)
+  };
+  delete copy.hidden;
+  const tableNames = new Set(document.worksheets.flatMap(sheet => (sheet.tables || []).map(table => table.name.toLocaleLowerCase())));
+  copy.tables.forEach((table, index) => {
+    const oldName = table.name;
+    let number = 2;
+    while (tableNames.has(`${oldName}_${number}`.toLocaleLowerCase())) number += 1;
+    table.name = `${oldName}_${number}`;
+    table.id = `table-${id}-${index + 1}`;
+    tableNames.add(table.name.toLocaleLowerCase());
+    const reference = new RegExp(`(?<![A-Za-z0-9_.])${oldName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\[)`, 'gi');
+    copy.cells = copy.cells.map(row => row.map(value => (typeof value === 'string' && value.startsWith('=') ? value.replace(reference, () => table.name) : value)));
+  });
+  document.worksheets.splice(Math.max(0, Math.min(targetIndex, document.worksheets.length)), 0, copy);
+  return activateWorksheet(document, id);
 }
 
 function addWorksheet(document, requestedName) {
@@ -299,10 +376,11 @@ function deleteWorksheet(document, worksheetId) {
   syncActiveWorksheet(document);
   const index = document.worksheets.findIndex(sheet => sheet.id === worksheetId);
   if (index < 0) throw new Error('The selected worksheet could not be found.');
+  if (visibleWorksheets(document).every(sheet => sheet.id === worksheetId)) throw new Error('A workbook must show at least one sheet.');
   const wasActive = document.worksheets[index].id === document.activeWorksheetId;
   document.worksheets.splice(index, 1);
   if (wasActive) {
-    const next = document.worksheets[Math.min(index, document.worksheets.length - 1)];
+    const next = nearestVisibleWorksheet(document, index);
     document.activeWorksheetId = next.id;
     document.cells = cloneGrid(next.cells);
     document.styles = cloneCellStyles(next.styles);
@@ -337,6 +415,10 @@ return {
   addWorksheet,
   renameWorksheet,
   deleteWorksheet,
-  moveWorksheet
+  moveWorksheet,
+  copyWorksheet,
+  setWorksheetHidden,
+  setWorksheetTabColour,
+  visibleWorksheets
 };
 });
