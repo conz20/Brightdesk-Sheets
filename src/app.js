@@ -1946,7 +1946,13 @@ function importProject(data){
       cells: (sheet.cells || []).map(row => row.map(value => String(value ?? '')))
     })) : undefined;
     state.docs.sheets = workbookModel.normalizeWorkbook({
-      title: data.title || 'Imported spreadsheet', cells, worksheets, activeWorksheetId: data.activeWorksheetId
+      title: data.title || 'Imported spreadsheet',
+      cells,
+      styles: data.styles,
+      autoFilter: data.autoFilter,
+      tables: data.tables,
+      worksheets,
+      activeWorksheetId: data.activeWorksheetId
     }, defaults.sheets.cells);
     resetSheetSelection();
   }
@@ -1955,7 +1961,29 @@ function importProject(data){
   state.app=kind; state.ribbonTab='home';
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-async function openFile(){try{const data=await window.brightdesk.openFile();if(!data)return;importProject(data);persist();render();setStatus('File opened');}catch(error){alert(`Could not open file: ${error.message}`);}}
+async function openFile() {
+  try {
+    const data = await window.brightdesk.openFile();
+    if (!data) return;
+    importProject(data);
+    persist();
+    render();
+    const warnings = Array.isArray(data.warnings)
+      ? data.warnings.filter(item => typeof item === 'string' && item.trim()).slice(0, 20)
+      : [];
+    if (warnings.length) {
+      const remaining = data.warnings.length > warnings.length
+        ? '\n\n' + (data.warnings.length - warnings.length) + ' additional notice(s) were not shown.'
+        : '';
+      setStatus('File opened with import notices');
+      window.alert('The file opened, but some information was not imported:\n\n' + warnings.join('\n') + remaining);
+    } else {
+      setStatus('File opened');
+    }
+  } catch (error) {
+    window.alert('Could not open file: ' + error.message);
+  }
+}
 async function saveProject(){try{persist();const result=await window.brightdesk.saveProject({title:$('doc-title').value,docs:state.docs});if(!result?.canceled)setStatus('Project saved');}catch(error){alert(`Could not save project: ${error.message}`);}}
 function setApp(app){if((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app))return;state.app=app;state.view='workspace';state.ribbonTab='home';render();persist();}
 
