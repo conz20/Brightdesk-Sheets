@@ -39,6 +39,30 @@ test('TSV files import with tab-aware quoting', async () => {
   } finally { await fs.rm(directory, { recursive: true, force: true }); }
 });
 
+
+test('SYLK files import legacy values, formulas and supported formats within Brightdesk limits', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-sylk-'));
+  const filePath = path.join(directory, 'legacy.slk');
+  const source = [
+    'ID;P',
+    'P;P0.00',
+    'C;Y1;X1;K"Name"',
+    'C;X2;K"Revenue"',
+    'C;Y2;X1;K2.5',
+    'C;X2;K5;E RC[-1]*2',
+    'F;P0;Y2;X1',
+    'F;W1 2 12',
+    'E'
+  ].join('\n');
+  try {
+    await fs.writeFile(filePath, source, 'utf8');
+    const imported = await openOfficeFile(filePath);
+    assert.deepEqual(imported.cells, [['Name', 'Revenue'], [2.5, '=A2*2']]);
+    assert.deepEqual(imported.styles, { A2: { numberFormat: 'number' } });
+    assert.match(imported.warnings[0], /column widths are not imported/i);
+  } finally { await fs.rm(directory, { recursive: true, force: true }); }
+});
+
 test('Brightdesk project file can be saved and reopened', async () => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-test-'));
   const filePath = path.join(directory, 'test.bdesk');

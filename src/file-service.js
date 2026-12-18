@@ -3,6 +3,7 @@ const path = require('node:path');
 const { TextDecoder } = require('node:util');
 const appCatalog = require('./app-catalog');
 const { applyTableStyles } = require('./sheet-tables');
+const { parseSylk } = require('./sylk-import');
 
 const MAX_PROJECT_BYTES = 50 * 1024 * 1024;
 const MAX_DOCUMENT_TEXT_BYTES = 10 * 1024 * 1024;
@@ -607,6 +608,17 @@ async function openOfficeFile(filePath) {
     assertSheetCellLimit(rows);
     return { kind: 'sheets', title: path.basename(filePath, ext), cells: rows };
   }
+  if (ext === '.slk') {
+    const imported = parseSylk(buffer);
+    assertSheetCellLimit(imported.cells);
+    return {
+      kind: 'sheets',
+      title: path.basename(filePath, ext),
+      cells: imported.cells,
+      styles: imported.styles,
+      warnings: imported.warnings
+    };
+  }
   if (ext === '.pptx') {
     const JSZip = require('jszip');
     const { XMLParser } = require('fast-xml-parser');
@@ -637,7 +649,7 @@ async function openOfficeFile(filePath) {
     catch { throw new Error('This Brightdesk project file is not valid JSON.'); }
     return validateProject(project);
   }
-  throw new Error(`Brightdesk cannot open ${ext || 'this file type'} yet. Supported: DOCX, XLSX, CSV, PPTX, TXT, MD, HTML and BDESK.`);
+  throw new Error(`Brightdesk cannot open ${ext || 'this file type'} yet. Supported: DOCX, XLSX, CSV, TSV, SYLK, PPTX, TXT, MD, HTML and BDESK.`);
 }
 function htmlToBlocks(html) {
   const stripped = String(html || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|h[1-6]|li)>/gi, '\n');

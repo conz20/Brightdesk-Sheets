@@ -51,6 +51,8 @@ These are configured build targets, not confirmation that a package has passed i
 
 ## Current first-use workflows
 
+- Import legacy SYLK (`.slk`) spreadsheets as a single worksheet. Import is limited to 50 MB and 250,000 cells; supported values, formulas and basic number-format categories are retained, while column widths are reported as unsupported.
+
 - Work across multiple worksheets in one workbook: add, switch, rename, reorder and delete sheets. The last worksheet cannot be deleted.
 - Use the Name Box to go to a cell, the formula bar to edit values/formulas, and Shift-click to select a rectangular cell range.
 - Format selected cells with bold, italic, underline and eight offline font families: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Carter One, Archivo and Geist Mono. Aptos families can be referenced when already installed on the device; Aptos is never bundled by Brightdesk and falls back to Inter when missing. XLSX stores the selected family name, not a copy of the font binary.
