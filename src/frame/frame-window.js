@@ -184,6 +184,26 @@
     return box;
   }
 
+  // Asks for a name or a short text. Answers null when the person cancels.
+  function ask(title, value = '', { lines = 1, action = 'OK' } = {}) {
+    return new Promise(resolve => {
+      let answer = null;
+      const field = lines > 1 ? make('textarea', { value, rows: lines }) : make('input', { type: 'text', value });
+      field.setAttribute('aria-label', title);
+      const box = dialog({
+        title,
+        content: [field],
+        action,
+        onAction: () => {
+          answer = field.value;
+        }
+      });
+      box.addEventListener('close', () => resolve(answer));
+      field.focus();
+      field.select();
+    });
+  }
+
   /* ---------- email ---------- */
   async function email(asPdf) {
     try {
@@ -388,6 +408,7 @@
     choice,
     menu,
     dialog,
+    ask,
     email,
     showMessage,
     addAppearance,

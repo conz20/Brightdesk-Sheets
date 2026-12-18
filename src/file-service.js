@@ -402,6 +402,8 @@ function validateProject(project) {
           assertWorksheetName(worksheet.name, worksheetNames);
           workbookCellCount += validateProjectGrid(worksheet.cells);
           assertCellStyles(worksheet.styles);
+          if (worksheet.hidden !== undefined && typeof worksheet.hidden !== 'boolean') throw new Error('The Brightdesk Sheets workbook contains an invalid worksheet.');
+          if (worksheet.tabColour !== undefined && !/^#[0-9A-F]{6}$/i.test(worksheet.tabColour)) throw new Error('The Brightdesk Sheets workbook contains an invalid tab colour.');
           if (worksheet.autoFilter !== undefined) assertAutoFilterState(worksheet.autoFilter);
           if (worksheet.tables !== undefined) assertTableCollection(worksheet.tables, worksheet.cells, { names: workbookTableNames, ids: workbookTableIds });
           if (workbookCellCount > MAX_SHEET_CELLS) throw new Error('The Brightdesk Sheets workbook exceeds the 250,000-cell project limit.');
@@ -562,6 +564,9 @@ async function openOfficeFile(filePath) {
           : { enabled: false, filters: {} },
         tables: []
       };
+      if (sheet.state === 'hidden' || sheet.state === 'veryHidden') importedWorksheet.hidden = true;
+      const tabColour = sheet.properties?.tabColor?.argb;
+      if (/^[0-9A-F]{8}$/i.test(tabColour)) importedWorksheet.tabColour = `#${tabColour.slice(2).toUpperCase()}`;
       for (const excelTable of sheet.getTables()) {
         const model = excelTable.model;
         const range = parseExcelRangeAddress(model.tableRef || model.autoFilterRef);
@@ -718,7 +723,10 @@ async function exportOfficeFile(payload, filePath) {
       assertSheetCellLimit(rows);
       workbookCellCount += rows.reduce((count, row) => count + row.length, 0);
       if (workbookCellCount > MAX_SHEET_CELLS) throw new Error('The workbook exceeds the 250,000-cell limit.');
-      const sheet = workbook.addWorksheet(name);
+      const sheet = workbook.addWorksheet(name, {
+        state: source?.hidden === true ? 'hidden' : 'visible',
+        properties: source?.tabColour ? { tabColor: { argb: `FF${source.tabColour.slice(1)}` } } : {}
+      });
       rows.forEach((row, r) => row.forEach((value, c) => {
         const cell = sheet.getCell(r + 1, c + 1);
         cell.value = toExcelCellValue(value);

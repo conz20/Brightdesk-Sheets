@@ -3,6 +3,9 @@
   'use strict';
 
   const ICON_PATHS = Object.freeze({
+    chevronLeft: 'M14.5 6 8.5 12l6 6',
+    chevronRight: 'M9.5 6l6 6-6 6',
+    plus: 'M12 5v14M5 12h14',
     save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
     undo: 'M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6',
     redo: 'm15 7 5 5-5 5M20 12H10a6 6 0 0 0-6 6',

@@ -898,7 +898,7 @@ function selectedStructuredTable() {
     state.selectedCell.col
   );
 }
-function createStructuredTable() {
+async function createStructuredTable() {
   const doc = activeDoc();
   const range = currentSheetRange();
   if (range.rowCount < 2) {
@@ -907,7 +907,7 @@ function createStructuredTable() {
   }
   const existingTables = allOtherWorksheetTables(doc);
   const defaultName = 'Table' + (existingTables.length + (doc.tables || []).length + 1);
-  const requestedName = window.prompt('Table name', defaultName);
+  const requestedName = await window.BrightdeskFrame.ask('Table name', defaultName);
   if (requestedName === null) return;
   try {
     recordSheetHistory();
@@ -920,14 +920,14 @@ function createStructuredTable() {
     setStatus(error.message);
   }
 }
-function renameStructuredTable() {
+async function renameStructuredTable() {
   const doc = activeDoc();
   const table = selectedStructuredTable();
   if (!table) {
     setStatus('Select a cell inside a table first');
     return;
   }
-  const requestedName = window.prompt('Table name', table.name);
+  const requestedName = await window.BrightdeskFrame.ask('Table name', table.name);
   if (requestedName === null) return;
   try {
     recordSheetHistory();
@@ -1014,21 +1014,20 @@ function setCell(row,col,value) {
 function renameWorksheetFromPrompt(worksheetId) {
   const worksheet = activeDoc().worksheets.find(sheet => sheet.id === worksheetId);
   if (!worksheet) return;
-  const requestedName = window.prompt('Worksheet name', worksheet.name);
-  if (requestedName === null) return;
-  try {
+  // The name is typed on the tab itself.
+  editSheetTabName(worksheet, requestedName => {
     recordSheetHistory();
     workbookModel.renameWorksheet(activeDoc(), worksheetId, requestedName);
     renderSheetTabs();
     renderSheet();
     renderToolbar();
     persist();
-  } catch (error) { window.alert(error.message); }
+  });
 }
 function deleteWorksheetWithConfirmation(worksheetId) {
   const worksheet = activeDoc().worksheets.find(sheet => sheet.id === worksheetId);
   if (!worksheet) return;
-  if (!window.confirm(`Delete the worksheet “${worksheet.name}”? This cannot be undone.`)) return;
+  if (!window.confirm(`Delete the worksheet “${worksheet.name}”?`)) return;
   try {
     recordSheetHistory();
     workbookModel.deleteWorksheet(activeDoc(), worksheetId);
@@ -1050,14 +1049,24 @@ function renderSheetTabs() {
   list.setAttribute('aria-label', 'Worksheets');
   let draggedWorksheetId = '';
   worksheets.forEach((worksheet, index) => {
+    if (worksheet.hidden) return;
     const tab = document.createElement('button');
     tab.type = 'button';
     tab.className = 'sheet-tab';
+    tab.dataset.sheet = worksheet.id;
+    if (worksheet.tabColour) {
+      tab.classList.add('has-colour');
+      tab.style.setProperty('--tab-colour', worksheet.tabColour);
+    }
+    tab.addEventListener('contextmenu', event => {
+      event.preventDefault();
+      openSheetTabMenu(worksheet.id, tab);
+    });
     tab.textContent = worksheet.name;
     tab.setAttribute('role', 'tab');
     tab.setAttribute('aria-selected', String(worksheet.id === doc.activeWorksheetId));
     tab.setAttribute('aria-controls', 'sheet-wrap');
-    tab.title = 'Drag to reorder. Double-click or use Rename to change this worksheet name.';
+    tab.title = 'Drag to move. Double-click to rename. Right-click for more.';
     tab.draggable = true;
     tab.addEventListener('click', () => {
       if (worksheet.id === doc.activeWorksheetId) return;
@@ -1092,30 +1101,8 @@ function renderSheetTabs() {
     });
     list.append(tab);
   });
-  const actions = document.createElement('div');
-  actions.className = 'sheet-tab-actions';
-  const add = document.createElement('button');
-  add.type = 'button'; add.className = 'sheet-tab-action'; add.textContent = '+ Sheet';
-  add.setAttribute('aria-label', 'Add worksheet');
-  add.disabled = worksheets.length >= workbookModel.MAX_WORKSHEETS;
-  add.title = add.disabled
-    ? `A workbook can contain up to ${workbookModel.MAX_WORKSHEETS} worksheets`
-    : 'Add worksheet';
-  add.addEventListener('click', () => {
-    recordSheetHistory();
-    workbookModel.addWorksheet(doc);
-    resetSheetSelection();
-    renderSheet(); renderToolbar(); persist();
-  });
-  const rename = document.createElement('button');
-  rename.type = 'button'; rename.className = 'sheet-tab-action'; rename.textContent = 'Rename';
-  rename.addEventListener('click', () => renameWorksheetFromPrompt(doc.activeWorksheetId));
-  const remove = document.createElement('button');
-  remove.type = 'button'; remove.className = 'sheet-tab-action'; remove.textContent = 'Delete';
-  remove.disabled = worksheets.length <= 1;
-  remove.addEventListener('click', () => deleteWorksheetWithConfirmation(doc.activeWorksheetId));
-  actions.append(add, rename, remove);
-  container.append(list, actions);
+  container.append(...makeSheetTabTools(list, worksheets.length < workbookModel.MAX_WORKSHEETS));
+  container.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 function refreshSheetValues() {
   sheetWrap.querySelectorAll('input.grid-cell').forEach(input => {
@@ -2015,7 +2002,8 @@ document.addEventListener('keydown', event => {
   const worksheets = Array.isArray(doc.worksheets) ? doc.worksheets : [];
   if (!worksheets.length) return;
 
-  const currentIndex = worksheets.findIndex(worksheet => worksheet.id === doc.activeWorksheetId);
+  const shown = workbookModel.visibleWorksheets(doc);
+  const currentIndex = shown.findIndex(worksheet => worksheet.id === doc.activeWorksheetId);
   if (currentIndex < 0) return;
 
   if (action === 'add-sheet') {
@@ -2026,9 +2014,9 @@ document.addEventListener('keydown', event => {
     resetSheetSelection();
   } else {
     const nextIndex = action === 'previous-sheet' ? currentIndex - 1 : currentIndex + 1;
-    if (nextIndex < 0 || nextIndex >= worksheets.length) return;
+    if (nextIndex < 0 || nextIndex >= shown.length) return;
     event.preventDefault();
-    workbookModel.activateWorksheet(doc, worksheets[nextIndex].id);
+    workbookModel.activateWorksheet(doc, shown[nextIndex].id);
     resetSheetSelection();
   }
 
