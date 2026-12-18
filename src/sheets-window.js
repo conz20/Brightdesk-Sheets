@@ -1,0 +1,680 @@
+// The Brightdesk Sheets window: ribbon, headings, sheet tabs and bottom bar, on top of the shared Brightdesk window.
+// Loaded before app.js and shares its helpers. Nothing here runs on load.
+/* global $, state, t, sheetWrap, activeDoc, currentSheetRange, selectedCellStyle, applySelectedCellStyle, clearSelectedCellStyle, applySheetHistory, fillSelectedRangeDown, fillSelectedRangeRight, addSheetRow, addSheetColumn, insertColumnFormula, sortSheetColumn, toggleSheetAutoFilter, clearAllSheetFilters, selectedStructuredTable, createStructuredTable, renameStructuredTable, convertStructuredTableToRange, checkCurrentDocumentSpelling, changeSheetZoom, applySheetZoom, setCell, renderSheet, renderToolbar, cellNumeric, cellRaw, formattedCellValue, letter, jumpToSheetCell, storeDocuments, sheetNavigation, sheetRange, recordSheetHistory, persist, resetSheetSelection, updateSheetFormulaBar, setStatus */
+/* exported startSheetsWindow, addSheetsRibbon, decorateSheetsGrid, updateSheetsStatus, SHEETS_WINDOW_ROWS, SHEETS_WINDOW_COLUMNS */
+
+const SHEETS_WINDOW_ROWS = 50;
+const SHEETS_WINDOW_COLUMNS = 26;
+const SHEETS_FONTS = ['Inter', 'Roboto', 'Open Sans', 'IBM Plex Sans', 'Playfair Display', 'Archivo', 'Geist Mono', 'Carter One'];
+const SHEETS_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36];
+const SHEETS_FILLS = [
+  ['No fill', null],
+  ['Soft green', '#EDF7F1'],
+  ['Green', '#B7DFC8'],
+  ['Soft yellow', '#FFF4CE'],
+  ['Soft blue', '#DCE9FA'],
+  ['Soft red', '#FADFDC'],
+  ['Light grey', '#F1F3F5'],
+  ['Dark green', '#12703F']
+];
+const SHEETS_COLOURS = [
+  ['Automatic', null],
+  ['Dark green', '#1E6847'],
+  ['Navy', '#24334B'],
+  ['Dark red', '#8A3434'],
+  ['Blue', '#2B52C0'],
+  ['Grey', '#5C5C66'],
+  ['White', '#FFFFFF']
+];
+const SHEETS_FORMATS = [
+  ['general', 'General'],
+  ['number', 'Number'],
+  ['currency', 'Currency'],
+  ['percent', 'Percentage'],
+  ['date', 'Date']
+];
+const SHEETS_FUNCTIONS = [
+  ['SUM', 'Sum', 'Add the numbers'],
+  ['AVERAGE', 'Average', 'The average of the numbers'],
+  ['COUNT', 'Count numbers', 'How many cells hold a number'],
+  ['COUNTA', 'Count filled', 'How many cells are not empty'],
+  ['MIN', 'Smallest', 'The smallest number'],
+  ['MAX', 'Largest', 'The largest number']
+];
+
+const sheetsTabName = id => ({ review: 'Review', help: 'Help' })[id] || t(`ribbon.${id}`);
+
+// Blank cells added only by looking around do not count as unsaved work.
+function readSheetsForSaving() {
+  const trim = cells => {
+    const rows = (cells || []).map(row => row.slice(0, row.findLastIndex(value => value !== '') + 1));
+    return rows.slice(0, rows.findLastIndex(row => row.length) + 1);
+  };
+  return JSON.stringify(state.docs, (key, value) => (key === 'cells' ? trim(value) : value));
+}
+
+function sheetsAsText() {
+  const range = currentSheetRange();
+  const cells = activeDoc().cells || [];
+  const whole = range.cellCount === 1;
+  const lines = [];
+  for (let row = whole ? 0 : range.top; row <= (whole ? cells.length - 1 : range.bottom); row++) {
+    const last = whole ? (cells[row]?.length || 0) - 1 : range.right;
+    const line = [];
+    for (let col = whole ? 0 : range.left; col <= last; col++) line.push(formattedCellValue(row, col));
+    lines.push(line.join('\t').trimEnd());
+  }
+  return lines.join('\n').trimEnd();
+}
+
+function startSheetsWindow() {
+  const frame = window.BrightdeskFrame;
+  frame.start({
+    id: 'sheets',
+    icon: 'assets/icons/sheets.svg',
+    exportCaption: 'Save as Excel workbook…',
+    read: readSheetsForSaving,
+    write: storeDocuments,
+    undo: () => applySheetHistory('undo'),
+    redo: () => applySheetHistory('redo'),
+    emailText: sheetsAsText,
+    savePdf: async () => {
+      const result = await window.brightdesk.exportPdf({
+        title: $('doc-title').value
+      });
+      return result?.canceled !== true;
+    },
+    tabs: () => ['home', 'insert', 'formulas', 'data', 'review', 'view', 'help'].map(id => [id, sheetsTabName(id)]),
+    currentTab: () => state.ribbonTab,
+    openTab: id => {
+      state.ribbonTab = id;
+      renderToolbar();
+    },
+    renderRibbon: () => renderToolbar()
+  });
+  window.addEventListener('beforeprint', preparePrintedSheet);
+  window.addEventListener('afterprint', () => document.getElementById('sheets-print')?.remove());
+  const selectAll = () => {
+    const cells = activeDoc().cells || [];
+    state.selectedRange = {
+      top: 0,
+      left: 0,
+      bottom: Math.max(cells.length, 1) - 1,
+      right: Math.max(1, ...cells.map(row => row.length)) - 1
+    };
+    decorateSheetsGrid();
+  };
+  sheetWrap.addEventListener('click', event => {
+    const heading = event.target.closest('th');
+    if (!heading) return;
+    const rows = Math.max(SHEETS_WINDOW_ROWS, (activeDoc().cells || []).length);
+    const row = heading.parentElement.dataset.row;
+    const col = heading.cellIndex - 1;
+    if (row !== undefined)
+      chooseSheetsRange({
+        top: Number(row),
+        left: 0,
+        bottom: Number(row),
+        right: SHEETS_WINDOW_COLUMNS - 1
+      });
+    else if (col >= 0) chooseSheetsRange({ top: 0, left: col, bottom: rows - 1, right: col });
+    else selectAll();
+  });
+  // Drag across cells to choose them.
+  let dragged = false;
+  sheetWrap.addEventListener('mouseover', event => {
+    if (event.buttons !== 1 || !state.pendingMouseSelection || !event.target.matches('.grid-cell')) return;
+    const { row, col } = event.target.dataset;
+    const anchor = state.selectionAnchor;
+    if (!dragged && Number(row) === anchor.row && Number(col) === anchor.col) return;
+    dragged = true;
+    state.selectedRange = sheetRange.rangeFromCells(anchor, { row: Number(row), col: Number(col) });
+    decorateSheetsGrid();
+  });
+  document.addEventListener('mouseup', () => {
+    if (!dragged) return;
+    dragged = false;
+    state.pendingMouseSelection = false;
+    renderToolbar();
+    updateSheetFormulaBar();
+  });
+  const check = frame.make('button', { type: 'button', id: 'sheets-enter', title: 'Enter' }, [frame.icon('check', 15)]);
+  check.setAttribute('aria-label', 'Enter');
+  check.addEventListener('click', () => $('formula-input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+  document.querySelector('.sheet-formula-symbol').before(check);
+  const sums = frame.make('span');
+  sums.id = 'sheets-sums';
+  $('sheet-status-selection').after(sums);
+  const slider = frame.make('input', {
+    type: 'range',
+    min: 70,
+    max: 160,
+    step: 10,
+    value: 100
+  });
+  slider.id = 'sheets-zoom';
+  slider.setAttribute('aria-label', 'Zoom');
+  slider.addEventListener('input', () => changeSheetZoom(Number(slider.value) - state.sheetZoom));
+  $('sheet-zoom-out').after(slider);
+}
+
+// Paper and PDF show the filled cells, without the window, headings or empty rows.
+function preparePrintedSheet() {
+  document.getElementById('sheets-print')?.remove();
+  const table = document.createElement('table');
+  table.id = 'sheets-print';
+  table.hidden = true;
+  const cells = activeDoc().cells || [];
+  const filled = (row, col) => {
+    const style = cellFormatting.normalizeCellStyle(activeDoc().styles?.[sheetNavigation.formatCellAddress(row, col)]);
+    return cellRaw(row, col) !== '' || Boolean(style.fill || style.border);
+  };
+  const lastColumn = cells.map((line, row) => line.findLastIndex((value, col) => filled(row, col)));
+  const bottom = lastColumn.findLastIndex(col => col >= 0);
+  const right = Math.max(-1, ...lastColumn);
+  visibleSheetRowIndexes()
+    .filter(row => row <= bottom)
+    .forEach(row => {
+      const line = table.insertRow();
+      for (let col = 0; col <= right; col++) {
+        const cell = line.insertCell();
+        cell.textContent = formattedCellValue(row, col);
+        applyCellVisualStyle(cell, row, col);
+        cell.classList.toggle('has-border', cell.style.outline !== '');
+        cell.style.outline = '';
+      }
+    });
+  document.body.append(table);
+}
+
+function chooseSheetsRange(range) {
+  state.selectedCell = { row: range.top, col: range.left };
+  state.selectionAnchor = { ...state.selectedCell };
+  state.selectedRange = range;
+  decorateSheetsGrid();
+  renderToolbar();
+  updateSheetFormulaBar();
+}
+
+/* ---------- grid and bottom bar ---------- */
+// Columns grow to show long words, up to a limit.
+function fitSheetsColumns() {
+  const widths = [];
+  (activeDoc().cells || []).forEach((line, row) =>
+    line.forEach((value, col) => {
+      if (value !== '') widths[col] = Math.max(widths[col] || 0, formattedCellValue(row, col).length);
+    })
+  );
+  sheetWrap.querySelectorAll('thead th').forEach((heading, index) => {
+    heading.style.minWidth = index ? `${Math.min(280, Math.max(84, (widths[index - 1] || 0) * 8.6 + 14))}px` : '';
+  });
+}
+
+function decorateSheetsGrid() {
+  fitSheetsColumns();
+  const range = currentSheetRange();
+  sheetWrap
+    .querySelectorAll('thead th')
+    .forEach((heading, index) => heading.classList.toggle('is-chosen', index - 1 >= range.left && index - 1 <= range.right));
+  sheetWrap.querySelectorAll('tbody tr').forEach(line => {
+    const row = Number(line.dataset.row);
+    const inRows = row >= range.top && row <= range.bottom;
+    line.cells[0].classList.toggle('is-chosen', inRows);
+    [...line.cells].slice(1).forEach((cell, col) => {
+      const chosen = inRows && col >= range.left && col <= range.right;
+      cell.classList.toggle('edge-top', chosen && row === range.top);
+      cell.classList.toggle('edge-bottom', chosen && row === range.bottom);
+      cell.classList.toggle('edge-left', chosen && col === range.left);
+      cell.classList.toggle('edge-right', chosen && col === range.right);
+      const input = cell.querySelector('.grid-cell');
+      input.classList.toggle('in-selected-range', chosen);
+      input.setAttribute('aria-selected', String(chosen));
+      input.classList.toggle('is-active-cell', row === state.selectedCell.row && col === state.selectedCell.col);
+    });
+  });
+  updateSheetsStatus();
+}
+
+function updateSheetsStatus() {
+  const place = $('sheets-sums');
+  if (!place) return;
+  $('sheets-zoom').value = String(state.sheetZoom);
+  const range = currentSheetRange();
+  const bottom = Math.min(range.bottom, (activeDoc().cells || []).length - 1);
+  let filled = 0;
+  const numbers = [];
+  for (let row = range.top; row <= bottom; row++) {
+    for (let col = range.left; col <= range.right; col++) {
+      if (cellRaw(row, col) === '') continue;
+      filled++;
+      const value = String(cellNumeric(row, col) ?? '').trim();
+      if (value !== '' && Number.isFinite(Number(value))) numbers.push(Number(value));
+    }
+  }
+  const show = value => new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value);
+  const sum = numbers.reduce((total, value) => total + value, 0);
+  place.textContent = filled < 2 ? '' : numbers.length ? `Average: ${show(sum / numbers.length)}    Count: ${filled}    Sum: ${show(sum)}` : `Count: ${filled}`;
+}
+
+/* ---------- commands ---------- */
+async function useSheetsClipboard(command) {
+  const { row, col } = state.selectedCell;
+  const cell = sheetWrap.querySelector(`input[data-row="${row}"][data-col="${col}"]`);
+  const range = state.selectedRange;
+  if (document.activeElement !== cell) cell?.focus({ preventScroll: true });
+  state.selectedRange = range;
+  decorateSheetsGrid();
+  await window.brightdesk.useClipboard(command);
+}
+
+function startSheetsFormula(name) {
+  const formula = $('formula-input');
+  formula.focus();
+  formula.value = `=${name}()`;
+  formula.setSelectionRange(formula.value.length - 1, formula.value.length - 1);
+  formula.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function typeSheetsPhrase(phrase) {
+  const { row, col } = state.selectedCell;
+  if (phrase.command) {
+    jumpToSheetCell(sheetNavigation.formatCellAddress(row + 1, col));
+    return;
+  }
+  const words = phrase.text.replace(/\.$/, '');
+  const number = words.replace(/,/g, '');
+  const now = cellRaw(row, col);
+  setCell(row, col, now ? `${now} ${words}` : /^-?\d+(?:\.\d+)?$/.test(number) ? number : words);
+  renderSheet();
+}
+
+function findInSheet() {
+  const frame = window.BrightdeskFrame;
+  const words = frame.make('input', { type: 'text' });
+  const swap = frame.make('input', { type: 'text' });
+  const places = needle =>
+    (activeDoc().cells || []).flatMap((line, row) => line.flatMap((value, col) => (String(value).toLowerCase().includes(needle) ? [{ row, col }] : [])));
+  const replaceAll = frame.make('button', {
+    type: 'button',
+    text: 'Replace all'
+  });
+  const box = frame.dialog({
+    title: 'Find and replace',
+    content: [frame.make('label', {}, ['Find', words]), frame.make('label', {}, ['Replace with', swap]), replaceAll],
+    action: 'Find next',
+    onAction: () => {
+      const needle = words.value.trim().toLowerCase();
+      const found = places(needle);
+      if (!needle || !found.length) return 'Nothing matches that.';
+      const { row, col } = state.selectedCell;
+      const next = found.find(place => place.row > row || (place.row === row && place.col > col)) || found[0];
+      jumpToSheetCell(sheetNavigation.formatCellAddress(next.row, next.col));
+      return `Found in ${found.length} cell${found.length === 1 ? '' : 's'}. Now at ${sheetNavigation.formatCellAddress(next.row, next.col)}.`;
+    }
+  });
+  replaceAll.addEventListener('click', () => {
+    const needle = words.value.trim();
+    const found = needle ? places(needle.toLowerCase()) : [];
+    if (found.length) {
+      recordSheetHistory();
+      const pattern = new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+      found.forEach(({ row, col }) => {
+        activeDoc().cells[row][col] = String(activeDoc().cells[row][col]).replace(pattern, () => swap.value);
+      });
+      persist();
+      renderSheet();
+    }
+    box.querySelector('.bd-problem').textContent = `${found.length} cell${found.length === 1 ? '' : 's'} changed.`;
+  });
+  words.focus();
+}
+
+/* ---------- ribbon ---------- */
+function addSheetsHomeRibbon(toolbar) {
+  const { tool, group, stack, choice, menu } = window.BrightdeskFrame;
+  const style = selectedCellStyle();
+  const clipboard = group(toolbar, 'Clipboard');
+  tool(clipboard, {
+    icon: 'paste',
+    caption: 'Paste',
+    size: 'large',
+    action: () => useSheetsClipboard('paste')
+  });
+  const clips = stack(clipboard);
+  tool(clips, {
+    icon: 'cut',
+    caption: 'Cut',
+    size: 'small',
+    action: () => useSheetsClipboard('cut')
+  });
+  tool(clips, {
+    icon: 'copy',
+    caption: 'Copy',
+    size: 'small',
+    action: () => useSheetsClipboard('copy')
+  });
+  tool(clips, {
+    icon: 'eraser',
+    caption: 'Clear formats',
+    size: 'small',
+    action: clearSelectedCellStyle
+  });
+
+  const font = stack(group(toolbar, 'Font'), 'bd-rows');
+  const top = stack(font, 'bd-row');
+  choice(top, {
+    caption: 'Font',
+    width: 128,
+    choices: SHEETS_FONTS.map(name => [name, name]),
+    value: style.fontFamily || 'Inter',
+    pick: value => applySelectedCellStyle({ fontFamily: value })
+  });
+  const size = style.fontSize || 11;
+  choice(top, {
+    caption: 'Font size',
+    width: 54,
+    choices: SHEETS_SIZES.map(value => [String(value), String(value)]),
+    value: String(size),
+    pick: value => applySelectedCellStyle({ fontSize: Number(value) })
+  });
+  const step = direction => {
+    const next = direction > 0 ? SHEETS_SIZES.find(value => value > size) : SHEETS_SIZES.findLast(value => value < size);
+    if (next) applySelectedCellStyle({ fontSize: next });
+  };
+  tool(top, { mark: 'A+', caption: 'Larger text', action: () => step(1) });
+  tool(top, {
+    mark: 'A−',
+    markClass: 'is-small',
+    caption: 'Smaller text',
+    action: () => step(-1)
+  });
+  const low = stack(font, 'bd-row');
+  [
+    ['B', 'Bold', 'bold'],
+    ['I', 'Italic', 'italic'],
+    ['U', 'Underline', 'underline']
+  ].forEach(([mark, caption, key]) =>
+    tool(low, {
+      mark,
+      markClass: `is-${key}`,
+      caption,
+      pressed: style[key] === true,
+      action: () => applySelectedCellStyle({ [key]: !selectedCellStyle()[key] })
+    })
+  );
+  tool(low, {
+    icon: 'borders',
+    caption: 'Borders',
+    pressed: style.border === 'all',
+    action: () =>
+      applySelectedCellStyle({
+        border: selectedCellStyle().border ? null : 'all'
+      })
+  });
+  const paint = (caption, colours, key) => button =>
+    menu(
+      button,
+      caption,
+      colours.map(([name, value]) => ({
+        caption: name,
+        swatch: value,
+        pick: () => applySelectedCellStyle({ [key]: value })
+      })),
+      'bd-menu-colours'
+    );
+  tool(low, {
+    icon: 'fill',
+    caption: 'Fill colour',
+    action: paint('Fill colour', SHEETS_FILLS, 'fill')
+  });
+  tool(low, {
+    mark: 'A',
+    markClass: 'is-coloured',
+    caption: 'Text colour',
+    action: paint('Text colour', SHEETS_COLOURS, 'color')
+  });
+
+  const alignment = stack(group(toolbar, 'Alignment'), 'bd-row');
+  [
+    ['alignLeft', 'Align left', 'left'],
+    ['alignCentre', 'Centre', 'center'],
+    ['alignRight', 'Align right', 'right']
+  ].forEach(([icon, caption, value]) =>
+    tool(alignment, {
+      icon,
+      caption,
+      pressed: style.align === value,
+      action: () =>
+        applySelectedCellStyle({
+          align: selectedCellStyle().align === value ? null : value
+        })
+    })
+  );
+
+  const number = stack(group(toolbar, 'Number'), 'bd-rows');
+  choice(number, {
+    caption: 'Number format',
+    width: 112,
+    choices: SHEETS_FORMATS,
+    value: style.numberFormat,
+    pick: value => applySelectedCellStyle({ numberFormat: value })
+  });
+  const formats = stack(number, 'bd-row');
+  [
+    ['$', 'Currency', 'currency'],
+    ['%', 'Percentage', 'percent'],
+    [',', 'Number with commas', 'number']
+  ].forEach(([mark, caption, value]) =>
+    tool(formats, {
+      mark,
+      caption,
+      pressed: style.numberFormat === value,
+      action: () =>
+        applySelectedCellStyle({
+          numberFormat: selectedCellStyle().numberFormat === value ? 'general' : value
+        })
+    })
+  );
+
+  tool(group(toolbar, 'Styles'), {
+    icon: 'table',
+    caption: 'Format as table',
+    size: 'large',
+    action: createStructuredTable
+  });
+
+  const cells = stack(group(toolbar, 'Cells'));
+  tool(cells, {
+    icon: 'rowAdd',
+    caption: 'Add row',
+    size: 'small',
+    action: addSheetRow
+  });
+  tool(cells, {
+    icon: 'columnAdd',
+    caption: 'Add column',
+    size: 'small',
+    action: addSheetColumn
+  });
+
+  const editing = group(toolbar, 'Editing');
+  const sums = stack(editing);
+  tool(sums, {
+    icon: 'sum',
+    caption: 'AutoSum',
+    size: 'small',
+    action: () => insertColumnFormula('SUM')
+  });
+  tool(sums, {
+    icon: 'fillDown',
+    caption: 'Fill down',
+    size: 'small',
+    action: fillSelectedRangeDown
+  });
+  tool(sums, {
+    icon: 'fillRight',
+    caption: 'Fill right',
+    size: 'small',
+    action: fillSelectedRangeRight
+  });
+  tool(editing, {
+    icon: 'sort',
+    caption: 'Sort & filter',
+    size: 'large',
+    menu: true,
+    action: button => menu(button, 'Sort and filter', sheetsSortChoices())
+  });
+  tool(editing, {
+    icon: 'find',
+    caption: 'Find',
+    hint: 'Find and replace',
+    size: 'large',
+    action: findInSheet
+  });
+
+  window.BrightdeskDictation.addTool(group(toolbar, 'Voice'), typeSheetsPhrase);
+}
+
+const sheetsSortChoices = () => [
+  { caption: 'Sort A to Z', pick: () => sortSheetColumn(false) },
+  { caption: 'Sort Z to A', pick: () => sortSheetColumn(true) },
+  {
+    caption: activeDoc().autoFilter?.enabled ? 'Turn filters off' : 'Filter',
+    pick: toggleSheetAutoFilter
+  },
+  { caption: 'Show all rows', pick: clearAllSheetFilters }
+];
+
+function addSheetsRibbon(toolbar, tab) {
+  const { tool, group, menu, addAppearance, make, email } = window.BrightdeskFrame;
+  const large = (place, icon, caption, action, more = {}) => tool(place, { icon, caption, size: 'large', action, ...more });
+  const table = selectedStructuredTable();
+  if (tab === 'insert') {
+    const tables = group(toolbar, 'Tables');
+    large(tables, 'table', 'Table', createStructuredTable, {
+      hint: 'Make a table from the chosen cells'
+    });
+    const cells = group(toolbar, 'Cells');
+    large(cells, 'rowAdd', 'Row', addSheetRow);
+    large(cells, 'columnAdd', 'Column', addSheetColumn);
+    const text = group(toolbar, 'Text');
+    const write = value => {
+      setCell(state.selectedCell.row, state.selectedCell.col, value);
+      renderSheet();
+    };
+    large(text, 'calendar', 'Date', () => {
+      const now = new Date();
+      write(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`);
+      applySelectedCellStyle({ numberFormat: 'date' });
+    });
+    large(
+      text,
+      'symbol',
+      'Symbol',
+      button =>
+        menu(
+          button,
+          'Symbols',
+          [...'©®™€£¥°±×÷≈≠≤≥½¼¾✓★→←↑↓•'].map(sign => ({
+            caption: sign,
+            pick: () => write(cellRaw(state.selectedCell.row, state.selectedCell.col) + sign)
+          })),
+          'bd-menu-symbols'
+        ),
+      { menu: true }
+    );
+  } else if (tab === 'formulas') {
+    const library = group(toolbar, 'Function library');
+    large(
+      library,
+      'sum',
+      'AutoSum',
+      button =>
+        menu(
+          button,
+          'AutoSum',
+          ['SUM', 'AVERAGE', 'COUNT', 'MIN', 'MAX'].map(name => ({
+            caption: name,
+            pick: () => insertColumnFormula(name)
+          }))
+        ),
+      { menu: true }
+    );
+    SHEETS_FUNCTIONS.forEach(([name, caption, hint]) => large(library, 'function', caption, () => startSheetsFormula(name), { hint: `${name}: ${hint}` }));
+  } else if (tab === 'data') {
+    const sort = group(toolbar, 'Sort & filter');
+    large(sort, 'sort', 'A to Z', () => sortSheetColumn(false), {
+      hint: 'Sort this column A to Z'
+    });
+    large(sort, 'sort', 'Z to A', () => sortSheetColumn(true), {
+      hint: 'Sort this column Z to A'
+    });
+    large(sort, 'filter', 'Filter', toggleSheetAutoFilter, {
+      pressed: activeDoc().autoFilter?.enabled === true
+    });
+    large(sort, 'eraser', 'Show all rows', clearAllSheetFilters, {
+      disabled: !Object.keys(activeDoc().autoFilter?.filters || {}).length
+    });
+    const tables = group(toolbar, 'Table');
+    large(tables, 'table', 'Format as table', createStructuredTable);
+    large(tables, 'rename', 'Rename table', renameStructuredTable, {
+      disabled: !table
+    });
+    large(tables, 'grid', 'Back to cells', convertStructuredTableToRange, {
+      disabled: !table,
+      hint: 'Keep the data and turn the table off'
+    });
+  } else if (tab === 'review') {
+    const proofing = group(toolbar, 'Proofing');
+    large(proofing, 'proofing', 'Spelling', checkCurrentDocumentSpelling, {
+      disabled: !state.installedDictionaries.length,
+      hint: state.installedDictionaries.length ? 'Check the spelling of this sheet' : 'No spelling dictionary is installed'
+    });
+    large(group(toolbar, 'Language'), 'language', 'Languages', () => $('manage-languages').click());
+    const share = group(toolbar, 'Email');
+    large(share, 'email', 'Email text', () => email(false), {
+      hint: 'Open your email program with the chosen cells as text'
+    });
+    large(share, 'emailFile', 'Email as PDF', () => email(true), {
+      hint: 'Save a PDF, then open your email program so you can attach it'
+    });
+  } else if (tab === 'view') {
+    addAppearance(toolbar);
+    const zoom = group(toolbar, 'Zoom');
+    large(zoom, 'zoomOut', 'Zoom out', () => changeSheetZoom(-10));
+    large(zoom, 'zoomFit', '100%', () => changeSheetZoom(100 - state.sheetZoom));
+    large(zoom, 'zoomIn', 'Zoom in', () => changeSheetZoom(10));
+    const show = group(toolbar, 'Show');
+    large(
+      show,
+      'grid',
+      'Gridlines',
+      button => {
+        const hidden = sheetWrap.classList.toggle('no-gridlines');
+        button.setAttribute('aria-pressed', String(!hidden));
+      },
+      { pressed: !sheetWrap.classList.contains('no-gridlines') }
+    );
+    large(
+      show,
+      'function',
+      'Formula bar',
+      button => {
+        const bar = $('sheet-formula-bar');
+        bar.hidden = !bar.hidden;
+        button.setAttribute('aria-pressed', String(!bar.hidden));
+      },
+      { pressed: !$('sheet-formula-bar').hidden }
+    );
+  } else if (tab === 'help') {
+    const help = group(toolbar, 'Brightdesk Sheets');
+    large(help, 'update', 'Check for updates', () => $('updates-button').click());
+    large(help, 'language', 'Languages', () => $('manage-languages').click());
+    help.append(
+      make('p', {
+        className: 'bd-about',
+        text: `${$('version-label').textContent}. Free and independent. Your workbooks stay on this device.`
+      })
+    );
+  } else addSheetsHomeRibbon(toolbar);
+}

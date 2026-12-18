@@ -71,7 +71,8 @@ const workbookHistory = sheetHistory.createHistory({ limit: 100, clone });
 function clone(value) { return commonJsonStorage.cloneJsonValue(value); }
 function activeDoc() { return state.docs[state.app]; }
 function setStatus(message) {
-  $('save-status').textContent = message;
+  if (window.BrightdeskFrame?.isStarted()) window.BrightdeskFrame.showMessage(message);
+  else $('save-status').textContent = message;
   const sheetMessage = $('sheet-status-message');
   if (sheetMessage) sheetMessage.textContent = message;
 }
@@ -95,6 +96,11 @@ function applySheetHistory(direction) {
   setStatus(direction === 'undo' ? 'Change undone' : 'Change redone');
 }
 function persist() {
+  // The separate Sheets window has the AutoSave switch. Everywhere else changes are always saved.
+  if (window.BrightdeskFrame?.isStarted()) return window.BrightdeskFrame.changed();
+  return storeDocuments();
+}
+function storeDocuments() {
   try {
     if (state.docs.sheets && Array.isArray(state.docs.sheets.worksheets)) {
       sheetTables.synchronizeWorkbookTableHeaders(state.docs.sheets);
@@ -102,7 +108,8 @@ function persist() {
     }
     commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs);
     setStatus('Saved on this device');
-  } catch (error) { setStatus('Could not save locally'); console.error(error); }
+    return true;
+  } catch (error) { setStatus('Could not save locally'); console.error(error); return false; }
 }
 function loadLocal() {
   try {
@@ -183,6 +190,11 @@ function applyCellVisualStyle(input, row, col) {
     : '';
   input.style.backgroundColor = style.fill || '';
   input.style.color = style.color || '';
+  input.style.textAlign = style.align || '';
+  input.style.fontSize = style.fontSize ? `${(style.fontSize * 4) / 3}px` : '';
+  input.style.outline = style.border === 'all' ? '1px solid currentColor' : '';
+  const shown = cellNumeric(row, col);
+  input.classList.toggle('is-number', shown !== '' && shown !== null && Number.isFinite(Number(shown)));
 }
 function applySelectedCellStyle(changes) {
   const range = currentSheetRange();
@@ -203,6 +215,7 @@ function currentSheetRange() {
   });
 }
 function applySheetRangeHighlight() {
+  if (launchAppId === 'sheets') { decorateSheetsGrid(); return; }
   const range = currentSheetRange();
   sheetWrap.querySelectorAll('input.grid-cell').forEach(input => {
     const row = Number(input.dataset.row), col = Number(input.dataset.col);
@@ -384,7 +397,7 @@ function jumpToSheetCell(reference) {
 }
 const ribbonTabs = {
   pages: ['home', 'insert', 'layout', 'review', 'view'],
-  sheets: ['home', 'insert', 'formulas', 'data', 'view'],
+  sheets: launchAppId === 'sheets' ? ['home', 'insert', 'formulas', 'data', 'review', 'view', 'help'] : ['home', 'insert', 'formulas', 'data', 'view'],
   slides: ['home', 'insert', 'design', 'slideShow', 'view'],
   notes: ['home', 'insert', 'view']
 };
@@ -397,7 +410,7 @@ function ribbonGroup(toolbar, label) {
 function renderRibbonTabs() {
   const tabs = $('ribbon-tabs'); tabs.innerHTML = '';
   (ribbonTabs[state.app] || ['home']).forEach(tabKey => {
-    const tab = t(`ribbon.${tabKey}`);
+    const tab = launchAppId === 'sheets' ? sheetsTabName(tabKey) : t(`ribbon.${tabKey}`);
     const button = document.createElement('button'); button.className = 'ribbon-tab'; button.textContent = tab;
     button.setAttribute('role', 'tab'); button.setAttribute('aria-selected', String(state.ribbonTab === tabKey));
     button.classList.toggle('active', state.ribbonTab === tabKey);
@@ -406,6 +419,7 @@ function renderRibbonTabs() {
 }
 function renderToolbar() {
   const toolbar = $('toolbar'); toolbar.innerHTML = ''; renderRibbonTabs();
+  if (launchAppId === 'sheets' && state.app === 'sheets') { addSheetsRibbon(toolbar, state.ribbonTab); return; }
   const label = (key) => t(`common.${key}`);
   const group = (key) => ribbonGroup(toolbar, label(key));
   const addButton = (container, label, action, title = label) => {
@@ -978,7 +992,7 @@ function applyPageLayout() {
 function changeEditorZoom(delta) { state.editorZoom = Math.max(70, Math.min(160, state.editorZoom + delta)); applyEditorZoom(); }
 function applyEditorZoom() { editor.style.fontSize = `${14 * state.editorZoom / 100}px`; setStatus(`Document zoom ${state.editorZoom}%`); }
 function changeSheetZoom(delta) { state.sheetZoom = Math.max(70, Math.min(160, state.sheetZoom + delta)); applySheetZoom(); }
-function applySheetZoom() { sheetWrap.style.zoom = `${state.sheetZoom}%`; setStatus(`Sheet zoom ${state.sheetZoom}%`); }
+function applySheetZoom() { sheetWrap.style.zoom = `${state.sheetZoom}%`; setStatus(`Sheet zoom ${state.sheetZoom}%`); if (launchAppId === 'sheets') updateSheetsStatus(); }
 function insertNoteText(value) { const input = $('notes-editor'); const start = input.selectionStart, end = input.selectionEnd; input.setRangeText(value, start, end, 'end'); activeDoc().text = input.value; persist(); input.focus(); }
 function addSlideWithContent(title, body) { activeDoc().slides.push({ title, body }); activeDoc().current = activeDoc().slides.length - 1; renderSlides(); renderToolbar(); persist(); }
 function setSlideTheme(theme) { state.slideTheme = theme; renderSlides(); setStatus(`${theme[0].toUpperCase()}${theme.slice(1)} theme selected`); }
@@ -1191,8 +1205,12 @@ function navigateSheetCell(input, event) {
 
 function renderSheet() {
   const rows = activeDoc().cells || (activeDoc().cells = clone(defaults.sheets.cells));
-  const maxCols = rows.reduce((maximum, row) => Math.max(maximum, row.length), 12);
+  const maxCols = rows.reduce((maximum, row) => Math.max(maximum, row.length), launchAppId === 'sheets' ? SHEETS_WINDOW_COLUMNS : 12);
   const visibleRowIndexes = visibleSheetRowIndexes();
+  // Empty rows fill the window. They are only kept once something is typed in them.
+  if (launchAppId === 'sheets' && !Object.keys(activeDoc().autoFilter?.filters || {}).length) {
+    for (let rowIndex = rows.length; rowIndex < SHEETS_WINDOW_ROWS; rowIndex += 1) visibleRowIndexes.push(rowIndex);
+  }
   const autoFilter = sheetDataTools.normalizeAutoFilterState(activeDoc().autoFilter);
   const table = document.createElement('table'); table.className = 'sheet';
   const thead = document.createElement('thead'), head = document.createElement('tr');
@@ -2088,7 +2106,7 @@ window.brightdesk.onUpdateState?.(updateState => {
     );
   }
 });
-loadLocal();$('platform').textContent=`Brightdesk desktop · ${window.brightdesk.platform}`;
+loadLocal();if(launchAppId==='sheets')startSheetsWindow();$('platform').textContent=`Brightdesk desktop · ${window.brightdesk.platform}`;
 (async()=>{
   try {
     const version = await window.brightdesk.getVersion();

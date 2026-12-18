@@ -54,6 +54,12 @@ These are configured build targets, not confirmation that a package has passed i
 - Work across multiple worksheets in one workbook: add, switch, rename, reorder and delete sheets. The last worksheet cannot be deleted.
 - Use the Name Box to go to a cell, the formula bar to edit values/formulas, and Shift-click to select a rectangular cell range.
 - Format selected cells with bold, italic, underline and eight offline font families: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Carter One, Archivo and Geist Mono. Aptos families can be referenced when already installed on the device; Aptos is never bundled by Brightdesk and falls back to Inter when missing. XLSX stores the selected family name, not a copy of the font binary.
+- Work in the Sheets window: File, Home, Insert, Formulas, Data, Review, View and Help tabs, formula bar, sheet tabs, and a bottom bar with Average, Count, Sum and zoom. Choose Light, Dark or Match my computer in the View tab. The same design is used on Windows, macOS and Linux.
+- Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
+- Set the font, size, alignment, borders, fill, text colour and number format of cells. Excel workbooks keep them.
+- Dictate in English into a cell. Speech becomes text on this computer, with no internet, and no sound is kept. Say "new line" on its own to move to the cell below.
+- Email the chosen cells as text, or save a PDF to attach. Sheets opens your own email program; you choose who it goes to and press Send.
+- Find and replace across the sheet, and drag across cells or click a heading to choose them.
 - Copy/cut/paste cell ranges using tab/newline clipboard data, fill ranges down/right, and undo/redo supported workbook edits.
 - Create named structured tables with Brightdesk green header/banded-row styling; rename or convert supported tables back to ranges.
 - Filter worksheet columns with searchable multi-select filter menus, including blanks and combined criteria, and sort records while keeping supported formulas and formatting attached to their data.
@@ -211,3 +217,9 @@ The Windows, macOS and Linux installers use `assets/icons/sheets.svg`. Before, t
 The Files page of the Brightdesk Suite lists what was worked on last. For that, `src/recent-work.js` keeps the title and the time of up to 20 changed pieces of work in the folder `Brightdesk Recent Work`, beside this program's own data folder. The work itself is not copied and nothing leaves the computer. Deleted work is taken off the list.
 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
+
+### The Sheets window
+
+`src/frame/` holds the shared Brightdesk window: title bar, AutoSave, menus, email, dictation and the question before closing. `src/sheets-window.js` adds the Sheets ribbon, grid and bottom bar. The other Brightdesk products will use the same shared folder.
+
+Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model. `scripts/prepare-speech-model.js` fetches the model when Sheets is packaged and refuses anything that does not match the pinned SHA-256 values; Sheets itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
