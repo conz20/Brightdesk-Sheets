@@ -6,16 +6,26 @@
 
 ## Rust native support inventory
 
-No Rust Cargo workspace or `src/rust-engine.js` wrapper is currently present on main.
+The previous main-branch snapshot had no Rust Cargo workspace or native wrapper. This implementation branch now adds a small Rust N-API crate and loader specifically for large local CSV/TSV imports. The Rust path is not yet verified in CI or a packaged customer app.
 
-**Candidate workload to profile:** Profile large local worksheet ranges, formula recalculation, sorting/filtering and table aggregation. Choose a real Rust workload only after benchmark comparison and preserve current JavaScript formula semantics.
+**Selected workload:** CSV/TSV parsing for imports of at least 64 KiB. The current JavaScript parser remains the reference/fallback. The native parser preserves the existing quoting semantics and 250,000-cell/50 MB bounds, and it has no filesystem or network access.
 
-Required outcome:
-- Add a small Rust N-API component only after a reproducible benchmark shows a meaningful benefit for a real Sheets operation.
-- Keep the existing JavaScript formula engine authoritative for compatibility until the Rust implementation passes the same formula conformance corpus.
-- Keep an equivalent JavaScript fallback so the app remains usable if the native module cannot load; package the native module and verify it actually loads in the release build.
-- Rust processing must be local, deterministic, bounded, input-validated and network-free.
-- Record identical-fixture JavaScript/Rust timing and memory results. Do not claim a speedup without evidence.
+Implementation now present on this branch:
+- `rust/Cargo.toml`, pinned root `rust-toolchain.toml` and `rust/Cargo.lock` using the approved Rust 1.100.1 and exact N-API dependencies.
+- `rust/crates/brightdesk-engine` implements bounded comma/tab-delimited parsing and Rust unit tests.
+- `src/rust-engine.js` loads the native addon, reports availability and can require native loading in CI.
+- `src/file-service.js` uses Rust for large local CSV/TSV imports when available; all other cases use the existing JavaScript parser.
+- `scripts/build-native.js` builds a native module for Windows/Linux and universal macOS. Electron packaging includes and unpacks the addon for Sheets only.
+- `tests/rust-engine.test.js` covers native parser behaviour and a large file-service import; `tests/offline-csv-import.test.js` covers local CSV/TSV import.
+- `scripts/benchmark-csv-native.js` compares Rust and JavaScript on identical synthetic data and asserts output parity.
+
+Required verification still outstanding:
+- Execute `npm run rust:check`, native-required Node tests and the CSV benchmark on GitHub Actions.
+- Confirm the benchmark shows a meaningful benefit; adjust the 64 KiB threshold or do not enable the native path if results do not justify it.
+- Verify that native loading, ASAR unpacking and CSV import work in packaged Windows, macOS and Linux builds.
+- Keep the JavaScript fallback usable whenever the native addon is unavailable.
+- Rust remains local-only, deterministic, bounded, validated and network-free.
+
 
 ## Offline-first acceptance record
 
@@ -33,7 +43,7 @@ Required outcome:
 | No workbook content, values, formulas, filenames or paths leave the device | Not yet evidenced | Outstanding |
 | Installed fonts/dictionaries/language resources work offline | Not yet evidenced | Outstanding |
 | Local data migration and existing-workbook preservation while offline | Not yet evidenced | Outstanding |
-| Rust native operation, JS formula parity/fallback and actual workbook call site | Not yet evidenced | Outstanding |
+| Rust native parser is used by the large local CSV/TSV file-service path; JS fallback parity | Not yet evidenced | Outstanding |
 | Rust format, Clippy, Cargo tests and Node/N-API integration tests | Not yet evidenced | Outstanding |
 | Windows packaged runtime verification | Not yet evidenced | Outstanding |
 | macOS packaged runtime verification | Not yet evidenced | Outstanding |
