@@ -1,5 +1,5 @@
 // Charts, frozen lines, merged cells, colour rules, drop-down lists, comments, protection, PivotTables and Flash Fill in the window.
-/* global $, state, sheetWrap, activeDoc, cellRaw, cellNumeric, setCell, persist, renderSheet, renderToolbar, recordSheetHistory, setStatus, currentSheetRange, sheetNavigation, workbookModel, resetSheetSelection, withSheetCalculator, sheetFormulaContext, startSheetsFormula, chooseSheetsRange, cellFormatting, applySelectedCellStyle */
+/* global SHEET_OBJECTS, SHEET_DATA, $, state, sheetWrap, activeDoc, cellRaw, cellNumeric, setCell, persist, renderSheet, renderToolbar, recordSheetHistory, setStatus, currentSheetRange, sheetNavigation, workbookModel, resetSheetSelection, withSheetCalculator, sheetFormulaContext, startSheetsFormula, chooseSheetsRange, cellFormatting, applySelectedCellStyle */
 /* exported SheetLockedError, SHEET_TOOLS */
 
 class SheetLockedError extends Error {
@@ -77,6 +77,21 @@ const SHEET_TOOLS = (() => {
     }
     return range;
   }
+  // The chosen cells of one column. One chosen cell stands for the filled cells around it.
+  function blockOfWords() {
+    const range = plain(currentSheetRange());
+    const last = Math.max(range.top, activeDoc().cells.length - 1);
+    return { ...range, right: range.left, bottom: Math.min(range.bottom, last) };
+  }
+  function typeInFormula(words) {
+    const formula = $('formula-input');
+    const now = formula.value.startsWith('=') ? formula.value : '=';
+    const at = formula.value.startsWith('=') ? (formula.selectionStart ?? now.length) : 1;
+    formula.focus();
+    formula.value = now.slice(0, at) + words + now.slice(at);
+    formula.setSelectionRange(at + words.length, at + words.length);
+    formula.dispatchEvent(new Event('input', { bubbles: true }));
+  }
   function field(caption, value = '', more = {}) {
     const input = frame().make('input', { type: 'text', value, ...more });
     return { input, label: frame().make('label', {}, [caption, input]) };
@@ -134,9 +149,21 @@ const SHEET_TOOLS = (() => {
     const type = picker('Kind', charts.TYPES, chart.type);
     const title = field('Title', chart.title, { maxLength: 255 });
     const cells = field('Cells', nameRange(chart.range));
+    const data = withSheetCalculator(() => charts.readData(chart.range, valueAt));
+    const line = picker('Draw as a line', [['', 'The last one'], ...data.series.map((item, index) => [index, item.name])], chart.lines?.[0] ?? '');
+    const trend = picker('Trend line', [['', 'None'], ...window.BrightdeskSheetTrends.KINDS], chart.trend || '');
+    const equation = frame().make('input', { type: 'checkbox', checked: chart.equation === true });
+    const equationLabel = frame().make('label', { className: 'sheet-tick' }, [equation, 'Write the equation and R² on the chart']);
+    const follow = () => {
+      line.label.hidden = type.input.value !== 'combo';
+      trend.label.hidden = ['pie', 'doughnut', 'stacked'].includes(type.input.value);
+      equationLabel.hidden = trend.label.hidden || ['', 'average'].includes(trend.input.value);
+    };
+    [type, trend].forEach(item => item.input.addEventListener('change', follow));
+    follow();
     frame().dialog({
       title: 'Chart',
-      content: [type.label, title.label, cells.label],
+      content: [type.label, title.label, cells.label, line.label, trend.label, equationLabel],
       action: 'Save',
       onAction: trying(() =>
         changeChart(
@@ -144,7 +171,10 @@ const SHEET_TOOLS = (() => {
           {
             type: type.input.value,
             title: title.input.value.trim(),
-            range: readRange(cells.input.value)
+            range: readRange(cells.input.value),
+            lines: type.input.value === 'combo' && line.input.value !== '' ? [Number(line.input.value)] : undefined,
+            trend: trend.label.hidden ? undefined : trend.input.value || undefined,
+            equation: equationLabel.hidden ? undefined : equation.checked
           },
           'Chart changed'
         )
@@ -409,7 +439,8 @@ const SHEET_TOOLS = (() => {
     for (const range of extras().merges || []) {
       const first = cellAt(range.top, range.left);
       if (!first) continue;
-      first.colSpan = range.right - range.left + 1;
+      const isFolded = col => window.BrightdeskSheetGroups.isHidden(extras().groups, 'column', col);
+      first.colSpan = Math.max(1, Array.from({ length: range.right - range.left + 1 }, (_, index) => range.left + index).filter(col => !isFolded(col)).length);
       let rows = 0;
       for (let row = range.top; row <= range.bottom; row += 1) {
         if (!cellAt(row, range.left)) continue;
@@ -429,6 +460,7 @@ const SHEET_TOOLS = (() => {
       if (to.row > from.row) spot.row = here.bottom + 1;
       else if (to.col > from.col) spot.col = here.right + 1;
     }
+    Object.assign(spot, SHEET_OBJECTS.stepOver(from, spot));
     const there = model.mergeAt(merges, spot.row, spot.col);
     return there ? { ...to, row: there.top, col: there.left } : { ...to, ...spot };
   }
@@ -1005,9 +1037,11 @@ const SHEET_TOOLS = (() => {
     placeComments();
     placeSparks();
     placeCharts();
+    SHEET_OBJECTS.placeAll();
   }
   function refresh() {
     placeSparks();
+    SHEET_OBJECTS.refresh();
     if (!sheetWrap.querySelector('.sheet-charts')?.contains(document.activeElement)) placeCharts();
   }
   function afterChoosing() {
@@ -1065,6 +1099,7 @@ const SHEET_TOOLS = (() => {
           ]),
         { menu: true, hint: 'Small charts inside cells' }
       );
+      SHEET_OBJECTS.buttons.insert(toolbar);
     },
     pivot: place =>
       large(place, 'pivot', 'PivotTable', addPivot, {
@@ -1079,6 +1114,7 @@ const SHEET_TOOLS = (() => {
       large(group, 'flash', 'Flash Fill', flashFill, {
         hint: 'Fill the column the way you did the first ones'
       });
+      SHEET_DATA.buttons.lists(group);
       large(group, 'choices', 'Drop-down list', setUpList, {
         hint: 'Let these cells take only the choices you give'
       });
@@ -1086,6 +1122,7 @@ const SHEET_TOOLS = (() => {
         disabled: !extras().pivot,
         hint: 'Work the PivotTable on this sheet out again'
       });
+      SHEET_OBJECTS.buttons.outline(toolbar);
     },
     review(toolbar) {
       const comments = frame().group(toolbar, 'Comments');
@@ -1131,7 +1168,25 @@ const SHEET_TOOLS = (() => {
     }
   };
 
+  // What the other Sheets windows use too.
+  const parts = Object.freeze({
+    save,
+    put,
+    nameOf,
+    nameRange,
+    plain,
+    readRange,
+    blockAround,
+    blockOfWords,
+    field,
+    picker,
+    trying,
+    typeInFormula,
+    chosen: () => currentSheetRange()
+  });
+
   return Object.freeze({
+    parts,
     begin,
     buttons,
     placeAll,

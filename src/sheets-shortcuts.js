@@ -142,7 +142,9 @@
         { keys: ['Mod+Shift+=', 'Mod++'], does: 'Insert rows above', run: () => changeSheetLines('insert', 'row') },
         { keys: 'Mod+-', does: 'Delete rows', run: () => changeSheetLines('delete', 'row') },
         { keys: 'Mod+Alt+=', does: 'Insert columns on the left', run: () => changeSheetLines('insert', 'column') },
-        { keys: 'Mod+Alt+-', does: 'Delete columns', run: () => changeSheetLines('delete', 'column') }
+        { keys: 'Mod+Alt+-', does: 'Delete columns', run: () => changeSheetLines('delete', 'column') },
+        { keys: 'Alt+Shift+ArrowRight', does: 'Group rows', run: () => SHEET_OBJECTS.tryGroup('row'), when: notTyping },
+        { keys: 'Alt+Shift+ArrowLeft', does: 'Ungroup rows', run: () => SHEET_OBJECTS.ungroup('row'), when: notTyping }
       ]
     },
     {
@@ -156,6 +158,9 @@
         { keys: 'Shift+F3', does: 'Insert a function', run: () => SHEET_TOOLS.chooseFunction() },
         { keys: 'F4', does: 'Put $ signs on a reference, or take them off', run: () => SHEET_TOOLS.turnFixed() },
         { keys: 'Alt+F1', does: 'Column chart of these cells', run: () => SHEET_TOOLS.addChart('column') },
+        { keys: 'Mod+F3', does: 'Name manager', run: () => SHEET_DATA.manageNames() },
+        { keys: 'Mod+[', does: 'Arrows from the cells this formula uses', run: () => SHEET_OBJECTS.showMore(true), when: notTyping },
+        { keys: 'Mod+]', does: 'Arrows to the formulas that use this cell', run: () => SHEET_OBJECTS.showMore(false), when: notTyping },
         { keys: 'Mod+E', does: 'Flash Fill', run: () => SHEET_TOOLS.flashFill() },
         { keys: 'Alt+ArrowDown', does: 'Open the drop-down list', run: () => SHEET_TOOLS.openList() },
         { keys: 'Shift+F2', does: 'Write a comment', run: () => SHEET_TOOLS.writeComment() },
