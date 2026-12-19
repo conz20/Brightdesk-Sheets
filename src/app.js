@@ -48,6 +48,7 @@ const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wr
 const pageLayout = window.BrightdeskPageLayout;
 const commonJsonStorage = window.BrightdeskCommonLibs;
 const workbookModel = window.BrightdeskWorkbookModel;
+const formulaLibrary = window.BrightdeskFormulaLibrary;
 const sheetNavigation = window.BrightdeskSheetNavigation;
 const sheetHistory = window.BrightdeskSheetHistory;
 const cellFormatting = window.BrightdeskCellFormatting;
@@ -58,6 +59,7 @@ const sheetTables = window.BrightdeskSheetTables;
 const sheetFill = window.BrightdeskSheetFill;
 if (!commonJsonStorage) throw new Error('Brightdesk common storage helper was not loaded.');
 if (!workbookModel) throw new Error('Brightdesk worksheet model was not loaded.');
+if (!formulaLibrary) throw new Error('Brightdesk formula library was not loaded.');
 if (!sheetNavigation) throw new Error('Brightdesk sheet navigation helpers were not loaded.');
 if (!sheetHistory) throw new Error('Brightdesk sheet history helpers were not loaded.');
 if (!cellFormatting) throw new Error('Brightdesk cell formatting helpers were not loaded.');
@@ -522,6 +524,11 @@ function renderToolbar() {
     } else if (tab === 'formulas') {
       const fn = group('functions');
       ['SUM','AVERAGE','MIN','MAX','COUNT'].forEach(name => addButton(fn, name, () => insertColumnFormula(name), `Insert ${name} formula for the selected column`));
+      addButton(fn, 'Formula Library', () => {
+        renderFormulaLibrary();
+        $('formula-library-dialog').showModal();
+        $('formula-library-range-name').focus();
+      }, 'Manage named ranges and reusable custom formula functions stored in this workbook');
     } else if (tab === 'data') {
       const data = group('sort');
       addButton(data, label('sortAZ'), () => sortSheetColumn(false));
@@ -579,6 +586,165 @@ function renderToolbar() {
     addButton(dictionaryTools, 'Check spelling', checkCurrentDocumentSpelling, 'Check this document with the selected open-source dictionary');
   }
 }
+
+function renderFormulaLibrary() {
+  const definitions = formulaLibrary.normalizeDefinitions(activeDoc().formulaDefinitions || {});
+  const rangeList = $('formula-library-named-ranges');
+  const functionList = $('formula-library-functions');
+  rangeList.replaceChildren();
+  functionList.replaceChildren();
+
+  if (!definitions.namedRanges.length) {
+    const empty = document.createElement('p');
+    empty.className = 'formula-library-empty';
+    empty.textContent = 'No named ranges have been added to this workbook yet.';
+    rangeList.append(empty);
+  }
+
+  definitions.namedRanges.forEach(entry => {
+    const row = document.createElement('div');
+    row.className = 'formula-library-entry';
+    row.setAttribute('role', 'listitem');
+    const description = document.createElement('div');
+    description.className = 'formula-library-entry-description';
+    const nameLabel = document.createElement('strong');
+    nameLabel.textContent = entry.name;
+    const referenceLabel = document.createElement('span');
+    referenceLabel.textContent = entry.reference;
+    description.append(nameLabel, referenceLabel);
+    const removeButton = document.createElement('button');
+    removeButton.className = 'secondary formula-library-remove';
+    removeButton.type = 'button';
+    removeButton.textContent = 'Remove';
+    removeButton.setAttribute('aria-label', 'Remove named range ' + entry.name);
+    removeButton.addEventListener('click', () => {
+      const next = formulaLibrary.cloneDefinitions(activeDoc().formulaDefinitions || {});
+      next.namedRanges = next.namedRanges.filter(item => item.name.toLocaleLowerCase() !== entry.name.toLocaleLowerCase());
+      saveFormulaLibrary(next, 'Removed named range ' + entry.name + '.');
+    });
+    row.append(description, removeButton);
+    rangeList.append(row);
+  });
+
+  const allFunctions = definitions.modules.flatMap(module => module.functions.map(fn => ({ module: module.name, fn })));
+  if (!allFunctions.length) {
+    const empty = document.createElement('p');
+    empty.className = 'formula-library-empty';
+    empty.textContent = 'No reusable functions have been added to this workbook yet.';
+    functionList.append(empty);
+  }
+
+  allFunctions.forEach(({ module, fn }) => {
+    const row = document.createElement('div');
+    row.className = 'formula-library-entry';
+    row.setAttribute('role', 'listitem');
+    const description = document.createElement('div');
+    description.className = 'formula-library-entry-description';
+    const formulaLabel = document.createElement('code');
+    formulaLabel.textContent = fn.name + '(' + fn.parameters.join(', ') + ') = ' + fn.formula;
+    const moduleLabel = document.createElement('span');
+    moduleLabel.textContent = 'Module: ' + module;
+    description.append(formulaLabel, moduleLabel);
+    const removeButton = document.createElement('button');
+    removeButton.className = 'secondary formula-library-remove';
+    removeButton.type = 'button';
+    removeButton.textContent = 'Remove';
+    removeButton.setAttribute('aria-label', 'Remove function ' + fn.name + ' from ' + module);
+    removeButton.addEventListener('click', () => {
+      const next = formulaLibrary.cloneDefinitions(activeDoc().formulaDefinitions || {});
+      const target = next.modules.find(item => item.name.toLocaleLowerCase() === module.toLocaleLowerCase());
+      if (target) {
+        target.functions = target.functions.filter(item => item.name.toLocaleLowerCase() !== fn.name.toLocaleLowerCase());
+        next.modules = next.modules.filter(item => item.name.toLocaleLowerCase() !== module.toLocaleLowerCase() || item.functions.length);
+      }
+      saveFormulaLibrary(next, 'Removed function ' + fn.name + '.');
+    });
+    row.append(description, removeButton);
+    functionList.append(row);
+  });
+}
+
+function saveFormulaLibrary(nextDefinitions, message) {
+  recordSheetHistory();
+  activeDoc().formulaDefinitions = formulaLibrary.normalizeDefinitions(nextDefinitions);
+  persist();
+  renderSheet();
+  updateSheetFormulaBar();
+  renderToolbar();
+  renderFormulaLibrary();
+  $('formula-library-status').textContent = message;
+  setStatus(message);
+}
+
+function addFormulaLibraryNamedRange(event) {
+  event.preventDefault();
+  const name = $('formula-library-range-name').value.trim();
+  const reference = $('formula-library-range-reference').value.trim();
+  const next = formulaLibrary.cloneDefinitions(activeDoc().formulaDefinitions || {});
+  if (next.namedRanges.some(item => item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+    $('formula-library-status').textContent = 'A named range with that name already exists.';
+    return;
+  }
+  if (next.modules.some(module => module.functions.some(fn => fn.name.toLocaleLowerCase() === name.toLocaleLowerCase()))) {
+    $('formula-library-status').textContent = 'That name is already used by a reusable function.';
+    return;
+  }
+  next.namedRanges.push({ name, reference });
+  const normalized = formulaLibrary.normalizeDefinitions(next);
+  const accepted = normalized.namedRanges.some(item =>
+    item.name.toLocaleLowerCase() === name.toLocaleLowerCase() && item.reference === reference
+  );
+  if (!accepted) {
+    $('formula-library-status').textContent = 'Enter a valid name and a cell reference such as A1 or A1:A12.';
+    return;
+  }
+  saveFormulaLibrary(normalized, 'Added named range ' + name + '.');
+  $('formula-library-range-form').reset();
+  $('formula-library-range-name').focus();
+}
+
+function addFormulaLibraryFunction(event) {
+  event.preventDefault();
+  const moduleName = $('formula-library-module').value.trim();
+  const name = $('formula-library-function-name').value.trim();
+  const parameterText = $('formula-library-parameters').value.trim();
+  const formula = $('formula-library-expression').value.trim();
+  const parameters = parameterText ? parameterText.split(',').map(value => value.trim()) : [];
+  if (parameterText && parameters.some(value => !value)) {
+    $('formula-library-status').textContent = 'Enter parameter names separated by commas, without empty entries.';
+    return;
+  }
+
+  const next = formulaLibrary.cloneDefinitions(activeDoc().formulaDefinitions || {});
+  if (next.namedRanges.some(item => item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+    $('formula-library-status').textContent = 'That name is already used by a named range.';
+    return;
+  }
+  if (next.modules.some(module => module.functions.some(fn => fn.name.toLocaleLowerCase() === name.toLocaleLowerCase()))) {
+    $('formula-library-status').textContent = 'A reusable function with that name already exists.';
+    return;
+  }
+
+  let module = next.modules.find(item => item.name.toLocaleLowerCase() === moduleName.toLocaleLowerCase());
+  if (!module) {
+    module = { name: moduleName, functions: [] };
+    next.modules.push(module);
+  }
+  module.functions.push({ name, parameters, formula });
+  const normalized = formulaLibrary.normalizeDefinitions(next);
+  const acceptedModule = normalized.modules.find(item => item.name.toLocaleLowerCase() === moduleName.toLocaleLowerCase());
+  const acceptedFunction = acceptedModule?.functions.find(fn => fn.name.toLocaleLowerCase() === name.toLocaleLowerCase());
+  if (!acceptedFunction || acceptedFunction.parameters.length !== parameters.length) {
+    $('formula-library-status').textContent = 'Check the module, function and parameter names, and enter a valid formula.';
+    return;
+  }
+
+  saveFormulaLibrary(normalized, 'Added reusable function ' + name + '.');
+  $('formula-library-function-form').reset();
+  $('formula-library-module').value = moduleName;
+  $('formula-library-function-name').focus();
+}
+
 function fillSelectedRangeDown() {
   const range = currentSheetRange();
   if (range.rowCount < 2) { setStatus('Select at least two rows to Fill Down.'); return; }
@@ -2036,6 +2202,9 @@ $('sheet-name-box').addEventListener('keydown', event => {
 $('sheet-name-box').addEventListener('change', event => {
   if (document.activeElement === event.currentTarget) jumpToSheetCell(event.currentTarget.value);
 });
+$('formula-library-close').addEventListener('click', () => $('formula-library-dialog').close());
+$('formula-library-range-form').addEventListener('submit', addFormulaLibraryNamedRange);
+$('formula-library-function-form').addEventListener('submit', addFormulaLibraryFunction);
 $('formula-input').addEventListener('change', event => {
   setCell(state.selectedCell.row, state.selectedCell.col, event.currentTarget.value);
   refreshSheetAfterFilterableEdit();
