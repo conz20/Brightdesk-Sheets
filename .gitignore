@@ -3,3 +3,7 @@
 
 # Packaged builds and the files fetched for them
 /release/
+
+# Generated native module and Rust build output
+/native/*.node
+/rust/target/
