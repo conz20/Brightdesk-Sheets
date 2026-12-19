@@ -33,6 +33,12 @@
   });
   const SAFE_COLOUR = /^#[0-9a-f]{6}$/i;
 
+  // Dark text for a pale fill, white text for a deep one. The fill belongs to the sheet, so this is the same in light and dark mode.
+  function textColourOn(fill) {
+    const brightness = [1, 3, 5].reduce((total, at, index) => total + parseInt(fill.slice(at, at + 2), 16) * [0.299, 0.587, 0.114][index], 0);
+    return brightness > 140 ? '#1F1F24' : '#FFFFFF';
+  }
+
   function normalizeCellStyle(value) {
     const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
     const style = {};
@@ -167,5 +173,5 @@
     return next;
   }
 
-  return { DEFAULT_STYLE, normalizeCellStyle, formatCellDisplay, updateCellStyle, removeCellStyle, updateCellStylesInRange, removeCellStylesInRange, fillCellStylesDown, fillCellStylesRight };
+  return { DEFAULT_STYLE, textColourOn, normalizeCellStyle, formatCellDisplay, updateCellStyle, removeCellStyle, updateCellStylesInRange, removeCellStylesInRange, fillCellStylesDown, fillCellStylesRight };
 });

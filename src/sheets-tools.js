@@ -490,16 +490,15 @@ const SHEET_TOOLS = (() => {
     return ruleLook(row, col);
   }
   const forgetRules = () => (ruleLook = null);
-  const darkness = colour => [1, 3, 5].reduce((total, at, index) => total + parseInt(colour.slice(at, at + 2), 16) * [0.299, 0.587, 0.114][index], 0);
   function paintRule(input, row, col) {
     const look = lookAt(row, col);
     input.style.backgroundImage =
       look?.bar !== undefined ? `linear-gradient(90deg, ${look.barColour} ${Math.round(look.bar * 100)}%, transparent ${Math.round(look.bar * 100)}%)` : '';
     if (look?.fill) {
       input.style.backgroundColor = look.fill;
-      input.style.color = look.color || (darkness(look.fill) > 140 ? '#1F1F24' : '#FFFFFF');
+      input.style.color = look.color || cellFormatting.textColourOn(look.fill);
     } else if (look?.color) input.style.color = look.color;
-    else if (look?.bar > 0.5) input.style.color = darkness(look.barColour) > 140 ? '#1F1F24' : '#FFFFFF';
+    else if (look?.bar > 0.5) input.style.color = cellFormatting.textColourOn(look.barColour);
   }
   function addRule(type) {
     const range = plain(currentSheetRange());
