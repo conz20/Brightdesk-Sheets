@@ -85,7 +85,8 @@
     "rust:clippy": "cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets --locked -- -D warnings",
     "rust:test": "cargo test --manifest-path rust/Cargo.toml --workspace --locked",
     "rust:build": "node scripts/build-native.js",
-    "rust:check": "npm run rust:fmt && npm run rust:clippy && npm run rust:test && npm run rust:build"
+    "rust:check": "npm run rust:fmt && npm run rust:clippy && npm run rust:test && npm run rust:build",
+    "benchmark:csv-native": "node scripts/benchmark-csv-native.js"
   },
   "dependencies": {
     "docx": "9.16.2",
