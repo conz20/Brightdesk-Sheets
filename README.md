@@ -235,3 +235,12 @@ Opening the program while it is already open now shows the open window. Two copi
 `src/frame/` holds the shared Brightdesk window: title bar, AutoSave, menus, email, dictation and the question before closing. `src/sheets-window.js` adds the Sheets ribbon, grid and bottom bar. The other Brightdesk products will use the same shared folder.
 
 Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model. `scripts/prepare-speech-model.js` fetches the model when Sheets is packaged and refuses anything that does not match the pinned SHA-256 values; Sheets itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
+
+
+## Local voice conversion
+
+Brightdesk Sheets opens the shared Brightdesk Voice conversion manager from its own Electron shell. The manager imports compatible local VFRM model packages, records the user's licence and source-voice permission confirmations on this device, selects input/output devices, and starts or stops the native local conversion session. Dictation remains a separate speech-to-text feature.
+
+The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOOL runtime and packages them as native resources. No model weights or voice samples are bundled. Imported model assets have their own licences and consent requirements.
+
+**Rollout status:** this integration is on a draft feature branch and is not in a released installer. Exact native build, local-model test and Windows/macOS/Linux installer checks must pass before release. The shared engine is tracked in [Brightdesk Voice PR #68](https://github.com/conz20/Brightdesk-Voice/pull/68).
