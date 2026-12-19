@@ -50,6 +50,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run verify:licenses
       - run: npm run rust:check
+      - run: npm run benchmark:csv-native
       - name: Run tests with the Rust native parser required
         env:
           BRIGHTDESK_REQUIRE_NATIVE_ENGINE: '1'
