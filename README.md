@@ -33,6 +33,17 @@ This product bundles the canonical Brightdesk motion stylesheet locally at `src/
 
 The stylesheet is packaged with the desktop product and does not load from GitHub or another network service at runtime. The `prefers-reduced-motion: reduce` setting disables the shared transitions and spinner animation. Motion does not replace keyboard focus, accessibility semantics or component-specific state handling.
 
+## Fonts and text sizes
+
+The Font and Font size boxes are drop-down lists you can scroll through or type in. Select cells, then choose their font and size from the Home ribbon. Excel workbooks keep both.
+
+- The list holds about 2,070 free fonts: Google Fonts, Microsoft's open fonts, and fonts from SIL Global, Noto and other publishers. Fonts already on the computer appear too, including Aptos and other Microsoft fonts. Brightdesk never copies or supplies Microsoft's proprietary fonts.
+- Type the name of a language, in English or as its speakers write it, to see the fonts that suit it. More than 120 languages are listed.
+- Nine font families are included and always work offline. A font marked Download is fetched from its publisher only when you choose it, is checked, and then works offline in every Brightdesk product.
+- **More fonts…** opens a larger view to preview, compare and install fonts.
+
+The shared code in `src/vendor/brightdesk-fonts` and `src/vendor/brightdesk-type-preview` is copied from those repositories. `src/vendor/fonts-vendored.json` records the exact versions. Change it there, not here.
+
 ## Cross-platform consistency
 
 The Windows, macOS and Linux editions use the same approved Brightdesk interface and supported product scope. Shared layout, typography, spacing, component states and navigation follow the [Brightdesk visual and interaction standard](https://github.com/conz20/Brightdesk-suite/blob/main/docs/BRIGHTDESK_VISUAL_STANDARD.md). This product's original icon and approved accent remain the same on every operating system. Only operating-system integrations such as window controls, native file dialogs, keyboard conventions and package formats may adapt to platform conventions.
@@ -55,7 +66,7 @@ These are configured build targets, not confirmation that a package has passed i
 
 - Work across multiple worksheets in one workbook: add, switch, rename, reorder and delete sheets. The last worksheet cannot be deleted.
 - Use the Name Box to go to a cell, the formula bar to edit values/formulas, and Shift-click to select a rectangular cell range.
-- Format selected cells with bold, italic, underline and eight offline font families: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Carter One, Archivo and Geist Mono. Aptos families can be referenced when already installed on the device; Aptos is never bundled by Brightdesk and falls back to Inter when missing. XLSX stores the selected family name, not a copy of the font binary.
+- Format selected cells with bold, italic, underline and any font in the Font list. These always come with Sheets: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Carter One, Archivo and Geist Mono. Aptos families can be referenced when already installed on the device; Aptos is never bundled by Brightdesk and falls back to Inter when missing. XLSX stores the selected family name, not a copy of the font binary.
 - Work in the Sheets window: File, Home, Insert, Formulas, Data, Review, View and Help tabs, formula bar, sheet tabs, and a bottom bar with Average, Count, Sum and zoom. Choose Light, Dark or Match my computer in the View tab. The same design is used on Windows, macOS and Linux.
 - Right-click a sheet tab to insert, delete, rename, move or copy, colour, hide or unhide a sheet. Double-click a tab to type a new name on it, drag it to move it, and use the round plus or Shift+F11 for a new sheet. Every one of these can be undone. Hidden sheets and tab colours are kept in Excel workbooks.
 - Right-click the bottom bar to choose what it shows. Tick or untick cell mode (Ready, Enter or Edit), selected cells, Caps Lock, Num Lock, Scroll Lock, Average, Count, Numerical count, Minimum, Maximum, Sum and zoom. The choice is remembered on this device.
@@ -146,7 +157,7 @@ The root README is maintained alongside the product, not as an end-of-project ta
 
 ## Customer network policy
 
-Once installed, this product uses the internet only to check for, download and install official Brightdesk updates. The product does not provide separate in-product installer downloads, customer accounts, passwords, profiles, subscriptions, cloud storage or online services. Normal product work remains local and available offline. Initial installer distribution takes place outside the running product. Spelling checks run locally. Already-installed, integrity-verified dictionaries remain available offline. Entries that are not included in this build are catalogue information only and cannot be downloaded in-product. Future dictionary pack discovery, download and updates must use verified official Brightdesk resources; automatic hybrid fallback and the complete pack catalogue are still pending for this product.
+Once installed, this product uses the internet for two things: to check for, download and install official Brightdesk updates, and to download a free font when you choose one marked Download. Fonts come from the publisher's public files, no account is needed, and nothing you write is sent. The product does not provide separate in-product installer downloads, customer accounts, passwords, profiles, subscriptions, cloud storage or online services. Normal product work remains local and available offline. Initial installer distribution takes place outside the running product. Spelling checks run locally. Already-installed, integrity-verified dictionaries remain available offline. Entries that are not included in this build are catalogue information only and cannot be downloaded in-product. Future dictionary pack discovery, download and updates must use verified official Brightdesk resources; automatic hybrid fallback and the complete pack catalogue are still pending for this product.
 
 ## Shared local JSON storage
 

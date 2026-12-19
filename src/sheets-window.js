@@ -6,7 +6,7 @@
 const SHEETS_WINDOW_ROWS = 50;
 const SHEETS_WINDOW_COLUMNS = 26;
 const SHEETS_FONTS = ['Inter', 'Roboto', 'Open Sans', 'IBM Plex Sans', 'Playfair Display', 'Archivo', 'Geist Mono', 'Carter One'];
-const SHEETS_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36];
+const SHEETS_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72];
 const SHEETS_FILLS = [
   ['No fill', null],
   ['Soft green', '#EDF7F1'],
@@ -504,7 +504,7 @@ function addSheetsHomeRibbon(toolbar) {
   choice(top, {
     caption: 'Font',
     width: 128,
-    choices: SHEETS_FONTS.map(name => [name, name]),
+    choices: [...new Set([style.fontFamily || 'Inter', ...SHEETS_FONTS])].map(name => [name, name]),
     value: style.fontFamily || 'Inter',
     pick: value => applySelectedCellStyle({ fontFamily: value })
   });
