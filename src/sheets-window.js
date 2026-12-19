@@ -66,6 +66,7 @@ const readWorkbookToPutAside = () => JSON.stringify(JSON.parse(readSheetsForSavi
 
 function showWorkbook(workbook) {
   state.docs.sheets = workbookModel.normalizeWorkbook(workbook, defaults.sheets.cells);
+  forgetSheetPlaces();
   resetSheetSelection();
   render();
 }
@@ -85,6 +86,7 @@ function sheetsAsText() {
 }
 
 function startSheetsWindow() {
+  SHEET_TOOLS.begin();
   const frame = window.BrightdeskFrame;
   frame.start({
     id: 'sheets',
@@ -132,7 +134,7 @@ function startSheetsWindow() {
     },
     renderRibbon: () => renderToolbar()
   });
-  window.addEventListener('beforeprint', preparePrintedSheet);
+  window.addEventListener('beforeprint', () => withSheetCalculator(preparePrintedSheet));
   window.addEventListener('afterprint', () => document.getElementById('sheets-print')?.remove());
   const selectAll = () => {
     const cells = activeDoc().cells || [];
@@ -251,9 +253,11 @@ let sheetsPrintArea = null;
 
 function preparePrintedSheet() {
   document.getElementById('sheets-print')?.remove();
+  const paper = document.createElement('div');
+  paper.id = 'sheets-print';
+  paper.hidden = true;
   const table = document.createElement('table');
-  table.id = 'sheets-print';
-  table.hidden = true;
+  paper.append(table);
   const cells = activeDoc().cells || [];
   const filled = (row, col) => {
     const style = cellFormatting.normalizeCellStyle(activeDoc().styles?.[sheetNavigation.formatCellAddress(row, col)]);
@@ -265,19 +269,26 @@ function preparePrintedSheet() {
   const left = chosen ? chosen.left : 0;
   const bottom = chosen ? chosen.bottom : lastColumn.findLastIndex(col => col >= 0);
   const right = chosen ? chosen.right : Math.max(-1, ...lastColumn);
-  visibleSheetRowIndexes()
-    .filter(row => row >= top && row <= bottom)
-    .forEach(row => {
-      const line = table.insertRow();
-      for (let col = left; col <= right; col++) {
-        const cell = line.insertCell();
-        cell.textContent = formattedCellValue(row, col);
-        applyCellVisualStyle(cell, row, col);
-        cell.classList.toggle('has-border', cell.style.outline !== '');
-        cell.style.outline = '';
+  const merges = activeDoc().extras?.merges || [];
+  const shown = visibleSheetRowIndexes().filter(row => row >= top && row <= bottom);
+  shown.forEach(row => {
+    const line = table.insertRow();
+    for (let col = left; col <= right; col++) {
+      const merged = window.BrightdeskSheetExtras.mergeAt(merges, row, col);
+      if (merged && (row !== merged.top || col !== merged.left)) continue;
+      const cell = line.insertCell();
+      if (merged) {
+        cell.colSpan = Math.min(merged.right, right) - col + 1;
+        cell.rowSpan = shown.filter(item => item >= row && item <= merged.bottom).length;
       }
-    });
-  document.body.append(table);
+      cell.textContent = formattedCellValue(row, col);
+      applyCellVisualStyle(cell, row, col);
+      cell.classList.toggle('has-border', cell.style.outline !== '');
+      cell.style.outline = '';
+    }
+  });
+  if (!chosen) paper.append(...SHEET_TOOLS.chartsForPaper());
+  document.body.append(paper);
 }
 
 function chooseSheetsRange(range) {
@@ -296,6 +307,7 @@ function changeSheetLines(change, kind) {
   const at = kind === 'row' ? range.top : range.left;
   const count = kind === 'row' ? range.rowCount : range.columnCount;
   try {
+    workbookModel.syncActiveWorksheet(activeDoc());
     const worksheets = BrightdeskSheetStructure.changeLines(
       { ...activeDoc(), worksheets: JSON.parse(readWorkbookToPutAside()).worksheets },
       { change, kind, at, count }
@@ -304,6 +316,8 @@ function changeSheetLines(change, kind) {
     activeDoc().worksheets = worksheets;
     const sheet = worksheets.find(item => item.id === activeDoc().activeWorksheetId);
     ['cells', 'styles', 'tables', 'autoFilter'].forEach(part => (activeDoc()[part] = sheet[part]));
+    if (sheet.extras) activeDoc().extras = sheet.extras;
+    else delete activeDoc().extras;
     persist();
     renderSheet();
     chooseSheetsRange({ top: range.top, left: range.left, bottom: range.bottom, right: range.right });
@@ -327,9 +341,12 @@ function toggleSheetFormulas() {
 // Columns grow to show long words, up to a limit.
 function fitSheetsColumns() {
   const widths = [];
+  const { mergeAt } = window.BrightdeskSheetExtras;
+  const merges = activeDoc().extras?.merges;
   (activeDoc().cells || []).forEach((line, row) =>
     line.forEach((value, col) => {
-      if (value !== '') widths[col] = Math.max(widths[col] || 0, formattedCellValue(row, col).length);
+      // A title over several columns does not make the first one wide.
+      if (value !== '' && !mergeAt(merges, row, col)) widths[col] = Math.max(widths[col] || 0, formattedCellValue(row, col).length);
     })
   );
   sheetWrap.querySelectorAll('thead th').forEach((heading, index) => {
@@ -359,6 +376,7 @@ function decorateSheetsGrid() {
       input.classList.toggle('is-active-cell', row === state.selectedCell.row && col === state.selectedCell.col);
     });
   });
+  SHEET_TOOLS.afterChoosing();
   updateSheetsStatus();
 }
 
@@ -590,6 +608,7 @@ function addSheetsHomeRibbon(toolbar) {
         })
     })
   );
+  SHEET_TOOLS.buttons.merge(alignment);
 
   const number = stack(group(toolbar, 'Number'), 'bd-rows');
   choice(number, {
@@ -616,7 +635,9 @@ function addSheetsHomeRibbon(toolbar) {
     })
   );
 
-  tool(group(toolbar, 'Styles'), {
+  const styles = group(toolbar, 'Styles');
+  SHEET_TOOLS.buttons.rules(styles);
+  tool(styles, {
     icon: 'table',
     caption: 'Format as table',
     size: 'large',
@@ -707,6 +728,8 @@ function addSheetsRibbon(toolbar, tab) {
     large(tables, 'table', 'Table', createStructuredTable, {
       hint: 'Make a table from the chosen cells'
     });
+    SHEET_TOOLS.buttons.pivot(tables);
+    SHEET_TOOLS.buttons.insert(toolbar);
     const cells = group(toolbar, 'Cells');
     large(cells, 'rowAdd', 'Row', addSheetRow);
     large(cells, 'columnAdd', 'Column', addSheetColumn);
@@ -738,6 +761,7 @@ function addSheetsRibbon(toolbar, tab) {
     );
   } else if (tab === 'formulas') {
     const library = group(toolbar, 'Function library');
+    SHEET_TOOLS.buttons.functions(library);
     large(
       library,
       'sum',
@@ -777,6 +801,7 @@ function addSheetsRibbon(toolbar, tab) {
       disabled: !table,
       hint: 'Keep the data and turn the table off'
     });
+    SHEET_TOOLS.buttons.data(toolbar);
   } else if (tab === 'review') {
     const proofing = group(toolbar, 'Proofing');
     large(proofing, 'proofing', 'Spelling', checkCurrentDocumentSpelling, {
@@ -784,6 +809,7 @@ function addSheetsRibbon(toolbar, tab) {
       hint: state.installedDictionaries.length ? 'Check the spelling of this sheet' : 'No spelling dictionary is installed'
     });
     large(group(toolbar, 'Language'), 'language', 'Languages', () => $('manage-languages').click());
+    SHEET_TOOLS.buttons.review(toolbar);
     const share = group(toolbar, 'Email');
     large(share, 'email', 'Email text', () => email(false), {
       hint: 'Open your email program with the chosen cells as text'
@@ -797,6 +823,7 @@ function addSheetsRibbon(toolbar, tab) {
     large(zoom, 'zoomOut', 'Zoom out', () => changeSheetZoom(-10));
     large(zoom, 'zoomFit', '100%', () => changeSheetZoom(100 - state.sheetZoom));
     large(zoom, 'zoomIn', 'Zoom in', () => changeSheetZoom(10));
+    SHEET_TOOLS.buttons.view(toolbar);
     const show = group(toolbar, 'Show');
     large(show, 'function', 'Show formulas', toggleSheetFormulas, {
       hint: 'Show the formulas instead of the answers',

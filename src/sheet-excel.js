@@ -1,0 +1,569 @@
+// Carries charts, merged cells, colour rules, lists, comments and the rest to and from Excel files.
+'use strict';
+
+const JSZip = require('jszip');
+const formulas = require('./formula.js');
+const charts = require('./sheet-charts.js');
+const model = require('./sheet-extras.js');
+const { toIndex, toLetters } = require('./sheet-references.js');
+
+const address = (row, col) => toLetters(col) + (row + 1);
+const nameRange = ({ top, left, bottom, right }) => `${address(top, left)}:${address(bottom, right)}`;
+const fixed = ({ top, left, bottom, right }) =>
+  `$${toLetters(left)}$${top + 1}` + (top === bottom && left === right ? '' : `:$${toLetters(right)}$${bottom + 1}`);
+function readRange(text) {
+  const found = /^\$?([A-Z]{1,3})\$?(\d+)(?::\$?([A-Z]{1,3})\$?(\d+))?$/.exec(String(text));
+  if (!found) return null;
+  const [, left, top, right = left, bottom = top] = found;
+  return {
+    top: Number(top) - 1,
+    left: toIndex(left),
+    bottom: Number(bottom) - 1,
+    right: toIndex(right)
+  };
+}
+
+/* ---------- formulas ---------- */
+// Excel marks functions that came after the file format was made. Without the mark it shows #NAME?.
+const NEWER = new Set(
+  'ACOT ACOTH AGGREGATE ARABIC ARRAYTOTEXT BASE BETA.DIST BETA.INV BINOM.DIST BINOM.DIST.RANGE BINOM.INV BITAND BITLSHIFT BITOR BITRSHIFT BITXOR BYCOL BYROW CEILING.MATH CEILING.PRECISE CHISQ.DIST CHISQ.DIST.RT CHISQ.INV CHISQ.INV.RT CHISQ.TEST CHOOSECOLS CHOOSEROWS COMBINA CONCAT CONFIDENCE.NORM CONFIDENCE.T COT COTH COVARIANCE.P COVARIANCE.S CSC CSCH DAYS DECIMAL DROP ERF.PRECISE ERFC.PRECISE EXPAND EXPON.DIST F.DIST F.DIST.RT F.INV F.INV.RT F.TEST FLOOR.MATH FLOOR.PRECISE FORECAST.LINEAR FORMULATEXT GAMMA GAMMA.DIST GAMMA.INV GAMMALN.PRECISE GAUSS HSTACK HYPGEOM.DIST IFNA IFS IMCOSH IMCOT IMCSC IMCSCH IMSEC IMSECH IMSINH IMTAN ISFORMULA ISOWEEKNUM LAMBDA LET LOGNORM.DIST LOGNORM.INV MAKEARRAY MAP MAXIFS MINIFS MODE.MULT MODE.SNGL MUNIT NEGBINOM.DIST NORM.DIST NORM.INV NORM.S.DIST NORM.S.INV NUMBERVALUE PDURATION PERCENTILE.EXC PERCENTILE.INC PERCENTRANK.EXC PERCENTRANK.INC PERMUTATIONA PHI POISSON.DIST QUARTILE.EXC QUARTILE.INC RANDARRAY RANK.AVG RANK.EQ REDUCE RRI SCAN SEC SECH SEQUENCE SKEW.P SORTBY STDEV.P STDEV.S SWITCH T.DIST T.DIST.2T T.DIST.RT T.INV T.INV.2T T.TEST TAKE TEXTAFTER TEXTBEFORE TEXTJOIN TEXTSPLIT TOCOL TOROW UNICHAR UNICODE UNIQUE VAR.P VAR.S VSTACK WEIBULL.DIST WRAPCOLS WRAPROWS XLOOKUP XMATCH XOR Z.TEST'.split(
+    ' '
+  )
+);
+const SHEET_FUNCTIONS = new Set(['SORT', 'FILTER']);
+const PIECES = /"(?:[^"]|"")*"|'(?:[^']|'')*'|[A-Za-z_\u00c0-\uffff][\w.\u00c0-\uffff]*|[^]/g;
+
+function toExcelFormula(formula) {
+  const pieces = formula.match(PIECES) || [];
+  const next = at => pieces.slice(at + 1).find(piece => piece.trim());
+  const isWord = piece => /^[A-Za-z_\u00c0-\uffff]/.test(piece || '');
+  // The names LET and LAMBDA make need a mark of their own.
+  const made = new Set();
+  pieces.forEach((piece, at) => {
+    const name = piece.toUpperCase();
+    if (!['LET', 'LAMBDA'].includes(name) || next(at) !== '(') return;
+    const args = [];
+    let depth = 0;
+    let start = pieces.indexOf('(', at) + 1;
+    for (let i = start - 1; i < pieces.length; i += 1) {
+      if (pieces[i] === '(' || pieces[i] === '{') depth += 1;
+      else if (pieces[i] === ')' || pieces[i] === '}') depth -= 1;
+      if ((depth === 1 && pieces[i] === ',') || depth === 0) {
+        args.push(pieces.slice(start, i).join('').trim());
+        start = i + 1;
+      }
+      if (depth === 0) break;
+    }
+    args.slice(0, -1).forEach((arg, index) => {
+      if ((name === 'LAMBDA' || index % 2 === 0) && isWord(arg)) made.add(arg.toLowerCase());
+    });
+  });
+  return pieces
+    .map((piece, at) => {
+      if (!isWord(piece)) return piece;
+      const name = piece.toUpperCase();
+      if (next(at) === '(' && SHEET_FUNCTIONS.has(name)) return `_xlfn._xlws.${name}`;
+      if (next(at) === '(' && NEWER.has(name)) return `_xlfn.${name}`;
+      return made.has(piece.toLowerCase()) && next(at) !== '!' ? `_xlpm.${piece}` : piece;
+    })
+    .join('');
+}
+const fromExcelFormula = formula =>
+  String(formula).replace(/"(?:[^"]|"")*"|_xlfn\.(?:_xlws\.)?|_xlws\.|_xlpm\./g, piece => (piece.startsWith('"') ? piece : ''));
+
+// Gives every formula its answer, and the cells it fills.
+function prepareFormulas(worksheets, formulaDefinitions) {
+  const perSheet = new Map();
+  return (sheet, row, col) => {
+    if (!perSheet.has(sheet.id))
+      perSheet.set(
+        sheet.id,
+        formulas.createCalculator(sheet.cells, {
+          worksheets,
+          activeWorksheetId: sheet.id,
+          formulaDefinitions
+        })
+      );
+    const calculator = perSheet.get(sheet.id);
+    const formula = toExcelFormula(String(sheet.cells[row][col]).trim().slice(1));
+    const answer = formulas.calculateCell(sheet.cells, row, col, new Set(), {
+      calculator
+    });
+    const isError = typeof answer === 'string' && /^#[A-Z0-9/]+[!?]?$/.test(answer);
+    // Excel has no names of its own for these two.
+    const result = isError ? { error: { '#CYCLE!': '#REF!', '#ERROR!': '#NAME?' }[answer] || answer } : answer;
+    const block = calculator.active.owners?.get(`${row}:${col}`);
+    const isDate = formulas.resultKind(sheet.cells, row, col, { calculator }) === 'date';
+    return { value: { formula, result }, block, isDate };
+  };
+}
+
+/* ---------- colour rules ---------- */
+const argb = colour => ({ argb: `FF${colour.slice(1).toUpperCase()}` });
+const fromArgb = colour => (/^[0-9A-F]{8}$/i.test(colour?.argb || '') ? `#${colour.argb.slice(2).toUpperCase()}` : null);
+const OPERATORS = {
+  greater: 'greaterThan',
+  less: 'lessThan',
+  between: 'between',
+  equal: 'equal'
+};
+
+function toExcelRule(rule, priority) {
+  const style = {
+    ...(rule.fill
+      ? {
+          fill: { type: 'pattern', pattern: 'solid', bgColor: argb(rule.fill) }
+        }
+      : {}),
+    ...(rule.color ? { font: { color: argb(rule.color) } } : {})
+  };
+  const written = value => (value.trim() && Number.isFinite(Number(value)) ? value : `"${value.replace(/"/g, '""')}"`);
+  if (OPERATORS[rule.type])
+    return {
+      type: 'cellIs',
+      operator: OPERATORS[rule.type],
+      formulae: [rule.value, rule.value2].filter(value => value !== undefined).map(written),
+      style,
+      priority
+    };
+  // Written as a formula, because not every program reads Excel's own kind.
+  if (rule.type === 'contains') {
+    return { type: 'expression', formulae: [`NOT(ISERROR(SEARCH(${written(rule.value)},${address(rule.range.top, rule.range.left)})))`], style, priority };
+  }
+  if (rule.type === 'duplicate')
+    return {
+      type: 'expression',
+      formulae: [`COUNTIF(${fixed(rule.range)},${address(rule.range.top, rule.range.left)})>1`],
+      style,
+      priority
+    };
+  if (rule.type === 'top')
+    return {
+      type: 'top10',
+      rank: Number(rule.value) || 10,
+      percent: false,
+      bottom: false,
+      style,
+      priority
+    };
+  const ends = [{ type: 'min' }, { type: 'max' }];
+  if (rule.type === 'scale')
+    return {
+      type: 'colorScale',
+      cfvo: ends,
+      color: [argb('#FFFFFF'), argb(rule.fill || '#12703F')],
+      priority
+    };
+  return {
+    type: 'dataBar',
+    cfvo: ends,
+    color: argb(rule.fill || '#B7DFC8'),
+    gradient: false,
+    priority
+  };
+}
+function fromExcelRule(rule, range) {
+  const look = {
+    fill: fromArgb(rule.style?.fill?.bgColor) || fromArgb(rule.style?.fill?.fgColor),
+    color: fromArgb(rule.style?.font?.color)
+  };
+  const plain = value => String(value ?? '').replace(/^"([^]*)"$/, (_, words) => words.replace(/""/g, '"'));
+  const made = (type, more = {}) => ({
+    range,
+    type,
+    ...more,
+    ...(look.fill ? { fill: look.fill } : {}),
+    ...(look.color ? { color: look.color } : {})
+  });
+  const kind = Object.keys(OPERATORS).find(name => OPERATORS[name] === rule.operator);
+  if (rule.type === 'cellIs' && kind)
+    return made(kind, {
+      value: plain(rule.formulae?.[0]),
+      ...(kind === 'between' ? { value2: plain(rule.formulae?.[1]) } : {})
+    });
+  if (rule.type === 'expression' && /^NOT\(ISERROR\(SEARCH\(/.test(rule.formulae?.[0] || '')) {
+    const words = /^NOT\(ISERROR\(SEARCH\((.*),\$?[A-Z]+\$?\d+\)\)\)$/.exec(rule.formulae[0])?.[1];
+    return words ? made('contains', { value: plain(words) }) : null;
+  }
+  if (rule.type === 'containsText' && rule.operator === 'containsText') {
+    const words = rule.text ?? /SEARCH\("((?:[^"]|"")*)"/.exec(rule.formulae?.[0] || '')?.[1];
+    return words ? made('contains', { value: plain(words) }) : null;
+  }
+  if (rule.type === 'duplicateValues' || (rule.type === 'expression' && /^COUNTIF\(\$[^,]+,[A-Z]+\d+\)>1$/.test(rule.formulae?.[0] || '')))
+    return made('duplicate');
+  if (rule.type === 'top10' && !rule.percent && !rule.bottom) return made('top', { value: String(rule.rank) });
+  if (rule.type === 'colorScale')
+    return {
+      range,
+      type: 'scale',
+      fill: fromArgb(rule.color?.at(-1)) || '#12703F'
+    };
+  if (rule.type === 'dataBar') return { range, type: 'bars', fill: fromArgb(rule.color) || '#B7DFC8' };
+  return null;
+}
+
+/* ---------- one sheet, through ExcelJS ---------- */
+async function writeExtras(sheet, extras) {
+  const { frozen, merges = [], rules = [], lists = [], comments = {}, locked } = extras || {};
+  if (frozen) sheet.views = [{ state: 'frozen', ySplit: frozen.rows, xSplit: frozen.columns }];
+  for (const range of merges) sheet.mergeCells(nameRange(range));
+  rules.forEach((rule, index) =>
+    sheet.addConditionalFormatting({
+      ref: nameRange(rule.range),
+      rules: [toExcelRule(rule, index + 1)]
+    })
+  );
+  for (const list of lists) {
+    const words = list.source ? list.source.replace(/^=/, '') : `"${list.choices.join(',').replace(/"/g, '""')}"`;
+    const rule = {
+      type: 'list',
+      allowBlank: true,
+      formulae: [words],
+      showErrorMessage: true,
+      error: 'Choose one of the words in the list.'
+    };
+    for (let row = list.range.top; row <= list.range.bottom; row += 1) {
+      for (let col = list.range.left; col <= list.range.right; col += 1) sheet.getCell(row + 1, col + 1).dataValidation = rule;
+    }
+  }
+  for (const [place, words] of Object.entries(comments)) sheet.getCell(place).note = words;
+  // No password is set. It stops changes by accident, as it does in Brightdesk.
+  if (locked)
+    await sheet.protect('', {
+      selectLockedCells: true,
+      selectUnlockedCells: true
+    });
+}
+
+function readLists(sheet) {
+  const found = new Map();
+  for (const [place, rule] of Object.entries(sheet.dataValidations?.model || {})) {
+    const range = readRange(place);
+    if (!range || rule?.type !== 'list' || !rule.formulae?.length) continue;
+    const words = String(rule.formulae[0]);
+    const key = `${words}|${range.left}|${range.right}`;
+    if (!found.has(key)) found.set(key, { words, ranges: [] });
+    found.get(key).ranges.push(range);
+  }
+  return [...found.values()].flatMap(({ words, ranges }) => {
+    ranges.sort((a, b) => a.top - b.top);
+    const joined = [];
+    for (const range of ranges) {
+      const last = joined.at(-1);
+      if (last && range.top <= last.bottom + 1) last.bottom = Math.max(last.bottom, range.bottom);
+      else joined.push({ ...range });
+    }
+    const text = /^"([^]*)"$/.exec(words)?.[1];
+    if (text === undefined) return joined.map(range => ({ range, source: `=${words}` }));
+    const choices = text
+      .replace(/""/g, '"')
+      .split(',')
+      .map(choice => choice.trim())
+      .filter(Boolean);
+    return joined.map(range => ({ range, choices }));
+  });
+}
+function readExtras(sheet, sheetCharts = []) {
+  const view = sheet.views?.find(item => item.state === 'frozen');
+  const comments = {};
+  sheet.eachRow(row =>
+    row.eachCell(cell => {
+      const note = cell.note;
+      const words = typeof note === 'string' ? note : note?.texts?.map(part => part.text).join('');
+      if (words?.trim()) comments[cell.address] = words.trim();
+    })
+  );
+  const rules = (sheet.conditionalFormattings || [])
+    .flatMap(({ ref, rules: list }) =>
+      String(ref)
+        .split(' ')
+        .flatMap(part =>
+          list.map(rule => ({
+            order: rule.priority || 0,
+            rule: readRange(part) && fromExcelRule(rule, readRange(part))
+          }))
+        )
+    )
+    .filter(item => item.rule)
+    .sort((a, b) => a.order - b.order)
+    .map(item => item.rule);
+  return model.clean({
+    frozen: view ? { rows: view.ySplit || 0, columns: view.xSplit || 0 } : null,
+    merges: (sheet.model.merges || []).map(readRange).filter(Boolean),
+    rules,
+    lists: readLists(sheet),
+    comments,
+    charts: sheetCharts,
+    locked: Boolean(sheet.sheetProtection?.sheet ?? sheet.sheetProtection)
+  });
+}
+
+/* ---------- charts ---------- */
+const PIXEL = 9525;
+const COLUMN = 84;
+const ROW = 22;
+const HEAD = 40;
+const WIDEST = 280;
+// The same widths as the window, so a chart lands beside the same cells.
+function columnWidths(rows, columns, textAt) {
+  const widths = Array(columns).fill(COLUMN);
+  for (let row = 0; row < rows; row += 1) {
+    for (let col = 0; col < columns; col += 1) widths[col] = Math.max(widths[col], Math.min(WIDEST, Math.round(textAt(row, col).length * 8.6 + 14)));
+  }
+  return widths;
+}
+const toExcelWidth = pixels => Math.round(((pixels - 5) / 7) * 100) / 100;
+function columnAt(widths, x) {
+  let left = Math.max(0, x - HEAD);
+  let col = 0;
+  while (left >= (widths[col] ?? COLUMN)) {
+    left -= widths[col] ?? COLUMN;
+    col += 1;
+  }
+  return { col, left };
+}
+const leftOf = (widths, col) => Array.from({ length: col }, (_, index) => widths[index] ?? COLUMN).reduce((sum, width) => sum + width, HEAD);
+const safe = text =>
+  String(text).replace(
+    /[&<>"']/g,
+    sign =>
+      ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&apos;'
+      })[sign]
+  );
+const SIGNS = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+const unsafe = text =>
+  text.replace(
+    /&(amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);/gi,
+    (match, name) => SIGNS[name.toLowerCase()] ?? String.fromCodePoint(/^#x/i.test(name) ? parseInt(name.slice(2), 16) : Number(name.slice(1)))
+  );
+const HEADER = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+const MAIN = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+const CHART = 'http://schemas.openxmlformats.org/drawingml/2006/chart';
+const RELATION = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const LINKS = 'http://schemas.openxmlformats.org/package/2006/relationships';
+
+function chartXml(chart, sheetName, valueAt) {
+  const { categories, series } = charts.places(chart.range, valueAt);
+  const sheet = `'${sheetName.replace(/'/g, "''")}'!`;
+  const isRound = ['pie', 'doughnut'].includes(chart.type);
+  const isScatter = chart.type === 'scatter';
+  const hasLine = isScatter || chart.type === 'line';
+  const paint = index => `<a:solidFill><a:srgbClr val="${charts.COLOURS[index % charts.MAX_SERIES].slice(1)}"/></a:solidFill>`;
+  const cellsOf = range => {
+    const list = [];
+    for (let row = range.top; row <= range.bottom; row += 1) for (let col = range.left; col <= range.right; col += 1) list.push(valueAt(row, col));
+    return list;
+  };
+  const points = (list, use) =>
+    `<c:ptCount val="${list.length}"/>${list.map((value, index) => (use(value) ? `<c:pt idx="${index}"><c:v>${safe(value)}</c:v></c:pt>` : '')).join('')}`;
+  const words = range =>
+    `<c:strRef><c:f>${safe(sheet + fixed(range))}</c:f><c:strCache>${points(cellsOf(range), value => value !== '')}</c:strCache></c:strRef>`;
+  const numbers = range =>
+    `<c:numRef><c:f>${safe(sheet + fixed(range))}</c:f><c:numCache><c:formatCode>General</c:formatCode>${points(cellsOf(range), value => typeof value === 'number')}</c:numCache></c:numRef>`;
+  const isNumeric = categories && cellsOf(categories).every(value => typeof value === 'number');
+  const oneSeries = (item, index) => {
+    const name = item.name ? `<c:tx>${words(item.name)}</c:tx>` : '';
+    let look = `<c:spPr>${paint(index)}</c:spPr>`;
+    if (isRound) look = '';
+    // One area must not hide the next.
+    if (chart.type === 'area')
+      look = `<c:spPr>${paint(index).replace('/></a:solidFill>', '><a:alpha val="35000"/></a:srgbClr></a:solidFill>')}<a:ln w="25400">${paint(index)}</a:ln></c:spPr>`;
+    if (hasLine)
+      look = `<c:spPr><a:ln w="28575">${isScatter ? '<a:noFill/>' : paint(index)}</a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="6"/><c:spPr>${paint(index)}</c:spPr></c:marker>`;
+    if (['column', 'bar', 'stacked'].includes(chart.type)) look += '<c:invertIfNegative val="0"/>';
+    if (isRound) {
+      look += cellsOf(item.values)
+        .map((_, place) => `<c:dPt><c:idx val="${place}"/><c:bubble3D val="0"/><c:spPr>${paint(place)}</c:spPr></c:dPt>`)
+        .join('');
+      look +=
+        '<c:dLbls><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="1"/><c:showBubbleSize val="0"/></c:dLbls>';
+    }
+    const [across, up] = isScatter ? ['xVal', 'yVal'] : ['cat', 'val'];
+    const groups = categories ? `<c:${across}>${isScatter && isNumeric ? numbers(categories) : words(categories)}</c:${across}>` : '';
+    return `<c:ser><c:idx val="${index}"/><c:order val="${index}"/>${name}${look}${groups}<c:${up}>${numbers(item.values)}</c:${up}>${hasLine ? '<c:smooth val="0"/>' : ''}</c:ser>`;
+  };
+  const all = (isRound ? series.slice(0, 1) : series).map(oneSeries).join('');
+  const axes = '<c:axId val="111111111"/><c:axId val="222222222"/>';
+  const bars = (direction, grouping, overlap) =>
+    `<c:barChart><c:barDir val="${direction}"/><c:grouping val="${grouping}"/><c:varyColors val="0"/>${all}<c:gapWidth val="60"/>${overlap}${axes}</c:barChart>`;
+  const plot = {
+    column: () => bars('col', 'clustered', ''),
+    stacked: () => bars('col', 'stacked', '<c:overlap val="100"/>'),
+    bar: () => bars('bar', 'clustered', ''),
+    line: () => `<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>${all}<c:marker val="1"/>${axes}</c:lineChart>`,
+    area: () => `<c:areaChart><c:grouping val="standard"/><c:varyColors val="0"/>${all}${axes}</c:areaChart>`,
+    pie: () => `<c:pieChart><c:varyColors val="1"/>${all}<c:firstSliceAng val="0"/></c:pieChart>`,
+    doughnut: () => `<c:doughnutChart><c:varyColors val="1"/>${all}<c:firstSliceAng val="0"/><c:holeSize val="58"/></c:doughnutChart>`,
+    scatter: () => `<c:scatterChart><c:scatterStyle val="lineMarker"/><c:varyColors val="0"/>${all}${axes}</c:scatterChart>`
+  }[chart.type]();
+  const onSide = chart.type === 'bar';
+  const grid = '<c:majorGridlines><c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="E7E7E7"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>';
+  const axis = (kind, id, other, place, more) => {
+    const turned = onSide && kind === 'catAx' ? 'maxMin' : 'minMax';
+    const crosses = onSide && kind === 'valAx' ? 'max' : 'autoZero';
+    return `<c:${kind}><c:axId val="${id}"/><c:scaling><c:orientation val="${turned}"/></c:scaling><c:delete val="0"/><c:axPos val="${place}"/>${more}<c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="${other}"/><c:crosses val="${crosses}"/></c:${kind}>`;
+  };
+  let frame = axis(isScatter ? 'valAx' : 'catAx', 111111111, 222222222, onSide ? 'l' : 'b', '') + axis('valAx', 222222222, 111111111, onSide ? 'b' : 'l', grid);
+  if (isRound) frame = '';
+  const title = chart.title
+    ? `<c:title><c:tx><c:rich><a:bodyPr/><a:p><a:pPr><a:defRPr sz="1400" b="1"/></a:pPr><a:r><a:rPr lang="en-AU" sz="1400" b="1"/><a:t>${safe(chart.title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/>`
+    : '<c:autoTitleDeleted val="1"/>';
+  const legend = isRound || series.length > 1 ? '<c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend>' : '';
+  return `${HEADER}<c:chartSpace xmlns:c="${CHART}" xmlns:a="${MAIN}" xmlns:r="${RELATION}"><c:roundedCorners val="0"/><c:chart>${title}<c:plotArea><c:layout/>${plot}${frame}</c:plotArea>${legend}<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>`;
+}
+
+function anchorXml(chart, place, widths) {
+  const { col, left } = columnAt(widths, chart.place.x);
+  const top = Math.max(0, chart.place.y - ROW);
+  const from = `<xdr:from><xdr:col>${col}</xdr:col><xdr:colOff>${left * PIXEL}</xdr:colOff><xdr:row>${Math.floor(top / ROW)}</xdr:row><xdr:rowOff>${(top % ROW) * PIXEL}</xdr:rowOff></xdr:from>`;
+  return `<xdr:oneCellAnchor>${from}<xdr:ext cx="${chart.place.width * PIXEL}" cy="${chart.place.height * PIXEL}"/><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${place + 2}" name="Chart ${place + 1}" descr="${safe(chart.title || 'Chart')}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="${CHART}"><c:chart xmlns:c="${CHART}" r:id="rId${place + 1}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:oneCellAnchor>`;
+}
+
+// ExcelJS cannot write charts, so their parts are added to the finished file.
+async function addCharts(buffer, sheets) {
+  if (!sheets.some(sheet => sheet.charts.length)) return buffer;
+  const zip = await JSZip.loadAsync(buffer);
+  const override = (part, type) => `<Override PartName="${part}" ContentType="application/vnd.openxmlformats-officedocument.${type}+xml"/>`;
+  let types = '';
+  let drawing = 0;
+  let count = 0;
+  for (const [index, { name, charts: list, valueAt, widths = [] }] of sheets.entries()) {
+    if (!list.length) continue;
+    const page = `xl/worksheets/sheet${index + 1}.xml`;
+    if (!zip.file(page)) throw new Error('The charts could not be added to this Excel file.');
+    drawing += 1;
+    let links = '';
+    list.forEach((chart, place) => {
+      count += 1;
+      zip.file(`xl/charts/chart${count}.xml`, chartXml(chart, name, valueAt));
+      links += `<Relationship Id="rId${place + 1}" Type="${RELATION}/chart" Target="../charts/chart${count}.xml"/>`;
+      types += override(`/xl/charts/chart${count}.xml`, 'drawingml.chart');
+    });
+    zip.file(
+      `xl/drawings/drawing${drawing}.xml`,
+      `${HEADER}<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="${MAIN}" xmlns:r="${RELATION}">${list.map((chart, place) => anchorXml(chart, place, widths)).join('')}</xdr:wsDr>`
+    );
+    zip.file(`xl/drawings/_rels/drawing${drawing}.xml.rels`, `${HEADER}<Relationships xmlns="${LINKS}">${links}</Relationships>`);
+    types += override(`/xl/drawings/drawing${drawing}.xml`, 'drawing');
+
+    const relsName = `xl/worksheets/_rels/sheet${index + 1}.xml.rels`;
+    const rels = (await zip.file(relsName)?.async('string')) || `${HEADER}<Relationships xmlns="${LINKS}"></Relationships>`;
+    const link = `<Relationship Id="rIdBrightdeskCharts" Type="${RELATION}/drawing" Target="../drawings/drawing${drawing}.xml"/>`;
+    zip.file(relsName, rels.replace(/<Relationships([^>]*)\/>/, '<Relationships$1></Relationships>').replace('</Relationships>', `${link}</Relationships>`));
+    const xml = await zip.file(page).async('string');
+    // Excel refuses the file when these parts are in another order.
+    const at = ['<legacyDrawing', '<tableParts', '<extLst', '</worksheet>'].map(mark => xml.indexOf(mark)).find(place => place >= 0);
+    zip.file(page, `${xml.slice(0, at)}<drawing xmlns:r="${RELATION}" r:id="rIdBrightdeskCharts"/>${xml.slice(at)}`);
+  }
+  const contents = await zip.file('[Content_Types].xml').async('string');
+  zip.file('[Content_Types].xml', contents.replace('</Types>', `${types}</Types>`));
+  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+}
+
+const relations = xml =>
+  new Map([...(xml || '').matchAll(/<Relationship\b[^>]*>/g)].map(([tag]) => [/\bId="([^"]*)"/.exec(tag)?.[1], /\bTarget="([^"]*)"/.exec(tag)?.[1] || '']));
+function resolve(from, target) {
+  if (target.startsWith('/')) return target.slice(1);
+  const parts = from.split('/').slice(0, -1);
+  for (const part of target.split('/')) {
+    if (part === '..') parts.pop();
+    else if (part !== '.') parts.push(part);
+  }
+  return parts.join('/');
+}
+const inside = (xml, name) => new RegExp(`<(?:\\w+:)?${name}\\b[^>]*>([^]*?)</(?:\\w+:)?${name}>`).exec(xml || '')?.[1];
+
+function readChart(xml, sheetName) {
+  const kind = ['barChart', 'lineChart', 'areaChart', 'pieChart', 'doughnutChart', 'scatterChart'].find(name => new RegExp(`<(?:\\w+:)?${name}\\b`).test(xml));
+  if (!kind) return null;
+  let type = kind.replace('Chart', '');
+  if (kind === 'barChart' && !/barDir val="bar"/.test(xml)) type = /grouping val="(?:stacked|percentStacked)"/.test(xml) ? 'stacked' : 'column';
+  let range = null;
+  for (const [, text] of xml.matchAll(/<(?:\w+:)?f>([^<]*)<\/(?:\w+:)?f>/g)) {
+    const place = unsafe(text);
+    const cut = place.lastIndexOf('!');
+    const name = place
+      .slice(0, Math.max(0, cut))
+      .replace(/^'([^]*)'$/, '$1')
+      .replace(/''/g, "'");
+    const part = readRange(place.slice(cut + 1));
+    // A chart made from another sheet, or from separate pieces, cannot be kept as one block of cells.
+    if (!part || name.toLocaleLowerCase() !== sheetName.toLocaleLowerCase()) return null;
+    range = range
+      ? {
+          top: Math.min(range.top, part.top),
+          left: Math.min(range.left, part.left),
+          bottom: Math.max(range.bottom, part.bottom),
+          right: Math.max(range.right, part.right)
+        }
+      : part;
+  }
+  if (!range) return null;
+  const title = [...(inside(xml.split(/<(?:\w+:)?plotArea\b/)[0], 'title') || '').matchAll(/<a:t>([^<]*)<\/a:t>/g)].map(([, words]) => unsafe(words)).join('');
+  return { type, title, range };
+}
+function readPlace(anchor, widths) {
+  const spot = part => {
+    const number = name => Number(inside(part, name) || 0);
+    return {
+      x: leftOf(widths, number('col')) + Math.round(number('colOff') / PIXEL),
+      y: ROW + number('row') * ROW + Math.round(number('rowOff') / PIXEL)
+    };
+  };
+  const from = spot(inside(anchor, 'from'));
+  const to = spot(inside(anchor, 'to'));
+  const size = /<(?:\w+:)?ext cx="(\d+)" cy="(\d+)"/.exec(anchor.split(/<(?:\w+:)?graphicFrame/)[0]);
+  const [width, height] = size ? [Math.round(size[1] / PIXEL), Math.round(size[2] / PIXEL)] : [to.x - from.x, to.y - from.y];
+  return { ...from, width, height };
+}
+
+// Answers with the charts of each sheet, by the sheet's name.
+async function readCharts(buffer, widthsOf = () => []) {
+  const found = new Map();
+  const zip = await JSZip.loadAsync(buffer);
+  if (!Object.keys(zip.files).some(name => name.startsWith('xl/charts/'))) return found;
+  const read = name => zip.file(name)?.async('string');
+  const linksOf = async name => relations(await read(name.replace(/([^/]+)$/, '_rels/$1.rels')));
+  const book = await read('xl/workbook.xml');
+  const bookLinks = await linksOf('xl/workbook.xml');
+  for (const [tag] of (book || '').matchAll(/<(?:\w+:)?sheet\b[^>]*>/g)) {
+    const name = unsafe(/\bname="([^"]*)"/.exec(tag)?.[1] || '');
+    const page = resolve('xl/workbook.xml', bookLinks.get(/\br:id="([^"]*)"/.exec(tag)?.[1]) || '');
+    const link = /<(?:\w+:)?drawing\b[^>]*\br:id="([^"]*)"/.exec((await read(page)) || '')?.[1];
+    if (!link) continue;
+    const drawing = resolve(page, (await linksOf(page)).get(link) || '');
+    const links = await linksOf(drawing);
+    const list = [];
+    const widths = widthsOf(name);
+    for (const [anchor] of ((await read(drawing)) || '').matchAll(/<(?:\w+:)?(oneCellAnchor|twoCellAnchor)\b[^]*?<\/(?:\w+:)?\1>/g)) {
+      const id = /<(?:\w+:)?chart\b[^>]*\br:id="([^"]*)"/.exec(anchor)?.[1];
+      const xml = id && (await read(resolve(drawing, links.get(id) || '')));
+      const chart = xml && readChart(xml, name);
+      if (chart)
+        list.push({
+          id: `chart-${list.length + 1}`,
+          ...chart,
+          place: readPlace(anchor, widths)
+        });
+    }
+    if (list.length) found.set(name, list);
+  }
+  return found;
+}
+
+module.exports = {
+  toExcelFormula,
+  fromExcelFormula,
+  prepareFormulas,
+  writeExtras,
+  readExtras,
+  addCharts,
+  readCharts,
+  columnWidths,
+  toExcelWidth
+};

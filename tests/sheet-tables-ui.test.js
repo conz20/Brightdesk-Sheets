@@ -98,7 +98,7 @@ test('renaming a worksheet refreshes the grid and toolbar after updating formula
   const end = app.indexOf('function deleteWorksheetWithConfirmation(', start);
   assert.ok(start >= 0 && end > start);
   const handler = app.slice(start, end);
-  assert.ok(handler.includes('recordSheetHistory()'));
+  assert.ok(handler.includes("recordSheetHistory('workbook')"));
   assert.ok(handler.includes('workbookModel.renameWorksheet('));
   assert.ok(handler.includes('renderSheetTabs()'));
   assert.ok(handler.includes('renderSheet()'));

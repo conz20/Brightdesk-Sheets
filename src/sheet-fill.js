@@ -1,8 +1,9 @@
 (function (root, factory) {
-  const api = factory();
+  const references = typeof module !== 'undefined' && module.exports ? require('./sheet-references.js') : root.BrightdeskSheetReferences;
+  const api = factory(references);
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.BrightdeskSheetFill = api;
-})(typeof window !== 'undefined' ? window : globalThis, function () {
+})(typeof window !== 'undefined' ? window : globalThis, function (references) {
   'use strict';
 
   const MAX_ROWS = 1_048_576;
@@ -24,35 +25,13 @@
     return { top: range.top, left: range.left, bottom: range.bottom, right: range.right, rowCount, columnCount };
   }
 
-  function columnToIndex(label) {
-    let value = 0;
-    for (const character of String(label).toUpperCase()) {
-      value = value * 26 + character.charCodeAt(0) - 64;
-    }
-    return value - 1;
-  }
-
-  function columnToLabel(index) {
-    if (!Number.isInteger(index) || index < 0 || index >= MAX_COLUMNS) {
-      throw new RangeError('The formula reference is outside the supported spreadsheet range.');
-    }
-    let value = index + 1;
-    let label = '';
-    while (value > 0) {
-      const remainder = (value - 1) % 26;
-      label = String.fromCharCode(65 + remainder) + label;
-      value = Math.floor((value - 1) / 26);
-    }
-    return label;
-  }
-
-  function shiftReference(column, rowNumber, rowOffset, columnOffset) {
-    const row = Number(rowNumber) - 1 + rowOffset;
-    const col = columnToIndex(column) + columnOffset;
-    if (!Number.isInteger(row) || row < 0 || row >= MAX_ROWS || col < 0 || col >= MAX_COLUMNS) {
+  function movePoint(point, rowOffset, columnOffset) {
+    const row = point.fixedRow ? point.row : point.row + rowOffset;
+    const col = point.fixedCol ? point.col : point.col + columnOffset;
+    if (row < 0 || row >= MAX_ROWS || col < 0 || col >= MAX_COLUMNS) {
       throw new RangeError('A filled formula reference would move outside the supported spreadsheet range.');
     }
-    return columnToLabel(col) + (row + 1);
+    return { ...point, row, col };
   }
 
   function translateFormulaReferences(value, rowOffset, columnOffset) {
@@ -61,12 +40,10 @@
     if (!Number.isInteger(rowOffset) || !Number.isInteger(columnOffset)) {
       throw new TypeError('Formula fill offsets must be whole numbers.');
     }
-    const referencePattern = /(?<![A-Z0-9_.])(?:(?:'((?:[^']|'')+)'|([A-Z_][A-Z0-9_.]*))!)?([A-Z]{1,3})([1-9]\d*)(?::([A-Z]{1,3})([1-9]\d*))?/gi;
-    return '=' + formula.slice(1).replace(referencePattern, (match, quotedSheet, plainSheet, firstColumn, firstRow, lastColumn, lastRow) => {
-      const prefix = quotedSheet !== undefined ? "'" + quotedSheet + "'!" : (plainSheet ? plainSheet + '!' : '');
-      const first = shiftReference(firstColumn, firstRow, rowOffset, columnOffset);
-      const last = lastColumn ? ':' + shiftReference(lastColumn, lastRow, rowOffset, columnOffset) : '';
-      return prefix + first + last;
+    return references.mapReferences(formula, ({ whole, start, end }) => {
+      const rows = whole === 'column' ? 0 : rowOffset;
+      const columns = whole === 'row' ? 0 : columnOffset;
+      return { start: movePoint(start, rows, columns), end: end && movePoint(end, rows, columns) };
     });
   }
 

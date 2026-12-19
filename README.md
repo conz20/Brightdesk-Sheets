@@ -83,14 +83,17 @@ These are configured build targets, not confirmation that a package has passed i
 - Copy/cut/paste cell ranges using tab/newline clipboard data, fill ranges down/right, and undo/redo supported workbook edits.
 - Create named structured tables with Brightdesk green header/banded-row styling; rename or convert supported tables back to ranges.
 - Filter worksheet columns with searchable multi-select filter menus, including blanks and combined criteria, and sort records while keeping supported formulas and formatting attached to their data.
-- Use basic arithmetic and supported SUM, AVERAGE, MIN, MAX, COUNT and COUNTA functions, including supported cross-worksheet references.
+- **478 functions**, with XLOOKUP, FILTER, SORT, UNIQUE, LET and LAMBDA. Lists of answers fill the cells below by themselves. Fixed references such as `$A$1` turn with F4, and Shift+F3 opens a searchable list of functions.
+- **Charts**: column, stacked column, bar, line, area, pie, doughnut and scatter. They follow their cells, can be moved, resized, saved as a picture and printed, and are saved as real Excel charts.
+- **Colour rules**, drop-down lists, merged cells, frozen rows and columns, comments and sheet protection. Excel workbooks keep them. Protection stops changes by accident; it is not a password.
+- **PivotTables** on a new sheet, small charts inside cells and Flash Fill. An Excel workbook gets the answers of a PivotTable, not a live one, and leaves out the small charts.
 - Formula-library groundwork now preserves workbook named ranges and reusable custom functions grouped into local formula modules. The calculation engine can expand these definitions offline; a customer-facing formula-library manager/editor is not yet available.
 - Save and reopen multi-worksheet Brightdesk projects locally. Import/export multiple worksheets, supported cell styles, named tables and standard AutoFilter ranges through XLSX. CSV remains a single-sheet data exchange.
 - When reopening a saved project, restore the workbook's supported cell styles, AutoFilter settings and named-table metadata along with its worksheets. If an import reports unsupported or skipped content, show the user a bounded list of import notices instead of silently treating the import as complete.
 
 The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in `src/frame/pdfjs/` with its licence. Printing has been checked up to the point where the job is handed to the computer. It has not been tried with a real printer on Windows, macOS or Linux. On a Mac, separate page ranges are sent as separate jobs, because macOS takes one range per job.
 
-**Known boundaries:** This is not full Excel compatibility. VBA/macros, pivot tables, charts, broad advanced formula coverage, a customer-facing formula-library editor, data validation, complex workbook fidelity and complete PowerPoint/Excel round-trip compatibility are not promised. Clipboard paste transfers values/formula text, not cell formatting, and formula adjustment is limited to the supported A1-style subset. CSV does not preserve formatting, multiple worksheets, tables or filter settings.
+**Known boundaries:** This is not full Excel compatibility. VBA/macros, live Excel PivotTables, a customer-facing formula-library editor, data validation other than lists, complex workbook fidelity and complete PowerPoint/Excel round-trip compatibility are not promised. Clipboard paste transfers values/formula text, not cell formatting, and formula adjustment is limited to the supported A1-style subset. CSV does not preserve formatting, multiple worksheets, tables or filter settings.
 
 ## Download
 

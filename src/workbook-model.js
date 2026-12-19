@@ -1,8 +1,9 @@
 (function (root, factory) {
-  const api = factory();
+  const extras = typeof module !== 'undefined' && module.exports ? require('./sheet-extras.js') : root.BrightdeskSheetExtras;
+  const api = factory(extras);
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.BrightdeskWorkbookModel = api;
-})(typeof window !== 'undefined' ? window : globalThis, function () {
+})(typeof window !== 'undefined' ? window : globalThis, function (sheetExtras) {
 'use strict';
 
 const DEFAULT_ROW_COUNT = 20;
@@ -111,6 +112,14 @@ function cloneFormulaDefinitions(value) {
   return { version: 1, namedRanges: [], modules: [] };
 }
 
+// Charts, merged cells, colour rules and the rest. Only kept when there is something.
+function putExtras(target, value) {
+  const kept = sheetExtras.clean(value);
+  if (kept) target.extras = kept;
+  else delete target.extras;
+  return target;
+}
+
 function makeUniqueName(candidate, usedNames) {
   const base = String(candidate || '').trim().slice(0, 31) || 'Sheet';
   if (!usedNames.has(base.toLocaleLowerCase())) return base;
@@ -148,7 +157,7 @@ function normalizeWorkbook(document, fallbackCells = createEmptyGrid()) {
     const requestedName = typeof sheet?.name === 'string' && sheet.name.trim() ? sheet.name.trim() : `Sheet${index + 1}`;
     const name = makeUniqueName(requestedName, usedNames);
     usedNames.add(name.toLocaleLowerCase());
-    return {
+    return putExtras({
       id,
       name,
       cells: cloneGrid(sheet?.cells, fallbackCells),
@@ -157,7 +166,7 @@ function normalizeWorkbook(document, fallbackCells = createEmptyGrid()) {
       tables: cloneTables(sheet?.tables ?? (index === activeStyleIndex ? source.tables : null)),
       ...(sheet?.hidden === true ? { hidden: true } : {}),
       ...(TAB_COLOUR_PATTERN.test(sheet?.tabColour) ? { tabColour: sheet.tabColour } : {})
-    };
+    }, sheet?.extras ?? (index === activeStyleIndex ? source.extras : null));
   });
 
   // A workbook always shows at least one sheet, and the open sheet is always one that shows.
@@ -170,6 +179,7 @@ function normalizeWorkbook(document, fallbackCells = createEmptyGrid()) {
   normalized.styles = cloneCellStyles(active.styles);
   normalized.autoFilter = cloneAutoFilterState(active.autoFilter);
   normalized.tables = cloneTables(active.tables);
+  putExtras(normalized, active.extras);
   return normalized;
 }
 
@@ -183,6 +193,7 @@ function syncActiveWorksheet(document) {
   active.styles = cloneCellStyles(document.styles);
   active.autoFilter = cloneAutoFilterState(document.autoFilter);
   active.tables = cloneTables(document.tables);
+  putExtras(active, document.extras);
   return document;
 }
 
@@ -195,6 +206,7 @@ function activateWorksheet(document, worksheetId) {
   document.styles = cloneCellStyles(target.styles);
   document.autoFilter = cloneAutoFilterState(target.autoFilter);
   document.tables = cloneTables(target.tables);
+  putExtras(document, target.extras);
   return document;
 }
 
@@ -254,6 +266,7 @@ function copyWorksheet(document, worksheetId, targetIndex) {
     tables: cloneTables(source.tables)
   };
   delete copy.hidden;
+  putExtras(copy, source.extras);
   const tableNames = new Set(document.worksheets.flatMap(sheet => (sheet.tables || []).map(table => table.name.toLocaleLowerCase())));
   copy.tables.forEach((table, index) => {
     const oldName = table.name;
@@ -287,6 +300,7 @@ function addWorksheet(document, requestedName) {
   document.styles = {};
   document.autoFilter = cloneAutoFilterState(null);
   document.tables = [];
+  delete document.extras;
   return document;
 }
 
@@ -387,6 +401,7 @@ function deleteWorksheet(document, worksheetId) {
     document.styles = cloneCellStyles(next.styles);
     document.autoFilter = cloneAutoFilterState(next.autoFilter);
     document.tables = cloneTables(next.tables);
+    putExtras(document, next.extras);
   }
   return document;
 }

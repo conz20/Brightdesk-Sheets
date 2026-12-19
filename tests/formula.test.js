@@ -23,7 +23,7 @@ test('grid calculates basic arithmetic and range functions', () => {
 
 test('formula cycle is reported instead of recursing forever', () => {
   const cells = [['=B1','=A1']];
-  assert.equal(calculateCell(cells, 0, 0), '#VALUE!');
+  assert.equal(calculateCell(cells, 0, 0), '#CYCLE!');
 });
 
 test('COUNT and AVERAGE ignore blank cells in ranges', () => {
@@ -74,7 +74,7 @@ test('detects circular references that cross worksheet boundaries', () => {
   assert.equal(calculateCell(worksheets[0].cells, 0, 0, new Set(), {
     worksheets,
     activeWorksheetId: 'first'
-  }), '#VALUE!');
+  }), '#CYCLE!');
 });
 
 test('returns a formula error for references to unknown worksheets', () => {
@@ -84,7 +84,7 @@ test('returns a formula error for references to unknown worksheets', () => {
   assert.equal(calculateCell(worksheets[0].cells, 0, 0, new Set(), {
     worksheets,
     activeWorksheetId: 'summary'
-  }), '#VALUE!');
+  }), '#REF!');
 });
 
 
@@ -117,8 +117,8 @@ test('formulas keep hexadecimal and binary-looking cell values as text', () => {
 test('single-cell aggregate references propagate formula errors like one-cell ranges', () => {
   const cells = [['=Missing!A1', '=SUM(A1)', '=SUM(A1:A1)']];
 
-  assert.equal(calculateCell(cells, 0, 1), '#VALUE!');
-  assert.equal(calculateCell(cells, 0, 2), '#VALUE!');
+  assert.equal(calculateCell(cells, 0, 1), '#REF!');
+  assert.equal(calculateCell(cells, 0, 2), '#REF!');
 });
 
 test('numeric cell values remain available to direct references and aggregate formulas', () => {
