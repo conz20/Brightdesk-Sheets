@@ -1,0 +1,76 @@
+# Brightdesk Sheets — Offline-First and Rust Implementation Status
+
+**Repository:** `Brightdesk-Sheets`  
+**Scope:** This standalone application only. Brightdesk Suite is separate.  
+**Current overall state:** **Not yet evidenced**.
+
+## Rust native support inventory
+
+The previous main-branch snapshot had no Rust Cargo workspace or native wrapper. This implementation branch now adds a small Rust N-API crate and loader specifically for large local CSV/TSV imports. The Rust path is verified by CI on the latest recorded branch commit, but not yet verified by exercising the installed customer app.
+
+**Selected workload:** CSV/TSV parsing for imports of at least 64 KiB. The current JavaScript parser remains the reference/fallback. The native parser preserves the existing quoting semantics and 250,000-cell/50 MB bounds, and it has no filesystem or network access.
+
+Implementation now present on this branch:
+- `rust/Cargo.toml`, pinned root `rust-toolchain.toml` and `rust/Cargo.lock` using the approved Rust 1.100.1 and exact N-API dependencies.
+- `rust/crates/brightdesk-engine` implements bounded comma/tab-delimited parsing and Rust unit tests.
+- `src/rust-engine.js` loads the native addon, reports availability and can require native loading in CI.
+- `src/file-service.js` uses Rust for large local CSV/TSV imports when available; all other cases use the existing JavaScript parser.
+- `scripts/build-native.js` builds a native module for Windows/Linux and universal macOS. Electron packaging includes and unpacks the addon for Sheets only.
+- `tests/rust-engine.test.js` covers native parser behaviour and a large file-service import; `tests/offline-csv-import.test.js` covers local CSV/TSV import.
+- `scripts/benchmark-csv-native.js` compares Rust and JavaScript on identical synthetic data and asserts output parity.
+
+Verified in GitHub Actions on commit `3d4ebe551f793a7fe54775e936d046684296eb63`:
+- `npm run rust:check`: passed (format, Clippy with warnings denied, Cargo tests and native build).
+- `npm run benchmark:csv-native`: passed with exact output parity on 50,000 rows / 150,003 cells / 2,216,687 bytes. JavaScript median: 98.05 ms; Rust median: 64.31 ms; measured ratio: 1.52× faster on this Ubuntu CI runner.
+- `BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1 npm test`: passed, proving the suite ran with the native module required.
+- `npm run release:preflight` and `npm audit --audit-level=high`: passed.
+- README freshness check passed.
+
+**Still outstanding:** actual packaged Windows, macOS and Linux runtime/install verification, including native module loading and local CSV/TSV import in the installed product. The benchmark is from one Ubuntu CI runner and should not be generalised as a cross-platform performance guarantee. Offline-first network-boundary and privacy tests also remain outstanding.
+ 
+
+Additional platform-build CI evidence (run 50499183097, tested branch commit `407a70d47a19db732a6aeef63133a547040f8f6f`):
+- Test job passed: Rust format, Clippy, Cargo tests, native addon build, 50k-row CSV benchmark, full npm test suite with native required, release preflight and dependency audit.
+- Benchmark parity: 50,000 rows, 150,003 cells, 2,216,687 bytes. JavaScript median 95.86 ms; Rust median 64.53 ms; 1.49× measured speed ratio on this Ubuntu CI runner.
+- Windows, universal macOS and Linux installer build jobs and their product installer-verification scripts all passed.
+- All three platform installer build/verifier jobs completed successfully. Packaged native runtime acceptance remains outstanding until the generated installers are installed and actual CSV/TSV import is exercised on Windows, macOS and Linux.
+
+
+
+## Latest verified CI run — Sheets
+
+- Branch commit: `217dcb75c63c42121417fcf04cf448a02b13ce4b`.
+- GitHub Actions run: [50500043889](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50500043889).
+- Rust toolchain: pinned Rust 1.100.1; formatting, Clippy with warnings denied, Cargo tests and native addon build passed.
+- Native-required Node test suite, CSV/TSV parity benchmark, release preflight and high-severity dependency audit passed.
+- Windows, universal macOS and Linux installer build jobs and the corresponding product installer-verification scripts passed.
+- The benchmark is a single Ubuntu-runner result; no cross-platform speed guarantee is claimed.
+- **Still not verified:** manually installing and launching each packaged build, confirming the native addon loads inside the installed app, exercising large local CSV/TSV import, and completing the full offline/connection-loss/reconnect/network-privacy acceptance tests on each OS.
+
+## Offline-first acceptance record
+
+| Requirement | Status | Evidence / commit |
+| --- | --- | --- |
+| Clean offline installation and first launch | Not yet evidenced | Outstanding |
+| Create, edit, save, close and reopen local workbooks | Not yet evidenced | Outstanding |
+| Product workflow: formulas, recalculation, tables, charts, sorting and filtering offline | Not yet evidenced | Outstanding |
+| Local search, import/export and processing | Not yet evidenced | Outstanding |
+| Interrupted-save and recovery behaviour | Not yet evidenced | Outstanding |
+| Local workflow continues during loss of connectivity | Not yet evidenced | Outstanding |
+| Optional update/language-resource failure affects only that feature | Not yet evidenced | Outstanding |
+| Approved optional functionality returns without app restart | Not yet evidenced | Outstanding |
+| Outbound destinations limited to approved official update/resource hosts | Not yet evidenced | Outstanding |
+| No workbook content, values, formulas, filenames or paths leave the device | Not yet evidenced | Outstanding |
+| Installed fonts/dictionaries/language resources work offline | Not yet evidenced | Outstanding |
+| Local data migration and existing-workbook preservation while offline | Not yet evidenced | Outstanding |
+| Rust native parser is used by the large local CSV/TSV file-service path; JS fallback parity | Not yet evidenced | Outstanding |
+| Rust format, Clippy, Cargo tests and Node/N-API integration tests | Verified in CI | Commit `217dcb75c63c42121417fcf04cf448a02b13ce4b`; run [50500043889](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50500043889) |
+| Windows packaged runtime verification | Not yet evidenced | Outstanding |
+| macOS packaged runtime verification | Not yet evidenced | Outstanding |
+| Linux packaged runtime verification | Not yet evidenced | Outstanding |
+
+## Evidence format
+
+For every test, record the exact repository, full commit SHA, product version, OS/version/architecture, network isolation method, test command or repeatable manual procedure, pass/fail result, benchmark comparison and CI/report link. Never include customer workbook contents in logs.
+
+A product cannot be marked verified based on documentation, compilation, a generic CI job or a development-only test.

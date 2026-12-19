@@ -17,6 +17,15 @@
 
 Brightdesk Sheets is a dedicated desktop application within the independent Brightdesk Office Suite. It uses the shared Brightdesk design language and opens directly into Sheets.
 
+## Offline-first operation and local Rust processing
+
+The Sheets offline-first requirement is that workbook editing, formula calculations, sorting, filtering, charts, local file import/export and saved work remain on the device. Online operations are optional; they must not be required for ordinary spreadsheet work, and losing connectivity must not interrupt local editing or saving.
+
+This implementation branch adds a Rust N-API parser for large local CSV and TSV imports (64 KiB and above) in the trusted main process. Smaller inputs and environments where the native module cannot load continue through the existing JavaScript parser. The Rust parser performs no file or network access, keeps the existing 50 MB file and 250,000-cell limits, and follows the same strict quoted-field handling.
+
+The native module is built with the repository-pinned Rust 1.100.1 toolchain and included unpacked in the Sheets desktop package. Rust/JavaScript parity, measured performance and packaged Windows, macOS and Linux verification must pass before this native path is considered release-verified.
+
+
 ## Shared Brightdesk design standard
 
 This product follows the [Brightdesk visual and interaction standard](https://github.com/conz20/Brightdesk-suite/blob/main/docs/BRIGHTDESK_VISUAL_STANDARD.md) for branding, icon usage, layout, responsive behaviour and accessibility.

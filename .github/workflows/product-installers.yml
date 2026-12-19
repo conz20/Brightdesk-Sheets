@@ -42,15 +42,24 @@ jobs:
         with:
           node-version: 26.14.0
           cache: npm
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.1
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
       - run: npm run lock:verify
       - run: npm ci --no-audit --no-fund
       - run: npm run verify:licenses
-      - run: npm test
+      - run: npm run rust:check
+      - run: npm run benchmark:csv-native
+      - name: Run tests with the Rust native parser required
+        env:
+          BRIGHTDESK_REQUIRE_NATIVE_ENGINE: '1'
+        run: npm test
       - run: npm run release:preflight
       - run: npm audit --audit-level=high
   build:
     name: Build ${{ matrix.platform }} desktop installer
-    if: github.event_name == 'workflow_dispatch' && inputs.build_installers == true
+    if: (github.event_name == 'workflow_dispatch' && inputs.build_installers == true) || github.event_name == 'pull_request'
     needs: test
     strategy:
       fail-fast: false
@@ -69,8 +78,14 @@ jobs:
         with:
           node-version: 26.14.0
           cache: npm
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.1
+        with:
+          toolchain: 1.100.1
+
       - run: npm ci --no-audit --no-fund
       - run: npm run dist:product:${{ matrix.platform }}
+      - name: Verify packaged Rust native engine loads and parses a local fixture
+        run: node scripts/verify-packaged-native-engine.js ${{ matrix.platform }}
       - run: npm run verify:product:${{ matrix.platform }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
