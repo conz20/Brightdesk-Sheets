@@ -34,17 +34,20 @@ if (!appNames[appId]) {
 
 const appName = appNames[appId];
 const appSlug = appSlugs[appId];
+const appFiles = appId === 'sheets'
+  ? ['src/**/*', 'native/brightdesk_engine.node', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt']
+  : ['src/**/*', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'];
 
 module.exports = {
   appId: `org.brightdesk.${appId}`,
   productName: 'Brightdesk ' + appName,
   extraMetadata: { brightdeskAppId: appId, productName: 'Brightdesk ' + appName, desktopName: `org.brightdesk.${appId}.desktop` },
   asar: true,
-  files: ['src/**/*', 'native/brightdesk_engine.node', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'],
-  asarUnpack: ['native/brightdesk_engine.node'],
+  files: appFiles,
+  ...(appId === 'sheets' ? { asarUnpack: ['native/brightdesk_engine.node'] } : {}),
   directories: { output: path.join('release', 'apps', appId) },
   beforePack: async () => {
-    require('./scripts/build-native').buildNative();
+    if (appId === 'sheets') require('./scripts/build-native').buildNative();
     await require('./scripts/prepare-speech-model').prepareSpeechModel();
   },
   extraResources: [{ from: 'release/speech-model', to: 'speech-model', filter: ['**/*'] }],
