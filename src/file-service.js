@@ -850,4 +850,8 @@ async function exportOfficeFile(payload, filePath) {
   if (kind === 'notes' && (ext === '.md' || ext === '.txt')) { await fs.writeFile(filePath, payload.text || '', 'utf8'); return; }
   throw new Error(`This export format is not available for ${kind}.`);
 }
-module.exports = { cleanFileName, parseCsv, parseTsv, ensureExtension, openOfficeFile, exportOfficeFile, validateProject, assertSheetDimensions };
+module.exports = {
+  cleanFileName, parseCsv, parseTsv, ensureExtension, openOfficeFile, exportOfficeFile,
+  validateProject, assertSheetDimensions,
+  parseCsvJavaScriptForBenchmark: text => parseDelimitedJavaScript(text, ','),
+};
