@@ -8,7 +8,8 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const manifest = require('../package.json');
 const APP_ID = manifest.brightdeskAppId;
-const PRODUCT_NAME = manifest.build?.productName;
+const PRODUCT_LABELS = Object.freeze({ sheets: 'Sheets', database: 'Database' });
+const PRODUCT_NAME = PRODUCT_LABELS[APP_ID] ? `Brightdesk ${PRODUCT_LABELS[APP_ID]}` : null;
 const PLATFORM = process.argv[2];
 const EXPECTED_ENGINE_PREFIX = `Brightdesk ${PRODUCT_NAME?.replace(/^Brightdesk /, '')} Rust CSV Engine `;
 
