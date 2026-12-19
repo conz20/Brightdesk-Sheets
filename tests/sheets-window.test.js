@@ -153,5 +153,5 @@ test('paper and PDF show the filled cells only, never the window', () => {
   const css = read('sheets-print.css');
   assert.match(read('index.html'), /href="sheets-print\.css" media="print"/);
   assert.match(css, /body > :not\(#sheets-print\) \{ display: none !important; \}/);
-  assert.match(read('sheets-window.js'), /addEventListener\('beforeprint', preparePrintedSheet\)/);
+  assert.match(read('sheets-window.js'), /addEventListener\('beforeprint', \(\) => withSheetCalculator\(preparePrintedSheet\)\)/);
 });

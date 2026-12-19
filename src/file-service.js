@@ -1,3 +1,6 @@
+const sheetExcel = require('./sheet-excel.js');
+const { calculateCell, createCalculator, textToNumber } = require('./formula.js');
+const { check: checkSheetExtras, mergeAt } = require('./sheet-extras.js');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { TextDecoder } = require('node:util');
@@ -256,7 +259,9 @@ function excelColorToHex(colour) {
 }
 
 function readExcelCellValue(cell) {
-  if (cell.formula) return `=${cell.formula}`;
+  // Only the first cell of a merged block holds something.
+  if (cell.isMerged && cell.master !== cell) return '';
+  if (cell.formula) return `=${sheetExcel.fromExcelFormula(cell.formula)}`;
   const value = cell.value;
   if (value == null) return '';
   if (value instanceof Date) return value.toISOString().slice(0, 10);
@@ -405,6 +410,7 @@ function validateProject(project) {
           if (worksheet.hidden !== undefined && typeof worksheet.hidden !== 'boolean') throw new Error('The Brightdesk Sheets workbook contains an invalid worksheet.');
           if (worksheet.tabColour !== undefined && !/^#[0-9A-F]{6}$/i.test(worksheet.tabColour)) throw new Error('The Brightdesk Sheets workbook contains an invalid tab colour.');
           if (worksheet.autoFilter !== undefined) assertAutoFilterState(worksheet.autoFilter);
+          checkSheetExtras(worksheet.extras);
           if (worksheet.tables !== undefined) assertTableCollection(worksheet.tables, worksheet.cells, { names: workbookTableNames, ids: workbookTableIds });
           if (workbookCellCount > MAX_SHEET_CELLS) throw new Error('The Brightdesk Sheets workbook exceeds the 250,000-cell project limit.');
         }
@@ -537,6 +543,14 @@ async function openOfficeFile(filePath) {
   if (ext === '.xlsx' || ext === '.xlsm') {
     const ExcelJS = require('exceljs');
     const workbook = new ExcelJS.Workbook(); await workbook.xlsx.load(buffer);
+    const chartsBySheet = await sheetExcel.readCharts(buffer, name => {
+      const sheet = workbook.getWorksheet(name);
+      const textAt = (row, col) => {
+        const cell = sheet.getCell(row + 1, col + 1);
+        return cell.isMerged ? '' : cell.text;
+      };
+      return sheet ? sheetExcel.columnWidths(Math.min(sheet.rowCount, MAX_SHEET_CELLS), Math.min(sheet.columnCount, 702), textAt) : [];
+    });
     if (workbook.worksheets.length > MAX_WORKSHEETS) throw new Error('The imported workbook exceeds the 256-worksheet limit.');
     const usedNames = new Set();
     const worksheets = [];
@@ -554,6 +568,14 @@ async function openOfficeFile(filePath) {
           if (style) styles[`${columnLabel(colNumber)}${rowNumber}`] = style;
         });
       });
+      // A formula that fills other cells needs them free.
+      sheet.eachRow(row => row.eachCell(cell => {
+        const block = cell.value?.shareType === 'array' && parseExcelRangeAddress(cell.value.ref);
+        if (!block) return;
+        for (let r = block.top; r <= block.bottom; r += 1) {
+          for (let c = block.left; c <= block.right; c += 1) if ((r !== cell.row - 1 || c !== cell.col - 1) && rows[r]?.[c] !== undefined) rows[r][c] = '';
+        }
+      }));
       assertSheetCellLimit(rows);
       workbookCellCount += rows.reduce((count, row) => count + row.length, 0);
       if (workbookCellCount > MAX_SHEET_CELLS) throw new Error('The imported spreadsheet exceeds the 250,000-cell limit.');
@@ -567,6 +589,8 @@ async function openOfficeFile(filePath) {
       if (sheet.state === 'hidden' || sheet.state === 'veryHidden') importedWorksheet.hidden = true;
       const tabColour = sheet.properties?.tabColor?.argb;
       if (/^[0-9A-F]{8}$/i.test(tabColour)) importedWorksheet.tabColour = `#${tabColour.slice(2).toUpperCase()}`;
+      const extras = sheetExcel.readExtras(sheet, chartsBySheet.get(sheet.name));
+      if (extras) importedWorksheet.extras = extras;
       for (const excelTable of sheet.getTables()) {
         const model = excelTable.model;
         const range = parseExcelRangeAddress(model.tableRef || model.autoFilterRef);
@@ -603,6 +627,7 @@ async function openOfficeFile(filePath) {
       styles: activeWorksheet.styles,
       autoFilter: activeWorksheet.autoFilter,
       tables: activeWorksheet.tables,
+      extras: activeWorksheet.extras,
       worksheets,
       activeWorksheetId: activeWorksheet.id
     };
@@ -661,6 +686,16 @@ function htmlToBlocks(html) {
   const noTags = stripped.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
   return noTags.split(/\n+/).map(text => text.trim()).filter(Boolean);
 }
+// Reads the finished value of a cell, for the numbers stored inside a chart.
+function valueReader(worksheets, index, formulaDefinitions) {
+  const { id, cells } = worksheets[index];
+  const calculator = createCalculator(cells, { worksheets, activeWorksheetId: id, formulaDefinitions });
+  return (row, col) => {
+    const value = calculateCell(cells, row, col, new Set(), { calculator });
+    return typeof value === 'string' && /[$£€%,]/.test(value) ? textToNumber(value) ?? value : value;
+  };
+}
+
 function toExcelCellValue(value) {
   if (value === '' || value == null) return null;
   if (typeof value !== 'string') return value;
@@ -717,7 +752,10 @@ async function exportOfficeFile(payload, filePath) {
       const foundIndex = sourceSheets.findIndex(source => source?.id === payload.activeWorksheetId);
       if (foundIndex >= 0) activeTab = foundIndex;
     }
-    sourceSheets.forEach((source, index) => {
+    const calculated = sourceSheets.map((source, index) => ({ ...source, id: source?.id || `sheet-${index + 1}`, name: source?.name || payload.title || 'Sheet1', cells: source?.cells || (index === 0 ? payload.rows || [] : []) }));
+    const formulaAt = sheetExcel.prepareFormulas(calculated, payload.formulaDefinitions);
+    const chartSheets = [];
+    for (const [index, source] of sourceSheets.entries()) {
       const name = assertWorksheetName(source?.name || (index === 0 ? payload.title || 'Sheet1' : `Sheet${index + 1}`), usedNames);
       const rows = source?.cells || (index === 0 ? payload.rows || [] : []);
       assertSheetCellLimit(rows);
@@ -729,9 +767,21 @@ async function exportOfficeFile(payload, filePath) {
       });
       rows.forEach((row, r) => row.forEach((value, c) => {
         const cell = sheet.getCell(r + 1, c + 1);
-        cell.value = toExcelCellValue(value);
-        const address = `${columnLabel(c + 1)}${r + 1}`;
-        applyExcelCellStyle(cell, source.styles?.[address] || (index === activeTab ? payload.styles?.[address] : null));
+        const style = source.styles?.[`${columnLabel(c + 1)}${r + 1}`] || (index === activeTab ? payload.styles?.[`${columnLabel(c + 1)}${r + 1}`] : null);
+        if (typeof value === 'string' && value.trimStart().startsWith('=')) {
+          const { value: formula, block, isDate } = formulaAt(calculated[index], r, c);
+          cell.value = block ? { ...formula, shareType: 'array', ref: `${cell.address}:${columnLabel(c + block.width)}${r + block.height}` } : formula;
+          if (block) {
+            for (let down = 0; down < block.height; down += 1) {
+              for (let across = 0; across < block.width; across += 1) if (down || across) sheet.getCell(r + 1 + down, c + 1 + across).value = block.rows[down][across] ?? null;
+            }
+          }
+          applyExcelCellStyle(cell, style);
+          if (isDate && (!style?.numberFormat || style.numberFormat === 'general')) cell.numFmt = 'dd/mm/yyyy';
+          return;
+        }
+        if (value !== '' && value != null) cell.value = toExcelCellValue(value);
+        applyExcelCellStyle(cell, style);
       }));
       const worksheetTables = assertTableCollection(
         source.tables ?? (index === activeTab ? payload.tables : undefined),
@@ -762,11 +812,16 @@ async function exportOfficeFile(payload, filePath) {
       if (filterState.enabled && rows.length > 0 && filterColumnCount > 0 && exportedTableCount === 0) {
         sheet.autoFilter = `A1:${columnLabel(filterColumnCount)}${rows.length}`;
       }
-      sheet.views = [{ state: 'frozen', ySplit: 1, xSplit: 1 }];
-      sheet.columns.forEach(col => { col.width = 16; });
-    });
+      const extras = checkSheetExtras(source.extras ?? (index === activeTab ? payload.extras : undefined));
+      const valueAt = valueReader(calculated, index, payload.formulaDefinitions);
+      const cells = calculated[index].cells;
+      const widths = sheetExcel.columnWidths(cells.length, cells.reduce((most, row) => Math.max(most, row.length), 0), (row, col) => (mergeAt(extras?.merges, row, col) ? '' : String(valueAt(row, col) ?? '')));
+      widths.forEach((width, col) => { sheet.getColumn(col + 1).width = sheetExcel.toExcelWidth(width); });
+      await sheetExcel.writeExtras(sheet, extras);
+      chartSheets.push({ name, charts: extras?.charts || [], valueAt, widths });
+    }
     workbook.views = [{ activeTab, firstSheet: 0, visibility: 'visible' }];
-    await workbook.xlsx.writeFile(filePath); return;
+    await fs.writeFile(filePath, await sheetExcel.addCharts(await workbook.xlsx.writeBuffer(), chartSheets)); return;
   }
   if (kind === 'sheets' && ext === '.csv') {
     const csv = (payload.rows || []).map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');

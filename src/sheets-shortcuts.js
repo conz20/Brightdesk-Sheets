@@ -153,6 +153,12 @@
         { keys: ['Mod+T', 'Mod+L'], does: 'Make a table', press: 'Format as table' },
         { keys: 'Mod+Shift+L', does: 'Filter', press: 'Filter' },
         { keys: 'F7', does: 'Spelling', press: 'Spelling' },
+        { keys: 'Shift+F3', does: 'Insert a function', run: () => SHEET_TOOLS.chooseFunction() },
+        { keys: 'F4', does: 'Put $ signs on a reference, or take them off', run: () => SHEET_TOOLS.turnFixed() },
+        { keys: 'Alt+F1', does: 'Column chart of these cells', run: () => SHEET_TOOLS.addChart('column') },
+        { keys: 'Mod+E', does: 'Flash Fill', run: () => SHEET_TOOLS.flashFill() },
+        { keys: 'Alt+ArrowDown', does: 'Open the drop-down list', run: () => SHEET_TOOLS.openList() },
+        { keys: 'Shift+F2', does: 'Write a comment', run: () => SHEET_TOOLS.writeComment() },
         { keys: 'Mod+Shift+E', does: 'Email as text', press: 'Email text' }
       ]
     },

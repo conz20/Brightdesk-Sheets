@@ -49,7 +49,7 @@ function addSheetTabStyles() {
 // Every change to the sheets can be undone, and shows straight away.
 function changeSheets(change) {
   try {
-    recordSheetHistory();
+    recordSheetHistory('workbook');
     change(activeDoc());
     resetSheetSelection();
     renderSheet();
