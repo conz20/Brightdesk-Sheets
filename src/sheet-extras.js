@@ -2,17 +2,23 @@
 // comments, charts, small in-cell charts, a PivotTable and protection.
 ((root, factory) => {
   const inNode = typeof module === 'object' && module.exports;
-  const api = factory(inNode ? require('./sheet-references.js') : root.BrightdeskSheetReferences);
+  const api = factory(
+    inNode ? require('./sheet-references.js') : root.BrightdeskSheetReferences,
+    inNode ? require('./sheet-import.js') : root.BrightdeskSheetImport
+  );
   if (inNode) module.exports = api;
   else root.BrightdeskSheetExtras = api;
-})(typeof window === 'undefined' ? globalThis : window, references => {
+})(typeof window === 'undefined' ? globalThis : window, (references, imports) => {
   'use strict';
 
   const MAX_ROWS = 1_048_576;
   const MAX_COLUMNS = 16_384;
   const MOST = 1000;
   const COLOUR = /^#[0-9a-f]{6}$/i;
-  const CHARTS = ['column', 'stacked', 'bar', 'line', 'area', 'pie', 'doughnut', 'scatter'];
+  const CHARTS = ['column', 'stacked', 'bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'combo'];
+  const TRENDS = ['linear', 'exponential', 'logarithmic', 'power', 'polynomial', 'average'];
+  const PICTURE = /^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+=*$/;
+  const MOST_PICTURE = 4_000_000;
   const RULES = ['greater', 'less', 'between', 'equal', 'contains', 'duplicate', 'top', 'scale', 'bars'];
   const TOTALS = ['sum', 'count', 'average', 'min', 'max'];
   const ADDRESS = /^([A-Z]{1,3})([1-9]\d{0,6})$/;
@@ -80,13 +86,41 @@
           type: chart.type,
           title: words(chart.title, 255) ? chart.title : '',
           range: copyRange(chart.range),
-          place: {
-            x: size(chart.place?.x, 0, 1e6, 40),
-            y: size(chart.place?.y, 0, 1e7, 40),
-            width: size(chart.place?.width, 180, 4000, 460),
-            height: size(chart.place?.height, 130, 4000, 280)
-          }
+          ...(chart.type === 'combo' && Array.isArray(chart.lines) ? { lines: chart.lines.filter(line => whole(line, 0, 7)).slice(0, 8) } : {}),
+          ...(TRENDS.includes(chart.trend) ? { trend: chart.trend } : {}),
+          ...(TRENDS.includes(chart.trend) && chart.equation === true ? { equation: true } : {}),
+          place: placeOf(chart.place, [180, 130, 460, 280])
         })),
+    pictures: list =>
+      listOf(list)
+        .filter(
+          picture => words(picture?.id, 100) && picture.id && typeof picture.src === 'string' && picture.src.length <= MOST_PICTURE && PICTURE.test(picture.src)
+        )
+        .map(picture => ({
+          id: picture.id,
+          name: words(picture.name, 255) ? picture.name : '',
+          src: picture.src,
+          place: placeOf(picture.place, [16, 16, 240, 160])
+        })),
+    slicers: list =>
+      listOf(list)
+        .filter(slicer => words(slicer?.id, 100) && slicer.id && whole(slicer.column, 0, MAX_COLUMNS - 1))
+        .map(slicer => ({ id: slicer.id, column: slicer.column, place: placeOf(slicer.place, [120, 90, 180, 220]) })),
+    groups: list =>
+      listOf(list)
+        .filter(group => ['row', 'column'].includes(group?.kind) && whole(group.from, 0, MAX_ROWS - 1) && whole(group.to, group.from, MAX_ROWS - 1))
+        .map(group => ({ kind: group.kind, from: group.from, to: group.to, ...(group.closed === true ? { closed: true } : {}) })),
+    recipe: value =>
+      value && words(value.name, 255) && ['text', 'json', 'xml'].includes(value.kind) && whole(value.rows, 0, MAX_ROWS) && whole(value.columns, 0, MAX_COLUMNS)
+        ? {
+            name: value.name,
+            kind: value.kind,
+            ...(words(value.sign, 1) && value.sign ? { sign: value.sign } : {}),
+            rows: value.rows,
+            columns: value.columns,
+            steps: imports.tidySteps(value.steps)
+          }
+        : null,
     sparks: list =>
       listOf(list)
         .filter(
@@ -117,6 +151,14 @@
         : null,
     locked: value => value === true
   };
+  function placeOf(place, [leastWide, leastHigh, wide, high]) {
+    return {
+      x: size(place?.x, 0, 1e6, 40),
+      y: size(place?.y, 0, 1e7, 40),
+      width: size(place?.width, leastWide, 4000, wide),
+      height: size(place?.height, leastHigh, 4000, high)
+    };
+  }
   function listOf(value) {
     return Array.isArray(value) ? value.slice(0, MOST) : [];
   }
@@ -151,7 +193,7 @@
           ? item.map(inOrder)
           : item;
     if (JSON.stringify(inOrder(kept ?? {})) !== JSON.stringify(inOrder(value)))
-      throw new Error('The Brightdesk Sheets workbook contains an invalid chart, rule, list, comment or merged cell.');
+      throw new Error('The Brightdesk Sheets workbook contains an invalid chart, picture, rule, list, comment, group or merged cell.');
     return kept;
   }
 
@@ -303,6 +345,16 @@
       rules: follow(value.rules),
       lists: follow(value.lists).map(list => (list.source ? { ...list, source: moveText(list.source) } : list)),
       charts: follow(value.charts),
+      groups: (value.groups || []).flatMap(group => {
+        if (group.kind !== kind) return [group];
+        const low = isGone(group.from) ? at : moved(group.from);
+        const high = isGone(group.to) ? at - 1 : moved(group.to);
+        return high < low ? [] : [{ ...group, from: low, to: high }];
+      }),
+      slicers: (value.slicers || []).flatMap(slicer => {
+        if (kind === 'row') return [slicer];
+        return isGone(slicer.column) ? [] : [{ ...slicer, column: moved(slicer.column) }];
+      }),
       sparks: follow((value.sparks || []).filter(spark => !isGone(spark[part]))).map(spark => ({ ...spark, [part]: moved(spark[part]) })),
       comments
     });
@@ -312,6 +364,7 @@
     CHARTS,
     RULES,
     TOTALS,
+    MOST_PICTURE,
     clean,
     check,
     holds,

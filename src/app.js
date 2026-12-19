@@ -403,6 +403,7 @@ function updateSheetFormulaBar() {
   if (zoom) zoom.textContent = `${state.sheetZoom}%`;
 }
 function jumpToSheetCell(reference) {
+  if (launchAppId === 'sheets' && SHEET_DATA.goToName(reference)) return true;
   let target;
   try {
     target = sheetNavigation.parseCellAddress(reference);
@@ -678,9 +679,10 @@ function resolveSheetFilterValue({ row, col }) {
   return cellNumeric(row, col);
 }
 function visibleSheetRowIndexes() {
-  return sheetDataTools.getVisibleRowIndexes(activeDoc().cells || [], activeDoc().autoFilter || sheetDataTools.createAutoFilterState(), {
+  const rows = sheetDataTools.getVisibleRowIndexes(activeDoc().cells || [], activeDoc().autoFilter || sheetDataTools.createAutoFilterState(), {
     resolveValue: resolveSheetFilterValue
   });
+  return launchAppId === 'sheets' ? SHEET_OBJECTS.shownRows(rows) : rows;
 }
 function keepSelectedSheetCellVisible() {
   const visibleRows = visibleSheetRowIndexes();
@@ -1248,10 +1250,11 @@ function forgetSheetPlaces() {
 function drawSheet() {
   const rows = activeDoc().cells || (activeDoc().cells = clone(defaults.sheets.cells));
   const maxCols = rows.reduce((maximum, row) => Math.max(maximum, row.length), launchAppId === 'sheets' ? SHEETS_WINDOW_COLUMNS : 12);
-  const visibleRowIndexes = visibleSheetRowIndexes();
+  let visibleRowIndexes = visibleSheetRowIndexes();
   // Empty rows fill the window. They are only kept once something is typed in them.
   if (launchAppId === 'sheets' && !Object.keys(activeDoc().autoFilter?.filters || {}).length) {
     for (let rowIndex = rows.length; rowIndex < SHEETS_WINDOW_ROWS; rowIndex += 1) visibleRowIndexes.push(rowIndex);
+    visibleRowIndexes = SHEET_OBJECTS.shownRows(visibleRowIndexes);
   }
   const autoFilter = sheetDataTools.normalizeAutoFilterState(activeDoc().autoFilter);
   const table = document.createElement('table'); table.className = 'sheet';
@@ -1997,6 +2000,7 @@ function importProject(data){
       autoFilter: data.autoFilter,
       tables: data.tables,
       extras: data.extras,
+      formulaDefinitions: data.formulaDefinitions,
       worksheets,
       activeWorksheetId: data.activeWorksheetId
     }, defaults.sheets.cells);

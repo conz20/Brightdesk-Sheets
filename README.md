@@ -87,10 +87,19 @@ These are configured build targets, not confirmation that a package has passed i
 - Filter worksheet columns with searchable multi-select filter menus, including blanks and combined criteria, and sort records while keeping supported formulas and formatting attached to their data.
 - **478 functions**, with XLOOKUP, FILTER, SORT, UNIQUE, LET and LAMBDA. Lists of answers fill the cells below by themselves. Fixed references such as `$A$1` turn with F4, and Shift+F3 opens a searchable list of functions.
 - **Charts**: column, stacked column, bar, line, area, pie, doughnut and scatter. They follow their cells, can be moved, resized, saved as a picture and printed, and are saved as real Excel charts.
+- **Charts with columns and a line**, and trend lines: straight, exponential, logarithmic, power, curved and moving average, with the equation when you want it. Excel workbooks keep them.
+- **Pictures** on a sheet: move, resize, describe, print and save in Excel workbooks. Large pictures are made smaller, and all pictures in one workbook can be about 3 MB together.
+- **Slicers**: a button for everything in a column, to filter a list that has its headings in row 1. An Excel workbook keeps the filter button, not the slicer.
+- **Remove duplicates**, **Text to columns** and **Goal Seek** on the Data tab.
+- **Group rows and columns** up to seven deep and fold them away with − and +. Alt+Shift+Right groups rows, and Alt+Shift+Left takes the group away. Excel workbooks keep the groups.
+- **Names for cells**: type a name in the Name Box, or use the Name manager (Ctrl+F3). Names work in formulas, follow inserted rows and columns, and are kept in Excel workbooks.
+- **Formula arrows** show the cells a formula uses (Ctrl+[) and the formulas that use a cell (Ctrl+]), one step further each time, and find where a mistake such as #DIV/0! starts.
+- **Get data from a file**: text, CSV, JSON and XML. Choose and rename columns, set dates and numbers, leave out empty or repeated rows, keep only some rows and sort, with a preview. Update repeats the same steps with a newer file you choose. Files are read on this computer only.
+- **Open ODS and XLSB workbooks** with their values, formulas, cell looks, merged cells, groups, names and hidden sheets. Charts and pictures in those files are left out, and a notice says so. They are saved again as Excel or Brightdesk files.
 - **Colour rules**, drop-down lists, merged cells, frozen rows and columns, comments and sheet protection. Excel workbooks keep them. Protection stops changes by accident; it is not a password.
 - **Readable filled cells.** Text on a filled cell is dark on a pale fill and white on a deep one, in light and dark mode. This covers formatted tables. A text colour you choose yourself is kept.
 - **PivotTables** on a new sheet, small charts inside cells and Flash Fill. An Excel workbook gets the answers of a PivotTable, not a live one, and leaves out the small charts.
-- Formula-library groundwork now preserves workbook named ranges and reusable custom functions grouped into local formula modules. The calculation engine can expand these definitions offline; a customer-facing formula-library manager/editor is not yet available.
+- Formula-library groundwork now preserves workbook named ranges and reusable custom functions grouped into local formula modules. The calculation engine can expand these definitions offline. Names have their own manager; an editor for the custom functions is not yet available.
 - Save and reopen multi-worksheet Brightdesk projects locally. Import/export multiple worksheets, supported cell styles, named tables and standard AutoFilter ranges through XLSX. CSV remains a single-sheet data exchange.
 - When reopening a saved project, restore the workbook's supported cell styles, AutoFilter settings and named-table metadata along with its worksheets. If an import reports unsupported or skipped content, show the user a bounded list of import notices instead of silently treating the import as complete.
 
