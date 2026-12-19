@@ -19,14 +19,15 @@ Implementation now present on this branch:
 - `tests/rust-engine.test.js` covers native parser behaviour and a large file-service import; `tests/offline-csv-import.test.js` covers local CSV/TSV import.
 - `scripts/benchmark-csv-native.js` compares Rust and JavaScript on identical synthetic data and asserts output parity.
 
-Required verification still outstanding:
-- Execute `npm run rust:check`, native-required Node tests and the CSV benchmark on GitHub Actions.
-- Confirm the benchmark shows a meaningful benefit; adjust the 64 KiB threshold or do not enable the native path if results do not justify it.
-- Verify that native loading, ASAR unpacking and CSV import work in packaged Windows, macOS and Linux builds.
-- Keep the JavaScript fallback usable whenever the native addon is unavailable.
-- Rust remains local-only, deterministic, bounded, validated and network-free.
+Verified in GitHub Actions on commit `3d4ebe551f793a7fe54775e936d046684296eb63`:
+- `npm run rust:check`: passed (format, Clippy with warnings denied, Cargo tests and native build).
+- `npm run benchmark:csv-native`: passed with exact output parity on 50,000 rows / 150,003 cells / 2,216,687 bytes. JavaScript median: 98.05 ms; Rust median: 64.31 ms; measured ratio: 1.52× faster on this Ubuntu CI runner.
+- `BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1 npm test`: passed, proving the suite ran with the native module required.
+- `npm run release:preflight` and `npm audit --audit-level=high`: passed.
+- README freshness check passed.
 
-
+**Still outstanding:** actual packaged Windows, macOS and Linux runtime/install verification, including native module loading and local CSV/TSV import in the installed product. The benchmark is from one Ubuntu CI runner and should not be generalised as a cross-platform performance guarantee. Offline-first network-boundary and privacy tests also remain outstanding.
+ 
 ## Offline-first acceptance record
 
 | Requirement | Status | Evidence / commit |
