@@ -103,7 +103,19 @@
     grid: 'M4 4h16v16H4zM4 9.500h16M4 14.500h16M9.500 4v16M14.500 4v16',
     zoomIn: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5M8 11h6M11 8v6',
     zoomOut: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5M8 11h6',
-    zoomFit: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'
+    zoomFit: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+    getData: 'M6 3h7l4 4v4M13 3v4h4M6 3v18h5M17 13v7M13.500 16.500 17 20l3.500-3.500',
+    splitText: 'M3 5h7v14H3zM14 5h7v5h-7zM14 14h7v5h-7zM5.500 9h2M5.500 12h2M5.500 15h2',
+    repeats: 'M4 4h11v4H4zM4 11h11v4H4zM16 17l5 4M21 17l-5 4M4 18.500h8',
+    goal: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7M12 12l7-7',
+    nameTag: 'M4 4h8l8 8-8 8-8-8zM8 8h.01',
+    slicer: 'M4 4h16v16H4zM4 8.500h16M7 12h10M7 16h6',
+    clearFilter: 'M4 5h13l-5 7v6l-3-1.500V12zM15.500 15.500l5 5M20.500 15.500l-5 5',
+    groupLines: 'M9 5h11M9 10h11M9 15h11M9 20h11M5 5v15M5 5h1.500M5 20h1.500',
+    ungroupLines: 'M9 5h11M9 10h11M9 15h11M9 20h11M3 9l4 5M7 9l-4 5',
+    foldLines: 'M9 5h11M9 19h11M3 9.500h5v5H3zM4.500 12h2M11 12h9',
+    traceBack: 'M4 5h6v5H4zM14 14h6v5h-6zM7 10v6.500h7M11.500 14l2.500 2.500-2.500 2.500',
+    traceOn: 'M4 14h6v5H4zM14 5h6v5h-6zM10 16.500h7V10M14.500 12.500 17 10l2.500 2.500'
   });
 
   // The part of an icon drawn again in the app colour.

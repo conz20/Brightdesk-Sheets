@@ -9,11 +9,11 @@
 
 <p align="center"><strong>Work with tables, calculations, formulas and data.</strong></p>
 
-<p align="center"><a href="https://raw.githubusercontent.com/conz20/Brightdesk-Sheets/main/assets/previews/sheets-workspace.svg"><img src="assets/previews/sheets-workspace.svg" alt="Brightdesk Sheets interface design" width="100%"></a></p>
+<p align="center"><a href="https://raw.githubusercontent.com/conz20/Brightdesk-Sheets/main/assets/previews/sheets-workspace.svg"><img src="assets/previews/sheets-workspace.svg" alt="Brightdesk Sheets window with sample content" width="100%"></a></p>
 
-<p align="center"><sub>Select the interface image to open the full-size design.</sub></p>
+<p align="center"><sub>Select the picture to open it full size.</sub></p>
 
-> **Interface design artwork — not a screenshot.** This image shows the intended Brightdesk interface. It is not a capture from the running desktop build. A genuine product screenshot will be added after the current desktop build has been launched and its primary workflow verified.
+> **Drawn from the real product.** This is a vector drawing of the Brightdesk Sheets window as it was on 20 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
 
 Brightdesk Sheets is a dedicated desktop application within the independent Brightdesk Office Suite. It uses the shared Brightdesk design language and opens directly into Sheets.
 
@@ -42,6 +42,19 @@ This product bundles the canonical Brightdesk motion stylesheet locally at `src/
 
 The stylesheet is packaged with the desktop product and does not load from GitHub or another network service at runtime. The `prefers-reduced-motion: reduce` setting disables the shared transitions and spinner animation. Motion does not replace keyboard focus, accessibility semantics or component-specific state handling.
 
+## Fonts and text sizes
+
+The Font and Font size boxes are drop-down lists you can scroll through or type in. Select cells, then choose their font and size from the Home ribbon. Excel workbooks keep both, at any size Excel allows, such as 10.5 or 13.
+
+- The list holds about 2,070 free fonts: Google Fonts, Microsoft's open fonts, and fonts from SIL Global, Noto and other publishers. Fonts already on the computer appear too, including Aptos and other Microsoft fonts. Brightdesk never copies or supplies Microsoft's proprietary fonts. When a file asks for Calibri, Cambria, Arial, Times New Roman, Courier New, Georgia or Aptos and the computer does not have it, a built-in free font is drawn instead and the file keeps the name.
+- Type the name of a language, in English or as its speakers write it, to see the fonts that suit it. More than 120 languages are listed.
+- 160 font families are built in and work offline straight away, with at least one for every language in the list. They include free fonts with the same letter widths as Calibri, Cambria, Arial, Times New Roman, Courier New and Georgia.
+- A cloud with a down arrow marks a font that is online. Choose its name to use it straight away while connected; it takes a moment to load each time. Click the cloud to download it: the cloud goes, and the font then also works offline in every Brightdesk product.
+- **More fonts…** opens a larger view to preview, compare and install fonts.
+- Windows that ask for a name or an answer have their normal size and spacing again. The font window no longer changes them.
+
+The shared code in `src/vendor/brightdesk-fonts` and `src/vendor/brightdesk-type-preview` is copied from those repositories. `src/vendor/fonts-vendored.json` records the exact versions. Change it there, not here.
+
 ## Cross-platform consistency
 
 The Windows, macOS and Linux editions use the same approved Brightdesk interface and supported product scope. Shared layout, typography, spacing, component states and navigation follow the [Brightdesk visual and interaction standard](https://github.com/conz20/Brightdesk-suite/blob/main/docs/BRIGHTDESK_VISUAL_STANDARD.md). This product's original icon and approved accent remain the same on every operating system. Only operating-system integrations such as window controls, native file dialogs, keyboard conventions and package formats may adapt to platform conventions.
@@ -64,7 +77,7 @@ These are configured build targets, not confirmation that a package has passed i
 
 - Work across multiple worksheets in one workbook: add, switch, rename, reorder and delete sheets. The last worksheet cannot be deleted.
 - Use the Name Box to go to a cell, the formula bar to edit values/formulas, and Shift-click to select a rectangular cell range.
-- Format selected cells with bold, italic, underline and eight offline font families: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Carter One, Archivo and Geist Mono. Aptos families can be referenced when already installed on the device; Aptos is never bundled by Brightdesk and falls back to Inter when missing. XLSX stores the selected family name, not a copy of the font binary.
+- Format selected cells with bold, italic, underline and any font in the Font list. These always come with Sheets: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Carter One, Archivo and Geist Mono. Aptos families can be referenced when already installed on the device; Aptos is never bundled by Brightdesk and falls back to Inter when missing. XLSX stores the selected family name, not a copy of the font binary.
 - Work in the Sheets window: File, Home, Insert, Formulas, Data, Review, View and Help tabs, formula bar, sheet tabs, and a bottom bar with Average, Count, Sum and zoom. Choose Light, Dark or Match my computer in the View tab. The same design is used on Windows, macOS and Linux.
 - Right-click a sheet tab to insert, delete, rename, move or copy, colour, hide or unhide a sheet. Double-click a tab to type a new name on it, drag it to move it, and use the round plus or Shift+F11 for a new sheet. Every one of these can be undone. Hidden sheets and tab colours are kept in Excel workbooks.
 - Right-click the bottom bar to choose what it shows. Tick or untick cell mode (Ready, Enter or Edit), selected cells, Caps Lock, Num Lock, Scroll Lock, Average, Count, Numerical count, Minimum, Maximum, Sum and zoom. The choice is remembered on this device.
@@ -83,9 +96,19 @@ These are configured build targets, not confirmation that a package has passed i
 - Filter worksheet columns with searchable multi-select filter menus, including blanks and combined criteria, and sort records while keeping supported formulas and formatting attached to their data.
 - **478 functions**, with XLOOKUP, FILTER, SORT, UNIQUE, LET and LAMBDA. Lists of answers fill the cells below by themselves. Fixed references such as `$A$1` turn with F4, and Shift+F3 opens a searchable list of functions.
 - **Charts**: column, stacked column, bar, line, area, pie, doughnut and scatter. They follow their cells, can be moved, resized, saved as a picture and printed, and are saved as real Excel charts.
+- **Charts with columns and a line**, and trend lines: straight, exponential, logarithmic, power, curved and moving average, with the equation when you want it. Excel workbooks keep them.
+- **Pictures** on a sheet: move, resize, describe, print and save in Excel workbooks. Large pictures are made smaller, and all pictures in one workbook can be about 3 MB together.
+- **Slicers**: a button for everything in a column, to filter a list that has its headings in row 1. An Excel workbook keeps the filter button, not the slicer.
+- **Remove duplicates**, **Text to columns** and **Goal Seek** on the Data tab.
+- **Group rows and columns** up to seven deep and fold them away with − and +. Alt+Shift+Right groups rows, and Alt+Shift+Left takes the group away. Excel workbooks keep the groups.
+- **Names for cells**: type a name in the Name Box, or use the Name manager (Ctrl+F3). Names work in formulas, follow inserted rows and columns, and are kept in Excel workbooks.
+- **Formula arrows** show the cells a formula uses (Ctrl+[) and the formulas that use a cell (Ctrl+]), one step further each time, and find where a mistake such as #DIV/0! starts.
+- **Get data from a file**: text, CSV, JSON and XML. Choose and rename columns, set dates and numbers, leave out empty or repeated rows, keep only some rows and sort, with a preview. Update repeats the same steps with a newer file you choose. Files are read on this computer only.
+- **Open ODS and XLSB workbooks** with their values, formulas, cell looks, merged cells, groups, names and hidden sheets. Charts and pictures in those files are left out, and a notice says so. They are saved again as Excel or Brightdesk files.
 - **Colour rules**, drop-down lists, merged cells, frozen rows and columns, comments and sheet protection. Excel workbooks keep them. Protection stops changes by accident; it is not a password.
+- **Readable filled cells.** Text on a filled cell is dark on a pale fill and white on a deep one, in light and dark mode. This covers formatted tables. A text colour you choose yourself is kept.
 - **PivotTables** on a new sheet, small charts inside cells and Flash Fill. An Excel workbook gets the answers of a PivotTable, not a live one, and leaves out the small charts.
-- Formula-library groundwork now preserves workbook named ranges and reusable custom functions grouped into local formula modules. The calculation engine can expand these definitions offline; a customer-facing formula-library manager/editor is not yet available.
+- Formula-library groundwork now preserves workbook named ranges and reusable custom functions grouped into local formula modules. The calculation engine can expand these definitions offline. Names have their own manager; an editor for the custom functions is not yet available.
 - Save and reopen multi-worksheet Brightdesk projects locally. Import/export multiple worksheets, supported cell styles, named tables and standard AutoFilter ranges through XLSX. CSV remains a single-sheet data exchange.
 - When reopening a saved project, restore the workbook's supported cell styles, AutoFilter settings and named-table metadata along with its worksheets. If an import reports unsupported or skipped content, show the user a bounded list of import notices instead of silently treating the import as complete.
 
@@ -125,7 +148,7 @@ Use win on Windows or linux on Linux instead of mac.
 
 - src/ — Brightdesk desktop renderer and product modules.
 - `assets/icons/sheets.svg` — original Brightdesk Sheets application icon.
-- `assets/previews/sheets-workspace.svg` — workspace interface design.
+- `assets/previews/sheets-workspace.svg` — vector drawing of the real window.
 - scripts/ — build and release verification tools.
 - tests/ — automated product and shared-engine tests.
 
@@ -158,7 +181,7 @@ The root README is maintained alongside the product, not as an end-of-project ta
 
 ## Customer network policy
 
-Once installed, this product uses the internet only to check for, download and install official Brightdesk updates. The product does not provide separate in-product installer downloads, customer accounts, passwords, profiles, subscriptions, cloud storage or online services. Normal product work remains local and available offline. Initial installer distribution takes place outside the running product. Spelling checks run locally. Already-installed, integrity-verified dictionaries remain available offline. Entries that are not included in this build are catalogue information only and cannot be downloaded in-product. Future dictionary pack discovery, download and updates must use verified official Brightdesk resources; automatic hybrid fallback and the complete pack catalogue are still pending for this product.
+Once installed, this product uses the internet for two things: to check for, download and install official Brightdesk updates, and to load or download a free font marked with a cloud and arrow when you choose it or open your own work that uses it. Fonts come from the publisher's public files, no account is needed, and nothing you write is sent. The product does not provide separate in-product installer downloads, customer accounts, passwords, profiles, subscriptions, cloud storage or online services. Normal product work remains local and available offline. Initial installer distribution takes place outside the running product. Spelling checks run locally. Already-installed, integrity-verified dictionaries remain available offline. Entries that are not included in this build are catalogue information only and cannot be downloaded in-product. Future dictionary pack discovery, download and updates must use verified official Brightdesk resources; automatic hybrid fallback and the complete pack catalogue are still pending for this product.
 
 ## Shared local JSON storage
 

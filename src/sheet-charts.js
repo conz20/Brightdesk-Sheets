@@ -1,9 +1,9 @@
 // Reads a chart's numbers from its cells and draws it.
 ((root, factory) => {
-  const api = factory();
+  const api = factory(typeof module === 'object' && module.exports ? require('./sheet-trends.js') : root.BrightdeskSheetTrends);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.BrightdeskSheetCharts = api;
-})(typeof window === 'undefined' ? globalThis : window, () => {
+})(typeof window === 'undefined' ? globalThis : window, trends => {
   'use strict';
 
   const TYPES = [
@@ -14,7 +14,8 @@
     ['area', 'Area'],
     ['pie', 'Pie'],
     ['doughnut', 'Doughnut'],
-    ['scatter', 'Scatter']
+    ['scatter', 'Scatter'],
+    ['combo', 'Columns and a line']
   ];
   // The order is fixed, and was checked so people who see fewer colours can tell neighbours apart.
   const COLOURS = ['#257DE0', '#F47230', '#00B894', '#F2A600', '#EE7FAC', '#008A17', '#6A4CE2', '#EC4647'];
@@ -256,15 +257,50 @@
           : `M${round(x)} ${round(y)}v${round(h - r)}q0 ${r} ${r} ${r}h${round(w - 2 * r)}q${r} 0 ${r} -${r}v-${round(h - r)}z`;
       parts.push(`<path d="${shape}" fill="${fill}">${tip(words)}</path>`);
     };
+    // Without a choice of its own, the last series of a chart of two kinds is the line.
+    const isLine = s => chart.type === 'combo' && (chart.lines?.length ? chart.lines.includes(s) : series.length > 1 && s === series.length - 1);
     const about = (item, index) => `${item.name}, ${categories[index]}: ${say(item.values[index])}`;
 
-    if (['column', 'bar'].includes(chart.type)) {
-      const group = Math.min(slot * 0.74, 64 * series.length);
-      const thick = Math.max(1, group / series.length - 2);
-      series.forEach((item, s) =>
+    // A dashed line through the points of each series, in its own colour.
+    function drawTrends() {
+      const xs = categories.map((_, index) => (numeric ? groups[index] : index + 1));
+      const inOrder = xs.map((_, index) => index).sort((a, b) => xs[a] - xs[b]);
+      const [first, last] = [inOrder[0], inOrder.at(-1)];
+      series.forEach((item, s) => {
+        const trend = trends.workOut(
+          chart.trend,
+          xs,
+          item.values.map(value => (isNumber(value) ? value : Number.NaN))
+        );
+        if (!trend) return;
+        const spots = [];
+        if (trend.onlyPoints) inOrder.forEach(index => trend.at(xs[index]) !== null && spots.push([acrossAt(index), trend.at(xs[index])]));
+        else
+          for (let step = 0; step <= 40; step += 1) {
+            const part = step / 40;
+            spots.push([acrossAt(first) + (acrossAt(last) - acrossAt(first)) * part, trend.at(xs[first] + (xs[last] - xs[first]) * part)]);
+          }
+        const shown = spots.filter(([, value]) => Number.isFinite(value) && value >= scale.low && value <= scale.high);
+        if (shown.length < 2) return;
+        const path = shown.map(([at, value]) => (onSide ? `${round(place(value))} ${round(at)}` : `${round(at)} ${round(place(value))}`)).join('L');
+        const words = trend.words ? `${trend.words}   R² = ${trend.closeness.toFixed(3)}` : 'Moving average';
+        // A pale edge keeps the line clear where it goes over a column of the same colour.
+        parts.push(`<path d="M${path}" fill="none" stroke="var(--chart-surface, #ffffff)" stroke-width="5" stroke-opacity="0.85"/>`);
+        parts.push(`<path d="M${path}" fill="none" stroke="${colour(s)}" stroke-width="2" stroke-dasharray="6 4">${tip(`${item.name}: ${words}`)}</path>`);
+        if (chart.equation && trend.words)
+          parts.push(text(area.right, area.top + 10 + s * 14, series.length > 1 ? `${short(item.name, 14)}: ${words}` : words, `${ink} text-anchor="end"`));
+      });
+    }
+
+    if (['column', 'bar', 'combo'].includes(chart.type)) {
+      const standing = series.map((item, s) => ({ item, s })).filter(({ s }) => !isLine(s));
+      const group = Math.min(slot * 0.74, 64 * standing.length);
+      const thick = Math.max(1, group / standing.length - 2);
+      standing.forEach(({ item, s }, place_) =>
         item.values.forEach(
           (value, index) =>
-            isNumber(value) && bar(place(0), place(value), acrossAt(index) - group / 2 + (s * group) / series.length + 1, thick, colour(s), about(item, index))
+            isNumber(value) &&
+            bar(place(0), place(value), acrossAt(index) - group / 2 + (place_ * group) / standing.length + 1, thick, colour(s), about(item, index))
         )
       );
     } else if (stacked) {
@@ -280,8 +316,10 @@
           bar(place(start) + gap, place(start + value), acrossAt(index) - thick / 2, thick, colour(s), about(item, index));
         });
       });
-    } else {
+    }
+    if (!['column', 'bar', 'stacked'].includes(chart.type)) {
       series.forEach((item, s) => {
+        if (chart.type === 'combo' && !isLine(s)) return;
         const spots = item.values.map((value, index) => (isNumber(value) ? { x: round(acrossAt(index)), y: round(place(value)), index } : null));
         if (!scatter) {
           // A gap in the numbers is a gap in the line.
@@ -301,6 +339,7 @@
         });
       });
     }
+    if (chart.trend && !stacked) drawTrends();
     return finish();
   }
 

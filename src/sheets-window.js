@@ -1,12 +1,12 @@
 // The Brightdesk Sheets window: ribbon, headings, sheet tabs and bottom bar, on top of the shared Brightdesk window.
 // Loaded before app.js and shares its helpers. Nothing here runs on load.
-/* global $, state, t, sheetWrap, activeDoc, currentSheetRange, selectedCellStyle, applySelectedCellStyle, clearSelectedCellStyle, applySheetHistory, fillSelectedRangeDown, fillSelectedRangeRight, addSheetRow, addSheetColumn, insertColumnFormula, sortSheetColumn, toggleSheetAutoFilter, clearAllSheetFilters, selectedStructuredTable, createStructuredTable, renameStructuredTable, convertStructuredTableToRange, checkCurrentDocumentSpelling, changeSheetZoom, applySheetZoom, setCell, renderSheet, renderToolbar, cellNumeric, cellRaw, formattedCellValue, letter, jumpToSheetCell, storeDocuments, sheetNavigation, sheetRange, recordSheetHistory, persist, resetSheetSelection, updateSheetFormulaBar, setStatus */
+/* global SHEET_DATA, SHEET_OBJECTS, $, state, t, sheetWrap, activeDoc, currentSheetRange, selectedCellStyle, applySelectedCellStyle, clearSelectedCellStyle, applySheetHistory, fillSelectedRangeDown, fillSelectedRangeRight, addSheetRow, addSheetColumn, insertColumnFormula, sortSheetColumn, toggleSheetAutoFilter, clearAllSheetFilters, selectedStructuredTable, createStructuredTable, renameStructuredTable, convertStructuredTableToRange, checkCurrentDocumentSpelling, changeSheetZoom, applySheetZoom, setCell, renderSheet, renderToolbar, cellNumeric, cellRaw, formattedCellValue, letter, jumpToSheetCell, storeDocuments, sheetNavigation, sheetRange, recordSheetHistory, persist, resetSheetSelection, updateSheetFormulaBar, setStatus */
 /* exported startSheetsWindow, addSheetsRibbon, decorateSheetsGrid, updateSheetsStatus, SHEETS_WINDOW_ROWS, SHEETS_WINDOW_COLUMNS */
 
 const SHEETS_WINDOW_ROWS = 50;
 const SHEETS_WINDOW_COLUMNS = 26;
 const SHEETS_FONTS = ['Inter', 'Roboto', 'Open Sans', 'IBM Plex Sans', 'Playfair Display', 'Archivo', 'Geist Mono', 'Carter One'];
-const SHEETS_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36];
+const SHEETS_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72];
 const SHEETS_FILLS = [
   ['No fill', null],
   ['Soft green', '#EDF7F1'],
@@ -274,6 +274,7 @@ function preparePrintedSheet() {
   shown.forEach(row => {
     const line = table.insertRow();
     for (let col = left; col <= right; col++) {
+      if (window.BrightdeskSheetGroups.isHidden(activeDoc().extras?.groups, 'column', col)) continue;
       const merged = window.BrightdeskSheetExtras.mergeAt(merges, row, col);
       if (merged && (row !== merged.top || col !== merged.left)) continue;
       const cell = line.insertCell();
@@ -287,7 +288,7 @@ function preparePrintedSheet() {
       cell.style.outline = '';
     }
   });
-  if (!chosen) paper.append(...SHEET_TOOLS.chartsForPaper());
+  if (!chosen) paper.append(...SHEET_TOOLS.chartsForPaper(), ...SHEET_OBJECTS.picturesForPaper());
   document.body.append(paper);
 }
 
@@ -315,6 +316,8 @@ function changeSheetLines(change, kind) {
     recordSheetHistory();
     activeDoc().worksheets = worksheets;
     const sheet = worksheets.find(item => item.id === activeDoc().activeWorksheetId);
+    if (activeDoc().formulaDefinitions)
+      activeDoc().formulaDefinitions = window.BrightdeskSheetNames.moveLines(activeDoc().formulaDefinitions, sheet.name, { change, kind, at, count });
     ['cells', 'styles', 'tables', 'autoFilter'].forEach(part => (activeDoc()[part] = sheet[part]));
     if (sheet.extras) activeDoc().extras = sheet.extras;
     else delete activeDoc().extras;
@@ -350,7 +353,8 @@ function fitSheetsColumns() {
     })
   );
   sheetWrap.querySelectorAll('thead th').forEach((heading, index) => {
-    heading.style.minWidth = index ? `${Math.min(280, Math.max(84, (widths[index - 1] || 0) * 8.6 + 14))}px` : '';
+    if (!index) return;
+    heading.style.minWidth = `${Math.min(280, Math.max(84, (widths[index - 1] || 0) * 8.6 + 14))}px`;
   });
 }
 
@@ -522,15 +526,15 @@ function addSheetsHomeRibbon(toolbar) {
   choice(top, {
     caption: 'Font',
     width: 128,
-    choices: SHEETS_FONTS.map(name => [name, name]),
+    choices: [...new Set([style.fontFamily || 'Inter', ...SHEETS_FONTS])].map(name => [name, name]),
     value: style.fontFamily || 'Inter',
     pick: value => applySelectedCellStyle({ fontFamily: value })
   });
   const size = style.fontSize || 11;
   choice(top, {
     caption: 'Font size',
-    width: 54,
-    choices: SHEETS_SIZES.map(value => [String(value), String(value)]),
+    width: 76,
+    choices: [...new Set([...SHEETS_SIZES, size])].sort((a, b) => a - b).map(value => [String(value), String(value)]),
     value: String(size),
     pick: value => applySelectedCellStyle({ fontSize: Number(value) })
   });
@@ -778,7 +782,10 @@ function addSheetsRibbon(toolbar, tab) {
       { menu: true }
     );
     SHEETS_FUNCTIONS.forEach(([name, caption, hint]) => large(library, 'function', caption, () => startSheetsFormula(name), { hint: `${name}: ${hint}` }));
+    SHEET_DATA.buttons.names(toolbar);
+    SHEET_OBJECTS.buttons.trace(toolbar);
   } else if (tab === 'data') {
+    SHEET_DATA.buttons.getData(toolbar);
     const sort = group(toolbar, 'Sort & filter');
     large(sort, 'sort', 'A to Z', () => sortSheetColumn(false), {
       hint: 'Sort this column A to Z'

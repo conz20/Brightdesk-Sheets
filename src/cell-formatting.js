@@ -6,22 +6,10 @@
   'use strict';
 
   const NUMBER_FORMATS = new Set(['general', 'number', 'currency', 'percent', 'date']);
-  const FONT_SIZES = new Set([8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36]);
-  const FONT_FAMILIES = new Set([
-    'Inter',
-    'Roboto',
-    'Open Sans',
-    'IBM Plex Sans',
-    'Playfair Display',
-    'Archivo',
-    'Geist Mono',
-    'Carter One',
-    'Aptos',
-    'Aptos Display',
-    'Aptos Mono',
-    'Aptos Narrow',
-    'Aptos Serif'
-  ]);
+  // Every size Excel allows.
+  const isFontSize = size => typeof size === 'number' && Number.isInteger(size * 2) && size >= 1 && size <= 409;
+  // Any font on the person's computer or from Brightdesk's font list, as a plain name.
+  const FONT_NAME = /^[\p{L}\p{N}][\p{L}\p{N} .&+_-]{0,79}$/u;
   const DEFAULT_STYLE = Object.freeze({
     bold: false,
     italic: false,
@@ -33,6 +21,12 @@
   });
   const SAFE_COLOUR = /^#[0-9a-f]{6}$/i;
 
+  // Dark text for a pale fill, white text for a deep one. The fill belongs to the sheet, so this is the same in light and dark mode.
+  function textColourOn(fill) {
+    const brightness = [1, 3, 5].reduce((total, at, index) => total + parseInt(fill.slice(at, at + 2), 16) * [0.299, 0.587, 0.114][index], 0);
+    return brightness > 140 ? '#1F1F24' : '#FFFFFF';
+  }
+
   function normalizeCellStyle(value) {
     const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
     const style = {};
@@ -42,10 +36,10 @@
     for (const key of ['fill', 'color']) {
       style[key] = typeof source[key] === 'string' && SAFE_COLOUR.test(source[key]) ? source[key].toUpperCase() : null;
     }
-    style.fontFamily = FONT_FAMILIES.has(source.fontFamily) ? source.fontFamily : null;
+    style.fontFamily = typeof source.fontFamily === 'string' && FONT_NAME.test(source.fontFamily) ? source.fontFamily : null;
     style.numberFormat = NUMBER_FORMATS.has(source.numberFormat) ? source.numberFormat : 'general';
     if (['left', 'center', 'right'].includes(source.align)) style.align = source.align;
-    if (FONT_SIZES.has(source.fontSize)) style.fontSize = source.fontSize;
+    if (isFontSize(source.fontSize)) style.fontSize = source.fontSize;
     if (source.border === 'all') style.border = 'all';
     return style;
   }
@@ -167,5 +161,5 @@
     return next;
   }
 
-  return { DEFAULT_STYLE, normalizeCellStyle, formatCellDisplay, updateCellStyle, removeCellStyle, updateCellStylesInRange, removeCellStylesInRange, fillCellStylesDown, fillCellStylesRight };
+  return { DEFAULT_STYLE, textColourOn, normalizeCellStyle, formatCellDisplay, updateCellStyle, removeCellStyle, updateCellStylesInRange, removeCellStylesInRange, fillCellStylesDown, fillCellStylesRight };
 });

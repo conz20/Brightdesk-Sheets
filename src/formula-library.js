@@ -14,7 +14,7 @@
   const MAX_EXPANSION_DEPTH = 12;
   const NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
   const CELL_NAME_PATTERN = /^[A-Za-z]{1,3}[1-9][0-9]*$/;
-  const RANGE_PATTERN = /^(?:'((?:[^']|'')+)'!|([A-Za-z_][A-Za-z0-9_]*)!)?[A-Za-z]{1,3}[1-9][0-9]*(?::[A-Za-z]{1,3}[1-9][0-9]*)?$/;
+  const RANGE_PATTERN = /^(?:'((?:[^']|'')+)'!|([A-Za-z_][A-Za-z0-9_]*)!)?\$?[A-Za-z]{1,3}\$?[1-9][0-9]*(?::\$?[A-Za-z]{1,3}\$?[1-9][0-9]*)?$/;
 
   function validName(value) {
     return typeof value === 'string' && NAME_PATTERN.test(value) && !CELL_NAME_PATTERN.test(value);
@@ -79,10 +79,16 @@
             const parameterNames = new Set();
             let invalid = false;
             for (const rawParameter of fn.parameters) {
-              if (!validName(rawParameter)) { invalid = true; break; }
+              if (!validName(rawParameter)) {
+                invalid = true;
+                break;
+              }
               const parameter = rawParameter.trim();
               const parameterKey = parameter.toLocaleLowerCase();
-              if (parameterNames.has(parameterKey)) { invalid = true; break; }
+              if (parameterNames.has(parameterKey)) {
+                invalid = true;
+                break;
+              }
               parameterNames.add(parameterKey);
               parameters.push(parameter);
             }
@@ -110,12 +116,18 @@
       const character = source[index];
       if (quote) {
         if (character === quote) {
-          if (source[index + 1] === quote) { index += 1; continue; }
+          if (source[index + 1] === quote) {
+            index += 1;
+            continue;
+          }
           quote = '';
         }
         continue;
       }
-      if (character === '"' || character === "'") { quote = character; continue; }
+      if (character === '"' || character === "'") {
+        quote = character;
+        continue;
+      }
       if (character === '(') depth += 1;
       if (character === ')') {
         depth -= 1;
@@ -135,12 +147,18 @@
       const character = source[index];
       if (quote) {
         if (character === quote) {
-          if (source[index + 1] === quote) { index += 1; continue; }
+          if (source[index + 1] === quote) {
+            index += 1;
+            continue;
+          }
           quote = '';
         }
         continue;
       }
-      if (character === '"' || character === "'") { quote = character; continue; }
+      if (character === '"' || character === "'") {
+        quote = character;
+        continue;
+      }
       if (character === '(') depth += 1;
       else if (character === ')') {
         depth -= 1;
@@ -165,7 +183,11 @@
       if (quote) {
         output += character;
         if (character === quote) {
-          if (source[index + 1] === quote) { output += source[index + 1]; index += 2; continue; }
+          if (source[index + 1] === quote) {
+            output += source[index + 1];
+            index += 2;
+            continue;
+          }
           quote = '';
         }
         index += 1;
@@ -205,7 +227,11 @@
       if (quote) {
         output += character;
         if (character === quote) {
-          if (source[index + 1] === quote) { output += source[index + 1]; index += 2; continue; }
+          if (source[index + 1] === quote) {
+            output += source[index + 1];
+            index += 2;
+            continue;
+          }
           quote = '';
         }
         index += 1;
@@ -233,9 +259,9 @@
           const key = identifier.toLocaleLowerCase();
           if (stack.includes(key)) throw new Error('Circular named formula function');
           const expandedArgs = args.map(argument => expandCustomFunctions(argument, functions, stack, depth + 1));
-          const replacements = new Map(definition.parameters.map((parameter, argumentIndex) => [
-            parameter.toLocaleLowerCase(), '(' + expandedArgs[argumentIndex] + ')'
-          ]));
+          const replacements = new Map(
+            definition.parameters.map((parameter, argumentIndex) => [parameter.toLocaleLowerCase(), '(' + expandedArgs[argumentIndex] + ')'])
+          );
           const body = rewriteIdentifiers(definition.formula, token => replacements.get(token.toLocaleLowerCase()));
           output += '(' + expandCustomFunctions(body, functions, [...stack, key], depth + 1) + ')';
           index = close + 1;
