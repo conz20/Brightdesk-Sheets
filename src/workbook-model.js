@@ -37,7 +37,7 @@ function cloneCellStyles(styles) {
     }
     if (numberFormats.has(value.numberFormat)) style.numberFormat = value.numberFormat;
     if (['left', 'center', 'right'].includes(value.align)) style.align = value.align;
-    if ([8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72].includes(value.fontSize)) style.fontSize = value.fontSize;
+    if (typeof value.fontSize === 'number' && Number.isInteger(value.fontSize * 2) && value.fontSize >= 1 && value.fontSize <= 409) style.fontSize = value.fontSize;
     if (value.border === 'all') style.border = 'all';
     if (value.fontFamily === null || (typeof value.fontFamily === 'string' && fontName.test(value.fontFamily))) style.fontFamily = value.fontFamily;
     if (Object.keys(style).length) result[address.toUpperCase()] = style;

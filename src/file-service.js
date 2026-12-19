@@ -14,6 +14,7 @@ const MAX_SHEET_CELLS = 250_000;
 const MAX_WORKSHEETS = 256;
 // Any font on the person's computer or from Brightdesk's font list, as a plain name.
 const FONT_NAME = /^[\p{L}\p{N}][\p{L}\p{N} .&+_-]{0,79}$/u;
+require('./excel-font-sizes');
 const isFontName = name => typeof name === 'string' && FONT_NAME.test(name);
 const MAX_SLIDES = 2_000;
 const KNOWN_APP_IDS = new Set(appCatalog.map(app => app.id));
@@ -73,7 +74,8 @@ function assertWorksheetName(value, usedNames) {
   return name;
 }
 
-const CELL_FONT_SIZES = new Set([8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72]);
+// Every size Excel allows. The size menu is only where the choice starts.
+const isCellFontSize = size => typeof size === 'number' && Number.isInteger(size * 2) && size >= 1 && size <= 409;
 function assertCellStyles(styles) {
   if (styles === undefined) return {};
   if (!isPlainObject(styles) || Object.keys(styles).length > MAX_SHEET_CELLS) {
@@ -100,7 +102,7 @@ function assertCellStyles(styles) {
       }
     }
     if ((style.align !== undefined && !['left', 'center', 'right'].includes(style.align)) ||
-        (style.fontSize !== undefined && !CELL_FONT_SIZES.has(style.fontSize)) ||
+        (style.fontSize !== undefined && !isCellFontSize(style.fontSize)) ||
         (style.border !== undefined && style.border !== 'all')) {
       throw new Error('The Brightdesk Sheets workbook contains invalid cell formatting.');
     }
@@ -298,7 +300,7 @@ function readExcelCellStyle(cell) {
   else if (/d{1,2}[^a-z]*m{1,4}[^a-z]*y{2,4}/i.test(format) || /y{2,4}[^a-z]*m{1,4}[^a-z]*d{1,2}/i.test(format)) style.numberFormat = 'date';
   else if (format.includes('0') || format.includes('#')) style.numberFormat = 'number';
   if (['left', 'center', 'right'].includes(cell.alignment?.horizontal)) style.align = cell.alignment.horizontal;
-  if (CELL_FONT_SIZES.has(cell.font?.size) && cell.font.size !== 11) style.fontSize = cell.font.size;
+  if (isCellFontSize(cell.font?.size) && cell.font.size !== 11) style.fontSize = cell.font.size;
   if (['top', 'left', 'bottom', 'right'].every(side => cell.border?.[side]?.style)) style.border = 'all';
   const compact = Object.fromEntries(Object.entries(style).filter(([key, value]) => {
     if (key === 'numberFormat') return value !== 'general';
@@ -320,7 +322,7 @@ function applyExcelCellStyle(cell, style) {
     font.color = { argb: 'FF' + style.color.slice(1).toUpperCase() };
   }
   if (isFontName(style.fontFamily)) font.name = style.fontFamily;
-  if (CELL_FONT_SIZES.has(style.fontSize)) font.size = style.fontSize;
+  if (isCellFontSize(style.fontSize)) font.size = style.fontSize;
   if (['left', 'center', 'right'].includes(style.align)) cell.alignment = { ...(cell.alignment || {}), horizontal: style.align };
   if (style.border === 'all') cell.border = Object.fromEntries(['top', 'left', 'bottom', 'right'].map(side => [side, { style: 'thin' }]));
   if (Object.keys(font).length) cell.font = { ...(cell.font || {}), ...font };
