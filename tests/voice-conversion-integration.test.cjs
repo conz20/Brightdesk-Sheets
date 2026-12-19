@@ -1,5 +1,5 @@
 'use strict';
-const normaliseGitUrl = value => value.replace(/^git\\+ssh:\\/\\/git@github\\.com\\//, 'git+https://github.com/');
+const normaliseGitUrl = value => value.replace(/^git\+ssh:\/\/git@github\.com\//, 'git+https://github.com/');
 
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
