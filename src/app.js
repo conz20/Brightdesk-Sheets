@@ -217,7 +217,7 @@ function applyCellVisualStyle(input, row, col) {
     ? `"${style.fontFamily}", Inter, system-ui, sans-serif`
     : '';
   input.style.backgroundColor = style.fill || '';
-  input.style.color = style.color || '';
+  input.style.color = style.color || (launchAppId === 'sheets' && style.fill ? cellFormatting.textColourOn(style.fill) : '');
   input.style.textAlign = style.align || '';
   input.style.fontSize = style.fontSize ? `${(style.fontSize * 4) / 3}px` : '';
   input.style.outline = style.border === 'all' ? '1px solid currentColor' : '';

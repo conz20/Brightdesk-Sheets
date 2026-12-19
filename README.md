@@ -9,11 +9,11 @@
 
 <p align="center"><strong>Work with tables, calculations, formulas and data.</strong></p>
 
-<p align="center"><a href="https://raw.githubusercontent.com/conz20/Brightdesk-Sheets/main/assets/previews/sheets-workspace.svg"><img src="assets/previews/sheets-workspace.svg" alt="Brightdesk Sheets interface design" width="100%"></a></p>
+<p align="center"><a href="https://raw.githubusercontent.com/conz20/Brightdesk-Sheets/main/assets/previews/sheets-workspace.svg"><img src="assets/previews/sheets-workspace.svg" alt="Brightdesk Sheets window with sample content" width="100%"></a></p>
 
-<p align="center"><sub>Select the interface image to open the full-size design.</sub></p>
+<p align="center"><sub>Select the picture to open it full size.</sub></p>
 
-> **Interface design artwork — not a screenshot.** This image shows the intended Brightdesk interface. It is not a capture from the running desktop build. A genuine product screenshot will be added after the current desktop build has been launched and its primary workflow verified.
+> **Drawn from the real product.** This is a vector drawing of the Brightdesk Sheets window as it was on 20 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
 
 Brightdesk Sheets is a dedicated desktop application within the independent Brightdesk Office Suite. It uses the shared Brightdesk design language and opens directly into Sheets.
 
@@ -87,6 +87,7 @@ These are configured build targets, not confirmation that a package has passed i
 - **478 functions**, with XLOOKUP, FILTER, SORT, UNIQUE, LET and LAMBDA. Lists of answers fill the cells below by themselves. Fixed references such as `$A$1` turn with F4, and Shift+F3 opens a searchable list of functions.
 - **Charts**: column, stacked column, bar, line, area, pie, doughnut and scatter. They follow their cells, can be moved, resized, saved as a picture and printed, and are saved as real Excel charts.
 - **Colour rules**, drop-down lists, merged cells, frozen rows and columns, comments and sheet protection. Excel workbooks keep them. Protection stops changes by accident; it is not a password.
+- **Readable filled cells.** Text on a filled cell is dark on a pale fill and white on a deep one, in light and dark mode. This covers formatted tables. A text colour you choose yourself is kept.
 - **PivotTables** on a new sheet, small charts inside cells and Flash Fill. An Excel workbook gets the answers of a PivotTable, not a live one, and leaves out the small charts.
 - Formula-library groundwork now preserves workbook named ranges and reusable custom functions grouped into local formula modules. The calculation engine can expand these definitions offline; a customer-facing formula-library manager/editor is not yet available.
 - Save and reopen multi-worksheet Brightdesk projects locally. Import/export multiple worksheets, supported cell styles, named tables and standard AutoFilter ranges through XLSX. CSV remains a single-sheet data exchange.
@@ -128,7 +129,7 @@ Use win on Windows or linux on Linux instead of mac.
 
 - src/ — Brightdesk desktop renderer and product modules.
 - `assets/icons/sheets.svg` — original Brightdesk Sheets application icon.
-- `assets/previews/sheets-workspace.svg` — workspace interface design.
+- `assets/previews/sheets-workspace.svg` — vector drawing of the real window.
 - scripts/ — build and release verification tools.
 - tests/ — automated product and shared-engine tests.
 

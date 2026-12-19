@@ -151,3 +151,24 @@ test('fill operations remove destination formatting when the source cell is unfo
   }, { top: 0, left: 0, bottom: 2, right: 0 });
   assert.deepEqual(styles, {});
 });
+
+test('text on a filled cell stays readable in light and dark mode', () => {
+  const { textColourOn } = require('../src/cell-formatting');
+  const { applyTableStyles } = require('../src/sheet-tables');
+  const light = colour => {
+    const [r, g, b] = [1, 3, 5].map(at => parseInt(colour.slice(at, at + 2), 16) / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+  const styles = applyTableStyles({}, { range: { top: 0, left: 0, bottom: 3, right: 1 } });
+  const band = normalizeCellStyle(styles.A2);
+  assert.ok(band.fill, 'the first table row has a fill');
+  assert.equal(band.color, null, 'the table leaves the text colour to Sheets');
+  assert.ok(contrast(band.fill, textColourOn(band.fill)) >= 4.5);
+  for (const fill of ['#FFFFFF', '#FFF2CC', '#F4CCCC', '#1F1F24', '#12703F', '#7433A8']) assert.ok(contrast(fill, textColourOn(fill)) >= 4.5, fill);
+});
+
+test('the grid uses the readable colour for every filled cell without its own text colour', () => {
+  const app = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'app.js'), 'utf8');
+  assert.match(app, /input\.style\.color = style\.color \|\| \(launchAppId === 'sheets' && style\.fill \? cellFormatting\.textColourOn\(style\.fill\) : ''\);/);
+});
