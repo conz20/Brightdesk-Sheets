@@ -529,8 +529,8 @@ function addSheetsHomeRibbon(toolbar) {
   const size = style.fontSize || 11;
   choice(top, {
     caption: 'Font size',
-    width: 54,
-    choices: SHEETS_SIZES.map(value => [String(value), String(value)]),
+    width: 76,
+    choices: [...new Set([...SHEETS_SIZES, size])].sort((a, b) => a - b).map(value => [String(value), String(value)]),
     value: String(size),
     pick: value => applySelectedCellStyle({ fontSize: Number(value) })
   });

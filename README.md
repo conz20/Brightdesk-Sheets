@@ -35,7 +35,7 @@ The stylesheet is packaged with the desktop product and does not load from GitHu
 
 ## Fonts and text sizes
 
-The Font and Font size boxes are drop-down lists you can scroll through or type in. Select cells, then choose their font and size from the Home ribbon. Excel workbooks keep both.
+The Font and Font size boxes are drop-down lists you can scroll through or type in. Select cells, then choose their font and size from the Home ribbon. Excel workbooks keep both, at any size Excel allows, such as 10.5 or 13.
 
 - The list holds about 2,070 free fonts: Google Fonts, Microsoft's open fonts, and fonts from SIL Global, Noto and other publishers. Fonts already on the computer appear too, including Aptos and other Microsoft fonts. Brightdesk never copies or supplies Microsoft's proprietary fonts. When a file asks for Calibri, Cambria, Arial, Times New Roman, Courier New, Georgia or Aptos and the computer does not have it, a built-in free font is drawn instead and the file keeps the name.
 - Type the name of a language, in English or as its speakers write it, to see the fonts that suit it. More than 120 languages are listed.
