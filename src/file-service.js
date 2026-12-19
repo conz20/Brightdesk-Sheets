@@ -7,6 +7,9 @@ const { TextDecoder } = require('node:util');
 const appCatalog = require('./app-catalog');
 const { applyTableStyles } = require('./sheet-tables');
 const { parseSylk } = require('./sylk-import');
+const rustEngine = require('./rust-engine');
+
+const RUST_CSV_THRESHOLD_BYTES = 64 * 1024;
 
 const MAX_PROJECT_BYTES = 50 * 1024 * 1024;
 const MAX_DOCUMENT_TEXT_BYTES = 10 * 1024 * 1024;
@@ -441,7 +444,7 @@ function validateProject(project) {
 function cleanFileName(value) {
   return String(value || 'Brightdesk file').replace(/[<>:"/\\|?*\x00-\x1F]/g, '_').slice(0, 120) || 'Brightdesk file';
 }
-function parseDelimited(text, delimiter) {
+function parseDelimitedJavaScript(text, delimiter) {
   const rows = [];
   let row = [], cell = '', quoted = false, quoteClosed = false, fieldStarted = false, cellCount = 0;
   const pushCell = () => {
@@ -505,6 +508,12 @@ function parseDelimited(text, delimiter) {
     rows.push(row);
   }
   return rows;
+}
+function parseDelimited(text, delimiter) {
+  if (rustEngine.available && Buffer.byteLength(text, 'utf8') >= RUST_CSV_THRESHOLD_BYTES) {
+    return rustEngine.parseDelimited(text, delimiter);
+  }
+  return parseDelimitedJavaScript(text, delimiter);
 }
 function parseCsv(text) { return parseDelimited(text, ','); }
 function parseTsv(text) { return parseDelimited(text, '\t'); }
