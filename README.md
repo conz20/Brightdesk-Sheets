@@ -233,3 +233,8 @@ Opening the program while it is already open now shows the open window. Two copi
 `src/frame/` holds the shared Brightdesk window: title bar, AutoSave, menus, email, dictation and the question before closing. `src/sheets-window.js` adds the Sheets ribbon, grid and bottom bar. The other Brightdesk products will use the same shared folder.
 
 Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model. `scripts/prepare-speech-model.js` fetches the model when Sheets is packaged and refuses anything that does not match the pinned SHA-256 values; Sheets itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
+
+
+## Local voice conversion
+
+This product connects to the shared Brightdesk Voice local voice-conversion manager. Voice conversion is separate from dictation and is available only when the shared native runtime and a user-approved local model are installed. The manager requires explicit confirmation of model licence rights and source-voice permission. No voice model weights are bundled and no microphone audio is uploaded. The integration is under review and is not release-enabled until the native runtime and installer checks pass.
