@@ -38,6 +38,7 @@
     paste: 'M8 5H5v16h7M16 5h3v4M8 3h8v4H8zM12 11h8v10h-8zM14 14h4M14 17h4',
     cut: 'M8 16 17 3M16 16 7 3M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6M18 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
     copy: 'M15 8V3H4v13h4M9 8h11v13H9z',
+    trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
     eraser: 'M4 15 13 6l6 6-8 8H8zM8 11l6 6',
     outdent: 'M4 5h16M12 10h8M12 14h8M4 19h16M8 9l-3 3 3 3',
     indent: 'M4 5h16M12 10h8M12 14h8M4 19h16M5 9l3 3-3 3',

@@ -36,7 +36,7 @@
   function normalizeCellStyle(value) {
     const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
     const style = {};
-    for (const key of ['bold', 'italic', 'underline']) {
+    for (const key of ['bold', 'italic', 'underline', 'strike']) {
       if (typeof source[key] === 'boolean') style[key] = source[key];
     }
     for (const key of ['fill', 'color']) {

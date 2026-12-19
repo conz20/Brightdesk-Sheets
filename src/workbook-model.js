@@ -27,7 +27,7 @@ function cloneCellStyles(styles) {
   for (const [address, value] of Object.entries(styles)) {
     if (!/^[A-Z]{1,3}[1-9]\d*$/i.test(address) || !value || typeof value !== 'object' || Array.isArray(value)) continue;
     const style = {};
-    for (const key of ['bold', 'italic', 'underline']) {
+    for (const key of ['bold', 'italic', 'underline', 'strike']) {
       if (typeof value[key] === 'boolean') style[key] = value[key];
     }
     for (const key of ['fill', 'color']) {

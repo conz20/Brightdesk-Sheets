@@ -289,6 +289,40 @@ function chooseSheetsRange(range) {
   updateSheetFormulaBar();
 }
 
+/* ---------- rows and columns ---------- */
+// Works on every row or column the chosen cells touch. Formulas on all sheets follow their cells.
+function changeSheetLines(change, kind) {
+  const range = currentSheetRange();
+  const at = kind === 'row' ? range.top : range.left;
+  const count = kind === 'row' ? range.rowCount : range.columnCount;
+  try {
+    const worksheets = BrightdeskSheetStructure.changeLines(
+      { ...activeDoc(), worksheets: JSON.parse(readWorkbookToPutAside()).worksheets },
+      { change, kind, at, count }
+    );
+    recordSheetHistory();
+    activeDoc().worksheets = worksheets;
+    const sheet = worksheets.find(item => item.id === activeDoc().activeWorksheetId);
+    ['cells', 'styles', 'tables', 'autoFilter'].forEach(part => (activeDoc()[part] = sheet[part]));
+    persist();
+    renderSheet();
+    chooseSheetsRange({ top: range.top, left: range.left, bottom: range.bottom, right: range.right });
+    $('sheet-wrap').querySelector(`input[data-row="${range.top}"][data-col="${range.left}"]`)?.focus({ preventScroll: true });
+    const name = count === 1 ? kind : `${kind}s`;
+    window.BrightdeskFrame.showMessage(`${change === 'insert' ? 'Inserted' : 'Deleted'} ${count} ${name}`);
+  } catch (error) {
+    window.BrightdeskFrame.showMessage(error.message);
+  }
+}
+
+// Shows what was typed in every cell instead of the answers, so a formula can be checked.
+let sheetsShowFormulas = false;
+function toggleSheetFormulas() {
+  sheetsShowFormulas = !sheetsShowFormulas;
+  renderSheet();
+  renderToolbar();
+}
+
 /* ---------- grid and bottom bar ---------- */
 // Columns grow to show long words, up to a limit.
 function fitSheetsColumns() {
@@ -497,7 +531,8 @@ function addSheetsHomeRibbon(toolbar) {
   [
     ['B', 'Bold', 'bold'],
     ['I', 'Italic', 'italic'],
-    ['U', 'Underline', 'underline']
+    ['U', 'Underline', 'underline'],
+    ['ab', 'Strikethrough', 'strike']
   ].forEach(([mark, caption, key]) =>
     tool(low, {
       mark,
@@ -591,15 +626,28 @@ function addSheetsHomeRibbon(toolbar) {
   const cells = stack(group(toolbar, 'Cells'));
   tool(cells, {
     icon: 'rowAdd',
-    caption: 'Add row',
+    caption: 'Insert',
     size: 'small',
-    action: addSheetRow
+    menu: true,
+    hint: 'Insert rows or columns beside the chosen cells',
+    action: button =>
+      frame.menu(button, 'Insert', [
+        { caption: 'Insert rows above', pick: () => changeSheetLines('insert', 'row') },
+        { caption: 'Insert columns on the left', pick: () => changeSheetLines('insert', 'column') },
+        { caption: 'Insert a new sheet', pick: () => addSheetAt(activeDoc().worksheets.length) }
+      ])
   });
   tool(cells, {
-    icon: 'columnAdd',
-    caption: 'Add column',
+    icon: 'trash',
+    caption: 'Delete',
     size: 'small',
-    action: addSheetColumn
+    menu: true,
+    hint: 'Delete the rows or columns of the chosen cells',
+    action: button =>
+      frame.menu(button, 'Delete', [
+        { caption: 'Delete rows', pick: () => changeSheetLines('delete', 'row') },
+        { caption: 'Delete columns', pick: () => changeSheetLines('delete', 'column') }
+      ])
   });
 
   const editing = group(toolbar, 'Editing');
@@ -750,6 +798,10 @@ function addSheetsRibbon(toolbar, tab) {
     large(zoom, 'zoomFit', '100%', () => changeSheetZoom(100 - state.sheetZoom));
     large(zoom, 'zoomIn', 'Zoom in', () => changeSheetZoom(10));
     const show = group(toolbar, 'Show');
+    large(show, 'function', 'Show formulas', toggleSheetFormulas, {
+      hint: 'Show the formulas instead of the answers',
+      pressed: sheetsShowFormulas
+    });
     large(
       show,
       'grid',
