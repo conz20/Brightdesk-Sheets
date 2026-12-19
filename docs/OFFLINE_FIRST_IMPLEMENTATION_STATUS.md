@@ -6,7 +6,7 @@
 
 ## Rust native support inventory
 
-The previous main-branch snapshot had no Rust Cargo workspace or native wrapper. This implementation branch now adds a small Rust N-API crate and loader specifically for large local CSV/TSV imports. The Rust path is not yet verified in CI or a packaged customer app.
+The previous main-branch snapshot had no Rust Cargo workspace or native wrapper. This implementation branch now adds a small Rust N-API crate and loader specifically for large local CSV/TSV imports. The Rust path is verified by CI on the latest recorded branch commit, but not yet verified by exercising the installed customer app.
 
 **Selected workload:** CSV/TSV parsing for imports of at least 64 KiB. The current JavaScript parser remains the reference/fallback. The native parser preserves the existing quoting semantics and 250,000-cell/50 MB bounds, and it has no filesystem or network access.
 
@@ -32,8 +32,20 @@ Verified in GitHub Actions on commit `3d4ebe551f793a7fe54775e936d046684296eb63`:
 Additional platform-build CI evidence (run 50499183097, tested branch commit `407a70d47a19db732a6aeef63133a547040f8f6f`):
 - Test job passed: Rust format, Clippy, Cargo tests, native addon build, 50k-row CSV benchmark, full npm test suite with native required, release preflight and dependency audit.
 - Benchmark parity: 50,000 rows, 150,003 cells, 2,216,687 bytes. JavaScript median 95.86 ms; Rust median 64.53 ms; 1.49× measured speed ratio on this Ubuntu CI runner.
-- Windows and Linux installer jobs passed. macOS installer job was still running at the last check.
-- Packaged native runtime acceptance is not complete until the macOS job finishes and the generated installers are exercised for actual CSV/TSV import on Windows, macOS and Linux.
+- Windows, universal macOS and Linux installer build jobs and their product installer-verification scripts all passed.
+- All three platform installer build/verifier jobs completed successfully. Packaged native runtime acceptance remains outstanding until the generated installers are installed and actual CSV/TSV import is exercised on Windows, macOS and Linux.
+
+
+
+## Latest verified CI run — Sheets
+
+- Branch commit: `217dcb75c63c42121417fcf04cf448a02b13ce4b`.
+- GitHub Actions run: [50500043889](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50500043889).
+- Rust toolchain: pinned Rust 1.100.1; formatting, Clippy with warnings denied, Cargo tests and native addon build passed.
+- Native-required Node test suite, CSV/TSV parity benchmark, release preflight and high-severity dependency audit passed.
+- Windows, universal macOS and Linux installer build jobs and the corresponding product installer-verification scripts passed.
+- The benchmark is a single Ubuntu-runner result; no cross-platform speed guarantee is claimed.
+- **Still not verified:** manually installing and launching each packaged build, confirming the native addon loads inside the installed app, exercising large local CSV/TSV import, and completing the full offline/connection-loss/reconnect/network-privacy acceptance tests on each OS.
 
 ## Offline-first acceptance record
 
