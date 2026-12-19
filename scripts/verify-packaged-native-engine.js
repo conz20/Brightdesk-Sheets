@@ -50,7 +50,7 @@ function verifyPackagedNativeEngine(platform = PLATFORM) {
 
   // This synthetic fixture is processed entirely locally. It exercises quotes,
   // embedded delimiters and CRLF without reading or transmitting customer data.
-  const source = 'Name,Note\\r\\nAda,"hello, world"\\r\\nSam,"said ""hi"""';
+  const source = 'Name,Note\r\nAda,"hello, world"\r\nSam,"said ""hi"""';
   const parsed = nativeEngine.parseDelimited(source, ',');
   assert.deepEqual(parsed, [
     ['Name', 'Note'],
