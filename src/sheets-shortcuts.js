@@ -61,6 +61,31 @@
     choose({ top: Math.min(start.row, row), bottom: Math.max(start.row, row), left: Math.min(start.col, col), right: Math.max(start.col, col) });
     state.selectionAnchor = start;
   }
+  // Chooses everything from the first cell to the end of the filled cells.
+  function extendToEdge(down, right) {
+    const start = state.selectionAnchor || here();
+    const { top, bottom, left, right: end } = currentSheetRange();
+    const other = { row: start.row === top ? bottom : top, col: start.col === left ? end : left };
+    const next = BrightdeskSheetStructure.edgeOfBlock(activeDoc().cells, other, down, right);
+    extend(next.row - other.row, next.col - other.col);
+  }
+  // Goes round the corners of the chosen cells.
+  function nextCorner() {
+    const range = currentSheetRange();
+    const { top, left, bottom, right } = range;
+    const corners = [
+      [top, left],
+      [top, right],
+      [bottom, right],
+      [bottom, left]
+    ];
+    const now = corners.findIndex(([row, col]) => row === here().row && col === here().col);
+    const [row, col] = corners[(now + 1) % 4];
+    state.selectedCell = { row, col };
+    sheetWrap.querySelector(`input[data-row="${row}"][data-col="${col}"]`)?.focus({ preventScroll: false });
+    state.selectedRange = range;
+    decorateSheetsGrid();
+  }
   function chooseLine(kind) {
     const now = currentSheetRange();
     const [row, col] = lastCell();
@@ -123,7 +148,7 @@
     {
       name: 'Formulas and data',
       entries: [
-        { keys: 'Alt+=', does: 'AutoSum', press: 'AutoSum' },
+        { keys: ['Alt+=', 'Mod+Shift+T'], does: 'AutoSum', press: 'AutoSum' },
         { keys: 'Mod+`', does: 'Show formulas or answers', run: () => toggleSheetFormulas() },
         { keys: ['Mod+T', 'Mod+L'], does: 'Make a table', press: 'Format as table' },
         { keys: 'Mod+Shift+L', does: 'Filter', press: 'Filter' },
@@ -133,12 +158,18 @@
         { keys: 'Alt+F1', does: 'Column chart of these cells', run: () => SHEET_TOOLS.addChart('column') },
         { keys: 'Mod+E', does: 'Flash Fill', run: () => SHEET_TOOLS.flashFill() },
         { keys: 'Alt+ArrowDown', does: 'Open the drop-down list', run: () => SHEET_TOOLS.openList() },
-        { keys: 'Shift+F2', does: 'Write a comment', run: () => SHEET_TOOLS.writeComment() }
+        { keys: 'Shift+F2', does: 'Write a comment', run: () => SHEET_TOOLS.writeComment() },
+        { keys: 'Mod+Shift+E', does: 'Email as text', press: 'Email text' }
       ]
     },
     {
       name: 'Move and choose',
       entries: [
+        { keys: 'Mod+Shift+ArrowUp', does: 'Choose to the top of this block', run: () => extendToEdge(-1, 0), when: notTyping },
+        { keys: 'Mod+Shift+ArrowDown', does: 'Choose to the bottom of this block', run: () => extendToEdge(1, 0), when: notTyping },
+        { keys: 'Mod+Shift+ArrowLeft', does: 'Choose to the left of this block', run: () => extendToEdge(0, -1), when: notTyping },
+        { keys: 'Mod+Shift+ArrowRight', does: 'Choose to the right of this block', run: () => extendToEdge(0, 1), when: notTyping },
+        { keys: 'Mod+.', does: 'Next corner of the chosen cells', run: () => nextCorner(), when: notTyping },
         { keys: ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'], does: 'Next cell', builtIn: true },
         { keys: 'Mod+Home', does: 'First cell', run: () => go(0, 0), when: notTyping },
         { keys: 'Mod+End', does: 'Last cell in use', run: () => go(...lastCell()), when: notTyping },
@@ -154,7 +185,7 @@
         { keys: 'Shift+Space', does: 'Choose the row', run: () => chooseLine('row'), when: notTyping },
         { keys: 'Mod+A', does: 'Choose everything in use', run: () => chooseAll(), when: notTyping },
         { keys: ['Mod+G', 'F5'], does: 'Go to a cell', run: () => $('sheet-name-box').select() },
-        { keys: 'Mod+F', does: 'Find', press: 'Find' }
+        { keys: ['Mod+F', 'Mod+H'], does: 'Find and replace', press: 'Find' }
       ]
     },
     {
