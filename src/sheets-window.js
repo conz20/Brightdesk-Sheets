@@ -62,6 +62,14 @@ function readSheetsForSaving() {
   return JSON.stringify(state.docs, (key, value) => (key === 'cells' ? trim(value) : value));
 }
 
+const readWorkbookToPutAside = () => JSON.stringify(JSON.parse(readSheetsForSaving()).sheets);
+
+function showWorkbook(workbook) {
+  state.docs.sheets = workbookModel.normalizeWorkbook(workbook, defaults.sheets.cells);
+  resetSheetSelection();
+  render();
+}
+
 function sheetsAsText() {
   const range = currentSheetRange();
   const cells = activeDoc().cells || [];
@@ -84,6 +92,29 @@ function startSheetsWindow() {
     exportCaption: 'Save as Excel workbook…',
     read: readSheetsForSaving,
     write: storeDocuments,
+    scopes: [
+      { id: 'sheet', caption: 'Print active sheet', note: 'Only the sheet that is open' },
+      { id: 'selection', caption: 'Print selection', note: 'Only the chosen cells' }
+    ],
+    chooseScope: id => {
+      sheetsPrintArea = id;
+    },
+    facts: () => [
+      ['Sheets', String(activeDoc().worksheets.length)],
+      ['Open sheet', activeDoc().worksheets.find(sheet => sheet.id === activeDoc().activeWorksheetId)?.name || '']
+    ],
+    documents: {
+      store: 'brightdesk-sheets-documents',
+      caption: 'Blank workbook',
+      read: readWorkbookToPutAside,
+      isBlank: text => {
+        const { cells, worksheets } = JSON.parse(text);
+        return [cells, ...worksheets.map(sheet => sheet.cells)].every(rows => rows.every(row => row.every(value => value === '')));
+      },
+      blank: () => showWorkbook(clone(defaults.sheets)),
+      restore: text => showWorkbook(JSON.parse(text)),
+      open: openFile
+    },
     undo: () => applySheetHistory('undo'),
     redo: () => applySheetHistory('redo'),
     emailText: sheetsAsText,
@@ -216,6 +247,8 @@ function followSheetsMode(place) {
 }
 
 // Paper and PDF show the filled cells, without the window, headings or empty rows.
+let sheetsPrintArea = null;
+
 function preparePrintedSheet() {
   document.getElementById('sheets-print')?.remove();
   const table = document.createElement('table');
@@ -227,13 +260,16 @@ function preparePrintedSheet() {
     return cellRaw(row, col) !== '' || Boolean(style.fill || style.border);
   };
   const lastColumn = cells.map((line, row) => line.findLastIndex((value, col) => filled(row, col)));
-  const bottom = lastColumn.findLastIndex(col => col >= 0);
-  const right = Math.max(-1, ...lastColumn);
+  const chosen = sheetsPrintArea === 'selection' ? currentSheetRange() : null;
+  const top = chosen ? chosen.top : 0;
+  const left = chosen ? chosen.left : 0;
+  const bottom = chosen ? chosen.bottom : lastColumn.findLastIndex(col => col >= 0);
+  const right = chosen ? chosen.right : Math.max(-1, ...lastColumn);
   visibleSheetRowIndexes()
-    .filter(row => row <= bottom)
+    .filter(row => row >= top && row <= bottom)
     .forEach(row => {
       const line = table.insertRow();
-      for (let col = 0; col <= right; col++) {
+      for (let col = left; col <= right; col++) {
         const cell = line.insertCell();
         cell.textContent = formattedCellValue(row, col);
         applyCellVisualStyle(cell, row, col);

@@ -62,6 +62,9 @@ These are configured build targets, not confirmation that a package has passed i
 - Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
 - Set the font, size, alignment, borders, fill, text colour and number format of cells. Excel workbooks keep them.
 - Dictate in English into a cell. Speech becomes text on this computer, with no internet, and no sound is kept. Say "new line" on its own to move to the cell below.
+- Use File for New, Open, Info, Save, Save as, Print, Share, Export and Options. New and Open put the document you had aside, and Recent brings it back. The newest 50 are kept on this computer.
+- Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
+- Print the active sheet or only the chosen cells.
 - Email the chosen cells as text, or save a PDF to attach. Sheets opens your own email program; you choose who it goes to and press Send.
 - Find and replace across the sheet, and drag across cells or click a heading to choose them.
 - Copy/cut/paste cell ranges using tab/newline clipboard data, fill ranges down/right, and undo/redo supported workbook edits.
@@ -71,6 +74,8 @@ These are configured build targets, not confirmation that a package has passed i
 - Formula-library groundwork now preserves workbook named ranges and reusable custom functions grouped into local formula modules. The calculation engine can expand these definitions offline; a customer-facing formula-library manager/editor is not yet available.
 - Save and reopen multi-worksheet Brightdesk projects locally. Import/export multiple worksheets, supported cell styles, named tables and standard AutoFilter ranges through XLSX. CSV remains a single-sheet data exchange.
 - When reopening a saved project, restore the workbook's supported cell styles, AutoFilter settings and named-table metadata along with its worksheets. If an import reports unsupported or skipped content, show the user a bounded list of import notices instead of silently treating the import as complete.
+
+The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in `src/frame/pdfjs/` with its licence. Printing has been checked up to the point where the job is handed to the computer. It has not been tried with a real printer on Windows, macOS or Linux. On a Mac, separate page ranges are sent as separate jobs, because macOS takes one range per job.
 
 **Known boundaries:** This is not full Excel compatibility. VBA/macros, pivot tables, charts, broad advanced formula coverage, a customer-facing formula-library editor, data validation, complex workbook fidelity and complete PowerPoint/Excel round-trip compatibility are not promised. Clipboard paste transfers values/formula text, not cell formatting, and formula adjustment is limited to the supported A1-style subset. CSV does not preserve formatting, multiple worksheets, tables or filter settings.
 
