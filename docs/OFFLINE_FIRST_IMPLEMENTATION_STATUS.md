@@ -28,6 +28,13 @@ Verified in GitHub Actions on commit `3d4ebe551f793a7fe54775e936d046684296eb63`:
 
 **Still outstanding:** actual packaged Windows, macOS and Linux runtime/install verification, including native module loading and local CSV/TSV import in the installed product. The benchmark is from one Ubuntu CI runner and should not be generalised as a cross-platform performance guarantee. Offline-first network-boundary and privacy tests also remain outstanding.
  
+
+Additional platform-build CI evidence (run 50499183097, tested branch commit `407a70d47a19db732a6aeef63133a547040f8f6f`):
+- Test job passed: Rust format, Clippy, Cargo tests, native addon build, 50k-row CSV benchmark, full npm test suite with native required, release preflight and dependency audit.
+- Benchmark parity: 50,000 rows, 150,003 cells, 2,216,687 bytes. JavaScript median 95.86 ms; Rust median 64.53 ms; 1.49× measured speed ratio on this Ubuntu CI runner.
+- Windows and Linux installer jobs passed. macOS installer job was still running at the last check.
+- Packaged native runtime acceptance is not complete until the macOS job finishes and the generated installers are exercised for actual CSV/TSV import on Windows, macOS and Linux.
+
 ## Offline-first acceptance record
 
 | Requirement | Status | Evidence / commit |
