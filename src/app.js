@@ -1231,6 +1231,20 @@ function navigateSheetCell(input, event) {
 function renderSheet() {
   withSheetCalculator(drawSheet);
 }
+// Each sheet opens where it was left, and a new one opens at the top.
+const sheetPlaces = new Map();
+let drawnSheetId = null;
+function keepSheetPlace() {
+  const id = activeDoc().activeWorksheetId;
+  if (id === drawnSheetId) return;
+  if (drawnSheetId !== null) sheetPlaces.set(drawnSheetId, [sheetWrap.scrollTop, sheetWrap.scrollLeft]);
+  drawnSheetId = id;
+  [sheetWrap.scrollTop, sheetWrap.scrollLeft] = sheetPlaces.get(id) || [0, 0];
+}
+function forgetSheetPlaces() {
+  sheetPlaces.clear();
+  drawnSheetId = null;
+}
 function drawSheet() {
   const rows = activeDoc().cells || (activeDoc().cells = clone(defaults.sheets.cells));
   const maxCols = rows.reduce((maximum, row) => Math.max(maximum, row.length), launchAppId === 'sheets' ? SHEETS_WINDOW_COLUMNS : 12);
@@ -1333,8 +1347,10 @@ function drawSheet() {
     tbody.append(tr);
   });
   table.append(tbody);
-  sheetWrap.innerHTML = '';
-  sheetWrap.append(table);
+  const place = [sheetWrap.scrollTop, sheetWrap.scrollLeft];
+  sheetWrap.replaceChildren(table);
+  [sheetWrap.scrollTop, sheetWrap.scrollLeft] = place;
+  keepSheetPlace();
   if (launchAppId === 'sheets') SHEET_TOOLS.placeAll();
   applySheetRangeHighlight();
   renderSheetTabs();
@@ -1946,7 +1962,7 @@ function exportPayload(){
   if(state.app==='pages')return {kind:'pages',title,html:editor.innerHTML,blocks:collectDocxBlocks()};
   if(state.app==='sheets') {
     workbookModel.syncActiveWorksheet(doc);
-    return { kind: 'sheets', title, rows: doc.cells || [], worksheets: doc.worksheets, activeWorksheetId: doc.activeWorksheetId };
+    return { kind: 'sheets', title, rows: doc.cells || [], worksheets: doc.worksheets, activeWorksheetId: doc.activeWorksheetId, formulaDefinitions: doc.formulaDefinitions };
   }
   if(state.app==='slides')return {kind:'slides',title,slides:doc.slides||[]};
   return {kind:'notes',title,text:$('notes-editor').value||''};
@@ -1984,6 +2000,7 @@ function importProject(data){
       worksheets,
       activeWorksheetId: data.activeWorksheetId
     }, defaults.sheets.cells);
+    forgetSheetPlaces();
     resetSheetSelection();
   }
   if(kind==='slides')state.docs.slides={title:data.title||'Imported presentation',slides:data.slides||clone(defaults.slides.slides),current:0};

@@ -66,6 +66,7 @@ const readWorkbookToPutAside = () => JSON.stringify(JSON.parse(readSheetsForSavi
 
 function showWorkbook(workbook) {
   state.docs.sheets = workbookModel.normalizeWorkbook(workbook, defaults.sheets.cells);
+  forgetSheetPlaces();
   resetSheetSelection();
   render();
 }
@@ -133,7 +134,7 @@ function startSheetsWindow() {
     },
     renderRibbon: () => renderToolbar()
   });
-  window.addEventListener('beforeprint', preparePrintedSheet);
+  window.addEventListener('beforeprint', () => withSheetCalculator(preparePrintedSheet));
   window.addEventListener('afterprint', () => document.getElementById('sheets-print')?.remove());
   const selectAll = () => {
     const cells = activeDoc().cells || [];
@@ -252,9 +253,11 @@ let sheetsPrintArea = null;
 
 function preparePrintedSheet() {
   document.getElementById('sheets-print')?.remove();
+  const paper = document.createElement('div');
+  paper.id = 'sheets-print';
+  paper.hidden = true;
   const table = document.createElement('table');
-  table.id = 'sheets-print';
-  table.hidden = true;
+  paper.append(table);
   const cells = activeDoc().cells || [];
   const filled = (row, col) => {
     const style = cellFormatting.normalizeCellStyle(activeDoc().styles?.[sheetNavigation.formatCellAddress(row, col)]);
@@ -266,19 +269,26 @@ function preparePrintedSheet() {
   const left = chosen ? chosen.left : 0;
   const bottom = chosen ? chosen.bottom : lastColumn.findLastIndex(col => col >= 0);
   const right = chosen ? chosen.right : Math.max(-1, ...lastColumn);
-  visibleSheetRowIndexes()
-    .filter(row => row >= top && row <= bottom)
-    .forEach(row => {
-      const line = table.insertRow();
-      for (let col = left; col <= right; col++) {
-        const cell = line.insertCell();
-        cell.textContent = formattedCellValue(row, col);
-        applyCellVisualStyle(cell, row, col);
-        cell.classList.toggle('has-border', cell.style.outline !== '');
-        cell.style.outline = '';
+  const merges = activeDoc().extras?.merges || [];
+  const shown = visibleSheetRowIndexes().filter(row => row >= top && row <= bottom);
+  shown.forEach(row => {
+    const line = table.insertRow();
+    for (let col = left; col <= right; col++) {
+      const merged = window.BrightdeskSheetExtras.mergeAt(merges, row, col);
+      if (merged && (row !== merged.top || col !== merged.left)) continue;
+      const cell = line.insertCell();
+      if (merged) {
+        cell.colSpan = Math.min(merged.right, right) - col + 1;
+        cell.rowSpan = shown.filter(item => item >= row && item <= merged.bottom).length;
       }
-    });
-  document.body.append(table);
+      cell.textContent = formattedCellValue(row, col);
+      applyCellVisualStyle(cell, row, col);
+      cell.classList.toggle('has-border', cell.style.outline !== '');
+      cell.style.outline = '';
+    }
+  });
+  if (!chosen) paper.append(...SHEET_TOOLS.chartsForPaper());
+  document.body.append(paper);
 }
 
 function chooseSheetsRange(range) {
@@ -331,9 +341,12 @@ function toggleSheetFormulas() {
 // Columns grow to show long words, up to a limit.
 function fitSheetsColumns() {
   const widths = [];
+  const { mergeAt } = window.BrightdeskSheetExtras;
+  const merges = activeDoc().extras?.merges;
   (activeDoc().cells || []).forEach((line, row) =>
     line.forEach((value, col) => {
-      if (value !== '') widths[col] = Math.max(widths[col] || 0, formattedCellValue(row, col).length);
+      // A title over several columns does not make the first one wide.
+      if (value !== '' && !mergeAt(merges, row, col)) widths[col] = Math.max(widths[col] || 0, formattedCellValue(row, col).length);
     })
   );
   sheetWrap.querySelectorAll('thead th').forEach((heading, index) => {

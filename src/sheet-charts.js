@@ -40,7 +40,8 @@
   const colour = index => `var(--chart-${(index % MAX_SERIES) + 1}, ${COLOURS[index % MAX_SERIES]})`;
   const say = value => (value === null ? '' : value.toLocaleString(undefined, { maximumFractionDigits: 2 }));
 
-  function readData(range, valueAt) {
+  // Finds which cells are names, groups and numbers. Each line across is one series when there are more columns than rows.
+  function arrange(range, valueAt) {
     let rows = [];
     for (let row = range.top; row <= range.bottom; row += 1) {
       const line = [];
@@ -53,6 +54,10 @@
     const hasGroups = rows[0].length > 1 && (isBlank(rows[0][0]) || body.some(row => !isBlank(row[0]) && !isNumber(row[0])));
     const first = hasGroups ? 1 : 0;
     const hasNames = rows.length > 1 && rows[0].slice(first).some(value => !isBlank(value) && !isNumber(value));
+    return { rows, inRows, hasGroups, hasNames, first };
+  }
+  function readData(range, valueAt) {
+    const { rows, inRows, hasGroups, hasNames, first } = arrange(range, valueAt);
     const lines = (hasNames ? rows.slice(1) : rows).slice(0, MAX_POINTS);
     const series = rows[0].slice(first, first + MAX_SERIES).map((name, index) => ({
       name: hasNames && !isBlank(name) ? String(name) : `Series ${index + 1}`,
@@ -63,6 +68,21 @@
       series: series.filter(item => item.values.some(isNumber)),
       inRows
     };
+  }
+  // The same, as places in the sheet, for saving a chart in another program's file.
+  function places(range, valueAt) {
+    const { rows, inRows, hasGroups, hasNames, first } = arrange(range, valueAt);
+    const from = hasNames ? 1 : 0;
+    const strip = (line, start, end) =>
+      inRows
+        ? { top: range.top + line, bottom: range.top + line, left: range.left + start, right: range.left + end }
+        : { left: range.left + line, right: range.left + line, top: range.top + start, bottom: range.top + end };
+    const series = rows[0]
+      .slice(first, first + MAX_SERIES)
+      .map((_, index) => first + index)
+      .filter(line => rows.slice(from).some(row => isNumber(row[line])))
+      .map(line => ({ name: hasNames ? strip(line, 0, 0) : null, values: strip(line, from, rows.length - 1) }));
+    return { categories: hasGroups ? strip(0, from, rows.length - 1) : null, series };
   }
 
   function niceScale(least, most) {
@@ -310,6 +330,7 @@
     COLOURS,
     MAX_SERIES,
     readData,
+    places,
     niceScale,
     draw,
     drawSpark

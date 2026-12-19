@@ -234,6 +234,15 @@ const SHEET_TOOLS = (() => {
     });
     sheetWrap.append(layer);
   }
+  // On paper the charts follow the cells, so they never cover a number.
+  const chartsForPaper = () =>
+    (extras().charts || []).map(chart => {
+      const holder = frame().make('figure');
+      const { width, height } = chart.place;
+      holder.style.width = `${width}px`;
+      drawInto(holder, charts.draw(chart, charts.readData(chart.range, valueAt), { width, height }), 'sheet-chart-drawing');
+      return holder;
+    });
   function chooseChart(id) {
     chosenChart = id;
     sheetWrap.querySelectorAll('.sheet-chart').forEach(holder => holder.classList.toggle('is-chosen', holder.dataset.id === id));
@@ -1127,6 +1136,7 @@ const SHEET_TOOLS = (() => {
     begin,
     buttons,
     placeAll,
+    chartsForPaper,
     refresh,
     afterChoosing,
     paintRule,
