@@ -42,8 +42,16 @@ module.exports = {
   asar: true,
   files: ['src/**/*', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'],
   directories: { output: path.join('release', 'apps', appId) },
-  beforePack: async () => { await require('./scripts/prepare-speech-model').prepareSpeechModel(); },
-  extraResources: [{ from: 'release/speech-model', to: 'speech-model', filter: ['**/*'] }],
+  beforePack: async () => {
+    await require('./scripts/prepare-speech-model').prepareSpeechModel();
+    await require('@brightdesk/voice/prepare-native-host').prepareNativeHost({
+      destinationDirectory: path.resolve('release', 'voice-runtime')
+    });
+  },
+  extraResources: [
+    { from: 'release/speech-model', to: 'speech-model', filter: ['**/*'] },
+    { from: 'release/voice-runtime', to: 'native-host', filter: ['**/*'] }
+  ],
   publish: [],
   win: {
     icon: 'assets/icons/sheets.svg',
