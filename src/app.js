@@ -76,8 +76,9 @@ function setStatus(message) {
   const sheetMessage = $('sheet-status-message');
   if (sheetMessage) sheetMessage.textContent = message;
 }
-function recordSheetHistory() {
+function recordSheetHistory(kind = 'sheet') {
   if (state.app !== 'sheets') return;
+  if (launchAppId === 'sheets' && kind !== 'workbook') SHEET_TOOLS.stopWhenLocked();
   const recorded = sheetHistory.capture(workbookHistory, activeDoc());
   if (!recorded) setStatus('Undo history is paused for this large workbook to protect memory.');
 }
@@ -160,13 +161,29 @@ function safeHtml(html) {
 }
 function letter(n) { let result = ''; for (n++; n > 0; n = Math.floor((n - 1) / 26)) result = String.fromCharCode(65 + (n - 1) % 26) + result; return result; }
 function cellRaw(row, col) { return String(activeDoc().cells?.[row]?.[col] ?? ''); }
-function cellNumeric(row, col) {
+function sheetFormulaContext() {
   const doc = activeDoc();
-  return window.BrightdeskFormula.calculateCell(doc.cells || [], row, col, new Set(), {
+  return {
     worksheets: Array.isArray(doc.worksheets) ? doc.worksheets : [],
     activeWorksheetId: doc.activeWorksheetId,
     formulaDefinitions: doc.formulaDefinitions
-  });
+  };
+}
+// While the sheet is drawn every answer is worked out once and then shared.
+let sheetCalculator = null;
+function withSheetCalculator(work) {
+  if (sheetCalculator) return work();
+  if (launchAppId === 'sheets') SHEET_TOOLS.forgetRules();
+  sheetCalculator = window.BrightdeskFormula.createCalculator(activeDoc().cells || [], sheetFormulaContext());
+  try {
+    return work();
+  } finally {
+    sheetCalculator = null;
+  }
+}
+function cellNumeric(row, col) {
+  const context = sheetCalculator ? { calculator: sheetCalculator } : sheetFormulaContext();
+  return window.BrightdeskFormula.calculateCell(activeDoc().cells || [], row, col, new Set(), context);
 }
 function colIndex(label) { return window.BrightdeskFormula.columnIndex(label); }
 function selectedCellAddress() {
@@ -177,8 +194,18 @@ function selectedCellStyle() {
 }
 function formattedCellValue(row, col) {
   if (launchAppId === 'sheets' && sheetsShowFormulas) return cellRaw(row, col);
-  const address = sheetNavigation.formatCellAddress(row, col);
-  return cellFormatting.formatCellDisplay(String(cellNumeric(row, col) ?? ''), activeDoc().styles?.[address]);
+  const style = activeDoc().styles?.[sheetNavigation.formatCellAddress(row, col)];
+  const value = cellNumeric(row, col);
+  if (typeof value === 'boolean') return String(value).toUpperCase();
+  const raw = cellRaw(row, col);
+  if (typeof value === 'number' && (!raw || raw.trimStart().startsWith('='))) {
+    const format = cellFormatting.normalizeCellStyle(style).numberFormat;
+    const context = sheetCalculator ? { calculator: sheetCalculator } : sheetFormulaContext();
+    const isDate = format === 'date' || (format === 'general' && window.BrightdeskFormula.resultKind(activeDoc().cells, row, col, context) === 'date');
+    if (isDate && value >= 0) return window.BrightdeskFormula.formatValue(value, value % 1 ? 'dd/mm/yyyy h:mm' : 'dd/mm/yyyy');
+    if (format === 'general') return String(Number(value.toPrecision(11)));
+  }
+  return cellFormatting.formatCellDisplay(String(value ?? ''), style);
 }
 function applyCellVisualStyle(input, row, col) {
   const address = sheetNavigation.formatCellAddress(row, col);
@@ -195,7 +222,8 @@ function applyCellVisualStyle(input, row, col) {
   input.style.fontSize = style.fontSize ? `${(style.fontSize * 4) / 3}px` : '';
   input.style.outline = style.border === 'all' ? '1px solid currentColor' : '';
   const shown = cellNumeric(row, col);
-  input.classList.toggle('is-number', shown !== '' && shown !== null && Number.isFinite(Number(shown)));
+  if (launchAppId === 'sheets') SHEET_TOOLS.paintRule(input, row, col);
+  input.classList.toggle('is-number', shown !== '' && shown !== null && typeof shown !== 'boolean' && Number.isFinite(Number(shown)));
 }
 function applySelectedCellStyle(changes) {
   const range = currentSheetRange();
@@ -216,7 +244,7 @@ function currentSheetRange() {
   });
 }
 function applySheetRangeHighlight() {
-  if (launchAppId === 'sheets') { decorateSheetsGrid(); return; }
+  if (launchAppId === 'sheets') { withSheetCalculator(decorateSheetsGrid); return; }
   const range = currentSheetRange();
   sheetWrap.querySelectorAll('input.grid-cell').forEach(input => {
     const row = Number(input.dataset.row), col = Number(input.dataset.col);
@@ -957,6 +985,10 @@ function convertStructuredTableToRange() {
   setStatus('Converted ' + table.name + ' to a normal range. Cell values and formatting were kept.');
 }
 function sortSheetColumn(descending) {
+  if (activeDoc().extras?.merges?.length) {
+    setStatus('Split the merged cells before sorting.');
+    return;
+  }
   recordSheetHistory();
   const doc = activeDoc();
   const worksheet = doc.worksheets?.find(sheet => sheet.id === doc.activeWorksheetId);
@@ -1001,6 +1033,7 @@ function setCell(row,col,value) {
   const cells = activeDoc().cells;
   const current = String(cells?.[row]?.[col] ?? '');
   if (current === String(value ?? '')) return;
+  if (launchAppId === 'sheets' && state.app === 'sheets' && SHEET_TOOLS.refuses(row, col, value)) return;
   recordSheetHistory();
   const updatedTableHeader = state.app === 'sheets'
     ? sheetTables.updateWorkbookTableHeader(activeDoc(), row, col, value)
@@ -1017,7 +1050,7 @@ function renameWorksheetFromPrompt(worksheetId) {
   if (!worksheet) return;
   // The name is typed on the tab itself.
   editSheetTabName(worksheet, requestedName => {
-    recordSheetHistory();
+    recordSheetHistory('workbook');
     workbookModel.renameWorksheet(activeDoc(), worksheetId, requestedName);
     renderSheetTabs();
     renderSheet();
@@ -1030,7 +1063,7 @@ function deleteWorksheetWithConfirmation(worksheetId) {
   if (!worksheet) return;
   if (!window.confirm(`Delete the worksheet “${worksheet.name}”?`)) return;
   try {
-    recordSheetHistory();
+    recordSheetHistory('workbook');
     workbookModel.deleteWorksheet(activeDoc(), worksheetId);
     resetSheetSelection();
     renderSheet();
@@ -1095,7 +1128,7 @@ function renderSheetTabs() {
       if (!movedId || movedId === worksheet.id) return;
       const from = doc.worksheets.findIndex(item => item.id === movedId);
       if (from < 0) return;
-      recordSheetHistory();
+      recordSheetHistory('workbook');
       workbookModel.moveWorksheet(doc, movedId, index);
       renderSheetTabs();
       persist();
@@ -1106,12 +1139,16 @@ function renderSheetTabs() {
   container.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 function refreshSheetValues() {
+  withSheetCalculator(showSheetValues);
+}
+function showSheetValues() {
   sheetWrap.querySelectorAll('input.grid-cell').forEach(input => {
     if (document.activeElement === input) return;
     const row = Number(input.dataset.row), col = Number(input.dataset.col);
     input.value = formattedCellValue(row, col);
     applyCellVisualStyle(input, row, col);
   });
+  if (launchAppId === 'sheets') SHEET_TOOLS.refresh();
   updateSheetFormulaBar();
 }
 function navigateSheetCell(input, event) {
@@ -1143,7 +1180,7 @@ function navigateSheetCell(input, event) {
     input.dataset.edited = 'false';
   }
 
-  const nextTarget = { ...target };
+  const nextTarget = launchAppId === 'sheets' ? SHEET_TOOLS.landOn({ row, col }, target) : { ...target };
   const filterState = sheetDataTools.normalizeAutoFilterState(activeDoc().autoFilter);
   if (filterState.enabled) {
     const visibleRows = visibleSheetRowIndexes();
@@ -1192,6 +1229,9 @@ function navigateSheetCell(input, event) {
 }
 
 function renderSheet() {
+  withSheetCalculator(drawSheet);
+}
+function drawSheet() {
   const rows = activeDoc().cells || (activeDoc().cells = clone(defaults.sheets.cells));
   const maxCols = rows.reduce((maximum, row) => Math.max(maximum, row.length), launchAppId === 'sheets' ? SHEETS_WINDOW_COLUMNS : 12);
   const visibleRowIndexes = visibleSheetRowIndexes();
@@ -1295,6 +1335,7 @@ function renderSheet() {
   table.append(tbody);
   sheetWrap.innerHTML = '';
   sheetWrap.append(table);
+  if (launchAppId === 'sheets') SHEET_TOOLS.placeAll();
   applySheetRangeHighlight();
   renderSheetTabs();
   updateSheetFormulaBar();
@@ -1939,6 +1980,7 @@ function importProject(data){
       styles: data.styles,
       autoFilter: data.autoFilter,
       tables: data.tables,
+      extras: data.extras,
       worksheets,
       activeWorksheetId: data.activeWorksheetId
     }, defaults.sheets.cells);
@@ -2010,7 +2052,7 @@ document.addEventListener('keydown', event => {
   if (action === 'add-sheet') {
     if (worksheets.length >= workbookModel.MAX_WORKSHEETS) return;
     event.preventDefault();
-    recordSheetHistory();
+    recordSheetHistory('workbook');
     workbookModel.addWorksheet(doc);
     resetSheetSelection();
   } else {
