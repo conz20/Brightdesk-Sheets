@@ -32,7 +32,7 @@ test('normalizes supported cell formatting without accepting arbitrary propertie
   });
 });
 
-test('accepts only approved bundled or local-system font family names', () => {
+test('accepts any plain font name and rejects anything that is not one', () => {
   assert.equal(normalizeCellStyle({ fontFamily: 'Inter' }).fontFamily, 'Inter');
   assert.equal(normalizeCellStyle({ fontFamily: 'Roboto' }).fontFamily, 'Roboto');
   assert.equal(normalizeCellStyle({ fontFamily: 'Open Sans' }).fontFamily, 'Open Sans');
@@ -47,7 +47,8 @@ test('accepts only approved bundled or local-system font family names', () => {
   assert.equal(normalizeCellStyle({ fontFamily: 'Aptos Narrow' }).fontFamily, 'Aptos Narrow');
   assert.equal(normalizeCellStyle({ fontFamily: 'Aptos Serif' }).fontFamily, 'Aptos Serif');
   assert.equal(normalizeCellStyle({ fontFamily: 'url(javascript:alert(1))' }).fontFamily, null);
-  assert.equal(normalizeCellStyle({ fontFamily: 'Unapproved Font' }).fontFamily, null);
+  assert.equal(normalizeCellStyle({ fontFamily: 'Inter"; color: red' }).fontFamily, null);
+  for (const family of ['Calibri', 'Noto Sans JP', 'Khmer Busra', 'メイリオ']) assert.equal(normalizeCellStyle({ fontFamily: family }).fontFamily, family);
 });
 
 test('preserves a selected font family when formatting a cell range', () => {

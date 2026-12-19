@@ -24,7 +24,8 @@ function cloneCellStyles(styles) {
   if (!styles || typeof styles !== 'object' || Array.isArray(styles)) return {};
   const result = {};
   const numberFormats = new Set(['general', 'number', 'currency', 'percent', 'date']);
-  const fontFamilies = new Set(["Inter","Roboto","Open Sans","IBM Plex Sans","Playfair Display","Archivo","Geist Mono","Carter One","Aptos","Aptos Display","Aptos Mono","Aptos Narrow","Aptos Serif"]);
+  // Any font on the person's computer or from Brightdesk's font list, as a plain name.
+  const fontName = /^[\p{L}\p{N}][\p{L}\p{N} .&+_-]{0,79}$/u;
   for (const [address, value] of Object.entries(styles)) {
     if (!/^[A-Z]{1,3}[1-9]\d*$/i.test(address) || !value || typeof value !== 'object' || Array.isArray(value)) continue;
     const style = {};
@@ -36,9 +37,9 @@ function cloneCellStyles(styles) {
     }
     if (numberFormats.has(value.numberFormat)) style.numberFormat = value.numberFormat;
     if (['left', 'center', 'right'].includes(value.align)) style.align = value.align;
-    if ([8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36].includes(value.fontSize)) style.fontSize = value.fontSize;
+    if ([8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72].includes(value.fontSize)) style.fontSize = value.fontSize;
     if (value.border === 'all') style.border = 'all';
-    if (value.fontFamily === null || fontFamilies.has(value.fontFamily)) style.fontFamily = value.fontFamily;
+    if (value.fontFamily === null || (typeof value.fontFamily === 'string' && fontName.test(value.fontFamily))) style.fontFamily = value.fontFamily;
     if (Object.keys(style).length) result[address.toUpperCase()] = style;
   }
   return result;
