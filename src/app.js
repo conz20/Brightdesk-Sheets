@@ -176,6 +176,7 @@ function selectedCellStyle() {
   return cellFormatting.normalizeCellStyle(activeDoc().styles?.[selectedCellAddress()]);
 }
 function formattedCellValue(row, col) {
+  if (launchAppId === 'sheets' && sheetsShowFormulas) return cellRaw(row, col);
   const address = sheetNavigation.formatCellAddress(row, col);
   return cellFormatting.formatCellDisplay(String(cellNumeric(row, col) ?? ''), activeDoc().styles?.[address]);
 }
@@ -184,7 +185,7 @@ function applyCellVisualStyle(input, row, col) {
   const style = cellFormatting.normalizeCellStyle(activeDoc().styles?.[address]);
   input.style.fontWeight = style.bold ? '700' : '';
   input.style.fontStyle = style.italic ? 'italic' : '';
-  input.style.textDecoration = style.underline ? 'underline' : '';
+  input.style.textDecoration = [style.underline && 'underline', style.strike && 'line-through'].filter(Boolean).join(' ');
   input.style.fontFamily = style.fontFamily
     ? `"${style.fontFamily}", Inter, system-ui, sans-serif`
     : '';

@@ -1,0 +1,164 @@
+// The keyboard shortcuts of Brightdesk Sheets. They follow the keys people already know from similar programs.
+((root, factory) => {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else {
+    root.BrightdeskSheetsShortcuts = api;
+    root.BrightdeskShortcuts.begin({
+      name: 'Brightdesk Sheets',
+      groups: api.groups,
+      window: {
+        tabs: () => ribbonTabs.sheets,
+        currentTab: () => state.ribbonTab,
+        openTab: id => {
+          state.ribbonTab = id;
+          renderToolbar();
+        },
+        work: '#sheet-wrap',
+        undo: () => applySheetHistory('undo'),
+        redo: () => applySheetHistory('redo'),
+        say: words => root.BrightdeskFrame.showMessage(words)
+      }
+    });
+  }
+})(typeof window === 'undefined' ? globalThis : window, () => {
+  'use strict';
+
+  const style = changes => {
+    applySelectedCellStyle(changes);
+    renderToolbar();
+  };
+  const here = () => state.selectedCell;
+  // While words are being written in a cell these keys move inside the words instead.
+  const notTyping = event => event.target.dataset?.edited !== 'true' && !event.target.matches?.('#formula-input, #sheet-name-box, .bd-search');
+
+  function enter(value) {
+    setCell(here().row, here().col, value);
+    renderSheet();
+    go(here().row, here().col);
+  }
+  function copyAbove() {
+    const { row, col } = here();
+    if (row > 0) enter(BrightdeskSheetStructure.shiftDown(cellRaw(row - 1, col)));
+  }
+  function go(row, col) {
+    jumpToSheetCell(sheetNavigation.formatCellAddress(row, col));
+  }
+  const lastCell = () => BrightdeskSheetStructure.lastCell(activeDoc().cells);
+  function edge(down, right) {
+    const { row, col } = BrightdeskSheetStructure.edgeOfBlock(activeDoc().cells, here(), down, right);
+    go(row, col);
+  }
+  function choose(range) {
+    chooseSheetsRange(range);
+  }
+  function extend(down, right) {
+    const start = state.selectionAnchor || here();
+    const { top, bottom, left, right: end } = currentSheetRange();
+    const other = { row: start.row === top ? bottom : top, col: start.col === left ? end : left };
+    const row = Math.max(0, other.row + down);
+    const col = Math.max(0, other.col + right);
+    choose({ top: Math.min(start.row, row), bottom: Math.max(start.row, row), left: Math.min(start.col, col), right: Math.max(start.col, col) });
+    state.selectionAnchor = start;
+  }
+  function chooseLine(kind) {
+    const now = currentSheetRange();
+    const [row, col] = lastCell();
+    choose(kind === 'row' ? { ...now, left: 0, right: Math.max(col, now.right) } : { ...now, top: 0, bottom: Math.max(row, now.bottom) });
+  }
+  function chooseAll() {
+    const [row, col] = lastCell();
+    choose({ top: 0, left: 0, bottom: row, right: col });
+  }
+  function fillChosen() {
+    const field = document.activeElement;
+    const value = field.matches('.grid-cell, #formula-input') ? field.value : cellRaw(here().row, here().col);
+    const { top, left, bottom, right } = currentSheetRange();
+    for (let row = top; row <= bottom; row += 1) {
+      for (let col = left; col <= right; col += 1) setCell(row, col, value);
+    }
+    if (field.dataset.edited) field.dataset.edited = 'false';
+    renderSheet();
+    choose({ top, left, bottom, right });
+  }
+
+  const groups = [
+    {
+      name: 'Format cells',
+      entries: [
+        { keys: ['Mod+B', 'Mod+2'], does: 'Bold', press: 'Bold' },
+        { keys: ['Mod+I', 'Mod+3'], does: 'Italic', press: 'Italic' },
+        { keys: ['Mod+U', 'Mod+4'], does: 'Underline', press: 'Underline' },
+        { keys: 'Mod+5', does: 'Strikethrough', press: 'Strikethrough' },
+        { keys: 'Mod+Shift+`', does: 'General number', run: () => style({ numberFormat: 'general' }) },
+        { keys: 'Mod+Shift+1', does: 'Number with commas', run: () => style({ numberFormat: 'number' }) },
+        { keys: 'Mod+Shift+3', does: 'Date', run: () => style({ numberFormat: 'date' }) },
+        { keys: 'Mod+Shift+4', does: 'Currency', run: () => style({ numberFormat: 'currency' }) },
+        { keys: 'Mod+Shift+5', does: 'Percentage', run: () => style({ numberFormat: 'percent' }) },
+        { keys: 'Mod+Shift+7', does: 'Borders', press: 'Borders' }
+      ]
+    },
+    {
+      name: 'Type and fill',
+      entries: [
+        { keys: 'F2', does: 'Change what is in a cell', builtIn: true },
+        { keys: 'Mod+;', does: "Today's date", run: () => enter(new Date().toLocaleDateString('en-CA')) },
+        { keys: 'Mod+Shift+;', does: 'The time now', run: () => enter(new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) },
+        { keys: "Mod+'", does: 'Copy the cell above', run: () => copyAbove() },
+        { keys: 'Mod+D', does: 'Fill down', press: 'Fill down' },
+        { keys: 'Mod+R', does: 'Fill right', press: 'Fill right' },
+        { keys: 'Mod+Enter', does: 'Put the same thing in every chosen cell', run: () => fillChosen() },
+        { keys: 'Delete', does: 'Clear the chosen cells', builtIn: true }
+      ]
+    },
+    {
+      name: 'Rows and columns',
+      entries: [
+        { keys: ['Mod+Shift+=', 'Mod++'], does: 'Insert rows above', run: () => changeSheetLines('insert', 'row') },
+        { keys: 'Mod+-', does: 'Delete rows', run: () => changeSheetLines('delete', 'row') },
+        { keys: 'Mod+Alt+=', does: 'Insert columns on the left', run: () => changeSheetLines('insert', 'column') },
+        { keys: 'Mod+Alt+-', does: 'Delete columns', run: () => changeSheetLines('delete', 'column') }
+      ]
+    },
+    {
+      name: 'Formulas and data',
+      entries: [
+        { keys: 'Alt+=', does: 'AutoSum', press: 'AutoSum' },
+        { keys: 'Mod+`', does: 'Show formulas or answers', run: () => toggleSheetFormulas() },
+        { keys: ['Mod+T', 'Mod+L'], does: 'Make a table', press: 'Format as table' },
+        { keys: 'Mod+Shift+L', does: 'Filter', press: 'Filter' },
+        { keys: 'F7', does: 'Spelling', press: 'Spelling' }
+      ]
+    },
+    {
+      name: 'Move and choose',
+      entries: [
+        { keys: ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'], does: 'Next cell', builtIn: true },
+        { keys: 'Mod+Home', does: 'First cell', run: () => go(0, 0), when: notTyping },
+        { keys: 'Mod+End', does: 'Last cell in use', run: () => go(...lastCell()), when: notTyping },
+        { keys: 'Mod+ArrowUp', does: 'Top of this block', run: () => edge(-1, 0), when: notTyping },
+        { keys: 'Mod+ArrowDown', does: 'Bottom of this block', run: () => edge(1, 0), when: notTyping },
+        { keys: 'Mod+ArrowLeft', does: 'Left of this block', run: () => edge(0, -1), when: notTyping },
+        { keys: 'Mod+ArrowRight', does: 'Right of this block', run: () => edge(0, 1), when: notTyping },
+        { keys: 'Shift+ArrowUp', does: 'Choose one more up', run: () => extend(-1, 0), when: notTyping },
+        { keys: 'Shift+ArrowDown', does: 'Choose one more down', run: () => extend(1, 0), when: notTyping },
+        { keys: 'Shift+ArrowLeft', does: 'Choose one more left', run: () => extend(0, -1), when: notTyping },
+        { keys: 'Shift+ArrowRight', does: 'Choose one more right', run: () => extend(0, 1), when: notTyping },
+        { keys: 'Ctrl+Space', does: 'Choose the column', run: () => chooseLine('column'), when: notTyping },
+        { keys: 'Shift+Space', does: 'Choose the row', run: () => chooseLine('row'), when: notTyping },
+        { keys: 'Mod+A', does: 'Choose everything in use', run: () => chooseAll(), when: notTyping },
+        { keys: ['Mod+G', 'F5'], does: 'Go to a cell', run: () => $('sheet-name-box').select() },
+        { keys: 'Mod+F', does: 'Find', press: 'Find' }
+      ]
+    },
+    {
+      name: 'Sheets',
+      entries: [
+        { keys: 'Mod+PageDown', does: 'Next sheet', builtIn: true },
+        { keys: 'Mod+PageUp', does: 'Previous sheet', builtIn: true },
+        { keys: ['Shift+F11', 'Alt+Shift+F1'], does: 'New sheet', run: () => addSheetAt(activeDoc().worksheets.length) }
+      ]
+    }
+  ];
+  return Object.freeze({ groups });
+});
