@@ -69,3 +69,4 @@ html.bd-sheets .bd-dialog .sheet-icon-sets button { display: grid; gap: 5px; jus
 html.bd-sheets .bd-dialog .sheet-icon-sets button[aria-pressed="true"] { border-color: var(--bd-accent2); background: var(--bd-tint); }
 html.bd-sheets .sheet-icon-row { display: flex; gap: 3px; }
 html.bd-sheets .sheet-icon-sets small { color: var(--bd-quiet); font-size: 12px; font-weight: 400; white-space: normal; }
+html.bd-sheets #sheets-print td.is-icon-only { color: transparent !important; }

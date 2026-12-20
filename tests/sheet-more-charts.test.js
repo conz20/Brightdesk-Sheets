@@ -364,3 +364,30 @@ test('an icon set goes with a colour from another rule, and is kept in Excel', a
   );
   assert.deepEqual(back.worksheets[0].extras.rules, rules);
 });
+
+test('bars and icons are put over the colour of a cell, and never take it away', () => {
+  const paint = look => {
+    const style = { backgroundColor: '#FFEE00' };
+    Object.assign(style, icons.background(look));
+    return style;
+  };
+  for (const look of [
+    null,
+    { fill: '#DDF1E4' },
+    { bar: 0.4, barColour: '#B7DFC8' },
+    { icon: { set: 'flags', at: 1 } },
+    { bar: 0.4, barColour: '#B7DFC8', icon: { set: 'flags', at: 1 } }
+  ]) {
+    const style = paint(look);
+    assert.equal(style.backgroundColor, '#FFEE00');
+    assert.ok(!('background' in style));
+  }
+  assert.equal(paint(null).backgroundImage, '');
+  assert.equal(paint(null).paddingLeft, '');
+  assert.match(paint({ bar: 0.4, barColour: '#B7DFC8' }).backgroundImage, /#B7DFC8 40%/);
+  const both = paint({ bar: 0.4, barColour: '#B7DFC8', icon: { set: 'flags', at: 1 } });
+  assert.match(both.backgroundImage, /^url\(.*\), linear-gradient/);
+  assert.equal(both.backgroundSize, '15px 15px, 100% 100%');
+  assert.equal(both.paddingLeft, '23px');
+  assert.equal(paint({ icon: { set: 'flags', at: 1, only: true } }).paddingLeft, '');
+});

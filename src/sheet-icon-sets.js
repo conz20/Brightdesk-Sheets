@@ -89,5 +89,28 @@
   const draw = (name, at, size = 16) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 16 16">${SETS[name].icons[at]}</svg>`;
 
-  return Object.freeze({ SETS, fromExcel, usualSteps, draw });
+  // How bars and icons lie in a cell. The colour of the cell itself is not touched.
+  function background(look) {
+    const layers = [];
+    if (look?.icon)
+      layers.push({
+        image: `url("data:image/svg+xml,${encodeURIComponent(draw(look.icon.set, look.icon.at))}")`,
+        place: look.icon.only ? 'center' : '4px center',
+        size: '15px 15px'
+      });
+    if (look?.bar !== undefined) {
+      const part = `${Math.round(look.bar * 100)}%`;
+      layers.push({ image: `linear-gradient(90deg, ${look.barColour} ${part}, transparent ${part})`, place: '0 0', size: '100% 100%' });
+    }
+    const all = name => layers.map(layer => layer[name]).join(', ');
+    return {
+      backgroundImage: all('image'),
+      backgroundPosition: all('place'),
+      backgroundSize: all('size'),
+      backgroundRepeat: layers.length ? 'no-repeat' : '',
+      paddingLeft: look?.icon && !look.icon.only ? '23px' : ''
+    };
+  }
+
+  return Object.freeze({ background, SETS, fromExcel, usualSteps, draw });
 });

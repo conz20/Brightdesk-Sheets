@@ -539,17 +539,7 @@ const SHEET_TOOLS = (() => {
   const forgetRules = () => (ruleLook = null);
   function paintRule(input, row, col) {
     const look = lookAt(row, col);
-    const bars =
-      look?.bar !== undefined ? [`linear-gradient(90deg, ${look.barColour} ${Math.round(look.bar * 100)}%, transparent ${Math.round(look.bar * 100)}%)`] : [];
-    const icon = look?.icon && `url("data:image/svg+xml,${encodeURIComponent(iconSets.draw(look.icon.set, look.icon.at))}")`;
-    input.style.background = '';
-    input.style.backgroundImage = [...(icon ? [icon] : []), ...bars].join(', ');
-    if (icon) {
-      input.style.backgroundRepeat = 'no-repeat';
-      input.style.backgroundPosition = `${look.icon.only ? 'center' : '4px center'}${bars.length ? ', 0 0' : ''}`;
-      input.style.backgroundSize = `15px 15px${bars.length ? ', 100% 100%' : ''}`;
-    }
-    input.style.paddingLeft = icon && !look.icon.only ? '23px' : '';
+    Object.assign(input.style, iconSets.background(look));
     input.classList.toggle('is-icon-only', Boolean(look?.icon?.only));
     if (look?.fill) {
       input.style.backgroundColor = look.fill;
