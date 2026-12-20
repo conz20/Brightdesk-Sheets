@@ -245,11 +245,14 @@ function startSheetsWindow() {
 // Excel's words for what typing will do now: Ready, Enter or Edit.
 function followSheetsMode(place) {
   const isCell = target => target.matches?.('.grid-cell') || target.id === 'formula-input';
+  // Kept here, because the bottom bar shows the word in the chosen language.
+  let now = 'Ready';
   const say = word => {
+    now = word;
     place.textContent = word;
   };
   document.addEventListener('input', event => {
-    if (isCell(event.target) && place.textContent === 'Ready') say('Enter');
+    if (isCell(event.target) && now === 'Ready') say('Enter');
   });
   document.addEventListener('dblclick', event => isCell(event.target) && say('Edit'));
   document.addEventListener('focusin', () => say(document.activeElement.id === 'formula-input' ? 'Edit' : 'Ready'));
@@ -720,7 +723,7 @@ function addSheetsHomeRibbon(toolbar) {
     menu: true,
     hint: 'Insert rows or columns beside the chosen cells',
     action: button =>
-      frame.menu(button, 'Insert', [
+      window.BrightdeskFrame.menu(button, 'Insert', [
         { caption: 'Insert rows above', pick: () => changeSheetLines('insert', 'row') },
         { caption: 'Insert columns on the left', pick: () => changeSheetLines('insert', 'column') },
         { caption: 'Insert a new sheet', pick: () => addSheetAt(activeDoc().worksheets.length) }
@@ -733,7 +736,7 @@ function addSheetsHomeRibbon(toolbar) {
     menu: true,
     hint: 'Delete the rows or columns of the chosen cells',
     action: button =>
-      frame.menu(button, 'Delete', [
+      window.BrightdeskFrame.menu(button, 'Delete', [
         { caption: 'Delete rows', pick: () => changeSheetLines('delete', 'row') },
         { caption: 'Delete columns', pick: () => changeSheetLines('delete', 'column') }
       ])

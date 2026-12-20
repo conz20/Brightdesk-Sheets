@@ -33,6 +33,20 @@ This product bundles the canonical Brightdesk motion stylesheet locally at `src/
 
 The stylesheet is packaged with the desktop product and does not load from GitHub or another network service at runtime. The `prefers-reduced-motion: reduce` setting disables the shared transitions and spinner animation. Motion does not replace keyboard focus, accessibility semantics or component-specific state handling.
 
+## Languages
+
+The window of Sheets, with its menus and File area, can be shown in 16 languages: English (Australia), Arabic, Chinese (Simplified and Traditional), French, German, Hindi, Indonesian, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Spanish, Turkish and Vietnamese.
+
+- The first time it opens, Sheets uses the language of the computer when it is one of these, and English otherwise. Another language can be chosen under Help, Languages. It works at once and needs no internet.
+- Cells, headings, sheet names and file names stay as you typed them. A heading such as "Date" also stays the same when a menu or pop-up window lists it.
+- Formulas keep their English function names, and numbers and dates keep the format of the cell.
+- Command search finds a command by its name in the chosen language and by its English name. Keyboard shortcuts are the same in every language.
+- **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
+- **Still in English:** the titles and explanations inside many pop-up windows, longer button tips, the Fonts window and most messages.
+- In Arabic the window runs from right to left. The cells keep their left-to-right layout, with column A on the left.
+
+The words are in `src/window-words/`, one file for each language, and `src/window-words.js` shows them. The tests fail when a word, or a blank such as `{count}`, is missing.
+
 ## Fonts and text sizes
 
 The Font and Font size boxes are drop-down lists you can scroll through or type in. Select cells, then choose their font and size from the Home ribbon. Excel workbooks keep both, at any size Excel allows, such as 10.5 or 13.
