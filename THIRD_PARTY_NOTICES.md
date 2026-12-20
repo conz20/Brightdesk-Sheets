@@ -4,7 +4,36 @@ Generated for Brightdesk 0.1.0 from the installed dependency tree.
 
 Brightdesk itself is licensed under the MIT License; see `LICENSE`. This inventory records the separate licence declarations supplied by installed dependencies. It does not replace those licences or provide legal advice.
 
-Packages checked: 462
+Packages checked: 459
+
+## @brightdesk/voice@0.1.0
+
+Declared licence: MIT
+Licence file: LICENSE
+
+```text
+MIT License
+
+Copyright (c) 2026 conz20
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## @electron-internal/extract-zip@1.0.8
 
@@ -343,27 +372,67 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## @isaacs/fs-minipass@4.0.1
+## @isaacs/nonrecursive-glob-match@1.1.0
 
-Declared licence: ISC
-Licence file: LICENSE
+Declared licence: BlueOak-1.0.0
+Licence file: LICENSE.md
 
 ```text
-The ISC License
+# Blue Oak Model License
 
-Copyright (c) Isaac Z. Schlueter and Contributors
+Version 1.0.0
 
-Permission to use, copy, modify, and/or distribute this software for any
-purpose with or without fee is hereby granted, provided that the above
-copyright notice and this permission notice appear in all copies.
+## Purpose
 
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
-WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
-MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
-ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
-IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+This license gives everyone as much permission to work with
+this software as possible, while protecting contributors
+from liability.
+
+## Acceptance
+
+In order to receive this license, you must agree to its
+rules.  The rules of this license are both obligations
+under that agreement and conditions to your license.
+You must not do anything with this software that triggers
+a rule that you cannot or will not follow.
+
+## Copyright
+
+Each contributor licenses you to do everything with this
+software that would otherwise infringe that contributor's
+copyright in it.
+
+## Notices
+
+You must ensure that everyone who gets a copy of
+any part of this software from you, with or without
+changes, also gets the text of this license or a link to
+<https://blueoakcouncil.org/license/1.0.0>.
+
+## Excuse
+
+If anyone notifies you in writing that you have not
+complied with [Notices](#notices), you can keep your
+license by taking all practical steps to comply within 30
+days after the notice.  If you do not do so, your license
+ends immediately.
+
+## Patent
+
+Each contributor licenses you to do everything with this
+software that would otherwise infringe any patent claims
+they can license or become able to license.
+
+## Reliability
+
+No contributor can revoke this license.
+
+## No Liability
+
+***As far as the law allows, this software comes as is,
+without any warranty or condition, and no contributor
+will be liable to anyone for any damages related to this
+software or this license, under any kind of legal claim.***
 ```
 
 ## @malept/cross-spawn-promise@2.0.0
@@ -1302,7 +1371,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## app-builder-lib@26.18.0
+## app-builder-lib@26.18.1
 
 Declared licence: MIT
 The package did not include a recognised standalone licence text file; its declared licence metadata is recorded above.
@@ -2089,35 +2158,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## balanced-match@1.0.2
-
-Declared licence: MIT
-Licence file: LICENSE.md
-
-```text
-(MIT)
-
-Copyright (c) 2013 Julian Gruber &lt;julian@juliangruber.com&gt;
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of
-this software and associated documentation files (the "Software"), to deal in
-the Software without restriction, including without limitation the rights to
-use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
-of the Software, and to permit persons to whom the Software is furnished to do
-so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
 ## balanced-match@4.0.4
 
 Declared licence: MIT
@@ -2294,6 +2334,35 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
+## bluebird@3.7.2
+
+Declared licence: MIT
+Licence file: LICENSE
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2013-2018 Petka Antonov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
 ## boolean@3.2.0
 
 Declared licence: MIT
@@ -2369,35 +2438,6 @@ SOFTWARE.
 ```
 
 ## brace-expansion@1.1.21
-
-Declared licence: MIT
-Licence file: LICENSE
-
-```text
-MIT License
-
-Copyright (c) 2013 Julian Gruber <julian@juliangruber.com>
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-## brace-expansion@2.1.7
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -2636,7 +2676,7 @@ Reviewed licence source: https://github.com/bitpay/node-buffers/blob/master/pack
 Note: the published npm tarball omits this field; the matching upstream version metadata declares MIT/X11.
 The package did not include a recognised standalone licence text file; its declared licence metadata is recorded above.
 
-## builder-util@26.16.0
+## builder-util@26.18.1
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -2665,7 +2705,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## builder-util-runtime@9.7.0
+## builder-util-runtime@9.7.1
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -2885,77 +2925,6 @@ The package did not include a recognised standalone licence text file; its decla
 
 Declared licence: MIT
 The package did not include a recognised standalone licence text file; its declared licence metadata is recorded above.
-
-## chownr@3.0.0
-
-Declared licence: BlueOak-1.0.0
-Licence file: LICENSE.md
-
-```text
-All packages under `src/` are licensed according to the terms in
-their respective `LICENSE` or `LICENSE.md` files.
-
-The remainder of this project is licensed under the Blue Oak
-Model License, as follows:
-
------
-
-# Blue Oak Model License
-
-Version 1.0.0
-
-## Purpose
-
-This license gives everyone as much permission to work with
-this software as possible, while protecting contributors
-from liability.
-
-## Acceptance
-
-In order to receive this license, you must agree to its
-rules.  The rules of this license are both obligations
-under that agreement and conditions to your license.
-You must not do anything with this software that triggers
-a rule that you cannot or will not follow.
-
-## Copyright
-
-Each contributor licenses you to do everything with this
-software that would otherwise infringe that contributor's
-copyright in it.
-
-## Notices
-
-You must ensure that everyone who gets a copy of
-any part of this software from you, with or without
-changes, also gets the text of this license or a link to
-<https://blueoakcouncil.org/license/1.0.0>.
-
-## Excuse
-
-If anyone notifies you in writing that you have not
-complied with [Notices](#notices), you can keep your
-license by taking all practical steps to comply within 30
-days after the notice.  If you do not do so, your license
-ends immediately.
-
-## Patent
-
-Each contributor licenses you to do everything with this
-software that would otherwise infringe any patent claims
-they can license or become able to license.
-
-## Reliability
-
-No contributor can revoke this license.
-
-## No Liability
-
-***As far as the law allows, this software comes as is,
-without any warranty or condition, and no contributor
-will be liable to anyone for any damages related to this
-software or this license, under any kind of legal claim.***
-```
 
 ## chromium-pickle-js@0.2.0
 
@@ -3512,7 +3481,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 Declared licence: MIT
 The package did not include a recognised standalone licence text file; its declared licence metadata is recorded above.
 
-## cross-spawn@7.0.6
+## cross-spawn@7.1.2
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -3870,12 +3839,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## dmg-builder@26.18.0
+## dmg-builder@26.18.1
 
 Declared licence: MIT
 The package did not include a recognised standalone licence text file; its declared licence metadata is recorded above.
 
-## docx@9.15.1
+## docx@9.16.2
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -4297,7 +4266,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## electron-builder@26.18.0
+## electron-builder@26.18.1
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -4326,7 +4295,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## electron-builder-squirrel-windows@26.18.0
+## electron-builder-squirrel-windows@26.18.1
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -4355,7 +4324,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## electron-publish@26.18.0
+## electron-publish@26.18.1
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -4384,7 +4353,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## electron-updater@6.8.11
+## electron-updater@6.8.12
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -5071,7 +5040,7 @@ The complete list of contributors can be found at:
 - https://github.com/garycourt/uri-js/graphs/contributors
 ```
 
-## fast-xml-builder@1.3.1
+## fast-xml-builder@1.3.2
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -5100,7 +5069,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## fast-xml-parser@5.11.2
+## fast-xml-parser@5.12.1
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -5250,6 +5219,29 @@ Licence file: LICENSE
 (The MIT License)
 
 Copyright (c) 2011-2017 JP Richardson
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files
+(the 'Software'), to deal in the Software without restriction, including without limitation the rights to use, copy, modify,
+ merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS
+OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+## fs-extra@11.3.1
+
+Declared licence: MIT
+Licence file: LICENSE
+
+```text
+(The MIT License)
+
+Copyright (c) 2011-2024 JP Richardson
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files
 (the 'Software'), to deal in the Software without restriction, including without limitation the rights to use, copy, modify,
@@ -6906,7 +6898,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## is-unsafe@2.0.2
+## is-unsafe@2.0.3
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -8384,7 +8376,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-## mammoth@1.12.2
+## mammoth@1.13.0
 
 Declared licence: BSD-2-Clause
 Licence file: LICENSE
@@ -8549,7 +8541,7 @@ The package did not include a recognised standalone licence text file; its decla
 Declared licence: MIT
 The package did not include a recognised standalone licence text file; its declared licence metadata is recorded above.
 
-## minimatch@10.2.6
+## minimatch@11.0.10
 
 Declared licence: BlueOak-1.0.0
 Licence file: LICENSE.md
@@ -8727,29 +8719,6 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-## minimatch@9.0.9
-
-Declared licence: ISC
-Licence file: LICENSE
-
-```text
-The ISC License
-
-Copyright (c) 2011-2023 Isaac Z. Schlueter and Contributors
-
-Permission to use, copy, modify, and/or distribute this software for any
-purpose with or without fee is hereby granted, provided that the above
-copyright notice and this permission notice appear in all copies.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
-WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
-MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
-ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
-IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
-```
-
 ## minimist@1.2.8
 
 Declared licence: MIT
@@ -8774,103 +8743,6 @@ FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
 COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-```
-
-## minipass@7.1.3
-
-Declared licence: BlueOak-1.0.0
-Licence file: LICENSE.md
-
-```text
-# Blue Oak Model License
-
-Version 1.0.0
-
-## Purpose
-
-This license gives everyone as much permission to work with
-this software as possible, while protecting contributors
-from liability.
-
-## Acceptance
-
-In order to receive this license, you must agree to its
-rules.  The rules of this license are both obligations
-under that agreement and conditions to your license.
-You must not do anything with this software that triggers
-a rule that you cannot or will not follow.
-
-## Copyright
-
-Each contributor licenses you to do everything with this
-software that would otherwise infringe that contributor's
-copyright in it.
-
-## Notices
-
-You must ensure that everyone who gets a copy of
-any part of this software from you, with or without
-changes, also gets the text of this license or a link to
-<https://blueoakcouncil.org/license/1.0.0>.
-
-## Excuse
-
-If anyone notifies you in writing that you have not
-complied with [Notices](#notices), you can keep your
-license by taking all practical steps to comply within 30
-days after the notice.  If you do not do so, your license
-ends immediately.
-
-## Patent
-
-Each contributor licenses you to do everything with this
-software that would otherwise infringe any patent claims
-they can license or become able to license.
-
-## Reliability
-
-No contributor can revoke this license.
-
-## No Liability
-
-***As far as the law allows, this software comes as is,
-without any warranty or condition, and no contributor
-will be liable to anyone for any damages related to this
-software or this license, under any kind of legal claim.***
-```
-
-## minizlib@3.1.0
-
-Declared licence: MIT
-Licence file: LICENSE
-
-```text
-Minizlib was created by Isaac Z. Schlueter.
-It is a derivative work of the Node.js project.
-
-"""
-Copyright (c) 2017-2023 Isaac Z. Schlueter and Contributors
-Copyright (c) 2017-2023 Node.js contributors. All rights reserved.
-Copyright (c) 2017-2023 Joyent, Inc. and other Node contributors. All rights reserved.
-
-Permission is hereby granted, free of charge, to any person obtaining a
-copy of this software and associated documentation files (the "Software"),
-to deal in the Software without restriction, including without limitation
-the rights to use, copy, modify, merge, publish, distribute, sublicense,
-and/or sell copies of the Software, and to permit persons to whom the
-Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
-OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-"""
 ```
 
 ## mkdirp@0.5.6
@@ -12456,7 +12328,7 @@ Apache License
 Declared licence: MIT
 The package did not include a recognised standalone licence text file; its declared licence metadata is recorded above.
 
-## tar@7.5.22
+## tar@8.0.4
 
 Declared licence: BlueOak-1.0.0
 Licence file: LICENSE.md
@@ -13170,7 +13042,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## unzipper@0.10.14
+## unzipper@0.12.5
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -13273,7 +13145,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## uuid@8.3.2
+## uuid@11.1.1
 
 Declared licence: MIT
 Licence file: LICENSE.md
@@ -13532,7 +13404,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-## xml-naming@0.3.0
+## xml-naming@0.3.1
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -13689,77 +13561,6 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-## yallist@5.0.0
-
-Declared licence: BlueOak-1.0.0
-Licence file: LICENSE.md
-
-```text
-All packages under `src/` are licensed according to the terms in
-their respective `LICENSE` or `LICENSE.md` files.
-
-The remainder of this project is licensed under the Blue Oak
-Model License, as follows:
-
------
-
-# Blue Oak Model License
-
-Version 1.0.0
-
-## Purpose
-
-This license gives everyone as much permission to work with
-this software as possible, while protecting contributors
-from liability.
-
-## Acceptance
-
-In order to receive this license, you must agree to its
-rules.  The rules of this license are both obligations
-under that agreement and conditions to your license.
-You must not do anything with this software that triggers
-a rule that you cannot or will not follow.
-
-## Copyright
-
-Each contributor licenses you to do everything with this
-software that would otherwise infringe that contributor's
-copyright in it.
-
-## Notices
-
-You must ensure that everyone who gets a copy of
-any part of this software from you, with or without
-changes, also gets the text of this license or a link to
-<https://blueoakcouncil.org/license/1.0.0>.
-
-## Excuse
-
-If anyone notifies you in writing that you have not
-complied with [Notices](#notices), you can keep your
-license by taking all practical steps to comply within 30
-days after the notice.  If you do not do so, your license
-ends immediately.
-
-## Patent
-
-Each contributor licenses you to do everything with this
-software that would otherwise infringe any patent claims
-they can license or become able to license.
-
-## Reliability
-
-No contributor can revoke this license.
-
-## No Liability
-
-***As far as the law allows, this software comes as is,
-without any warranty or condition, and no contributor
-will be liable to anyone for any damages related to this
-software or this license, under any kind of legal claim.***
-```
-
 ## yargs@17.7.3
 
 Declared licence: MIT
@@ -13874,9 +13675,23 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Local voice-conversion runtime
+
+Brightdesk Voice provides optional, fully local RVC audio-to-audio conversion. Its native host and oneDNN CPU runtime are built on the target operating system and packaged under resources/native-host. No voice model weights, source voices, recordings, or model downloads are bundled by Brightdesk.
+
+Runtime source: MosRat/vocal-fast-rs v0.4.1 at commit 5ffc3637f27af1cf74f57394a81a1096106adc48 (MIT). Brightdesk Voice is installed at the exact immutable Git revision pinned in package.json.
+
+CPU runtime: oneDNN 3.14.2 at commit 4db284662a37cf46401655b5ee99391d9de52c00 (Apache-2.0, THREADPOOL runtime, GPU support disabled). The full oneDNN licence and third-party programs notices are staged with the native host.
+
+Imported voice models and their Synth, HuBERT, RMVPE, retrieval-index and training-data components have separate licences and permissions. The user must confirm the applicable model licence and source-voice permission locally before enabling conversion. The source-code licences above do not grant rights to those model assets or voices.
+
+Upstream source: https://github.com/MosRat/vocal-fast-rs/tree/5ffc3637f27af1cf74f57394a81a1096106adc48
+oneDNN source: https://github.com/uxlfoundation/oneDNN/tree/4db284662a37cf46401655b5ee99391d9de52c00
+
 ## SYLK compatibility implementation
 
-Brightdesk Sheets' \`src/sylk-import.js\` is a JavaScript implementation written for Brightdesk's local import and workbook limits. Its format-handling behavior was informed by the SYLK reader in Storytold's \`craft-csv\` project, pinned at commit \`823197fcff9ec689f6e09abca9d6976f64f06f84\` (https://github.com/storytold/craft-libs/tree/823197fcff9ec689f6e09abca9d6976f64f06f84/crates/csv). The upstream project is dual-licensed under MIT OR Apache-2.0. Brightdesk does not vendor the upstream Rust crate or its dependencies; the JavaScript implementation applies Brightdesk's 50 MB and 250,000-cell limits and reports unsupported column widths.
+Brightdesk Sheets' `src/sylk-import.js` is a JavaScript implementation written for Brightdesk's local import and workbook limits. Its format-handling behavior was informed by the SYLK reader in Storytold's `craft-csv` project, pinned at commit `823197fcff9ec689f6e09abca9d6976f64f06f84` (https://github.com/storytold/craft-libs/tree/823197fcff9ec689f6e09abca9d6976f64f06f84/crates/csv). The upstream project is dual-licensed under MIT OR Apache-2.0. Brightdesk does not vendor the upstream Rust crate or its dependencies; the JavaScript implementation applies Brightdesk's 50 MB and 250,000-cell limits and reports unsupported column widths.
+
 
 ## Bundled formula functions
 

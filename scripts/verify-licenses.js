@@ -18,6 +18,29 @@ const REVIEWED_LICENSE_OVERRIDES = {
   }
 };
 
+const BUNDLED_VOICE_NOTICE_LINES = [
+  "## Local voice-conversion runtime",
+  "",
+  "Brightdesk Voice provides optional, fully local RVC audio-to-audio conversion. Its native host and oneDNN CPU runtime are built on the target operating system and packaged under resources/native-host. No voice model weights, source voices, recordings, or model downloads are bundled by Brightdesk.",
+  "",
+  "Runtime source: MosRat/vocal-fast-rs v0.4.1 at commit 5ffc3637f27af1cf74f57394a81a1096106adc48 (MIT). Brightdesk Voice is installed at the exact immutable Git revision pinned in package.json.",
+  "",
+  "CPU runtime: oneDNN 3.14.2 at commit 4db284662a37cf46401655b5ee99391d9de52c00 (Apache-2.0, THREADPOOL runtime, GPU support disabled). The full oneDNN licence and third-party programs notices are staged with the native host.",
+  "",
+  "Imported voice models and their Synth, HuBERT, RMVPE, retrieval-index and training-data components have separate licences and permissions. The user must confirm the applicable model licence and source-voice permission locally before enabling conversion. The source-code licences above do not grant rights to those model assets or voices.",
+  "",
+  "Upstream source: https://github.com/MosRat/vocal-fast-rs/tree/5ffc3637f27af1cf74f57394a81a1096106adc48",
+  "oneDNN source: https://github.com/uxlfoundation/oneDNN/tree/4db284662a37cf46401655b5ee99391d9de52c00",
+  ""
+];
+
+const SYLK_NOTICE_LINES = [
+  "## SYLK compatibility implementation",
+  "",
+  "Brightdesk Sheets' `src/sylk-import.js` is a JavaScript implementation written for Brightdesk's local import and workbook limits. Its format-handling behavior was informed by the SYLK reader in Storytold's `craft-csv` project, pinned at commit `823197fcff9ec689f6e09abca9d6976f64f06f84` (https://github.com/storytold/craft-libs/tree/823197fcff9ec689f6e09abca9d6976f64f06f84/crates/csv). The upstream project is dual-licensed under MIT OR Apache-2.0. Brightdesk does not vendor the upstream Rust crate or its dependencies; the JavaScript implementation applies Brightdesk's 50 MB and 250,000-cell limits and reports unsupported column widths.",
+  ""
+];
+
 const BUNDLED_SPEECH_NOTICE_LINES = [
   "## Bundled speech model",
   "",
@@ -156,9 +179,18 @@ function auditProject({ rootDir, nodeModulesDir, outputPath }) {
     throw new Error('Brightdesk MIT LICENSE file is missing or does not contain the expected MIT notice.');
   }
 
+  const voiceDependency = rootManifest.dependencies?.['@brightdesk/voice'];
+  const requiredVoiceDependency = 'git+https://github.com/conz20/Brightdesk-Voice.git#d4e58376eee41178a3e6e9a25a738945d897b46d';
+  if (voiceDependency !== requiredVoiceDependency) throw new Error('The exact reviewed Brightdesk Voice runtime revision must be pinned in package.json.');
+
   const packages = collectInstalledPackages(nodeModulesDir);
   if (packages.length === 0) {
     throw new Error('No installed dependencies were found. Run npm install before checking dependency licences.');
+  }
+
+  const installedVoiceDependency = packages.find(item => item.name === '@brightdesk/voice');
+  if (!installedVoiceDependency || installedVoiceDependency.license !== 'MIT' || !installedVoiceDependency.licenseFile) {
+    throw new Error('The pinned @brightdesk/voice package and its MIT licence file must be present in node_modules.');
   }
 
   const problems = [];
@@ -200,7 +232,7 @@ function auditProject({ rootDir, nodeModulesDir, outputPath }) {
     lines.push('');
   }
 
-  lines.push(...BUNDLED_SPEECH_NOTICE_LINES, ...bundledFormulaNotice(rootDir));
+  lines.push(...BUNDLED_SPEECH_NOTICE_LINES, '', ...BUNDLED_VOICE_NOTICE_LINES, ...SYLK_NOTICE_LINES, ...bundledFormulaNotice(rootDir));
   const report = `${lines.join('\n').trim()}\n`;
   fs.writeFileSync(outputPath, report, 'utf8');
   return { packageCount: packages.length, outputPath, report };

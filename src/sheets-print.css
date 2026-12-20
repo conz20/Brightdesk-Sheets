@@ -11,3 +11,5 @@ body > :not(#sheets-print) { display: none !important; }
 #sheets-print td.is-number { text-align: right; }
 #sheets-print td.has-border { border: 1px solid #1f1f24; }
 #sheets-print tr { break-inside: avoid; }
+#sheets-print .print-check { display: inline-grid; place-items: center; box-sizing: border-box; width: 13px; height: 13px; border: 1.5px solid #1f1f24; border-radius: 2px; }
+#sheets-print .print-check.is-on::after { content: ""; width: 3px; height: 7px; margin-top: -2px; border: solid #1f1f24; border-width: 0 2px 2px 0; rotate: 45deg; }

@@ -113,7 +113,7 @@ const SHEET_TOOLS = (() => {
   };
 
   /* ---------- charts ---------- */
-  function addChart(type) {
+  function addChart(type, { lines } = {}) {
     const range = blockAround();
     const data = withSheetCalculator(() => charts.readData(range, valueAt));
     if (!data.series.length) {
@@ -133,7 +133,10 @@ const SHEET_TOOLS = (() => {
     };
     const title = data.series.length === 1 && !/^Series \d+$/.test(data.series[0].name) ? data.series[0].name : '';
     chosenChart = `chart-${number}`;
-    save({ charts: [...list, { id: chosenChart, type, title, range, place }] }, `Chart of ${nameRange(range)} added. Drag it to move it.`);
+    save(
+      { charts: [...list, { id: chosenChart, type, title, range, place, ...(lines ? { lines } : {}) }] },
+      `Chart of ${nameRange(range)} added. Drag it to move it.`
+    );
     sheetWrap.querySelector(`.sheet-chart[data-id="${chosenChart}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   const changeChart = (id, changes, words) =>
@@ -818,7 +821,13 @@ const SHEET_TOOLS = (() => {
           };
     Object.assign(activeDoc(), { cells, styles });
   }
-  function addPivot() {
+  // The lines of a PivotTable without its totals, for its chart.
+  const pivotCells = cells => {
+    const height = cells.findLastIndex(line => line[0] !== '') + 1;
+    const width = cells[0].findLastIndex(value => value !== '') + 1;
+    return { top: 0, left: 0, bottom: Math.max(1, height - 2), right: Math.max(1, cells[0][width - 1] === 'Total' ? width - 2 : width - 1) };
+  };
+  function addPivot(withChart = false) {
     const range = blockAround();
     const doc = activeDoc();
     workbookModel.syncActiveWorksheet(doc);
@@ -843,10 +852,15 @@ const SHEET_TOOLS = (() => {
       ],
       'sum'
     );
+    const kind = picker(
+      'Chart',
+      charts.TYPES.filter(([id]) => !['scatter', 'combo'].includes(id)),
+      'column'
+    );
     frame().dialog({
-      title: `PivotTable of ${nameRange(range)}`,
-      content: [row.label, column.label, value.label, by.label],
-      action: 'Make the table',
+      title: `${withChart ? 'PivotChart' : 'PivotTable'} of ${nameRange(range)}`,
+      content: [row.label, column.label, value.label, by.label, ...(withChart ? [kind.label] : [])],
+      action: withChart ? 'Make the chart' : 'Make the table',
       onAction: trying(() => {
         const pivot = {
           sheet: sheet.id,
@@ -861,7 +875,9 @@ const SHEET_TOOLS = (() => {
         workbookModel.addWorksheet(doc, 'PivotTable');
         fillPivot(sheet, pivot);
         resetSheetSelection();
-        put({ pivot });
+        const place = { x: 420, y: 46, width: 560, height: 340 };
+        const title = withChart ? `${by.input.selectedOptions[0].text} of ${names[pivot.value][1]}` : '';
+        put({ pivot, ...(withChart ? { charts: [{ id: 'chart-1', type: kind.input.value, title, range: pivotCells(doc.cells), pivot: true, place }] } : {}) });
         setStatus('PivotTable made on a new sheet. Use Refresh on the Data tab after the list changes.');
         return undefined;
       })
@@ -876,7 +892,7 @@ const SHEET_TOOLS = (() => {
     }
     recordSheetHistory();
     fillPivot(sheet, pivot);
-    put({});
+    put({ charts: (extras().charts || []).map(chart => (chart.pivot ? { ...chart, range: pivotCells(activeDoc().cells) } : chart)) });
     setStatus('PivotTable refreshed');
   }
 
@@ -1038,11 +1054,15 @@ const SHEET_TOOLS = (() => {
     placeSparks();
     placeCharts();
     SHEET_OBJECTS.placeAll();
+    SHEET_ANALYSIS.drawWatches();
+    SHEET_VIEWS.placeAll();
   }
   function refresh() {
     placeSparks();
     SHEET_OBJECTS.refresh();
+    SHEET_ANALYSIS.drawWatches();
     if (!sheetWrap.querySelector('.sheet-charts')?.contains(document.activeElement)) placeCharts();
+    SHEET_VIEWS.refresh();
   }
   function afterChoosing() {
     placeFrozen();
@@ -1072,6 +1092,7 @@ const SHEET_TOOLS = (() => {
       }),
     insert(toolbar) {
       const group = frame().group(toolbar, 'Charts');
+      SHEET_VIEWS.buttons.charts(group);
       large(
         group,
         'chart',
@@ -1102,9 +1123,17 @@ const SHEET_TOOLS = (() => {
       SHEET_OBJECTS.buttons.insert(toolbar);
     },
     pivot: place =>
-      large(place, 'pivot', 'PivotTable', addPivot, {
-        hint: 'Add up a list by its groups, on a new sheet'
-      }),
+      large(
+        place,
+        'pivot',
+        'PivotTable',
+        button =>
+          frame().menu(button, 'PivotTable', [
+            { caption: 'PivotTable…', pick: () => addPivot() },
+            { caption: 'PivotChart…', pick: () => addPivot(true) }
+          ]),
+        { menu: true, hint: 'Add up a list by its groups, on a new sheet, with a chart if you like' }
+      ),
     functions: place =>
       large(place, 'function', 'Insert function', chooseFunction, {
         hint: 'Find any function by its name or what it does'
@@ -1122,6 +1151,7 @@ const SHEET_TOOLS = (() => {
         disabled: !extras().pivot,
         hint: 'Work the PivotTable on this sheet out again'
       });
+      SHEET_ANALYSIS.buttons.whatIf(toolbar);
       SHEET_OBJECTS.buttons.outline(toolbar);
     },
     review(toolbar) {
@@ -1133,8 +1163,11 @@ const SHEET_TOOLS = (() => {
     view(toolbar) {
       const { rows = 0, columns = 0 } = extras().frozen || {};
       const { row, col } = state.selectedCell;
+      SHEET_VIEWS.buttons.view(toolbar);
+      const windows = frame().group(toolbar, 'Window');
+      SHEET_VIEWS.buttons.split(windows);
       large(
-        frame().group(toolbar, 'Window'),
+        windows,
         'freeze',
         'Freeze',
         button =>

@@ -686,7 +686,7 @@ async function openOfficeFile(filePath) {
       if (sheet.state === 'hidden' || sheet.state === 'veryHidden') importedWorksheet.hidden = true;
       const tabColour = sheet.properties?.tabColor?.argb;
       if (/^[0-9A-F]{8}$/i.test(tabColour)) importedWorksheet.tabColour = `#${tabColour.slice(2).toUpperCase()}`;
-      const extras = sheetExcel.readExtras(sheet, drawings.get(sheet.name)?.charts, drawings.get(sheet.name)?.pictures);
+      const extras = sheetExcel.readExtras(sheet, drawings.get(sheet.name)?.charts, drawings.get(sheet.name)?.pictures, drawings.get(sheet.name)?.breaks);
       if (extras) importedWorksheet.extras = extras;
       for (const excelTable of sheet.getTables()) {
         const model = excelTable.model;
@@ -972,7 +972,14 @@ async function exportOfficeFile(payload, filePath) {
         workbook.definedNames.add(sheetNames.write(place.sheet, place.range), name);
     }
     workbook.views = [{ activeTab, firstSheet: 0, visibility: 'visible' }];
-    await fs.writeFile(filePath, await sheetExcel.addCharts(await workbook.xlsx.writeBuffer(), chartSheets));
+    const finished = await sheetExcel.addCharts(await workbook.xlsx.writeBuffer(), chartSheets);
+    await fs.writeFile(
+      filePath,
+      await sheetExcel.addColumnBreaks(
+        finished,
+        calculated.map(({ extras }) => extras?.breaks?.columns || [])
+      )
+    );
     return;
   }
   if (kind === 'sheets' && ext === '.csv') {

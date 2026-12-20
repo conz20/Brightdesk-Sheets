@@ -49,8 +49,17 @@ module.exports = {
   beforePack: async () => {
     if (appId === 'sheets') require('./scripts/build-native').buildNative();
     await require('./scripts/prepare-speech-model').prepareSpeechModel();
+    const { prepareNativeHost } = require('@brightdesk/voice/prepare-native-host');
+    const voiceRuntimeDirectory = path.resolve(__dirname, 'release/voice-native-host');
+    await prepareNativeHost({ destinationDirectory: voiceRuntimeDirectory });
+    require('./scripts/verify-native-voice-runtime').verifyNativeVoiceRuntime({
+      directory: voiceRuntimeDirectory, platform: process.platform
+    });
   },
-  extraResources: [{ from: 'release/speech-model', to: 'speech-model', filter: ['**/*'] }],
+  extraResources: [
+    { from: 'release/speech-model', to: 'speech-model', filter: ['**/*'] },
+    { from: 'release/voice-native-host', to: 'native-host', filter: ['**/*'] }
+  ],
   publish: [],
   win: {
     icon: 'assets/icons/sheets.svg',
@@ -70,7 +79,7 @@ module.exports = {
     icon: 'assets/icons/sheets.svg',
     target: ['dmg', 'pkg', 'zip'],
     category: 'public.app-category.productivity',
-    extendInfo: { NSMicrophoneUsageDescription: 'Brightdesk uses the microphone only when you press Dictate.' },
+    extendInfo: { NSMicrophoneUsageDescription: 'Brightdesk accesses the microphone only after you explicitly start dictation or local voice conversion.' },
     artifactName: 'Brightdesk-' + appSlug + '-${version}-${arch}.${ext}'
   },
   pkg: {

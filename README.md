@@ -100,6 +100,15 @@ These are configured build targets, not confirmation that a package has passed i
 - **Pictures** on a sheet: move, resize, describe, print and save in Excel workbooks. Large pictures are made smaller, and all pictures in one workbook can be about 3 MB together.
 - **Slicers**: a button for everything in a column, to filter a list that has its headings in row 1. An Excel workbook keeps the filter button, not the slicer.
 - **Remove duplicates**, **Text to columns** and **Goal Seek** on the Data tab.
+- **Solver** finds the best numbers within the limits you set, such as the most money from the wood and the hours there are. It knows whole numbers, and formulas that are not straight lines.
+- **Scenarios** keep several sets of numbers under a name and compare their answers on one sheet. **Data tables** show one answer for many values of one or two cells.
+- **Forecast sheet** carries a list of dates and numbers on into the future, finds seasons by itself, and shows how sure it is, with a chart.
+- **Advanced filter** with conditions in cells, **subtotals** for each group, and **Consolidate** to add up lists from several sheets.
+- **Watch window** keeps cells in sight while you work somewhere else, and **Step by step** shows how a formula gets its answer.
+- **Tick boxes** in cells: click, or press Space. Formulas read TRUE or FALSE. Excel workbooks get the TRUE and FALSE.
+- **Recommended charts** shows charts that suit the chosen cells, the best first. **PivotCharts** follow their PivotTable when you refresh it.
+- **Page breaks** on the View tab shows where each printed page ends. Drag a line, or begin a new page at any row or column. Each sheet keeps its own paper, and Excel workbooks keep the breaks.
+- **Split** shows two parts of one sheet, one above the other or side by side.
 - **Group rows and columns** up to seven deep and fold them away with − and +. Alt+Shift+Right groups rows, and Alt+Shift+Left takes the group away. Excel workbooks keep the groups.
 - **Names for cells**: type a name in the Name Box, or use the Name manager (Ctrl+F3). Names work in formulas, follow inserted rows and columns, and are kept in Excel workbooks.
 - **Formula arrows** show the cells a formula uses (Ctrl+[) and the formulas that use a cell (Ctrl+]), one step further each time, and find where a mistake such as #DIV/0! starts.
@@ -270,3 +279,12 @@ Opening the program while it is already open now shows the open window. Two copi
 `src/frame/` holds the shared Brightdesk window: title bar, AutoSave, menus, email, dictation and the question before closing. `src/sheets-window.js` adds the Sheets ribbon, grid and bottom bar. The other Brightdesk products will use the same shared folder.
 
 Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model. `scripts/prepare-speech-model.js` fetches the model when Sheets is packaged and refuses anything that does not match the pinned SHA-256 values; Sheets itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
+
+
+## Local voice conversion
+
+Brightdesk Sheets opens the shared Brightdesk Voice conversion manager from its own Electron shell. The manager imports compatible local VFRM model packages, records the user's licence and source-voice permission confirmations on this device, selects input/output devices, and starts or stops the native local conversion session. Dictation remains a separate speech-to-text feature.
+
+The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOOL runtime and packages them as native resources. No model weights or voice samples are bundled. Imported model assets have their own licences and consent requirements.
+
+**Rollout status:** part of the current source, not yet in a released installer. Automated checks build the installers with the Voice engine inside on Windows x64, macOS universal and Linux x64. Converting a real voice with a licensed model, microphone and speakers has not been tested yet.

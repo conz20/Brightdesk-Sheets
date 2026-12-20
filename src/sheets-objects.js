@@ -424,7 +424,7 @@ const SHEET_OBJECTS = (() => {
     row: ['top', 'bottom', 'rows'],
     column: ['left', 'right', 'columns']
   };
-  const isLineHidden = (kind, line) => groups.isHidden(extras().groups, kind, line);
+  const isLineHidden = (kind, line) => groups.isHidden(extras().groups, kind, line) || (kind === 'row' && Boolean(extras().hiddenRows?.includes(line)));
   function changeGroups(next, words) {
     help.save({ groups: next }, words);
     if (keepChosenInSight()) renderSheet();
@@ -555,7 +555,10 @@ const SHEET_OBJECTS = (() => {
     }
     return spot;
   }
-  const shownRows = rows => (extras().groups?.length ? rows.filter(row => !isLineHidden('row', row)) : rows);
+  function shownRows(rows) {
+    const hidden = new Set(extras().hiddenRows);
+    return extras().groups?.length || hidden.size ? rows.filter(row => !hidden.has(row) && !groups.isHidden(extras().groups, 'row', row)) : rows;
+  }
 
   /* ---------- how formulas are joined ---------- */
   let arrows = [];
@@ -792,7 +795,8 @@ const SHEET_OBJECTS = (() => {
       });
     },
     outline(toolbar) {
-      const place = frame().stack(frame().group(toolbar, 'Outline'));
+      const outline = frame().group(toolbar, 'Outline');
+      const place = frame().stack(outline);
       small(place, 'groupLines', 'Group', button => both(button, 'Group', tryGroup), {
         menu: true,
         hint: 'Group the chosen rows or columns, so they can fold away'
@@ -817,9 +821,11 @@ const SHEET_OBJECTS = (() => {
           ]),
         { menu: true, disabled: !extras().groups?.length }
       );
+      SHEET_ANALYSIS.buttons.outline(outline);
     },
     trace(toolbar) {
-      const place = frame().stack(frame().group(toolbar, 'Check formulas'));
+      const check = frame().group(toolbar, 'Check formulas');
+      const place = frame().stack(check);
       small(place, 'traceBack', 'Cells it uses', () => showMore(true), {
         hint: 'Arrows from the cells this formula uses. Press again to go further back.'
       });
@@ -837,6 +843,7 @@ const SHEET_OBJECTS = (() => {
           ]),
         { menu: true }
       );
+      SHEET_ANALYSIS.buttons.check(check);
     }
   };
   function foldAll(level) {
