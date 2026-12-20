@@ -6,6 +6,7 @@ const formulas = require('./formula.js');
 const charts = require('./sheet-charts.js');
 const moreCharts = require('./sheet-more-charts.js');
 const iconSets = require('./sheet-icon-sets.js');
+const pageMarks = require('./sheet-paper.js');
 const model = require('./sheet-extras.js');
 const outline = require('./sheet-groups.js');
 const { toIndex, toLetters } = require('./sheet-references.js');
@@ -240,7 +241,7 @@ function fromExcelRule(rule, range) {
 
 /* ---------- one sheet, through ExcelJS ---------- */
 async function writeExtras(sheet, extras) {
-  const { frozen, merges = [], rules = [], lists = [], comments = {}, groups = [], hiddenRows = [], breaks, paper, locked } = extras || {};
+  const { frozen, merges = [], rules = [], lists = [], comments = {}, groups = [], hiddenRows = [], breaks, paper, marks, titles, locked } = extras || {};
   if (frozen) sheet.views = [{ state: 'frozen', ySplit: frozen.rows, xSplit: frozen.columns }];
   for (const range of merges) sheet.mergeCells(nameRange(range));
   rules.forEach((rule, index) =>
@@ -287,6 +288,9 @@ async function writeExtras(sheet, extras) {
       margins: { left: sideways, right: sideways, top: upright, bottom: upright, header: 0.3, footer: 0.3 }
     });
   }
+  if (marks) Object.assign(sheet.headerFooter, { oddHeader: pageMarks.toExcel(marks.header), oddFooter: pageMarks.toExcel(marks.footer) });
+  if (titles?.rows) sheet.pageSetup.printTitlesRow = `1:${titles.rows}`;
+  if (titles?.columns) sheet.pageSetup.printTitlesColumn = `A:${toLetters(titles.columns - 1)}`;
   // No password is set. It stops changes by accident, as it does in Brightdesk.
   if (locked)
     await sheet.protect('', {
@@ -349,6 +353,12 @@ function readPaper({ pageSetup = {} }) {
   const landscape = pageSetup.orientation === 'landscape';
   // Only when something was chosen. Excel writes its own usual paper in every file.
   return paper && (landscape || paper !== 'A4' || margins) ? { paper, landscape, margins: margins || 'normal' } : null;
+}
+// Titles that begin lower on the sheet are taken from its first row on.
+function readTitles({ pageSetup = {} }) {
+  const rows = Number(/(\d+)\s*$/.exec(pageSetup.printTitlesRow || '')?.[1] || 0);
+  const last = /([A-Z]+)\s*$/.exec(pageSetup.printTitlesColumn || '')?.[1];
+  return { rows: Math.min(100, rows), columns: last ? Math.min(100, toIndex(last) + 1) : 0 };
 }
 // Only the breaks a person put in. A break after row 5 means that the next page begins with the sixth.
 function readBreaks(xml) {
@@ -418,6 +428,8 @@ function readExtras(sheet, sheetCharts = [], pictures = [], breaks = null) {
     hiddenRows: readHiddenRows(sheet),
     breaks,
     paper: readPaper(sheet),
+    marks: { header: pageMarks.fromExcel(sheet.headerFooter?.oddHeader), footer: pageMarks.fromExcel(sheet.headerFooter?.oddFooter) },
+    titles: readTitles(sheet),
     locked: Boolean(sheet.sheetProtection?.sheet ?? sheet.sheetProtection)
   });
 }

@@ -101,6 +101,7 @@ These are configured build targets, not confirmation that a package has passed i
 - **Tick boxes** in cells: click, or press Space. Formulas read TRUE or FALSE. Excel workbooks get the TRUE and FALSE.
 - **Recommended charts** shows charts that suit the chosen cells, the best first. **PivotCharts** follow their PivotTable when you refresh it.
 - **Page breaks** on the View tab shows where each printed page ends. Drag a line, or begin a new page at any row or column. Each sheet keeps its own paper, and Excel workbooks keep the breaks.
+- **Headers and footers**: words, the date, the name of the workbook and page numbers on every printed page. **Title rows and columns** come back on every page. Excel workbooks keep both.
 - **Split** shows two parts of one sheet, one above the other or side by side.
 - **Group rows and columns** up to seven deep and fold them away with − and +. Alt+Shift+Right groups rows, and Alt+Shift+Left takes the group away. Excel workbooks keep the groups.
 - **Names for cells**: type a name in the Name Box, or use the Name manager (Ctrl+F3). Names work in formulas, follow inserted rows and columns, and are kept in Excel workbooks.

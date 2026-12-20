@@ -58,8 +58,9 @@
   }
 
   // Which page every row lands on. `heights` are the heights of the rows on paper, `room` is the height of a page,
-  // and `breaks` are the rows that always begin a page.
-  function pagesOf(heights, room, breaks = []) {
+  // `breaks` are the rows that always begin a page, and the first `titles` rows come back on every page.
+  function pagesOf(heights, room, breaks = [], titles = 0) {
+    const again = heights.slice(0, titles).reduce((sum, height) => sum + height, 0);
     const begins = new Set(breaks);
     const pages = [];
     let used = 0;
@@ -67,7 +68,7 @@
     heights.forEach((height, at) => {
       if (at && (begins.has(at) || used + height > room + 0.5)) {
         page += 1;
-        used = 0;
+        used = at >= titles ? again : 0;
       }
       used += height;
       pages.push(page);

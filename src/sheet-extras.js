@@ -164,6 +164,17 @@
       const [rows, columns] = [tidy(value?.rows, MAX_ROWS), tidy(value?.columns, MAX_COLUMNS)];
       return rows.length || columns.length ? { rows, columns } : null;
     },
+    // Words above and below each printed page, and how many rows and columns come back on every page.
+    marks: value => {
+      const sides = ['header', 'footer'].map(side =>
+        Array.isArray(value?.[side]) && value[side].length === 3 && value[side].every(text => words(text, 255)) ? value[side].slice() : ['', '', '']
+      );
+      return sides.flat().some(text => text.trim()) ? { header: sides[0], footer: sides[1] } : null;
+    },
+    titles: value => {
+      const [rows, columns] = [value?.rows, value?.columns].map(count => (whole(count, 0, 100) ? count : 0));
+      return rows || columns ? { rows, columns } : null;
+    },
     paper: value =>
       value && PAPERS.includes(value.paper) && PAPER_MARGINS.includes(value.margins) && typeof value.landscape === 'boolean'
         ? { paper: value.paper, landscape: value.landscape, margins: value.margins }
@@ -397,6 +408,10 @@
           .map(([address, text]) => [moveAddress(address), text])
           .filter(([address]) => address)
       );
+    const titleLines = lines => {
+      if (change === 'insert') return at < lines ? lines + count : lines;
+      return lines - Math.max(0, Math.min(lines, at + count) - Math.min(lines, at));
+    };
     const comments = moveKeys(value.comments || {});
     return clean({
       ...value,
@@ -423,6 +438,7 @@
         ...value.breaks,
         [kind === 'row' ? 'rows' : 'columns']: value.breaks[kind === 'row' ? 'rows' : 'columns'].filter(line => !isGone(line)).map(moved)
       },
+      titles: value.titles && { ...value.titles, [kind === 'row' ? 'rows' : 'columns']: titleLines(value.titles[kind === 'row' ? 'rows' : 'columns']) },
       hiddenRows: kind === 'row' ? (value.hiddenRows || []).filter(row => !isGone(row)).map(moved) : value.hiddenRows
     });
   }

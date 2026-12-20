@@ -8,6 +8,7 @@ body > :not(#sheets-print) { display: none !important; }
 #sheets-print figure { max-width: 100%; margin: 18px 0 0; break-inside: avoid; }
 #sheets-print figure svg { display: block; width: 100%; height: auto; }
 #sheets-print td { min-width: 60px; padding: 3px 6px; overflow-wrap: break-word; vertical-align: bottom; white-space: pre-wrap; }
+#sheets-print td.is-icon-only { color: transparent !important; }
 #sheets-print td.is-number { text-align: right; }
 #sheets-print td.has-border { border: 1px solid #1f1f24; }
 #sheets-print tr { break-inside: avoid; }
