@@ -1,12 +1,15 @@
 'use strict';
 
 const path = require('node:path');
+const { assertWholeNativeFile } = require('./native-file-check');
 
 let nativeEngine = null;
 let nativeLoadFailure = null;
 
 try {
-  const candidate = require(path.resolve(__dirname, '..', 'native', 'brightdesk_engine.node'));
+  const file = path.resolve(__dirname, '..', 'native', 'brightdesk_engine.node');
+  assertWholeNativeFile(file);
+  const candidate = require(file);
   if (typeof candidate.engineInfo !== 'function' || typeof candidate.parseDelimited !== 'function') {
     throw new Error('The Brightdesk Sheets native engine is missing a required export.');
   }
