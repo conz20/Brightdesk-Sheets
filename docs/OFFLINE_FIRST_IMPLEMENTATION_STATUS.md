@@ -93,9 +93,10 @@ Benchmark on Linux x64 (two cores): 50,000-row CSV: JavaScript 51.98 ms, Rust 32
 
 | System | Result |
 | --- | --- |
-| Windows Server 2025 x64, installer, commit `23e6af1`, GitHub job 156068246038 | Passed |
-| Linux x64, deb and AppImage, commit `23e6af1`, GitHub job 156068246034 | Passed |
-| macOS | Outstanding: waiting for a GitHub machine |
+| Windows Server 2025 x64, installer, commit `df1afa7`, [GitHub job 156094514178](https://github.com/conz20/Brightdesk-Sheets/actions/jobs/156094514178) | Passed |
+| Linux x64, deb and AppImage, commit `df1afa7`, [GitHub job 156094514172](https://github.com/conz20/Brightdesk-Sheets/actions/jobs/156094514172) | Passed |
+| macOS arm64, disk image and package, commit `df1afa7`, [GitHub job 156094514156](https://github.com/conz20/Brightdesk-Sheets/actions/jobs/156094514156) | Passed |
+| Later merges of `main`, on Linux x64 from the source | Full test suite, required Rust and offline use passed; the installers are built and tested again in the pull request |
 
 The internet is replaced by a local stand-in that records every request made by the windows and by the program behind them. Nothing was requested until new fonts were asked for, and then only `raw.githubusercontent.com` was contacted. Automatic updates stay switched off until a release exists.
 
