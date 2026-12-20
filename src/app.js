@@ -1969,7 +1969,7 @@ function exportPayload(){
   if(state.app==='pages')return {kind:'pages',title,html:editor.innerHTML,blocks:collectDocxBlocks()};
   if(state.app==='sheets') {
     workbookModel.syncActiveWorksheet(doc);
-    return { kind: 'sheets', title, rows: doc.cells || [], worksheets: doc.worksheets, activeWorksheetId: doc.activeWorksheetId, formulaDefinitions: doc.formulaDefinitions };
+    return { kind: 'sheets', title, rows: doc.cells || [], worksheets: doc.worksheets, activeWorksheetId: doc.activeWorksheetId, formulaDefinitions: doc.formulaDefinitions, theme: doc.theme };
   }
   if(state.app==='slides')return {kind:'slides',title,slides:doc.slides||[]};
   return {kind:'notes',title,text:$('notes-editor').value||''};
@@ -2005,6 +2005,7 @@ function importProject(data){
       tables: data.tables,
       extras: data.extras,
       formulaDefinitions: data.formulaDefinitions,
+      theme: data.theme,
       worksheets,
       activeWorksheetId: data.activeWorksheetId
     }, defaults.sheets.cells);

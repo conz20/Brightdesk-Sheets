@@ -1,10 +1,11 @@
 (function (root, factory) {
   const extras = typeof module !== 'undefined' && module.exports ? require('./sheet-extras.js') : root.BrightdeskSheetExtras;
   const names = typeof module !== 'undefined' && module.exports ? require('./sheet-names.js') : root.BrightdeskSheetNames;
-  const api = factory(extras, names);
+  const themes = typeof module !== 'undefined' && module.exports ? require('./sheet-themes.js') : root.BrightdeskSheetThemes;
+  const api = factory(extras, names, themes);
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.BrightdeskWorkbookModel = api;
-})(typeof window !== 'undefined' ? window : globalThis, function (sheetExtras, sheetNames) {
+})(typeof window !== 'undefined' ? window : globalThis, function (sheetExtras, sheetNames, sheetThemes) {
   'use strict';
 
   const DEFAULT_ROW_COUNT = 20;
@@ -153,6 +154,7 @@
     const source = document && typeof document === 'object' ? document : {};
     const normalized = { ...source };
     normalized.formulaDefinitions = cloneFormulaDefinitions(source.formulaDefinitions);
+    if (!sheetThemes.has(source.theme)) delete normalized.theme;
     const sourceSheets =
       Array.isArray(source.worksheets) && source.worksheets.length
         ? source.worksheets

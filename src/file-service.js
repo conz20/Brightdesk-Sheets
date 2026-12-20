@@ -9,6 +9,7 @@ const { applyTableStyles } = require('./sheet-tables');
 const { parseSylk } = require('./sylk-import');
 const sheetNames = require('./sheet-names.js');
 const officePassword = require('./office-password.js');
+const sheetThemes = require('./sheet-themes.js');
 // Formulas with names in them ask this library what the names stand for.
 require('./formula-library.js');
 
@@ -684,6 +685,7 @@ async function openOfficeFile(filePath, { password } = {}) {
       const tabColour = sheet.properties?.tabColor?.argb;
       if (/^[0-9A-F]{8}$/i.test(tabColour)) importedWorksheet.tabColour = `#${tabColour.slice(2).toUpperCase()}`;
       const extras = sheetExcel.readExtras(sheet, drawings.get(sheet.name)?.charts, drawings.get(sheet.name)?.pictures, drawings.get(sheet.name)?.breaks);
+      const shapes = drawings.get(sheet.name)?.shapes || [];
       const links = taken.links.get(sheet.name);
       for (const address of Object.keys(links || {})) {
         if (styles[address]?.color !== LINK_LOOK.color) continue;
@@ -691,7 +693,7 @@ async function openOfficeFile(filePath, { password } = {}) {
         if (Object.keys(rest).length) styles[address] = rest;
         else delete styles[address];
       }
-      if (extras || links) importedWorksheet.extras = { ...extras, ...(links ? { links } : {}) };
+      if (extras || links || shapes.length) importedWorksheet.extras = { ...extras, ...(links ? { links } : {}), ...(shapes.length ? { shapes } : {}) };
       for (const excelTable of sheet.getTables()) {
         const model = excelTable.model;
         const range = parseExcelRangeAddress(model.tableRef || model.autoFilterRef);
@@ -735,6 +737,7 @@ async function openOfficeFile(filePath, { password } = {}) {
       extras: activeWorksheet.extras,
       worksheets,
       activeWorksheetId: activeWorksheet.id,
+      ...(drawings.theme ? { theme: drawings.theme } : {}),
       formulaDefinitions: libraryOf(
         (workbook.definedNames?.model || [])
           .filter(({ name, ranges }) => !name.startsWith('_') && ranges?.length === 1)
@@ -973,7 +976,15 @@ async function exportOfficeFile(payload, filePath, { password } = {}) {
         sheet.getColumn(col + 1).width = sheetExcel.toExcelWidth(width);
       });
       await sheetExcel.writeExtras(sheet, extras);
-      chartSheets.push({ name, charts: extras?.charts || [], pictures: extras?.pictures || [], valueAt, widths });
+      const { colours } = sheetThemes.of(payload.theme);
+      chartSheets.push({
+        name,
+        charts: (extras?.charts || []).map(chart => ({ ...chart, colours })),
+        pictures: extras?.pictures || [],
+        shapes: extras?.shapes || [],
+        valueAt,
+        widths
+      });
     }
     for (const { name, reference } of payload.formulaDefinitions?.namedRanges || []) {
       const place = sheetNames.read(reference);
@@ -990,7 +1001,7 @@ async function exportOfficeFile(payload, filePath, { password } = {}) {
       broken,
       calculated.map(({ extras }) => extras?.links || {})
     );
-    await fs.writeFile(filePath, finish(linked));
+    await fs.writeFile(filePath, finish(await sheetExcel.addTheme(linked, payload.theme)));
     return;
   }
   if (kind === 'sheets' && ext === '.csv') {

@@ -6,6 +6,11 @@ body > :not(#sheets-print) { display: none !important; }
 #sheets-print { display: block !important; color: #1f1f24; background: #fff; font: 14.67px/1.25 Inter, system-ui, sans-serif; }
 #sheets-print table { max-width: 100%; border-collapse: collapse; font: inherit; }
 #sheets-print figure { max-width: 100%; margin: 18px 0 0; break-inside: avoid; }
+html.has-sheet-theme #sheets-print { font-family: var(--theme-font); --chart-1: var(--theme-1); --chart-2: var(--theme-2); --chart-3: var(--theme-3); --chart-4: var(--theme-4); --chart-5: var(--theme-5); --chart-6: var(--theme-6); --chart-7: var(--theme-7); --chart-8: var(--theme-8); }
+#sheets-print figure.sheet-paper-shape { position: relative; max-width: none; }
+#sheets-print .sheet-shape-words { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 4px 8px; overflow: hidden; line-height: 1.2; overflow-wrap: anywhere; white-space: pre-wrap; }
+#sheets-print .sheet-shape-words.is-top { justify-content: flex-start; }
+#sheets-print .sheet-shape-words.is-bottom { justify-content: flex-end; }
 #sheets-print figure svg { display: block; width: 100%; height: auto; }
 #sheets-print td { min-width: 60px; padding: 3px 6px; overflow-wrap: break-word; vertical-align: bottom; white-space: pre-wrap; }
 #sheets-print td.is-icon-only { color: transparent !important; }

@@ -8,7 +8,8 @@ const moreCharts = require('./sheet-more-charts.js');
 const iconSets = require('./sheet-icon-sets.js');
 const pageMarks = require('./sheet-paper.js');
 const model = require('./sheet-extras.js');
-const cellLinks = require('./sheet-links.js');
+const shapeRules = require('./sheet-shapes.js');
+const themes = require('./sheet-themes.js');
 const outline = require('./sheet-groups.js');
 const { toIndex, toLetters } = require('./sheet-references.js');
 
@@ -501,7 +502,7 @@ function chartXml(chart, sheetName, valueAt) {
   // Excel draws a stock chart from three or four columns only.
   const isStock = chart.type === 'stock' && [3, 4].includes(series.length);
   const hasLine = isScatter || chart.type === 'line' || chart.type === 'stock';
-  const paint = index => `<a:solidFill><a:srgbClr val="${charts.COLOURS[index % charts.MAX_SERIES].slice(1)}"/></a:solidFill>`;
+  const paint = index => `<a:solidFill><a:srgbClr val="${(chart.colours || charts.COLOURS)[index % charts.MAX_SERIES].slice(1)}"/></a:solidFill>`;
   const cellsOf = range => {
     const list = [];
     for (let row = range.top; row <= range.bottom; row += 1) for (let col = range.left; col <= range.right; col += 1) list.push(valueAt(row, col));
@@ -639,7 +640,8 @@ function chartExXml(chart, sheetName, valueAt, nameFor) {
     })
     .join('');
   const count = range.bottom - range.top + 1;
-  const paint = index => `<cx:spPr><a:solidFill><a:srgbClr val="${charts.COLOURS[index % charts.MAX_SERIES].slice(1)}"/></a:solidFill></cx:spPr>`;
+  const paint = index =>
+    `<cx:spPr><a:solidFill><a:srgbClr val="${(chart.colours || charts.COLOURS)[index % charts.MAX_SERIES].slice(1)}"/></a:solidFill></cx:spPr>`;
   const labels = (place, { name = 0, value = 0 }) =>
     `<cx:dataLabels${place ? ` pos="${place}"` : ''}><cx:visibility seriesName="0" categoryName="${name}" value="${value}"/></cx:dataLabels>`;
   const oneSeries = ({ name, values }, id) => {
@@ -715,7 +717,7 @@ function anchorXml(chart, place, widths) {
 
 // ExcelJS cannot write charts, so their parts are added to the finished file.
 async function addCharts(buffer, sheets) {
-  if (!sheets.some(sheet => sheet.charts.length || sheet.pictures?.length)) return buffer;
+  if (!sheets.some(sheet => sheet.charts.length || sheet.pictures?.length || sheet.shapes?.length)) return buffer;
   const zip = await JSZip.loadAsync(buffer);
   const override = (part, type) => `<Override PartName="${part}" ContentType="application/vnd.openxmlformats-officedocument.${type}+xml"/>`;
   let types = '';
@@ -730,8 +732,8 @@ async function addCharts(buffer, sheets) {
   };
   const kinds = new Set();
   let media = 0;
-  for (const [index, { name, charts: list, pictures = [], valueAt, widths = [] }] of sheets.entries()) {
-    if (!list.length && !pictures.length) continue;
+  for (const [index, { name, charts: list, pictures = [], shapes = [], valueAt, widths = [] }] of sheets.entries()) {
+    if (!list.length && !pictures.length && !shapes.length) continue;
     const page = `xl/worksheets/sheet${index + 1}.xml`;
     if (!zip.file(page)) throw new Error('The charts could not be added to this Excel file.');
     drawing += 1;
@@ -759,9 +761,13 @@ async function addCharts(buffer, sheets) {
       zip.file(`xl/media/picture${media}.${kind}`, data, { base64: true });
       links += `<Relationship Id="rId${list.length + place + 1}" Type="${RELATION}/image" Target="../media/picture${media}.${kind}"/>`;
     });
+    let id = list.length + pictures.length + 1;
+    const nextId = () => (id += 1);
+    const shapeXml = item =>
+      `<xdr:oneCellAnchor>${cornerXml(item.place, widths)}<xdr:ext cx="${item.place.width * PIXEL}" cy="${item.place.height * PIXEL}"/>${shapeRules.toExcel(item, nextId)}<xdr:clientData/></xdr:oneCellAnchor>`;
     zip.file(
       `xl/drawings/drawing${drawing}.xml`,
-      `${HEADER}<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="${MAIN}" xmlns:r="${RELATION}">${list.map((chart, place) => (isNew.has(chart) ? anchorExXml : anchorXml)(chart, place, widths)).join('')}${pictures.map((picture, place) => pictureXml(picture, list.length + place, widths)).join('')}</xdr:wsDr>`
+      `${HEADER}<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="${MAIN}" xmlns:r="${RELATION}">${list.map((chart, place) => (isNew.has(chart) ? anchorExXml : anchorXml)(chart, place, widths)).join('')}${pictures.map((picture, place) => pictureXml(picture, list.length + place, widths)).join('')}${shapes.map(shapeXml).join('')}</xdr:wsDr>`
     );
     zip.file(`xl/drawings/_rels/drawing${drawing}.xml.rels`, `${HEADER}<Relationships xmlns="${LINKS}">${links}</Relationships>`);
     types += override(`/xl/drawings/drawing${drawing}.xml`, 'drawing');
@@ -867,6 +873,14 @@ function readPlace(anchor, widths) {
 
 const KINDS_BY_ENDING = { png: 'png', jpg: 'jpeg', jpeg: 'jpeg', gif: 'gif', webp: 'webp' };
 // Answers with the charts and pictures of each sheet, by the sheet's name.
+async function addTheme(buffer, id) {
+  if (!themes.has(id) || id === 'brightdesk') return buffer;
+  const zip = await JSZip.loadAsync(buffer);
+  const page = 'xl/theme/theme1.xml';
+  zip.file(page, themes.toExcel(await zip.file(page).async('string'), id));
+  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+}
+
 /* ---------- links in cells ---------- */
 // These parts come after the links. Excel refuses the file when they are in another order.
 const AFTER_LINKS = ['printOptions', 'pageMargins', 'pageSetup', 'headerFooter', 'rowBreaks', 'colBreaks', 'customProperties'];
@@ -937,6 +951,7 @@ async function readDrawings(buffer, widthsOf = () => []) {
   const read = name => zip.file(name)?.async('string');
   const linksOf = async name => relations(await read(name.replace(/([^/]+)$/, '_rels/$1.rels')));
   const book = await read('xl/workbook.xml');
+  found.theme = themes.fromExcel(await read('xl/theme/theme1.xml'));
   const bookLinks = await linksOf('xl/workbook.xml');
   const named = new Map(
     [...(book || '').matchAll(/<(?:\w+:)?definedName\b([^>]*)>([^<]*)</g)].map(([, about, formula]) => [/\bname="([^"]*)"/.exec(about)?.[1], unsafe(formula)])
@@ -955,6 +970,7 @@ async function readDrawings(buffer, widthsOf = () => []) {
     const links = await linksOf(drawing);
     const list = [];
     const pictures = [];
+    const shapes = [];
     const widths = widthsOf(name);
     for (const [anchor] of ((await read(drawing)) || '').matchAll(/<(?:\w+:)?(oneCellAnchor|twoCellAnchor)\b[^]*?<\/(?:\w+:)?\1>/g)) {
       const id = /<(?:\w+:)?chart\b[^>]*\br:id="([^"]*)"/.exec(anchor)?.[1];
@@ -966,6 +982,8 @@ async function readDrawings(buffer, widthsOf = () => []) {
           ...chart,
           place: readPlace(anchor, widths)
         });
+      if (!/<(?:\w+:)?(?:graphicFrame|pic|AlternateContent)\b/.test(anchor) && /<(?:\w+:)?(?:sp|grpSp|cxnSp)\b/.test(anchor))
+        shapes.push(...shapeRules.fromExcel(anchor, readPlace(anchor, widths)));
       const picture = /<(?:\w+:)?pic\b/.test(anchor) && /<a:blip\b[^>]*\br:embed="([^"]*)"/.exec(anchor)?.[1];
       if (!picture) continue;
       const file = resolve(drawing, links.get(picture) || '');
@@ -984,7 +1002,8 @@ async function readDrawings(buffer, widthsOf = () => []) {
         place: readPlace(anchor, widths)
       });
     }
-    if (list.length || pictures.length || breaks) found.set(name, { charts: list, pictures, breaks });
+    const drawn = shapes.map((item, at) => ({ id: `shape-${at + 1}`, ...item }));
+    if (list.length || pictures.length || drawn.length || breaks) found.set(name, { charts: list, pictures, shapes: drawn, breaks });
   }
   return found;
 }
@@ -997,6 +1016,7 @@ async function readCharts(buffer, widthsOf) {
 module.exports = {
   addColumnBreaks,
   addLinks,
+  addTheme,
   takeLinks,
   readDrawings,
   toExcelFormula,
