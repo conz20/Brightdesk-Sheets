@@ -3,7 +3,10 @@
 html, body { height: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
 body { display: block !important; }
 body > :not(#sheets-print) { display: none !important; }
-#sheets-print { display: table !important; max-width: 100%; color: #1f1f24; background: #fff; border-collapse: collapse; font: 14.67px/1.25 Inter, system-ui, sans-serif; }
+#sheets-print { display: block !important; color: #1f1f24; background: #fff; font: 14.67px/1.25 Inter, system-ui, sans-serif; }
+#sheets-print table { max-width: 100%; border-collapse: collapse; font: inherit; }
+#sheets-print figure { max-width: 100%; margin: 18px 0 0; break-inside: avoid; }
+#sheets-print figure svg { display: block; width: 100%; height: auto; }
 #sheets-print td { min-width: 60px; padding: 3px 6px; overflow-wrap: break-word; vertical-align: bottom; white-space: pre-wrap; }
 #sheets-print td.is-number { text-align: right; }
 #sheets-print td.has-border { border: 1px solid #1f1f24; }

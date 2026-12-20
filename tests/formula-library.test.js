@@ -74,7 +74,7 @@ test('expands nested reusable functions and catches circular definitions', () =>
   const cells = [['3', '=Quadruple(A1)', '=LoopA(A1)']];
   const ctx = makeContext(cells, definitions);
   assert.equal(calculateCell(cells, 0, 1, new Set(), ctx), 12);
-  assert.equal(calculateCell(cells, 0, 2, new Set(), ctx), '#VALUE!');
+  assert.equal(calculateCell(cells, 0, 2, new Set(), ctx), '#CYCLE!');
 });
 
 test('keeps worksheet-scoped named ranges separate', () => {
@@ -90,7 +90,7 @@ test('keeps worksheet-scoped named ranges separate', () => {
   }), 12);
   assert.equal(calculateCell(worksheets[1].cells, 1, 0, new Set(), {
     worksheets, activeWorksheetId: 'second', formulaDefinitions: definitions
-  }), '#VALUE!');
+  }), '#NAME?');
 });
 
 global.BrightdeskFormulaLibrary = formulaLibrary;

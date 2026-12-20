@@ -2,7 +2,7 @@
 <html lang="en-AU">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self' brightdesk-font:; connect-src 'none'; object-src 'none'; base-uri 'self';">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light" />
   <title>Brightdesk Sheets</title>
@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="frame/frame-window.css" media="screen" />
   <link rel="stylesheet" href="frame/status-bar-menu.css" media="screen" />
   <link rel="stylesheet" href="sheets-window.css" media="screen" />
+  <link rel="stylesheet" href="sheets-tools.css" media="screen" />
+  <link rel="stylesheet" href="sheets-data.css" media="screen" />
   <link rel="stylesheet" href="sheets-print.css" media="print" />
 </head>
 <body>
@@ -141,6 +143,7 @@
     <div class="update-message" id="update-message" role="status" hidden></div>
     <footer><span id="footer-version">Brightdesk 0.1.0</span> · Independent software · Not affiliated with Microsoft</footer>
   </main>
+  <script src="vendor/formulajs/formula.min.js"></script>
   <script src="formula.js"></script>
   <script src="formula-library.js"></script>
   <script src="page-layout.js"></script>
@@ -158,6 +161,17 @@
   <script src="i18n.js"></script>
   <script src="vendor/brightdesk-common-libs/json-storage.js"></script>
   <script src="vendor/brightdesk-design-system/placeholder.browser.js"></script>
+  <script src="sheet-references.js"></script>
+  <script src="sheet-list-tools.js"></script>
+  <script src="sheet-import.js"></script>
+  <script src="sheet-names.js"></script>
+  <script src="sheet-groups.js"></script>
+  <script src="sheet-trends.js"></script>
+  <script src="sheet-trace.js"></script>
+  <script src="sheet-extras.js"></script>
+  <script src="sheet-pivot.js"></script>
+  <script src="sheet-flash-fill.js"></script>
+  <script src="sheet-charts.js"></script>
   <script src="workbook-model.js"></script>
   <script src="sheet-navigation.js"></script>
   <script src="sheet-history.js"></script>
@@ -178,9 +192,13 @@
   <script src="frame/frame-dictation.js"></script>
   <script src="frame/status-bar-menu.js"></script>
   <script src="sheet-tab-menu.js"></script>
+  <script src="sheets-tools.js"></script>
+  <script src="sheets-data-window.js"></script>
+  <script src="sheets-objects.js"></script>
   <script src="sheets-window.js"></script>
   <script src="frame/shortcuts.js"></script>
   <script src="sheets-shortcuts.js"></script>
   <script src="app.js"></script>
+  <script type="module" src="vendor/brightdesk-type-preview/ui/font-menu.mjs" data-font-menus="select[aria-label='Font'], select[aria-label='Font family']" data-size-menus="select[aria-label='Font size']"></script>
 </body>
 </html>

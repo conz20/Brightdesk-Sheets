@@ -9,7 +9,7 @@ const root=path.resolve(__dirname,'..');
 const read=relative=>fs.readFileSync(path.join(root,relative),'utf8');
 const pkg=JSON.parse(read('package.json'));
 const lock=JSON.parse(read('package-lock.json'));
-const revision='8e91ed1ff9a922457b269fbd265f8f1df2c8cfc1';
+const revision='d4e58376eee41178a3e6e9a25a738945d897b46d';
 const dependency=`git+https://github.com/conz20/Brightdesk-Voice.git#${revision}`;
 test('Sheets pins the immutable shared Brightdesk Voice revision',()=>{assert.equal(normaliseGitUrl(pkg.dependencies['@brightdesk/voice']), dependency);assert.equal(normaliseGitUrl(lock.packages[''].dependencies['@brightdesk/voice']), dependency);assert.equal(normaliseGitUrl(lock.packages['node_modules/@brightdesk/voice'].resolved), dependency);});
 test('the Electron main process owns and disposes the native voice manager',()=>{const main=read('src/main.js');assert.match(main,/require\('@brightdesk\/voice\/electron\/voice-manager'\)/);assert.match(main,/createVoiceManagerHost\(/);assert.match(main,/getMainWindow:\s*\(\)\s*=>\s*mainWindow/);assert.match(main,/voiceManagerHost\?\.dispose\(\)/);});

@@ -64,6 +64,16 @@ const BUNDLED_SPEECH_NOTICE_LINES = [
   "```",
 ];
 
+function bundledFormulaNotice(rootDir) {
+  const licence = path.join(rootDir, 'src', 'vendor', 'formulajs', 'LICENSE');
+  if (!fs.existsSync(licence)) return [];
+  return [
+    '', '## Bundled formula functions', '',
+    'Brightdesk Sheets bundles `@formulajs/formulajs` 4.6.1 in `src/vendor/formulajs`. Many of the functions used in cells come from it. The file is unmodified and a test checks it against a pinned SHA-256 value.',
+    '', '```text', fs.readFileSync(licence, 'utf8').trim(), '```'
+  ];
+}
+
 function readJson(filePath, label) {
   try {
     return JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -163,7 +173,7 @@ function auditProject({ rootDir, nodeModulesDir, outputPath }) {
   }
 
   const voiceDependency = rootManifest.dependencies?.['@brightdesk/voice'];
-  const requiredVoiceDependency = 'git+https://github.com/conz20/Brightdesk-Voice.git#8e91ed1ff9a922457b269fbd265f8f1df2c8cfc1';
+  const requiredVoiceDependency = 'git+https://github.com/conz20/Brightdesk-Voice.git#d4e58376eee41178a3e6e9a25a738945d897b46d';
   if (voiceDependency !== requiredVoiceDependency) throw new Error('The exact reviewed Brightdesk Voice runtime revision must be pinned in package.json.');
 
   const packages = collectInstalledPackages(nodeModulesDir);
@@ -215,7 +225,7 @@ function auditProject({ rootDir, nodeModulesDir, outputPath }) {
     lines.push('');
   }
 
-  lines.push(...BUNDLED_SPEECH_NOTICE_LINES, '', ...BUNDLED_VOICE_NOTICE_LINES);
+  lines.push(...BUNDLED_SPEECH_NOTICE_LINES, '', ...BUNDLED_VOICE_NOTICE_LINES, ...bundledFormulaNotice(rootDir));
   const report = `${lines.join('\n').trim()}\n`;
   fs.writeFileSync(outputPath, report, 'utf8');
   return { packageCount: packages.length, outputPath, report };

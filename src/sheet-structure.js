@@ -1,51 +1,22 @@
 // Inserts and deletes whole rows and columns. Formulas, styles, filters and tables follow their cells.
 ((root, factory) => {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  const inNode = typeof module === 'object' && module.exports;
+  const api = factory(
+    inNode ? require('./sheet-references.js') : root.BrightdeskSheetReferences,
+    inNode ? require('./sheet-extras.js') : root.BrightdeskSheetExtras
+  );
+  if (inNode) module.exports = api;
   else root.BrightdeskSheetStructure = api;
-})(typeof window === 'undefined' ? globalThis : window, () => {
+})(typeof window === 'undefined' ? globalThis : window, (references, extras) => {
   'use strict';
 
+  const { GONE, mapReferences, toIndex, toLetters } = references;
   const MAX_CELLS = 250_000;
-  const GONE = '#REF!';
-  // Words in quotes come first so nothing inside them is taken for a cell.
-  const PIECES =
-    /"(?:[^"]|"")*"|(?<![A-Z0-9_.])(?:(?:'((?:[^']|'')+)'|([A-Z_][A-Z0-9_.]*))!)?([A-Z]{1,3})([1-9]\d*)(?::([A-Z]{1,3})([1-9]\d*))?(?![A-Z0-9_(])/gi;
-
-  const toIndex = letters => [...letters.toUpperCase()].reduce((total, letter) => total * 26 + letter.charCodeAt(0) - 64, 0) - 1;
-  function toLetters(index) {
-    let left = index + 1;
-    let letters = '';
-    while (left > 0) {
-      letters = String.fromCharCode(65 + ((left - 1) % 26)) + letters;
-      left = Math.floor((left - 1) / 26);
-    }
-    return letters;
-  }
   const address = (row, col) => toLetters(col) + (row + 1);
   const widest = cells => cells.reduce((most, row) => Math.max(most, row.length), 0);
 
-  function eachReference(value, use) {
-    const formula = String(value ?? '');
-    if (!formula.startsWith('=')) return formula;
-    return formula.replace(PIECES, (match, quoted, plain, column, row, lastColumn, lastRow) => {
-      if (!column) return match;
-      const prefix = quoted === undefined ? (plain ? `${plain}!` : '') : `'${quoted}'!`;
-      const start = { row: Number(row) - 1, col: toIndex(column) };
-      const end = lastColumn ? { row: Number(lastRow) - 1, col: toIndex(lastColumn) } : null;
-      const moved = use({
-        sheet: quoted === undefined ? plain : quoted.replace(/''/g, "'"),
-        start,
-        end
-      });
-      if (!moved) return match;
-      if (moved === GONE) return GONE;
-      return prefix + address(moved.start.row, moved.start.col) + (moved.end ? `:${address(moved.end.row, moved.end.col)}` : '');
-    });
-  }
-
   const shiftDown = value =>
-    eachReference(value, ({ start, end }) => ({
+    mapReferences(value, ({ start, end }) => ({
       start: { ...start, row: start.row + 1 },
       end: end && { ...end, row: end.row + 1 }
     }));
@@ -59,7 +30,8 @@
     const moved = index => (inserting ? (index >= at ? index + count : index) : index >= at + count ? index - count : index);
     const active = workbook.worksheets.find(sheet => sheet.id === workbook.activeWorksheetId);
 
-    function moveReference({ start, end }) {
+    function moveReference({ start, end, whole }) {
+      if (whole && whole !== kind) return null;
       if (!end) return isDeleted(start[part]) ? GONE : { start: { ...start, [part]: moved(start[part]) } };
       const from = isDeleted(start[part]) ? at : moved(start[part]);
       const to = isDeleted(end[part]) ? at - 1 : moved(end[part]);
@@ -151,15 +123,18 @@
       const own = sheet === active;
       const cells = (own ? moveCells(sheet.cells) : sheet.cells).map(row =>
         row.map(value =>
-          eachReference(value, reference => {
+          mapReferences(value, reference => {
             const target = reference.sheet === undefined ? own : reference.sheet.toLocaleLowerCase() === activeName;
             return target ? moveReference(reference) : null;
           })
         )
       );
       if (!own) return { ...sheet, cells };
+      const { extras: others, ...rest } = sheet;
+      const kept = extras.moveLines(others, { change, kind, at, count });
       return {
-        ...sheet,
+        ...rest,
+        ...(kept ? { extras: kept } : {}),
         cells,
         styles: moveStyles(sheet.styles),
         autoFilter: moveFilters(sheet.autoFilter),

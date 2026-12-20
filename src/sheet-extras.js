@@ -1,0 +1,380 @@
+// What a worksheet can hold besides its cells: merged cells, frozen lines, colour rules, drop-down lists,
+// comments, charts, small in-cell charts, a PivotTable and protection.
+((root, factory) => {
+  const inNode = typeof module === 'object' && module.exports;
+  const api = factory(
+    inNode ? require('./sheet-references.js') : root.BrightdeskSheetReferences,
+    inNode ? require('./sheet-import.js') : root.BrightdeskSheetImport
+  );
+  if (inNode) module.exports = api;
+  else root.BrightdeskSheetExtras = api;
+})(typeof window === 'undefined' ? globalThis : window, (references, imports) => {
+  'use strict';
+
+  const MAX_ROWS = 1_048_576;
+  const MAX_COLUMNS = 16_384;
+  const MOST = 1000;
+  const COLOUR = /^#[0-9a-f]{6}$/i;
+  const CHARTS = ['column', 'stacked', 'bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'combo'];
+  const TRENDS = ['linear', 'exponential', 'logarithmic', 'power', 'polynomial', 'average'];
+  const PICTURE = /^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+=*$/;
+  const MOST_PICTURE = 4_000_000;
+  const RULES = ['greater', 'less', 'between', 'equal', 'contains', 'duplicate', 'top', 'scale', 'bars'];
+  const TOTALS = ['sum', 'count', 'average', 'min', 'max'];
+  const ADDRESS = /^([A-Z]{1,3})([1-9]\d{0,6})$/;
+
+  const whole = (value, low, high) => Number.isInteger(value) && value >= low && value <= high;
+  const words = (value, most = 2000) => typeof value === 'string' && value.length <= most;
+  const isRange = range =>
+    range &&
+    whole(range.top, 0, MAX_ROWS - 1) &&
+    whole(range.left, 0, MAX_COLUMNS - 1) &&
+    whole(range.bottom, range.top, MAX_ROWS - 1) &&
+    whole(range.right, range.left, MAX_COLUMNS - 1);
+  const copyRange = ({ top, left, bottom, right }) => ({
+    top,
+    left,
+    bottom,
+    right
+  });
+  const touches = (a, b) => a.top <= b.bottom && b.top <= a.bottom && a.left <= b.right && b.left <= a.right;
+  const holds = (range, row, col) => row >= range.top && row <= range.bottom && col >= range.left && col <= range.right;
+  const isOneCell = range => range.top === range.bottom && range.left === range.right;
+
+  const CLEANERS = {
+    frozen: value => {
+      const rows = whole(value?.rows, 0, 100) ? value.rows : 0;
+      const columns = whole(value?.columns, 0, 100) ? value.columns : 0;
+      return rows || columns ? { rows, columns } : null;
+    },
+    merges: list => {
+      const kept = [];
+      for (const range of listOf(list)) if (isRange(range) && !isOneCell(range) && !kept.some(other => touches(other, range))) kept.push(copyRange(range));
+      return kept;
+    },
+    rules: list =>
+      listOf(list)
+        .filter(rule => isRange(rule?.range) && RULES.includes(rule.type))
+        .map(rule => ({
+          range: copyRange(rule.range),
+          type: rule.type,
+          ...(words(rule.value) ? { value: rule.value } : {}),
+          ...(words(rule.value2) ? { value2: rule.value2 } : {}),
+          ...(COLOUR.test(rule.fill) ? { fill: rule.fill.toUpperCase() } : {}),
+          ...(COLOUR.test(rule.color) ? { color: rule.color.toUpperCase() } : {})
+        })),
+    lists: list =>
+      listOf(list)
+        .filter(
+          item =>
+            isRange(item?.range) &&
+            (words(item.source) || (Array.isArray(item.choices) && item.choices.length <= MOST && item.choices.every(choice => words(choice, 255))))
+        )
+        .map(item => ({
+          range: copyRange(item.range),
+          ...(words(item.source) ? { source: item.source } : { choices: item.choices.slice() })
+        })),
+    comments: value =>
+      Object.fromEntries(
+        Object.entries(value && typeof value === 'object' ? value : {}).filter(([address, text]) => ADDRESS.test(address) && words(text, 8000) && text.trim())
+      ),
+    charts: list =>
+      listOf(list)
+        .filter(chart => words(chart?.id, 100) && chart.id && CHARTS.includes(chart.type) && isRange(chart.range))
+        .map(chart => ({
+          id: chart.id,
+          type: chart.type,
+          title: words(chart.title, 255) ? chart.title : '',
+          range: copyRange(chart.range),
+          ...(chart.type === 'combo' && Array.isArray(chart.lines) ? { lines: chart.lines.filter(line => whole(line, 0, 7)).slice(0, 8) } : {}),
+          ...(TRENDS.includes(chart.trend) ? { trend: chart.trend } : {}),
+          ...(TRENDS.includes(chart.trend) && chart.equation === true ? { equation: true } : {}),
+          place: placeOf(chart.place, [180, 130, 460, 280])
+        })),
+    pictures: list =>
+      listOf(list)
+        .filter(
+          picture => words(picture?.id, 100) && picture.id && typeof picture.src === 'string' && picture.src.length <= MOST_PICTURE && PICTURE.test(picture.src)
+        )
+        .map(picture => ({
+          id: picture.id,
+          name: words(picture.name, 255) ? picture.name : '',
+          src: picture.src,
+          place: placeOf(picture.place, [16, 16, 240, 160])
+        })),
+    slicers: list =>
+      listOf(list)
+        .filter(slicer => words(slicer?.id, 100) && slicer.id && whole(slicer.column, 0, MAX_COLUMNS - 1))
+        .map(slicer => ({ id: slicer.id, column: slicer.column, place: placeOf(slicer.place, [120, 90, 180, 220]) })),
+    groups: list =>
+      listOf(list)
+        .filter(group => ['row', 'column'].includes(group?.kind) && whole(group.from, 0, MAX_ROWS - 1) && whole(group.to, group.from, MAX_ROWS - 1))
+        .map(group => ({ kind: group.kind, from: group.from, to: group.to, ...(group.closed === true ? { closed: true } : {}) })),
+    recipe: value =>
+      value && words(value.name, 255) && ['text', 'json', 'xml'].includes(value.kind) && whole(value.rows, 0, MAX_ROWS) && whole(value.columns, 0, MAX_COLUMNS)
+        ? {
+            name: value.name,
+            kind: value.kind,
+            ...(words(value.sign, 1) && value.sign ? { sign: value.sign } : {}),
+            rows: value.rows,
+            columns: value.columns,
+            steps: imports.tidySteps(value.steps)
+          }
+        : null,
+    sparks: list =>
+      listOf(list)
+        .filter(
+          spark => whole(spark?.row, 0, MAX_ROWS - 1) && whole(spark.col, 0, MAX_COLUMNS - 1) && isRange(spark.range) && ['line', 'column'].includes(spark.type)
+        )
+        .map(spark => ({
+          row: spark.row,
+          col: spark.col,
+          range: copyRange(spark.range),
+          type: spark.type
+        })),
+    pivot: value =>
+      value &&
+      words(value.sheet, 100) &&
+      isRange(value.range) &&
+      whole(value.row, 0, MAX_COLUMNS) &&
+      (value.column === null || whole(value.column, 0, MAX_COLUMNS)) &&
+      whole(value.value, 0, MAX_COLUMNS) &&
+      TOTALS.includes(value.by)
+        ? {
+            sheet: value.sheet,
+            range: copyRange(value.range),
+            row: value.row,
+            column: value.column,
+            value: value.value,
+            by: value.by
+          }
+        : null,
+    locked: value => value === true
+  };
+  function placeOf(place, [leastWide, leastHigh, wide, high]) {
+    return {
+      x: size(place?.x, 0, 1e6, 40),
+      y: size(place?.y, 0, 1e7, 40),
+      width: size(place?.width, leastWide, 4000, wide),
+      height: size(place?.height, leastHigh, 4000, high)
+    };
+  }
+  function listOf(value) {
+    return Array.isArray(value) ? value.slice(0, MOST) : [];
+  }
+  function size(value, low, high, otherwise) {
+    return Number.isFinite(value) ? Math.min(high, Math.max(low, Math.round(value))) : otherwise;
+  }
+  const isEmpty = value =>
+    !value || (Array.isArray(value) && !value.length) || (typeof value === 'object' && !Array.isArray(value) && !Object.keys(value).length);
+
+  // Gives back only what is right and in use, or null when there is nothing.
+  function clean(value) {
+    if (!value || typeof value !== 'object') return null;
+    const kept = {};
+    for (const [name, tidy] of Object.entries(CLEANERS)) {
+      const part = value[name] === undefined ? null : tidy(value[name]);
+      if (!isEmpty(part)) kept[name] = part;
+    }
+    return Object.keys(kept).length ? kept : null;
+  }
+  // For files from disk: anything wrong stops the file from opening instead of being thrown away quietly.
+  function check(value) {
+    if (value === undefined || value === null) return null;
+    const kept = clean(value);
+    const inOrder = item =>
+      item && typeof item === 'object' && !Array.isArray(item)
+        ? Object.fromEntries(
+            Object.keys(item)
+              .sort()
+              .map(key => [key, inOrder(item[key])])
+          )
+        : Array.isArray(item)
+          ? item.map(inOrder)
+          : item;
+    if (JSON.stringify(inOrder(kept ?? {})) !== JSON.stringify(inOrder(value)))
+      throw new Error('The Brightdesk Sheets workbook contains an invalid chart, picture, rule, list, comment, group or merged cell.');
+    return kept;
+  }
+
+  /* ---------- merged cells ---------- */
+  const mergeAt = (merges, row, col) => (merges || []).find(range => holds(range, row, col)) || null;
+  function merge(merges, range) {
+    let next = copyRange(range);
+    let rest = (merges || []).slice();
+    for (let touching = rest.filter(other => touches(other, next)); touching.length; touching = rest.filter(other => touches(other, next))) {
+      for (const other of touching)
+        next = {
+          top: Math.min(next.top, other.top),
+          left: Math.min(next.left, other.left),
+          bottom: Math.max(next.bottom, other.bottom),
+          right: Math.max(next.right, other.right)
+        };
+      rest = rest.filter(other => !touching.includes(other));
+    }
+    return isOneCell(next) ? rest : [...rest, next];
+  }
+  const split = (merges, range) => (merges || []).filter(other => !touches(other, range));
+
+  /* ---------- colour rules ---------- */
+  const number = value =>
+    typeof value === 'number' ? value : typeof value === 'string' && value.trim() && Number.isFinite(Number(value)) ? Number(value) : null;
+  const lower = value => String(value ?? '').toLocaleLowerCase();
+  const mix = (colour, part) =>
+    `#${[1, 3, 5]
+      .map(at =>
+        Math.round(255 + (parseInt(colour.slice(at, at + 2), 16) - 255) * part)
+          .toString(16)
+          .padStart(2, '0')
+      )
+      .join('')}`.toUpperCase();
+
+  function prepareRules(rules, valueAt) {
+    const ready = (rules || []).map(rule => {
+      const first = number(rule.value);
+      const second = number(rule.value2);
+      const look = { fill: rule.fill || null, color: rule.color || null };
+      const all = [];
+      if (['duplicate', 'top', 'scale', 'bars'].includes(rule.type)) {
+        for (let row = rule.range.top; row <= rule.range.bottom; row += 1)
+          for (let col = rule.range.left; col <= rule.range.right; col += 1) all.push(valueAt(row, col));
+      }
+      const numbers = all.map(number).filter(value => value !== null);
+      const high = numbers.reduce((a, b) => Math.max(a, b), -Infinity);
+      const low = numbers.reduce((a, b) => Math.min(a, b), Infinity);
+      const seen = new Map();
+      all.forEach(value => seen.set(lower(value), (seen.get(lower(value)) || 0) + 1));
+      const least = numbers.toSorted((a, b) => b - a)[Math.max(1, first || 10) - 1] ?? low;
+      const tests = {
+        greater: value => number(value) !== null && first !== null && number(value) > first,
+        less: value => number(value) !== null && first !== null && number(value) < first,
+        between: value =>
+          number(value) !== null && first !== null && second !== null && number(value) >= Math.min(first, second) && number(value) <= Math.max(first, second),
+        equal: value => (first !== null && number(value) !== null ? number(value) === first : lower(value) !== '' && lower(value) === lower(rule.value)),
+        contains: value => Boolean(rule.value) && lower(value).includes(lower(rule.value)),
+        duplicate: value => lower(value) !== '' && seen.get(lower(value)) > 1,
+        top: value => number(value) !== null && number(value) >= least
+      };
+      return {
+        range: rule.range,
+        look: value => {
+          const amount = number(value);
+          if (rule.type === 'scale')
+            return amount === null
+              ? null
+              : {
+                  fill: mix(rule.fill || '#12703F', high === low ? 1 : (amount - low) / (high - low)),
+                  scaled: true
+                };
+          if (rule.type === 'bars')
+            return amount === null
+              ? null
+              : {
+                  bar: high > 0 ? Math.max(0, amount / high) : 0,
+                  barColour: rule.fill || '#B7DFC8'
+                };
+          return tests[rule.type](value) ? look : null;
+        }
+      };
+    });
+    return (row, col) => {
+      let answer = null;
+      for (const rule of ready) {
+        if (!holds(rule.range, row, col)) continue;
+        const look = rule.look(valueAt(row, col));
+        // The first rule that fits wins, as in other programs.
+        if (look)
+          answer = {
+            ...look,
+            ...Object.fromEntries(Object.entries(answer || {}).filter(([, value]) => value))
+          };
+      }
+      return answer;
+    };
+  }
+
+  /* ---------- drop-down lists ---------- */
+  function choicesAt(lists, row, col, read) {
+    const list = (lists || []).findLast(item => holds(item.range, row, col));
+    if (!list) return null;
+    const choices = list.source ? read(list.source) : list.choices;
+    return [...new Set(choices.map(String).filter(choice => choice.trim()))];
+  }
+  const accepts = (choices, value) => !String(value ?? '').trim() || String(value).startsWith('=') || choices.some(choice => lower(choice) === lower(value));
+
+  /* ---------- moving with rows and columns ---------- */
+  function moveLines(value, { change, kind, at, count }) {
+    if (!value) return null;
+    const [from, to, part] = kind === 'row' ? ['top', 'bottom', 'row'] : ['left', 'right', 'col'];
+    const isGone = index => change === 'delete' && index >= at && index < at + count;
+    const moved = index => (change === 'insert' ? (index >= at ? index + count : index) : index >= at + count ? index - count : index);
+    const moveRange = range => {
+      const low = isGone(range[from]) ? at : moved(range[from]);
+      const high = isGone(range[to]) ? at - 1 : moved(range[to]);
+      return high < low ? null : { ...range, [from]: low, [to]: high };
+    };
+    const follow = list => (list || []).map(item => ({ ...item, range: moveRange(item.range) })).filter(item => item.range);
+    const moveText = text =>
+      references.mapReferences(text, ({ whole: line, start, end, sheet }) => {
+        if (sheet || (line && line !== kind)) return null;
+        const range = moveRange({
+          [from]: start[part],
+          [to]: (end || start)[part]
+        });
+        return range
+          ? {
+              start: { ...start, [part]: range[from] },
+              end: end && { ...end, [part]: range[to] }
+            }
+          : references.GONE;
+      });
+    const comments = {};
+    for (const [address, text] of Object.entries(value.comments || {})) {
+      const [, letters, digits] = ADDRESS.exec(address);
+      const spot = {
+        row: Number(digits) - 1,
+        col: references.toIndex(letters)
+      };
+      if (isGone(spot[part])) continue;
+      spot[part] = moved(spot[part]);
+      comments[references.toLetters(spot.col) + (spot.row + 1)] = text;
+    }
+    return clean({
+      ...value,
+      merges: (value.merges || []).map(moveRange).filter(Boolean),
+      rules: follow(value.rules),
+      lists: follow(value.lists).map(list => (list.source ? { ...list, source: moveText(list.source) } : list)),
+      charts: follow(value.charts),
+      groups: (value.groups || []).flatMap(group => {
+        if (group.kind !== kind) return [group];
+        const low = isGone(group.from) ? at : moved(group.from);
+        const high = isGone(group.to) ? at - 1 : moved(group.to);
+        return high < low ? [] : [{ ...group, from: low, to: high }];
+      }),
+      slicers: (value.slicers || []).flatMap(slicer => {
+        if (kind === 'row') return [slicer];
+        return isGone(slicer.column) ? [] : [{ ...slicer, column: moved(slicer.column) }];
+      }),
+      sparks: follow((value.sparks || []).filter(spark => !isGone(spark[part]))).map(spark => ({ ...spark, [part]: moved(spark[part]) })),
+      comments
+    });
+  }
+
+  return Object.freeze({
+    CHARTS,
+    RULES,
+    TOTALS,
+    MOST_PICTURE,
+    clean,
+    check,
+    holds,
+    touches,
+    merge,
+    mergeAt,
+    split,
+    prepareRules,
+    choicesAt,
+    accepts,
+    moveLines
+  });
+});
