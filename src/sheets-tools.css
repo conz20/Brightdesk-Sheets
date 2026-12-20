@@ -62,3 +62,10 @@ html.bd-sheets .sheet-split-bar { flex: 0 0 7px; background: var(--bd-track); bo
 html.bd-sheets .is-columns .sheet-split-bar { cursor: ew-resize; }
 html.bd-sheets .sheet-split-bar:is(:hover, :focus-visible) { background: var(--bd-accent2); outline: 0; }
 html.bd-sheets .sheet-copy .sheet td:is(.edge-top, .edge-right, .edge-bottom, .edge-left)::after { opacity: .45; }
+/* Icon sets. */
+html.bd-sheets .sheet .grid-cell.is-icon-only:not([data-edited="true"]) { color: transparent !important; }
+html.bd-sheets .sheet-icon-sets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+html.bd-sheets .bd-dialog .sheet-icon-sets button { display: grid; gap: 5px; justify-items: center; height: auto; min-height: 0; margin: 0; padding: 9px 6px 7px; border: 2px solid var(--bd-rule); border-radius: 7px; }
+html.bd-sheets .bd-dialog .sheet-icon-sets button[aria-pressed="true"] { border-color: var(--bd-accent2); background: var(--bd-tint); }
+html.bd-sheets .sheet-icon-row { display: flex; gap: 3px; }
+html.bd-sheets .sheet-icon-sets small { color: var(--bd-quiet); font-size: 12px; font-weight: 400; white-space: normal; }

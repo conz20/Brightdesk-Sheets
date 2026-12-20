@@ -12,6 +12,7 @@ class SheetLockedError extends Error {
 const SHEET_TOOLS = (() => {
   const model = window.BrightdeskSheetExtras;
   const charts = window.BrightdeskSheetCharts;
+  const iconSets = window.BrightdeskSheetIconSets;
   const frame = () => window.BrightdeskFrame;
   const extras = () => activeDoc().extras || {};
   const isLocked = () => extras().locked === true;
@@ -155,24 +156,35 @@ const SHEET_TOOLS = (() => {
     const data = withSheetCalculator(() => charts.readData(chart.range, valueAt));
     const line = picker('Draw as a line', [['', 'The last one'], ...data.series.map((item, index) => [index, item.name])], chart.lines?.[0] ?? '');
     const trend = picker('Trend line', [['', 'None'], ...window.BrightdeskSheetTrends.KINDS], chart.trend || '');
+    const bins = field('How many groups (empty: chosen for you)', chart.bins || '', { inputMode: 'numeric' });
+    const total = frame().make('input', { type: 'checkbox', checked: chart.totals?.includes(-1) === true });
+    const totalLabel = frame().make('label', { className: 'sheet-tick' }, [total, 'The last number is the total']);
     const equation = frame().make('input', { type: 'checkbox', checked: chart.equation === true });
     const equationLabel = frame().make('label', { className: 'sheet-tick' }, [equation, 'Write the equation and R² on the chart']);
     const follow = () => {
       line.label.hidden = type.input.value !== 'combo';
-      trend.label.hidden = ['pie', 'doughnut', 'stacked'].includes(type.input.value);
+      trend.label.hidden = ['pie', 'doughnut', 'stacked'].includes(type.input.value) || window.BrightdeskSheetMoreCharts.has(type.input.value);
+      bins.label.hidden = type.input.value !== 'histogram';
+      totalLabel.hidden = type.input.value !== 'waterfall';
       equationLabel.hidden = trend.label.hidden || ['', 'average'].includes(trend.input.value);
     };
     [type, trend].forEach(item => item.input.addEventListener('change', follow));
     follow();
     frame().dialog({
       title: 'Chart',
-      content: [type.label, title.label, cells.label, line.label, trend.label, equationLabel],
+      content: [type.label, title.label, cells.label, line.label, bins.label, totalLabel, trend.label, equationLabel],
       action: 'Save',
-      onAction: trying(() =>
-        changeChart(
+      onAction: trying(() => {
+        const groups = bins.input.value.trim();
+        if (!bins.label.hidden && groups && !(Number.isInteger(Number(groups)) && groups >= 1 && groups <= 100))
+          return 'Use a whole number of groups from 1 to 100.';
+        const others = (chart.totals || []).filter(at => at !== -1);
+        return changeChart(
           id,
           {
             type: type.input.value,
+            bins: bins.label.hidden || !groups ? undefined : Number(groups),
+            totals: totalLabel.hidden ? undefined : [...others, ...(total.checked ? [-1] : [])],
             title: title.input.value.trim(),
             range: readRange(cells.input.value),
             lines: type.input.value === 'combo' && line.input.value !== '' ? [Number(line.input.value)] : undefined,
@@ -180,8 +192,8 @@ const SHEET_TOOLS = (() => {
             equation: equationLabel.hidden ? undefined : equation.checked
           },
           'Chart changed'
-        )
-      )
+        );
+      })
     });
   }
   function chartMenu(button, id) {
@@ -246,7 +258,7 @@ const SHEET_TOOLS = (() => {
         width: `${width}px`,
         height: `${height}px`
       });
-      const data = charts.readData(chart.range, valueAt);
+      const data = charts.readFor(chart, valueAt);
       drawInto(holder, charts.draw(chart, data, { width, height }), 'sheet-chart-drawing');
       const more = frame().make('button', {
         type: 'button',
@@ -273,7 +285,7 @@ const SHEET_TOOLS = (() => {
       const holder = frame().make('figure');
       const { width, height } = chart.place;
       holder.style.width = `${width}px`;
-      drawInto(holder, charts.draw(chart, charts.readData(chart.range, valueAt), { width, height }), 'sheet-chart-drawing');
+      drawInto(holder, charts.draw(chart, charts.readFor(chart, valueAt), { width, height }), 'sheet-chart-drawing');
       return holder;
     });
   function chooseChart(id) {
@@ -527,8 +539,18 @@ const SHEET_TOOLS = (() => {
   const forgetRules = () => (ruleLook = null);
   function paintRule(input, row, col) {
     const look = lookAt(row, col);
-    input.style.backgroundImage =
-      look?.bar !== undefined ? `linear-gradient(90deg, ${look.barColour} ${Math.round(look.bar * 100)}%, transparent ${Math.round(look.bar * 100)}%)` : '';
+    const bars =
+      look?.bar !== undefined ? [`linear-gradient(90deg, ${look.barColour} ${Math.round(look.bar * 100)}%, transparent ${Math.round(look.bar * 100)}%)`] : [];
+    const icon = look?.icon && `url("data:image/svg+xml,${encodeURIComponent(iconSets.draw(look.icon.set, look.icon.at))}")`;
+    input.style.background = '';
+    input.style.backgroundImage = [...(icon ? [icon] : []), ...bars].join(', ');
+    if (icon) {
+      input.style.backgroundRepeat = 'no-repeat';
+      input.style.backgroundPosition = `${look.icon.only ? 'center' : '4px center'}${bars.length ? ', 0 0' : ''}`;
+      input.style.backgroundSize = `15px 15px${bars.length ? ', 100% 100%' : ''}`;
+    }
+    input.style.paddingLeft = icon && !look.icon.only ? '23px' : '';
+    input.classList.toggle('is-icon-only', Boolean(look?.icon?.only));
     if (look?.fill) {
       input.style.backgroundColor = look.fill;
       input.style.color = look.color || cellFormatting.textColourOn(look.fill);
@@ -578,6 +600,74 @@ const SHEET_TOOLS = (() => {
       })
     });
   }
+  // One button for each set, with its icons from high to low.
+  function addIcons() {
+    const range = plain(currentSheetRange());
+    let chosenSet = 'arrows3';
+    const buttons = Object.entries(iconSets.SETS).map(([id, { caption, count }]) => {
+      const row = frame().make('span', { className: 'sheet-icon-row' });
+      for (let at = count - 1; at >= 0; at -= 1)
+        row.append(document.importNode(new DOMParser().parseFromString(iconSets.draw(id, at, 18), 'image/svg+xml').documentElement, true));
+      const button = frame().make('button', { type: 'button' }, [row, frame().make('small', { text: caption })]);
+      button.setAttribute('aria-pressed', String(id === chosenSet));
+      button.addEventListener('click', () => {
+        chosenSet = id;
+        buttons.forEach(one => one.setAttribute('aria-pressed', String(one === button)));
+        showSteps();
+      });
+      return button;
+    });
+    const by = picker(
+      'The limits are',
+      [
+        ['percent', 'Percent, from the lowest to the highest number'],
+        ['number', 'Numbers']
+      ],
+      'percent'
+    );
+    const steps = field('A better icon begins at', '');
+    const showSteps = () => (steps.input.value = iconSets.usualSteps(iconSets.SETS[chosenSet].count).join('; '));
+    showSteps();
+    const tick = words => {
+      const input = frame().make('input', { type: 'checkbox' });
+      return { input, label: frame().make('label', { className: 'sheet-tick' }, [input, words]) };
+    };
+    const reverse = tick('The other way round: low numbers are good');
+    const only = tick('Show the icon only, without the number');
+    frame().dialog({
+      title: `Icons for ${nameRange(range)}`,
+      content: [frame().make('div', { className: 'sheet-icon-sets' }, buttons), by.label, steps.label, reverse.label, only.label],
+      action: 'Add the icons',
+      onAction: trying(() => {
+        const { count } = iconSets.SETS[chosenSet];
+        const limits = steps.input.value
+          .split(';')
+          .map(part => part.trim())
+          .filter(Boolean)
+          .map(Number);
+        if (limits.length !== count - 1 || !limits.every(Number.isFinite))
+          return `These icons need ${count - 1} limits, such as ${iconSets.usualSteps(count).join('; ')}.`;
+        if (limits.some((limit, at) => at && limit < limits[at - 1])) return 'Write the limits from low to high.';
+        const isUsual = by.input.value === 'percent' && limits.join() === iconSets.usualSteps(count).join();
+        return save(
+          {
+            rules: [
+              ...(extras().rules || []),
+              {
+                range,
+                type: 'icons',
+                value: chosenSet,
+                ...(isUsual ? {} : { steps: limits, by: by.input.value }),
+                reverse: reverse.input.checked,
+                only: only.input.checked
+              }
+            ]
+          },
+          'Icons added'
+        );
+      })
+    });
+  }
   const addShade = (type, fill) =>
     save(
       {
@@ -595,6 +685,7 @@ const SHEET_TOOLS = (() => {
       caption: 'Light to dark shades',
       pick: () => addShade('scale', '#12703F')
     },
+    { caption: 'Icons…', pick: addIcons },
     {
       caption: 'Remove rules from these cells',
       pick: () =>
@@ -854,7 +945,7 @@ const SHEET_TOOLS = (() => {
     );
     const kind = picker(
       'Chart',
-      charts.TYPES.filter(([id]) => !['scatter', 'combo'].includes(id)),
+      charts.TYPES.filter(([id]) => !['scatter', 'combo', 'stock', 'treemap', 'sunburst', 'histogram', 'box'].includes(id)),
       'column'
     );
     frame().dialog({

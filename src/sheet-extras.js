@@ -4,22 +4,24 @@
   const inNode = typeof module === 'object' && module.exports;
   const api = factory(
     inNode ? require('./sheet-references.js') : root.BrightdeskSheetReferences,
-    inNode ? require('./sheet-import.js') : root.BrightdeskSheetImport
+    inNode ? require('./sheet-import.js') : root.BrightdeskSheetImport,
+    inNode ? require('./sheet-icon-sets.js') : root.BrightdeskSheetIconSets,
+    inNode ? require('./sheet-more-charts.js') : root.BrightdeskSheetMoreCharts
   );
   if (inNode) module.exports = api;
   else root.BrightdeskSheetExtras = api;
-})(typeof window === 'undefined' ? globalThis : window, (references, imports) => {
+})(typeof window === 'undefined' ? globalThis : window, (references, imports, iconSets, moreCharts) => {
   'use strict';
 
   const MAX_ROWS = 1_048_576;
   const MAX_COLUMNS = 16_384;
   const MOST = 1000;
   const COLOUR = /^#[0-9a-f]{6}$/i;
-  const CHARTS = ['column', 'stacked', 'bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'combo'];
+  const CHARTS = ['column', 'stacked', 'bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'combo', ...moreCharts.TYPES.map(([id]) => id)];
   const TRENDS = ['linear', 'exponential', 'logarithmic', 'power', 'polynomial', 'average'];
   const PICTURE = /^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+=*$/;
   const MOST_PICTURE = 4_000_000;
-  const RULES = ['greater', 'less', 'between', 'equal', 'contains', 'duplicate', 'top', 'scale', 'bars'];
+  const RULES = ['greater', 'less', 'between', 'equal', 'contains', 'duplicate', 'top', 'scale', 'bars', 'icons'];
   const TOTALS = ['sum', 'count', 'average', 'min', 'max'];
   const PAPERS = ['A4', 'A3', 'A5', 'Letter', 'Legal', 'Tabloid'];
   const PAPER_MARGINS = ['normal', 'narrow', 'moderate', 'wide', 'none'];
@@ -56,14 +58,15 @@
     },
     rules: list =>
       listOf(list)
-        .filter(rule => isRange(rule?.range) && RULES.includes(rule.type))
+        .filter(rule => isRange(rule?.range) && RULES.includes(rule.type) && (rule.type !== 'icons' || Object.hasOwn(iconSets.SETS, rule.value)))
         .map(rule => ({
           range: copyRange(rule.range),
           type: rule.type,
           ...(words(rule.value) ? { value: rule.value } : {}),
           ...(words(rule.value2) ? { value2: rule.value2 } : {}),
           ...(COLOUR.test(rule.fill) ? { fill: rule.fill.toUpperCase() } : {}),
-          ...(COLOUR.test(rule.color) ? { color: rule.color.toUpperCase() } : {})
+          ...(COLOUR.test(rule.color) ? { color: rule.color.toUpperCase() } : {}),
+          ...(rule.type === 'icons' ? iconChoices(rule) : {})
         })),
     lists: list =>
       listOf(list)
@@ -89,6 +92,8 @@
           title: words(chart.title, 255) ? chart.title : '',
           range: copyRange(chart.range),
           ...(chart.type === 'combo' && Array.isArray(chart.lines) ? { lines: chart.lines.filter(line => whole(line, 0, 7)).slice(0, 8) } : {}),
+          ...(chart.type === 'waterfall' && Array.isArray(chart.totals) ? { totals: chart.totals.filter(at => whole(at, -1, 999)).slice(0, 100) } : {}),
+          ...(chart.type === 'histogram' && whole(chart.bins, 1, 100) ? { bins: chart.bins } : {}),
           ...(TRENDS.includes(chart.trend) ? { trend: chart.trend } : {}),
           ...(TRENDS.includes(chart.trend) && chart.equation === true ? { equation: true } : {}),
           ...(chart.pivot === true ? { pivot: true } : {}),
@@ -180,6 +185,17 @@
     hiddenRows: list => [...new Set((Array.isArray(list) ? list : []).filter(row => whole(row, 0, MAX_ROWS - 1)))].sort((a, b) => a - b),
     locked: value => value === true
   };
+  function iconChoices({ value, steps, by, reverse, only }) {
+    const isRight =
+      Array.isArray(steps) &&
+      steps.length === iconSets.SETS[value].count - 1 &&
+      steps.every((step, at) => Number.isFinite(step) && (!at || step >= steps[at - 1]));
+    return {
+      ...(isRight ? { steps: steps.slice(), ...(by === 'number' ? { by } : {}) } : {}),
+      ...(reverse === true ? { reverse } : {}),
+      ...(only === true ? { only } : {})
+    };
+  }
   function placeOf(place, [leastWide, leastHigh, wide, high]) {
     return {
       x: size(place?.x, 0, 1e6, 40),
@@ -264,7 +280,7 @@
       const second = number(rule.value2);
       const look = { fill: rule.fill || null, color: rule.color || null };
       const all = [];
-      if (['duplicate', 'top', 'scale', 'bars'].includes(rule.type)) {
+      if (['duplicate', 'top', 'scale', 'bars', 'icons'].includes(rule.type)) {
         for (let row = rule.range.top; row <= rule.range.bottom; row += 1)
           for (let col = rule.range.left; col <= rule.range.right; col += 1) all.push(valueAt(row, col));
       }
@@ -302,6 +318,13 @@
                   bar: high > 0 ? Math.max(0, amount / high) : 0,
                   barColour: rule.fill || '#B7DFC8'
                 };
+          if (rule.type === 'icons') {
+            if (amount === null) return null;
+            const { count } = iconSets.SETS[rule.value];
+            const steps = rule.steps || iconSets.usualSteps(count);
+            const at = steps.filter(step => amount >= (rule.by === 'number' ? step : low + ((high - low) * step) / 100)).length;
+            return { icon: { set: rule.value, at: rule.reverse ? count - 1 - at : at, ...(rule.only ? { only: true } : {}) } };
+          }
           return tests[rule.type](value) ? look : null;
         }
       };

@@ -88,6 +88,8 @@ These are configured build targets, not confirmation that a package has passed i
 - **478 functions**, with XLOOKUP, FILTER, SORT, UNIQUE, LET and LAMBDA. Lists of answers fill the cells below by themselves. Fixed references such as `$A$1` turn with F4, and Shift+F3 opens a searchable list of functions.
 - **Charts**: column, stacked column, bar, line, area, pie, doughnut and scatter. They follow their cells, can be moved, resized, saved as a picture and printed, and are saved as real Excel charts.
 - **Charts with columns and a line**, and trend lines: straight, exponential, logarithmic, power, curved and moving average, with the equation when you want it. Excel workbooks keep them.
+- **Radar, stock, treemap, sunburst, funnel, waterfall, histogram and box charts.** Excel workbooks keep them as charts of their own kind. The last six need Excel 2016 or newer, and other programs show a note in their place.
+- **Icons in colour rules**: arrows, traffic lights, flags and more in front of the numbers, with your own limits. Excel workbooks keep them.
 - **Pictures** on a sheet: move, resize, describe, print and save in Excel workbooks. Large pictures are made smaller, and all pictures in one workbook can be about 3 MB together.
 - **Slicers**: a button for everything in a column, to filter a list that has its headings in row 1. An Excel workbook keeps the filter button, not the slicer.
 - **Remove duplicates**, **Text to columns** and **Goal Seek** on the Data tab.
