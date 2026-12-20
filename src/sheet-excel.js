@@ -4,6 +4,9 @@
 const JSZip = require('jszip');
 const formulas = require('./formula.js');
 const charts = require('./sheet-charts.js');
+const moreCharts = require('./sheet-more-charts.js');
+const iconSets = require('./sheet-icon-sets.js');
+const pageMarks = require('./sheet-paper.js');
 const model = require('./sheet-extras.js');
 const outline = require('./sheet-groups.js');
 const { toIndex, toLetters } = require('./sheet-references.js');
@@ -149,6 +152,19 @@ function toExcelRule(rule, priority) {
       style,
       priority
     };
+  if (rule.type === 'icons') {
+    const { count, excel } = iconSets.SETS[rule.value];
+    const type = rule.by === 'number' ? 'num' : 'percent';
+    return {
+      type: 'iconSet',
+      iconSet: excel,
+      // The lowest icon has no limit of its own, but Excel wants one written down.
+      cfvo: [{ type: 'percent', value: 0 }, ...(rule.steps || iconSets.usualSteps(count)).map(value => ({ type, value }))],
+      reverse: rule.reverse === true,
+      showValue: rule.only !== true,
+      priority
+    };
+  }
   const ends = [{ type: 'min' }, { type: 'max' }];
   if (rule.type === 'scale')
     return {
@@ -201,13 +217,31 @@ function fromExcelRule(rule, range) {
       type: 'scale',
       fill: fromArgb(rule.color?.at(-1)) || '#12703F'
     };
+  if (rule.type === 'iconSet') {
+    const value = iconSets.fromExcel(rule.iconSet);
+    const limits = (rule.cfvo || []).slice(1);
+    const kinds = new Set(limits.map(({ type }) => type));
+    if (!value || limits.length !== iconSets.SETS[value].count - 1) return null;
+    const steps = limits.map(limit => Number(limit.value));
+    const isUsual = !kinds.has('num') && steps.every((step, at) => step === iconSets.usualSteps(steps.length + 1)[at]);
+    // Limits from formulas or places in the row become the usual ones.
+    const canKeep = kinds.size === 1 && (kinds.has('num') || kinds.has('percent')) && steps.every(Number.isFinite);
+    return {
+      range,
+      type: 'icons',
+      value,
+      ...(canKeep && !isUsual ? { steps, ...(kinds.has('num') ? { by: 'number' } : {}) } : {}),
+      ...(rule.reverse ? { reverse: true } : {}),
+      ...(rule.showValue === false ? { only: true } : {})
+    };
+  }
   if (rule.type === 'dataBar') return { range, type: 'bars', fill: fromArgb(rule.color) || '#B7DFC8' };
   return null;
 }
 
 /* ---------- one sheet, through ExcelJS ---------- */
 async function writeExtras(sheet, extras) {
-  const { frozen, merges = [], rules = [], lists = [], comments = {}, groups = [], hiddenRows = [], breaks, paper, locked } = extras || {};
+  const { frozen, merges = [], rules = [], lists = [], comments = {}, groups = [], hiddenRows = [], breaks, paper, marks, titles, locked } = extras || {};
   if (frozen) sheet.views = [{ state: 'frozen', ySplit: frozen.rows, xSplit: frozen.columns }];
   for (const range of merges) sheet.mergeCells(nameRange(range));
   rules.forEach((rule, index) =>
@@ -254,6 +288,9 @@ async function writeExtras(sheet, extras) {
       margins: { left: sideways, right: sideways, top: upright, bottom: upright, header: 0.3, footer: 0.3 }
     });
   }
+  if (marks) Object.assign(sheet.headerFooter, { oddHeader: pageMarks.toExcel(marks.header), oddFooter: pageMarks.toExcel(marks.footer) });
+  if (titles?.rows) sheet.pageSetup.printTitlesRow = `1:${titles.rows}`;
+  if (titles?.columns) sheet.pageSetup.printTitlesColumn = `A:${toLetters(titles.columns - 1)}`;
   // No password is set. It stops changes by accident, as it does in Brightdesk.
   if (locked)
     await sheet.protect('', {
@@ -316,6 +353,12 @@ function readPaper({ pageSetup = {} }) {
   const landscape = pageSetup.orientation === 'landscape';
   // Only when something was chosen. Excel writes its own usual paper in every file.
   return paper && (landscape || paper !== 'A4' || margins) ? { paper, landscape, margins: margins || 'normal' } : null;
+}
+// Titles that begin lower on the sheet are taken from its first row on.
+function readTitles({ pageSetup = {} }) {
+  const rows = Number(/(\d+)\s*$/.exec(pageSetup.printTitlesRow || '')?.[1] || 0);
+  const last = /([A-Z]+)\s*$/.exec(pageSetup.printTitlesColumn || '')?.[1];
+  return { rows: Math.min(100, rows), columns: last ? Math.min(100, toIndex(last) + 1) : 0 };
 }
 // Only the breaks a person put in. A break after row 5 means that the next page begins with the sixth.
 function readBreaks(xml) {
@@ -385,6 +428,8 @@ function readExtras(sheet, sheetCharts = [], pictures = [], breaks = null) {
     hiddenRows: readHiddenRows(sheet),
     breaks,
     paper: readPaper(sheet),
+    marks: { header: pageMarks.fromExcel(sheet.headerFooter?.oddHeader), footer: pageMarks.fromExcel(sheet.headerFooter?.oddFooter) },
+    titles: readTitles(sheet),
     locked: Boolean(sheet.sheetProtection?.sheet ?? sheet.sheetProtection)
   });
 }
@@ -451,7 +496,10 @@ function chartXml(chart, sheetName, valueAt) {
   const isRound = ['pie', 'doughnut'].includes(chart.type);
   const isScatter = chart.type === 'scatter';
   const isLine = index => chart.type === 'combo' && (chart.lines?.length ? chart.lines.includes(index) : series.length > 1 && index === series.length - 1);
-  const hasLine = isScatter || chart.type === 'line';
+  const isRadar = chart.type === 'radar';
+  // Excel draws a stock chart from three or four columns only.
+  const isStock = chart.type === 'stock' && [3, 4].includes(series.length);
+  const hasLine = isScatter || chart.type === 'line' || chart.type === 'stock';
   const paint = index => `<a:solidFill><a:srgbClr val="${charts.COLOURS[index % charts.MAX_SERIES].slice(1)}"/></a:solidFill>`;
   const cellsOf = range => {
     const list = [];
@@ -474,6 +522,11 @@ function chartXml(chart, sheetName, valueAt) {
       look = `<c:spPr>${paint(index).replace('/></a:solidFill>', '><a:alpha val="35000"/></a:srgbClr></a:solidFill>')}<a:ln w="25400">${paint(index)}</a:ln></c:spPr>`;
     if (hasLine || isLine(index))
       look = `<c:spPr><a:ln w="28575">${isScatter ? '<a:noFill/>' : paint(index)}</a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="6"/><c:spPr>${paint(index)}</c:spPr></c:marker>`;
+    if (isRadar)
+      look = `<c:spPr><a:ln w="28575">${paint(index)}</a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="6"/><c:spPr>${paint(index)}</c:spPr></c:marker>`;
+    if (isStock) look = '<c:spPr><a:ln w="28575"><a:noFill/></a:ln></c:spPr><c:marker><c:symbol val="none"/></c:marker>';
+    if (isStock && series.length === 3 && index === 2)
+      look = `<c:spPr><a:ln w="28575"><a:noFill/></a:ln></c:spPr><c:marker><c:symbol val="dash"/><c:size val="7"/><c:spPr>${paint(0)}</c:spPr></c:marker>`;
     if (['column', 'bar', 'stacked', 'combo'].includes(chart.type) && !isLine(index)) look += '<c:invertIfNegative val="0"/>';
     if (isRound) {
       look += cellsOf(item.values)
@@ -482,7 +535,7 @@ function chartXml(chart, sheetName, valueAt) {
       look +=
         '<c:dLbls><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="1"/><c:showBubbleSize val="0"/></c:dLbls>';
     }
-    if (chart.trend && !isRound && chart.type !== 'stacked') look += trendXml(chart, paint(index));
+    if (chart.trend && !isRound && !isRadar && !isStock && chart.type !== 'stacked') look += trendXml(chart, paint(index));
     const [across, up] = isScatter ? ['xVal', 'yVal'] : ['cat', 'val'];
     const groups = categories ? `<c:${across}>${isScatter && isNumeric ? numbers(categories) : words(categories)}</c:${across}>` : '';
     return `<c:ser><c:idx val="${index}"/><c:order val="${index}"/>${name}${look}${groups}<c:${up}>${numbers(item.values)}</c:${up}>${hasLine || isLine(index) ? '<c:smooth val="0"/>' : ''}</c:ser>`;
@@ -497,6 +550,16 @@ function chartXml(chart, sheetName, valueAt) {
     stacked: () => bars('col', 'stacked', '<c:overlap val="100"/>'),
     bar: () => bars('bar', 'clustered', ''),
     line: () => lines(all),
+    radar: () => `<c:radarChart><c:radarStyle val="marker"/><c:varyColors val="0"/>${all}${axes}</c:radarChart>`,
+    stock: () => {
+      if (!isStock) return lines(all);
+      const edge = `<a:ln w="9525">${'<a:solidFill><a:srgbClr val="666666"/></a:solidFill>'}</a:ln>`;
+      const days =
+        series.length === 4
+          ? `<c:upDownBars><c:gapWidth val="80"/><c:upBars><c:spPr>${paint(5)}${edge}</c:spPr></c:upBars><c:downBars><c:spPr>${paint(7)}${edge}</c:spPr></c:downBars></c:upDownBars>`
+          : '';
+      return `<c:stockChart>${all}<c:hiLowLines><c:spPr>${edge}</c:spPr></c:hiLowLines>${days}${axes}</c:stockChart>`;
+    },
     combo: () => {
       const some = wanted => series.map((item, index) => (isLine(index) === wanted ? oneSeries(item, index) : '')).join('');
       return (some(false) ? bars('col', 'clustered', '', some(false)) : '') + (some(true) ? lines(some(true)) : '');
@@ -513,13 +576,126 @@ function chartXml(chart, sheetName, valueAt) {
     const crosses = onSide && kind === 'valAx' ? 'max' : 'autoZero';
     return `<c:${kind}><c:axId val="${id}"/><c:scaling><c:orientation val="${turned}"/></c:scaling><c:delete val="0"/><c:axPos val="${place}"/>${more}<c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="${other}"/><c:crosses val="${crosses}"/></c:${kind}>`;
   };
-  let frame = axis(isScatter ? 'valAx' : 'catAx', 111111111, 222222222, onSide ? 'l' : 'b', '') + axis('valAx', 222222222, 111111111, onSide ? 'b' : 'l', grid);
+  let frame =
+    axis(isScatter ? 'valAx' : 'catAx', 111111111, 222222222, onSide ? 'l' : 'b', isRadar ? grid : '') +
+    axis('valAx', 222222222, 111111111, onSide ? 'b' : 'l', grid);
   if (isRound) frame = '';
   const title = chart.title
     ? `<c:title><c:tx><c:rich><a:bodyPr/><a:p><a:pPr><a:defRPr sz="1400" b="1"/></a:pPr><a:r><a:rPr lang="en-AU" sz="1400" b="1"/><a:t>${safe(chart.title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/>`
     : '<c:autoTitleDeleted val="1"/>';
   const legend = isRound || series.length > 1 ? '<c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend>' : '';
   return `${HEADER}<c:chartSpace xmlns:c="${CHART}" xmlns:a="${MAIN}" xmlns:r="${RELATION}"><c:roundedCorners val="0"/><c:chart>${title}<c:plotArea><c:layout/>${plot}${frame}</c:plotArea>${legend}<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>`;
+}
+
+/* ---------- the newer chart kinds of Excel ---------- */
+const CHART_EX = 'http://schemas.microsoft.com/office/drawing/2014/chartex';
+const LAYOUTS = { treemap: 'treemap', sunburst: 'sunburst', funnel: 'funnel', waterfall: 'waterfall', histogram: 'clusteredColumn', box: 'boxWhisker' };
+// `nameFor` gives a hidden name of the workbook for a place, because Excel points at the cells in that way.
+function chartExXml(chart, sheetName, valueAt, nameFor) {
+  const sheet = `'${sheetName.replace(/'/g, "''")}'!`;
+  const { range, type } = chart;
+  const cellsOf = part => {
+    const list = [];
+    for (let row = part.top; row <= part.bottom; row += 1) for (let col = part.left; col <= part.right; col += 1) list.push(valueAt(row, col));
+    return list;
+  };
+  let names = null;
+  let lists = [];
+  if (['treemap', 'sunburst'].includes(type)) {
+    const found = moreCharts.arrangeTree(range, valueAt);
+    if (!found) return null;
+    const col = range.left + found.amount;
+    const top = range.top + found.first;
+    if (found.amount) names = { top, bottom: range.bottom, left: range.left, right: col - 1 };
+    lists = [
+      { name: found.first ? { top: range.top, bottom: range.top, left: col, right: col } : null, values: { top, bottom: range.bottom, left: col, right: col } }
+    ];
+  } else {
+    const places = charts.places(range, valueAt);
+    names = type === 'histogram' ? null : places.categories;
+    lists = type === 'box' ? places.series : places.series.slice(0, 1);
+  }
+  if (!lists.length) return null;
+  const point = part => {
+    const way = part.top === part.bottom && part.right > part.left ? ' dir="row"' : '';
+    return `<cx:f${way}>${safe(nameFor(sheet + fixed(part)))}</cx:f>`;
+  };
+  const level = (values, more = '') =>
+    `<cx:lvl ptCount="${values.length}"${more}>${values.map((value, at) => (value === '' ? '' : `<cx:pt idx="${at}">${safe(value)}</cx:pt>`)).join('')}</cx:lvl>`;
+  const words = () => {
+    if (!names) return '';
+    // Excel wants the names nearest to the numbers first.
+    const columns = [];
+    if (names.top === names.bottom && names.right > names.left && !['treemap', 'sunburst'].includes(type)) columns.push(names);
+    else for (let col = names.right; col >= names.left; col -= 1) columns.push({ ...names, left: col, right: col });
+    return `<cx:strDim type="cat">${point(names)}${columns.map(part => level(cellsOf(part))).join('')}</cx:strDim>`;
+  };
+  const kind = ['treemap', 'sunburst'].includes(type) ? 'size' : 'val';
+  const data = lists
+    .map(({ values }, id) => {
+      const amounts = cellsOf(values).map(value => (typeof value === 'number' ? value : ''));
+      return `<cx:data id="${id}">${words()}<cx:numDim type="${kind}">${point(values)}${level(amounts, ' formatCode="General"')}</cx:numDim></cx:data>`;
+    })
+    .join('');
+  const count = range.bottom - range.top + 1;
+  const paint = index => `<cx:spPr><a:solidFill><a:srgbClr val="${charts.COLOURS[index % charts.MAX_SERIES].slice(1)}"/></a:solidFill></cx:spPr>`;
+  const labels = (place, { name = 0, value = 0 }) =>
+    `<cx:dataLabels${place ? ` pos="${place}"` : ''}><cx:visibility seriesName="0" categoryName="${name}" value="${value}"/></cx:dataLabels>`;
+  const oneSeries = ({ name, values }, id) => {
+    const amounts = cellsOf(values);
+    const isTotal = at => (chart.totals || []).some(total => total === at || total === at - amounts.length);
+    const totals = amounts.map((_, at) => at).filter(isTotal);
+    const points = amounts.map((value, at) => `<cx:dataPt idx="${at}">${paint(isTotal(at) ? 0 : value < 0 ? 7 : 5)}</cx:dataPt>`).join('');
+    const [look, about, how] = {
+      treemap: ['', labels('inEnd', { name: 1 }), '<cx:parentLabelLayout val="banner"/>'],
+      sunburst: ['', labels('ctr', { name: 1 }), ''],
+      funnel: [paint(0), labels('', { value: 1 }), ''],
+      waterfall: [points, labels('outEnd', { value: 1 }), `<cx:subtotals>${totals.map(at => `<cx:idx val="${at}"/>`).join('')}</cx:subtotals>`],
+      histogram: [paint(0), '', `<cx:binning intervalClosed="r">${chart.bins ? `<cx:binCount val="${chart.bins}"/>` : ''}</cx:binning>`],
+      box: [paint(id), '', '<cx:visibility meanLine="0" meanMarker="1" nonoutliers="0" outliers="1"/><cx:statistics quartileMethod="exclusive"/>']
+    }[type];
+    const title = name ? `<cx:tx><cx:txData>${point(name)}<cx:v>${safe(cellsOf(name)[0])}</cx:v></cx:txData></cx:tx>` : '';
+    const own = `{${crypto.randomUUID().toUpperCase()}}`;
+    return `<cx:series layoutId="${LAYOUTS[type]}" uniqueId="${own}">${title}${look}${about}<cx:dataId val="${id}"/>${how ? `<cx:layoutPr>${how}</cx:layoutPr>` : ''}</cx:series>`;
+  };
+  const amounts = '<cx:axis id="1"><cx:valScaling/><cx:majorGridlines/><cx:tickLabels/></cx:axis>';
+  const axes = {
+    funnel: '<cx:axis id="1"><cx:catScaling gapWidth="0.06"/><cx:tickLabels/></cx:axis>',
+    waterfall: `<cx:axis id="0"><cx:catScaling gapWidth="0.5"/><cx:tickLabels/></cx:axis>${amounts}`,
+    histogram: `<cx:axis id="0"><cx:catScaling gapWidth="0"/><cx:tickLabels/></cx:axis>${amounts}`,
+    box: `<cx:axis id="0"><cx:catScaling gapWidth="1"/><cx:tickLabels/></cx:axis>${amounts}`
+  };
+  const title = chart.title
+    ? `<cx:title pos="t" align="ctr" overlay="0"><cx:tx><cx:txData><cx:v>${safe(chart.title)}</cx:v></cx:txData></cx:tx><cx:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="en-AU" sz="1400" b="1"/><a:t>${safe(chart.title)}</a:t></a:r></a:p></cx:txPr></cx:title>`
+    : '';
+  const legend = type === 'box' && lists.length > 1 ? '<cx:legend pos="b" align="ctr" overlay="0"/>' : '';
+  return (
+    count &&
+    `${HEADER}<cx:chartSpace xmlns:a="${MAIN}" xmlns:r="${RELATION}" xmlns:cx="${CHART_EX}"><cx:chartData>${data}</cx:chartData><cx:chart>${title}<cx:plotArea><cx:plotAreaRegion>${lists.map(oneSeries).join('')}</cx:plotAreaRegion>${axes[type] || ''}</cx:plotArea>${legend}</cx:chart></cx:chartSpace>`
+  );
+}
+// Programs that do not know these kinds show the words in the box instead.
+function anchorExXml(chart, place, widths) {
+  const [mark, day] = chart.type === 'funnel' ? ['cx2', '2015/10/21'] : ['cx1', '2015/9/8'];
+  const about = `id="${place + 2}" name="Chart ${place + 1}" descr="${safe(chart.title || 'Chart')}"`;
+  const size = `cx="${chart.place.width * PIXEL}" cy="${chart.place.height * PIXEL}"`;
+  const real = `<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr ${about}/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="${CHART_EX}"><cx:chart xmlns:cx="${CHART_EX}" r:id="rId${place + 1}"/></a:graphicData></a:graphic></xdr:graphicFrame>`;
+  const words = `${chart.title ? `${chart.title}: t` : 'T'}his chart can be seen in Excel 2016 or newer, and in Brightdesk Sheets.`;
+  const instead = `<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr ${about}/><xdr:cNvSpPr txBox="1"/></xdr:nvSpPr><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext ${size}/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln w="9525"><a:solidFill><a:srgbClr val="C2C2C2"/></a:solidFill></a:ln></xdr:spPr><xdr:txBody><a:bodyPr vertOverflow="clip" horzOverflow="clip"/><a:lstStyle/><a:p><a:r><a:rPr lang="en-AU" sz="1100"/><a:t>${safe(words)}</a:t></a:r></a:p></xdr:txBody></xdr:sp>`;
+  return `<xdr:oneCellAnchor>${cornerXml(chart.place, widths)}<xdr:ext ${size}/><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:${mark}="http://schemas.microsoft.com/office/drawing/${day}/chartex" Requires="${mark}">${real}</mc:Choice><mc:Fallback>${instead}</mc:Fallback></mc:AlternateContent><xdr:clientData/></xdr:oneCellAnchor>`;
+}
+function readChartEx(xml, whereIs) {
+  const layout = /<cx:series\b[^>]*\blayoutId="(\w+)"/.exec(xml)?.[1];
+  const type = Object.keys(LAYOUTS).find(name => LAYOUTS[name] === layout);
+  // A column chart with a line over it, in order of size, is a kind of its own.
+  if (!type || /layoutId="paretoLine"/.test(xml)) return null;
+  const range = joinPlaces([...xml.matchAll(/<cx:f\b[^>]*>([^<]*)<\/cx:f>/g)].map(([, text]) => whereIs(unsafe(text))));
+  if (!range) return null;
+  const title = /<cx:v>([^<]*)<\/cx:v>/.exec(inside(xml, 'title') || '')?.[1] || '';
+  const points = Number(/<cx:numDim\b[^]*?ptCount="(\d+)"/.exec(xml)?.[1] || 0);
+  const totals = [...(inside(xml, 'subtotals') || '').matchAll(/<cx:idx val="(\d+)"/g)].map(([, at]) => (Number(at) === points - 1 ? -1 : Number(at)));
+  const bins = Number(/<cx:binCount val="(\d+)"/.exec(xml)?.[1] || 0);
+  return { type, title: unsafe(title), range, ...(type === 'waterfall' && totals.length ? { totals } : {}), ...(type === 'histogram' && bins ? { bins } : {}) };
 }
 
 function cornerXml(spot, widths) {
@@ -544,6 +720,13 @@ async function addCharts(buffer, sheets) {
   let types = '';
   let drawing = 0;
   let count = 0;
+  let newCount = 0;
+  const hidden = new Map();
+  const nameFor = (formula, version) => {
+    const key = `${version}|${formula}`;
+    if (!hidden.has(key)) hidden.set(key, { name: `_xlchart.${version}.${hidden.size}`, formula });
+    return hidden.get(key).name;
+  };
   const kinds = new Set();
   let media = 0;
   for (const [index, { name, charts: list, pictures = [], valueAt, widths = [] }] of sheets.entries()) {
@@ -552,9 +735,19 @@ async function addCharts(buffer, sheets) {
     if (!zip.file(page)) throw new Error('The charts could not be added to this Excel file.');
     drawing += 1;
     let links = '';
+    const isNew = new Set();
     list.forEach((chart, place) => {
+      const newer = LAYOUTS[chart.type] && chartExXml(chart, name, valueAt, formula => nameFor(formula, chart.type === 'funnel' ? 'v2' : 'v1'));
+      if (newer) {
+        isNew.add(chart);
+        newCount += 1;
+        zip.file(`xl/charts/chartEx${newCount}.xml`, newer);
+        links += `<Relationship Id="rId${place + 1}" Type="http://schemas.microsoft.com/office/2014/relationships/chartEx" Target="../charts/chartEx${newCount}.xml"/>`;
+        types += `<Override PartName="/xl/charts/chartEx${newCount}.xml" ContentType="application/vnd.ms-office.chartex+xml"/>`;
+        return;
+      }
       count += 1;
-      zip.file(`xl/charts/chart${count}.xml`, chartXml(chart, name, valueAt));
+      zip.file(`xl/charts/chart${count}.xml`, chartXml(LAYOUTS[chart.type] ? { ...chart, type: 'column' } : chart, name, valueAt));
       links += `<Relationship Id="rId${place + 1}" Type="${RELATION}/chart" Target="../charts/chart${count}.xml"/>`;
       types += override(`/xl/charts/chart${count}.xml`, 'drawingml.chart');
     });
@@ -567,7 +760,7 @@ async function addCharts(buffer, sheets) {
     });
     zip.file(
       `xl/drawings/drawing${drawing}.xml`,
-      `${HEADER}<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="${MAIN}" xmlns:r="${RELATION}">${list.map((chart, place) => anchorXml(chart, place, widths)).join('')}${pictures.map((picture, place) => pictureXml(picture, list.length + place, widths)).join('')}</xdr:wsDr>`
+      `${HEADER}<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="${MAIN}" xmlns:r="${RELATION}">${list.map((chart, place) => (isNew.has(chart) ? anchorExXml : anchorXml)(chart, place, widths)).join('')}${pictures.map((picture, place) => pictureXml(picture, list.length + place, widths)).join('')}</xdr:wsDr>`
     );
     zip.file(`xl/drawings/_rels/drawing${drawing}.xml.rels`, `${HEADER}<Relationships xmlns="${LINKS}">${links}</Relationships>`);
     types += override(`/xl/drawings/drawing${drawing}.xml`, 'drawing');
@@ -580,6 +773,16 @@ async function addCharts(buffer, sheets) {
     // Excel refuses the file when these parts are in another order.
     const at = ['<legacyDrawing', '<tableParts', '<extLst', '</worksheet>'].map(mark => xml.indexOf(mark)).find(place => place >= 0);
     zip.file(page, `${xml.slice(0, at)}<drawing xmlns:r="${RELATION}" r:id="rIdBrightdeskCharts"/>${xml.slice(at)}`);
+  }
+  if (hidden.size) {
+    const book = await zip.file('xl/workbook.xml').async('string');
+    const names = [...hidden.values()].map(({ name, formula }) => `<definedName name="${name}" hidden="1">${safe(formula)}</definedName>`).join('');
+    zip.file(
+      'xl/workbook.xml',
+      book.includes('</definedNames>')
+        ? book.replace('</definedNames>', () => `${names}</definedNames>`)
+        : book.replace('</sheets>', () => `</sheets><definedNames>${names}</definedNames>`)
+    );
   }
   const contents = await zip.file('[Content_Types].xml').async('string');
   const defaults = [...kinds]
@@ -603,31 +806,32 @@ function resolve(from, target) {
 }
 const inside = (xml, name) => new RegExp(`<(?:\\w+:)?${name}\\b[^>]*>([^]*?)</(?:\\w+:)?${name}>`).exec(xml || '')?.[1];
 
+// A chart made from another sheet, or from separate pieces, cannot be kept as one block of cells.
+function placeOnSheet(place, sheetName) {
+  const cut = place.lastIndexOf('!');
+  const name = place
+    .slice(0, Math.max(0, cut))
+    .replace(/^'([^]*)'$/, '$1')
+    .replace(/''/g, "'");
+  return name.toLocaleLowerCase() === sheetName.toLocaleLowerCase() ? readRange(place.slice(cut + 1)) : null;
+}
+function joinPlaces(places) {
+  if (!places.length || places.includes(null)) return null;
+  return places.reduce((range, part) => ({
+    top: Math.min(range.top, part.top),
+    left: Math.min(range.left, part.left),
+    bottom: Math.max(range.bottom, part.bottom),
+    right: Math.max(range.right, part.right)
+  }));
+}
 function readChart(xml, sheetName) {
-  const kind = ['barChart', 'lineChart', 'areaChart', 'pieChart', 'doughnutChart', 'scatterChart'].find(name => new RegExp(`<(?:\\w+:)?${name}\\b`).test(xml));
+  const kind = ['barChart', 'lineChart', 'areaChart', 'pieChart', 'doughnutChart', 'scatterChart', 'radarChart', 'stockChart'].find(name =>
+    new RegExp(`<(?:\\w+:)?${name}\\b`).test(xml)
+  );
   if (!kind) return null;
   let type = kind.replace('Chart', '');
   if (kind === 'barChart' && !/barDir val="bar"/.test(xml)) type = /grouping val="(?:stacked|percentStacked)"/.test(xml) ? 'stacked' : 'column';
-  let range = null;
-  for (const [, text] of xml.matchAll(/<(?:\w+:)?f>([^<]*)<\/(?:\w+:)?f>/g)) {
-    const place = unsafe(text);
-    const cut = place.lastIndexOf('!');
-    const name = place
-      .slice(0, Math.max(0, cut))
-      .replace(/^'([^]*)'$/, '$1')
-      .replace(/''/g, "'");
-    const part = readRange(place.slice(cut + 1));
-    // A chart made from another sheet, or from separate pieces, cannot be kept as one block of cells.
-    if (!part || name.toLocaleLowerCase() !== sheetName.toLocaleLowerCase()) return null;
-    range = range
-      ? {
-          top: Math.min(range.top, part.top),
-          left: Math.min(range.left, part.left),
-          bottom: Math.max(range.bottom, part.bottom),
-          right: Math.max(range.right, part.right)
-        }
-      : part;
-  }
+  const range = joinPlaces([...xml.matchAll(/<(?:\w+:)?f>([^<]*)<\/(?:\w+:)?f>/g)].map(([, text]) => placeOnSheet(unsafe(text), sheetName)));
   if (!range) return null;
   const title = [...(inside(xml.split(/<(?:\w+:)?plotArea\b/)[0], 'title') || '').matchAll(/<a:t>([^<]*)<\/a:t>/g)].map(([, words]) => unsafe(words)).join('');
   const hasLine = kind === 'barChart' && /<(?:\w+:)?lineChart\b/.test(xml);
@@ -671,6 +875,9 @@ async function readDrawings(buffer, widthsOf = () => []) {
   const linksOf = async name => relations(await read(name.replace(/([^/]+)$/, '_rels/$1.rels')));
   const book = await read('xl/workbook.xml');
   const bookLinks = await linksOf('xl/workbook.xml');
+  const named = new Map(
+    [...(book || '').matchAll(/<(?:\w+:)?definedName\b([^>]*)>([^<]*)</g)].map(([, about, formula]) => [/\bname="([^"]*)"/.exec(about)?.[1], unsafe(formula)])
+  );
   for (const [tag] of (book || '').matchAll(/<(?:\w+:)?sheet\b[^>]*>/g)) {
     const name = unsafe(/\bname="([^"]*)"/.exec(tag)?.[1] || '');
     const page = resolve('xl/workbook.xml', bookLinks.get(/\br:id="([^"]*)"/.exec(tag)?.[1]) || '');
@@ -689,7 +896,7 @@ async function readDrawings(buffer, widthsOf = () => []) {
     for (const [anchor] of ((await read(drawing)) || '').matchAll(/<(?:\w+:)?(oneCellAnchor|twoCellAnchor)\b[^]*?<\/(?:\w+:)?\1>/g)) {
       const id = /<(?:\w+:)?chart\b[^>]*\br:id="([^"]*)"/.exec(anchor)?.[1];
       const xml = id && (await read(resolve(drawing, links.get(id) || '')));
-      const chart = xml && readChart(xml, name);
+      const chart = xml && (xml.includes(CHART_EX) ? readChartEx(xml, text => placeOnSheet(named.get(text) || text, name)) : readChart(xml, name));
       if (chart)
         list.push({
           id: `chart-${list.length + 1}`,

@@ -1,9 +1,13 @@
 // Reads a chart's numbers from its cells and draws it.
 ((root, factory) => {
-  const api = factory(typeof module === 'object' && module.exports ? require('./sheet-trends.js') : root.BrightdeskSheetTrends);
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  const inNode = typeof module === 'object' && module.exports;
+  const api = factory(
+    inNode ? require('./sheet-trends.js') : root.BrightdeskSheetTrends,
+    inNode ? require('./sheet-more-charts.js') : root.BrightdeskSheetMoreCharts
+  );
+  if (inNode) module.exports = api;
   else root.BrightdeskSheetCharts = api;
-})(typeof window === 'undefined' ? globalThis : window, trends => {
+})(typeof window === 'undefined' ? globalThis : window, (trends, moreCharts) => {
   'use strict';
 
   const TYPES = [
@@ -15,7 +19,8 @@
     ['pie', 'Pie'],
     ['doughnut', 'Doughnut'],
     ['scatter', 'Scatter'],
-    ['combo', 'Columns and a line']
+    ['combo', 'Columns and a line'],
+    ...moreCharts.TYPES
   ];
   // The order is fixed, and was checked so people who see fewer colours can tell neighbours apart.
   const COLOURS = ['#257DE0', '#F47230', '#00B894', '#F2A600', '#EE7FAC', '#008A17', '#6A4CE2', '#EC4647'];
@@ -57,9 +62,9 @@
     const hasNames = rows.length > 1 && rows[0].slice(first).some(value => !isBlank(value) && !isNumber(value));
     return { rows, inRows, hasGroups, hasNames, first };
   }
-  function readData(range, valueAt) {
+  function readData(range, valueAt, mostPoints = MAX_POINTS) {
     const { rows, inRows, hasGroups, hasNames, first } = arrange(range, valueAt);
-    const lines = (hasNames ? rows.slice(1) : rows).slice(0, MAX_POINTS);
+    const lines = (hasNames ? rows.slice(1) : rows).slice(0, mostPoints);
     const series = rows[0].slice(first, first + MAX_SERIES).map((name, index) => ({
       name: hasNames && !isBlank(name) ? String(name) : `Series ${index + 1}`,
       values: lines.map(row => (isNumber(row[first + index]) ? row[first + index] : null))
@@ -69,6 +74,11 @@
       series: series.filter(item => item.values.some(isNumber)),
       inRows
     };
+  }
+  // Everything one chart needs. Charts that count numbers take many more of them.
+  function readFor(chart, valueAt) {
+    const data = readData(chart.range, valueAt, ['histogram', 'box'].includes(chart.type) ? 100_000 : MAX_POINTS);
+    return ['treemap', 'sunburst'].includes(chart.type) ? { ...data, tree: moreCharts.readTree(chart.range, valueAt) } : data;
   }
   // The same, as places in the sheet, for saving a chart in another program's file.
   function places(range, valueAt) {
@@ -116,14 +126,16 @@
       return finish();
     }
     const round_ = ['pie', 'doughnut'].includes(chart.type);
-    const keys = round_ ? categories : series.map(item => item.name);
-    const hasLegend = round_ || series.length > 1;
+    const isMore = moreCharts.has(chart.type);
+    const names_ = round_ ? categories : series.map(item => item.name);
+    const keys = isMore ? moreCharts.keysOf(chart, data) : names_.map((name, index) => [name, index]);
+    const hasLegend = isMore ? keys.length > 0 : round_ || series.length > 1;
     let bottom = height - 12;
     if (hasLegend) {
       // The legend wraps onto as many lines as it needs, up to three.
       const lines = [[]];
       let used = 0;
-      keys.slice(0, 24).forEach((key, index) => {
+      keys.slice(0, 24).forEach(([key, index]) => {
         const name = short(key, 22);
         const room = 24 + name.length * 6.2;
         if (used + room > width - 24 && lines.at(-1).length) {
@@ -144,6 +156,12 @@
         });
       });
       bottom -= 6;
+    }
+
+    if (isMore) {
+      const kit = { colour, text, tip, short, say, round, niceScale };
+      parts.push(...moreCharts.draw(kit, chart, data, { left: 12, right: width - 14, top, bottom }));
+      return finish();
     }
 
     if (round_) {
@@ -369,6 +387,7 @@
     COLOURS,
     MAX_SERIES,
     readData,
+    readFor,
     places,
     niceScale,
     draw,

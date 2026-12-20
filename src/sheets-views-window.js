@@ -179,6 +179,7 @@ const SHEET_VIEWS = (() => {
     page.classList.add('is-measured');
     page.style.width = `${width - sideways * 192}px`;
     const blocks = [...page.querySelectorAll('table')].map(table => ({
+      titles: table.tHead?.rows.length || 0,
       columns: table.dataset.columns.split('-').map(Number),
       rows: [...table.rows].map(row => ({
         row: Number(row.dataset.row),
@@ -203,13 +204,15 @@ const SHEET_VIEWS = (() => {
     let before = 0;
     for (const {
       columns: [from, to],
-      rows
+      rows,
+      titles
     } of blocks) {
       if (!rows.length) continue;
       const pages = ideas.pagesOf(
         rows.map(({ height }) => height),
         room,
-        rows.flatMap(({ row }, at) => (own.includes(row) ? [at] : []))
+        rows.flatMap(({ row }, at) => (own.includes(row) ? [at] : [])),
+        titles
       );
       const left = headings[from + 1]?.offsetLeft ?? 0;
       const last = headings[to + 1];
@@ -365,6 +368,71 @@ const SHEET_VIEWS = (() => {
       }))
     ]);
   }
+  /* ---------- words on every page, and titles that come back ---------- */
+  function wordsOnPages() {
+    const marks = extras().marks || { header: ['', '', ''], footer: ['', '', ''] };
+    const boxes = {};
+    let last = null;
+    const side = (name, caption) => {
+      boxes[name] = ['Left', 'Middle', 'Right'].map((place, at) => {
+        const box = help.field(place, marks[name][at], { maxLength: 255 });
+        box.input.addEventListener('focus', () => (last = box.input));
+        return box;
+      });
+      return make('fieldset', { className: 'sheet-marks' }, [make('legend', { text: caption }), ...boxes[name].map(box => box.label)]);
+    };
+    const parts = [side('header', 'Above every page'), side('footer', 'Below every page')];
+    last = boxes.footer[1].input;
+    const fill = window.BrightdeskSheetPaper.FILLED.map(([piece, , caption]) => {
+      const button = make('button', { type: 'button', text: caption });
+      // The box keeps its place while a button is pressed.
+      button.addEventListener('mousedown', event => event.preventDefault());
+      button.addEventListener('click', () => {
+        last.setRangeText(piece, last.selectionStart ?? last.value.length, last.selectionEnd ?? last.value.length, 'end');
+        last.focus();
+      });
+      return button;
+    });
+    frame().dialog({
+      title: 'Header and footer',
+      content: [
+        ...parts,
+        make('p', { text: 'Click in a box, then choose what to fill in:' }),
+        make('div', { className: 'sheet-mark-pieces' }, fill),
+        ...(paperNow().margins === 'none'
+          ? [make('p', { text: 'This sheet is printed without margins, so there is no room for these words. Choose other margins under Paper.' })]
+          : [])
+      ],
+      action: 'Save',
+      onAction: help.trying(() => {
+        const read = name => boxes[name].map(({ input }) => input.value.trim());
+        return help.save({ marks: { header: read('header'), footer: read('footer') } }, 'Header and footer saved. You can see them on the Print page.');
+      })
+    });
+  }
+  function titleMenu(button) {
+    const { rows, columns } = extras().titles || { rows: 0, columns: 0 };
+    const { row, col } = state.selectedCell;
+    const set = (changes, words) => mayChange() && help.save({ titles: { rows, columns, ...changes } }, words);
+    const lines = count => (count === 1 ? 'row 1' : `rows 1 to ${count}`);
+    const sides = count => (count === 1 ? 'column A' : `columns A to ${letter(count - 1)}`);
+    const choices = [...new Set([1, row + 1])].filter(count => count <= 100);
+    const ways = [...new Set([1, col + 1])].filter(count => count <= 100);
+    frame().menu(button, 'Titles on every page', [
+      ...choices.map(count => ({
+        caption: `Repeat ${lines(count)}`,
+        current: rows === count,
+        pick: () => set({ rows: count }, `Every page begins with ${lines(count)}`)
+      })),
+      ...ways.map(count => ({
+        caption: `Repeat ${sides(count)}`,
+        current: columns === count,
+        pick: () => set({ columns: count }, `Every page begins with ${sides(count)}`)
+      })),
+      { caption: 'Repeat nothing', current: !rows && !columns, pick: () => set({ rows: 0, columns: 0 }, 'Titles are printed once') }
+    ]);
+  }
+
   // The Print page and this sheet use the same paper.
   function keepPaper({ paper, landscape, margins }) {
     const now = paperNow();
@@ -523,6 +591,9 @@ const SHEET_VIEWS = (() => {
       const place = frame().stack(pages);
       small(place, 'pageBreak', 'Breaks', breakMenu, { menu: true });
       small(place, 'paper', 'Paper', paperMenu, { menu: true });
+      const words = frame().stack(pages);
+      small(words, 'pageWords', 'Header and footer', wordsOnPages, { hint: 'Words, dates and page numbers on every printed page' });
+      small(words, 'titleRows', 'Title rows', titleMenu, { menu: true, hint: 'Rows or columns that come back on every printed page' });
     },
     split(group) {
       large(

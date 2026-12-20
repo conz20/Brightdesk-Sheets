@@ -252,9 +252,29 @@ function followSheetsMode(place) {
 
 // Paper and PDF show the filled cells, without the window, headings or empty rows.
 let sheetsPrintArea = null;
+let sheetsPaperRules = null;
+
+// The words above and below each page are rules for the paper. The window never shows them.
+function setPaperWords() {
+  if (!sheetsPaperRules) {
+    sheetsPaperRules = new CSSStyleSheet();
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheetsPaperRules];
+  }
+  const doc = activeDoc();
+  const now = new Date();
+  sheetsPaperRules.replaceSync(
+    window.BrightdeskSheetPaper.toCss(doc.extras?.marks, {
+      date: now.toLocaleDateString(),
+      time: now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+      file: doc.title || '',
+      sheet: doc.worksheets.find(sheet => sheet.id === doc.activeWorksheetId)?.name || ''
+    })
+  );
+}
 
 function preparePrintedSheet() {
   document.getElementById('sheets-print')?.remove();
+  setPaperWords();
   const paper = document.createElement('div');
   paper.id = 'sheets-print';
   paper.hidden = true;
@@ -270,7 +290,11 @@ function preparePrintedSheet() {
   const bottom = chosen ? chosen.bottom : lastColumn.findLastIndex(col => col >= 0);
   const right = chosen ? chosen.right : Math.max(-1, ...lastColumn);
   const merges = activeDoc().extras?.merges || [];
-  const shown = visibleSheetRowIndexes().filter(row => row >= top && row <= bottom);
+  const titles = activeDoc().extras?.titles || { rows: 0, columns: 0 };
+  const visible = visibleSheetRowIndexes();
+  const shown = visible.filter(row => row >= top && row <= bottom);
+  // Title rows come back on every page. With chosen cells they come along too.
+  const heads = visible.filter(row => row < titles.rows);
   // Every part between two column breaks is a table of its own, on pages of its own.
   const breaks = activeDoc().extras?.breaks || { rows: [], columns: [] };
   const cuts = [left, ...breaks.columns.filter(col => col > left && col <= right), right + 1];
@@ -279,19 +303,30 @@ function preparePrintedSheet() {
     const table = document.createElement('table');
     table.dataset.columns = `${from}-${to}`;
     if (isNext) table.style.breakBefore = 'page';
-    shown.forEach((row, index) =>
-      drawLine(table, row, from, to, index > 0 && breaks.rows.some(line => line === row || (line < row && line > shown[index - 1])))
+    const body = shown.filter(row => row >= titles.rows);
+    if (heads.length && body.length) {
+      const head = table.createTHead();
+      heads.forEach(row => drawLine(head, row, from, to, false));
+    }
+    const lines = body.length ? body : shown;
+    lines.forEach((row, index) =>
+      drawLine(table, row, from, to, index > 0 && breaks.rows.some(line => line === row || (line < row && line > lines[index - 1])))
     );
     return table;
   }
   function drawLine(table, row, from, to, isNewPage) {
-    const line = table.insertRow();
+    const line = (table.tagName === 'THEAD' ? table : table.tBodies[0] || table.createTBody()).insertRow();
     line.dataset.row = row;
     if (isNewPage) line.style.breakBefore = 'page';
+    // A part after a break between columns begins with the title columns.
+    if (from >= titles.columns && from > left) drawCells(line, row, 0, titles.columns - 1);
+    drawCells(line, row, from, to);
+  }
+  function drawCells(line, row, from, to) {
     for (let col = from; col <= to; col++) {
       if (window.BrightdeskSheetGroups.isHidden(activeDoc().extras?.groups, 'column', col)) continue;
       const merged = window.BrightdeskSheetExtras.mergeAt(merges, row, col);
-      if (merged && (row !== Math.max(merged.top, shown[0]) || col !== Math.max(merged.left, from))) continue;
+      if (merged && (row !== Math.max(merged.top, row < titles.rows ? (heads[0] ?? 0) : shown[0]) || col !== Math.max(merged.left, from))) continue;
       const cell = line.insertCell();
       if (merged) {
         cell.colSpan = Math.min(merged.right, to) - col + 1;

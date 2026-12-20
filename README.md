@@ -88,6 +88,8 @@ These are configured build targets, not confirmation that a package has passed i
 - **478 functions**, with XLOOKUP, FILTER, SORT, UNIQUE, LET and LAMBDA. Lists of answers fill the cells below by themselves. Fixed references such as `$A$1` turn with F4, and Shift+F3 opens a searchable list of functions.
 - **Charts**: column, stacked column, bar, line, area, pie, doughnut and scatter. They follow their cells, can be moved, resized, saved as a picture and printed, and are saved as real Excel charts.
 - **Charts with columns and a line**, and trend lines: straight, exponential, logarithmic, power, curved and moving average, with the equation when you want it. Excel workbooks keep them.
+- **Radar, stock, treemap, sunburst, funnel, waterfall, histogram and box charts.** Excel workbooks keep them as charts of their own kind. The last six need Excel 2016 or newer, and other programs show a note in their place.
+- **Icons in colour rules**: arrows, traffic lights, flags and more in front of the numbers, with your own limits. Excel workbooks keep them.
 - **Pictures** on a sheet: move, resize, describe, print and save in Excel workbooks. Large pictures are made smaller, and all pictures in one workbook can be about 3 MB together.
 - **Slicers**: a button for everything in a column, to filter a list that has its headings in row 1. An Excel workbook keeps the filter button, not the slicer.
 - **Remove duplicates**, **Text to columns** and **Goal Seek** on the Data tab.
@@ -99,6 +101,7 @@ These are configured build targets, not confirmation that a package has passed i
 - **Tick boxes** in cells: click, or press Space. Formulas read TRUE or FALSE. Excel workbooks get the TRUE and FALSE.
 - **Recommended charts** shows charts that suit the chosen cells, the best first. **PivotCharts** follow their PivotTable when you refresh it.
 - **Page breaks** on the View tab shows where each printed page ends. Drag a line, or begin a new page at any row or column. Each sheet keeps its own paper, and Excel workbooks keep the breaks.
+- **Headers and footers**: words, the date, the name of the workbook and page numbers on every printed page. **Title rows and columns** come back on every page. Excel workbooks keep both.
 - **Split** shows two parts of one sheet, one above the other or side by side.
 - **Group rows and columns** up to seven deep and fold them away with − and +. Alt+Shift+Right groups rows, and Alt+Shift+Left takes the group away. Excel workbooks keep the groups.
 - **Names for cells**: type a name in the Name Box, or use the Name manager (Ctrl+F3). Names work in formulas, follow inserted rows and columns, and are kept in Excel workbooks.
