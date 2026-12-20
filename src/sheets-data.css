@@ -63,3 +63,22 @@ html.bd-sheets .sheet-arrows rect.is-away { fill: var(--bd-field); stroke-dashar
 html.bd-sheets .sheet-arrows :is(path, rect).is-wrong { stroke: #d13438; }
 html.bd-sheets .sheet-arrows circle.is-wrong { fill: #d13438; }
 html.bd-sheets .sheet-arrows marker path.sheet-arrow-tip { fill: context-stroke; stroke: none; }
+
+/* What if, Solver, the watch window and formulas step by step. */
+html.bd-sheets .sheet-button-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 2px; }
+html.bd-sheets .bd-dialog .sheet-button-row button { margin: 0; }
+html.bd-sheets .sheet-values-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 4px 12px; max-height: 220px; margin: 4px 0 8px; overflow-y: auto; }
+html.bd-sheets .sheet-data-sides.is-even { grid-template-columns: 1fr 1fr; }
+html.bd-sheets .sheet-limit-line { display: grid; grid-template-columns: 1fr 170px 1fr auto; gap: 8px; align-items: center; margin-bottom: 7px; }
+html.bd-sheets .bd-dialog .sheet-limit-line :is(input, select, button) { margin: 0; }
+html.bd-sheets .sheet-step { display: block; max-height: 260px; margin: 8px 0; padding: 14px 16px; overflow: auto; background: var(--bd-bar); border: 1px solid var(--bd-rule); border-radius: 6px; font: 15px/1.6 Consolas, 'Cascadia Mono', Menlo, monospace; overflow-wrap: anywhere; white-space: pre-wrap; }
+html.bd-sheets .sheet-step mark { padding: 1px 3px; color: inherit; background: var(--bd-tint); border-bottom: 2px solid var(--bd-accent2); border-radius: 3px 3px 0 0; }
+html.bd-sheets .sheet-watch { position: fixed; z-index: 40; right: 18px; bottom: 64px; display: flex; flex-direction: column; width: min(480px, 92vw); max-height: 46vh; padding: 10px 14px 12px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 8px; box-shadow: 0 10px 30px rgb(0 0 0 / .22); font-size: 13px; resize: both; overflow: hidden; }
+html.bd-sheets .sheet-watch header { display: flex; align-items: center; gap: 8px; }
+html.bd-sheets .sheet-watch h2 { flex: 1; margin: 0; font-size: 15px; }
+html.bd-sheets .sheet-watch button { min-height: 26px; padding: 2px 9px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 5px; font: inherit; cursor: pointer; }
+html.bd-sheets .sheet-watch button:hover { background: var(--bd-hover); }
+html.bd-sheets .sheet-watch-list { overflow: auto; }
+html.bd-sheets .sheet-watch table { width: 100%; margin-top: 8px; border-collapse: collapse; }
+html.bd-sheets .sheet-watch :is(th, td) { padding: 4px 8px 4px 0; text-align: left; border-bottom: 1px solid var(--bd-rule); overflow-wrap: anywhere; }
+html.bd-sheets .sheet-watch th { color: var(--bd-quiet); font-weight: 600; }

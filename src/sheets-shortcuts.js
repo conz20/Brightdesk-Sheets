@@ -133,7 +133,8 @@
         { keys: 'Mod+D', does: 'Fill down', press: 'Fill down' },
         { keys: 'Mod+R', does: 'Fill right', press: 'Fill right' },
         { keys: 'Mod+Enter', does: 'Put the same thing in every chosen cell', run: () => fillChosen() },
-        { keys: 'Delete', does: 'Clear the chosen cells', builtIn: true }
+        { keys: 'Delete', does: 'Clear the chosen cells', builtIn: true },
+        { keys: 'Space', does: 'Tick or untick the chosen boxes', builtIn: true }
       ]
     },
     {
@@ -144,7 +145,9 @@
         { keys: 'Mod+Alt+=', does: 'Insert columns on the left', run: () => changeSheetLines('insert', 'column') },
         { keys: 'Mod+Alt+-', does: 'Delete columns', run: () => changeSheetLines('delete', 'column') },
         { keys: 'Alt+Shift+ArrowRight', does: 'Group rows', run: () => SHEET_OBJECTS.tryGroup('row'), when: notTyping },
-        { keys: 'Alt+Shift+ArrowLeft', does: 'Ungroup rows', run: () => SHEET_OBJECTS.ungroup('row'), when: notTyping }
+        { keys: 'Alt+Shift+ArrowLeft', does: 'Ungroup rows', run: () => SHEET_OBJECTS.ungroup('row'), when: notTyping },
+        { keys: 'Mod+9', does: 'Hide rows', run: () => SHEET_ANALYSIS.hideRows() },
+        { keys: 'Mod+Shift+9', does: 'Show hidden rows', run: () => SHEET_ANALYSIS.unhideRows() }
       ]
     },
     {

@@ -324,6 +324,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
         if (layouts) layouts.choose(layout.id, [...layout.options]);
         if (product.scopes) product.chooseScope(scope);
         const [tools, data] = await Promise.all([readPdfTools(), window.brightdesk.printPreview(currentChoices())]);
+        product.keepPaperChoices?.(currentChoices());
         if (mine !== turn) return;
         const opened = await tools.getDocument({
           data: new Uint8Array(data),
@@ -748,6 +749,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
     return {
       root,
       async open() {
+        Object.assign(choices, product.paperChoices?.());
         drawChoices();
         void refresh();
         try {
@@ -1138,7 +1140,9 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       pageWord: product.pageWord,
       layouts: product.layouts,
       scopes: product.scopes,
-      chooseScope: product.chooseScope
+      chooseScope: product.chooseScope,
+      paperChoices: product.paperChoices,
+      keepPaperChoices: product.keepPaperChoices
     });
   }
 

@@ -95,6 +95,8 @@ function prepareFormulas(worksheets, formulaDefinitions) {
     const result = isError ? { error: { '#CYCLE!': '#REF!', '#ERROR!': '#NAME?' }[answer] || answer } : answer;
     const block = calculator.active.owners?.get(`${row}:${col}`);
     const isDate = formulas.resultKind(sheet.cells, row, col, { calculator }) === 'date';
+    // Excel makes its data tables in another way, so it is given the answers.
+    if (/\bDATATABLE\(/i.test(formula)) return { value: result, block: null, isDate };
     return { value: { formula, result }, block, isDate };
   };
 }
@@ -205,7 +207,7 @@ function fromExcelRule(rule, range) {
 
 /* ---------- one sheet, through ExcelJS ---------- */
 async function writeExtras(sheet, extras) {
-  const { frozen, merges = [], rules = [], lists = [], comments = {}, groups = [], locked } = extras || {};
+  const { frozen, merges = [], rules = [], lists = [], comments = {}, groups = [], hiddenRows = [], breaks, paper, locked } = extras || {};
   if (frozen) sheet.views = [{ state: 'frozen', ySplit: frozen.rows, xSplit: frozen.columns }];
   for (const range of merges) sheet.mergeCells(nameRange(range));
   rules.forEach((rule, index) =>
@@ -239,6 +241,18 @@ async function writeExtras(sheet, extras) {
       lineAt(line + 1).outlineLevel = level;
       if (outline.isHidden(groups, kind, line)) lineAt(line + 1).hidden = true;
     }
+  }
+  for (const row of hiddenRows) sheet.getRow(row + 1).hidden = true;
+  // A break in Excel comes after its row.
+  for (const row of breaks?.rows || []) sheet.getRow(row).addPageBreak();
+  if (paper) {
+    const { MARGINS } = require('./frame/print-settings.js');
+    const [, upright, sideways] = MARGINS[paper.margins];
+    Object.assign(sheet.pageSetup, {
+      ...(PAPER_NUMBERS[paper.paper] ? { paperSize: PAPER_NUMBERS[paper.paper] } : {}),
+      orientation: paper.landscape ? 'landscape' : 'portrait',
+      margins: { left: sideways, right: sideways, top: upright, bottom: upright, header: 0.3, footer: 0.3 }
+    });
   }
   // No password is set. It stops changes by accident, as it does in Brightdesk.
   if (locked)
@@ -293,7 +307,49 @@ function readGroups(sheet) {
     )
   ];
 }
-function readExtras(sheet, sheetCharts = [], pictures = []) {
+const PAPER_NUMBERS = { Letter: 1, Tabloid: 3, Legal: 5, A3: 8, A4: 9, A5: 11 };
+function readPaper({ pageSetup = {} }) {
+  const paper = Object.keys(PAPER_NUMBERS).find(name => PAPER_NUMBERS[name] === Number(pageSetup.paperSize));
+  const { left, top } = pageSetup.margins || {};
+  const { MARGINS } = require('./frame/print-settings.js');
+  const margins = Object.keys(MARGINS).find(name => MARGINS[name][1] === top && MARGINS[name][2] === left);
+  const landscape = pageSetup.orientation === 'landscape';
+  // Only when something was chosen. Excel writes its own usual paper in every file.
+  return paper && (landscape || paper !== 'A4' || margins) ? { paper, landscape, margins: margins || 'normal' } : null;
+}
+// Only the breaks a person put in. A break after row 5 means that the next page begins with the sixth.
+function readBreaks(xml) {
+  const [rows, columns] = ['rowBreaks', 'colBreaks'].map(part => {
+    const [inside = ''] = new RegExp(`<(?:\\w+:)?${part}\\b[^]*?</(?:\\w+:)?${part}>`).exec(xml) || [];
+    return [...inside.matchAll(/<(?:\w+:)?brk\b([^>]*)>/g)]
+      .filter(([, about]) => /\bman="(?:1|true)"/.test(about))
+      .map(([, about]) => Number(/\bid="(\d+)"/.exec(about)?.[1]));
+  });
+  return rows.length || columns.length ? { rows, columns } : null;
+}
+// ExcelJS writes breaks between rows only.
+async function addColumnBreaks(buffer, sheets) {
+  if (!sheets.some(columns => columns.length)) return buffer;
+  const zip = await JSZip.loadAsync(buffer);
+  for (const [index, columns] of sheets.entries()) {
+    if (!columns.length) continue;
+    const page = `xl/worksheets/sheet${index + 1}.xml`;
+    const xml = await zip.file(page).async('string');
+    const at = ['<customProperties', '<cellWatches', '<ignoredErrors', '<drawing', '<legacyDrawing', '<tableParts', '<extLst', '</worksheet>']
+      .map(mark => xml.indexOf(mark))
+      .find(place => place >= 0);
+    const marks = columns.map(col => `<brk id="${col}" max="1048575" man="1"/>`).join('');
+    zip.file(page, `${xml.slice(0, at)}<colBreaks count="${columns.length}" manualBreakCount="${columns.length}">${marks}</colBreaks>${xml.slice(at)}`);
+  }
+  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+}
+// Hidden rows that are not inside a group. Groups keep their own.
+const readHiddenRows = sheet =>
+  Array.from({ length: Math.min(sheet.rowCount, 100_000) }, (_, row) => row).filter(row => {
+    const line = sheet.findRow(row + 1);
+    return line?.hidden && !line.outlineLevel;
+  });
+function readExtras(sheet, sheetCharts = [], pictures = [], breaks = null) {
   const view = sheet.views?.find(item => item.state === 'frozen');
   const comments = {};
   sheet.eachRow(row =>
@@ -326,6 +382,9 @@ function readExtras(sheet, sheetCharts = [], pictures = []) {
     charts: sheetCharts,
     pictures,
     groups: readGroups(sheet),
+    hiddenRows: readHiddenRows(sheet),
+    breaks,
+    paper: readPaper(sheet),
     locked: Boolean(sheet.sheetProtection?.sheet ?? sheet.sheetProtection)
   });
 }
@@ -608,7 +667,6 @@ async function readDrawings(buffer, widthsOf = () => []) {
   const zip = await JSZip.loadAsync(buffer);
   found.left = 0;
   let room = model.MOST_PICTURE;
-  if (!Object.keys(zip.files).some(name => /^xl\/(?:charts|media)\//.test(name))) return found;
   const read = name => zip.file(name)?.async('string');
   const linksOf = async name => relations(await read(name.replace(/([^/]+)$/, '_rels/$1.rels')));
   const book = await read('xl/workbook.xml');
@@ -616,8 +674,13 @@ async function readDrawings(buffer, widthsOf = () => []) {
   for (const [tag] of (book || '').matchAll(/<(?:\w+:)?sheet\b[^>]*>/g)) {
     const name = unsafe(/\bname="([^"]*)"/.exec(tag)?.[1] || '');
     const page = resolve('xl/workbook.xml', bookLinks.get(/\br:id="([^"]*)"/.exec(tag)?.[1]) || '');
-    const link = /<(?:\w+:)?drawing\b[^>]*\br:id="([^"]*)"/.exec((await read(page)) || '')?.[1];
-    if (!link) continue;
+    const xmlOfPage = (await read(page)) || '';
+    const breaks = readBreaks(xmlOfPage);
+    const link = /<(?:\w+:)?drawing\b[^>]*\br:id="([^"]*)"/.exec(xmlOfPage)?.[1];
+    if (!link) {
+      if (breaks) found.set(name, { charts: [], pictures: [], breaks });
+      continue;
+    }
     const drawing = resolve(page, (await linksOf(page)).get(link) || '');
     const links = await linksOf(drawing);
     const list = [];
@@ -651,7 +714,7 @@ async function readDrawings(buffer, widthsOf = () => []) {
         place: readPlace(anchor, widths)
       });
     }
-    if (list.length || pictures.length) found.set(name, { charts: list, pictures });
+    if (list.length || pictures.length || breaks) found.set(name, { charts: list, pictures, breaks });
   }
   return found;
 }
@@ -662,6 +725,7 @@ async function readCharts(buffer, widthsOf) {
 }
 
 module.exports = {
+  addColumnBreaks,
   readDrawings,
   toExcelFormula,
   fromExcelFormula,

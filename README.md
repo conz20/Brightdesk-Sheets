@@ -91,6 +91,15 @@ These are configured build targets, not confirmation that a package has passed i
 - **Pictures** on a sheet: move, resize, describe, print and save in Excel workbooks. Large pictures are made smaller, and all pictures in one workbook can be about 3 MB together.
 - **Slicers**: a button for everything in a column, to filter a list that has its headings in row 1. An Excel workbook keeps the filter button, not the slicer.
 - **Remove duplicates**, **Text to columns** and **Goal Seek** on the Data tab.
+- **Solver** finds the best numbers within the limits you set, such as the most money from the wood and the hours there are. It knows whole numbers, and formulas that are not straight lines.
+- **Scenarios** keep several sets of numbers under a name and compare their answers on one sheet. **Data tables** show one answer for many values of one or two cells.
+- **Forecast sheet** carries a list of dates and numbers on into the future, finds seasons by itself, and shows how sure it is, with a chart.
+- **Advanced filter** with conditions in cells, **subtotals** for each group, and **Consolidate** to add up lists from several sheets.
+- **Watch window** keeps cells in sight while you work somewhere else, and **Step by step** shows how a formula gets its answer.
+- **Tick boxes** in cells: click, or press Space. Formulas read TRUE or FALSE. Excel workbooks get the TRUE and FALSE.
+- **Recommended charts** shows charts that suit the chosen cells, the best first. **PivotCharts** follow their PivotTable when you refresh it.
+- **Page breaks** on the View tab shows where each printed page ends. Drag a line, or begin a new page at any row or column. Each sheet keeps its own paper, and Excel workbooks keep the breaks.
+- **Split** shows two parts of one sheet, one above the other or side by side.
 - **Group rows and columns** up to seven deep and fold them away with − and +. Alt+Shift+Right groups rows, and Alt+Shift+Left takes the group away. Excel workbooks keep the groups.
 - **Names for cells**: type a name in the Name Box, or use the Name manager (Ctrl+F3). Names work in formulas, follow inserted rows and columns, and are kept in Excel workbooks.
 - **Formula arrows** show the cells a formula uses (Ctrl+[) and the formulas that use a cell (Ctrl+]), one step further each time, and find where a mistake such as #DIV/0! starts.

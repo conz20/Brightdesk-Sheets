@@ -1,6 +1,6 @@
 // The Brightdesk Sheets window: ribbon, headings, sheet tabs and bottom bar, on top of the shared Brightdesk window.
 // Loaded before app.js and shares its helpers. Nothing here runs on load.
-/* global SHEET_DATA, SHEET_OBJECTS, $, state, t, sheetWrap, activeDoc, currentSheetRange, selectedCellStyle, applySelectedCellStyle, clearSelectedCellStyle, applySheetHistory, fillSelectedRangeDown, fillSelectedRangeRight, addSheetRow, addSheetColumn, insertColumnFormula, sortSheetColumn, toggleSheetAutoFilter, clearAllSheetFilters, selectedStructuredTable, createStructuredTable, renameStructuredTable, convertStructuredTableToRange, checkCurrentDocumentSpelling, changeSheetZoom, applySheetZoom, setCell, renderSheet, renderToolbar, cellNumeric, cellRaw, formattedCellValue, letter, jumpToSheetCell, storeDocuments, sheetNavigation, sheetRange, recordSheetHistory, persist, resetSheetSelection, updateSheetFormulaBar, setStatus */
+/* global SHEET_ANALYSIS, SHEET_VIEWS, SHEET_DATA, SHEET_OBJECTS, $, state, t, sheetWrap, activeDoc, currentSheetRange, selectedCellStyle, applySelectedCellStyle, clearSelectedCellStyle, applySheetHistory, fillSelectedRangeDown, fillSelectedRangeRight, addSheetRow, addSheetColumn, insertColumnFormula, sortSheetColumn, toggleSheetAutoFilter, clearAllSheetFilters, selectedStructuredTable, createStructuredTable, renameStructuredTable, convertStructuredTableToRange, checkCurrentDocumentSpelling, changeSheetZoom, applySheetZoom, setCell, renderSheet, renderToolbar, cellNumeric, cellRaw, formattedCellValue, letter, jumpToSheetCell, storeDocuments, sheetNavigation, sheetRange, recordSheetHistory, persist, resetSheetSelection, updateSheetFormulaBar, setStatus */
 /* exported startSheetsWindow, addSheetsRibbon, decorateSheetsGrid, updateSheetsStatus, SHEETS_WINDOW_ROWS, SHEETS_WINDOW_COLUMNS */
 
 const SHEETS_WINDOW_ROWS = 50;
@@ -101,6 +101,8 @@ function startSheetsWindow() {
     chooseScope: id => {
       sheetsPrintArea = id;
     },
+    paperChoices: SHEET_VIEWS.paperNow,
+    keepPaperChoices: SHEET_VIEWS.keepPaper,
     facts: () => [
       ['Sheets', String(activeDoc().worksheets.length)],
       ['Open sheet', activeDoc().worksheets.find(sheet => sheet.id === activeDoc().activeWorksheetId)?.name || '']
@@ -256,8 +258,6 @@ function preparePrintedSheet() {
   const paper = document.createElement('div');
   paper.id = 'sheets-print';
   paper.hidden = true;
-  const table = document.createElement('table');
-  paper.append(table);
   const cells = activeDoc().cells || [];
   const filled = (row, col) => {
     const style = cellFormatting.normalizeCellStyle(activeDoc().styles?.[sheetNavigation.formatCellAddress(row, col)]);
@@ -271,23 +271,41 @@ function preparePrintedSheet() {
   const right = chosen ? chosen.right : Math.max(-1, ...lastColumn);
   const merges = activeDoc().extras?.merges || [];
   const shown = visibleSheetRowIndexes().filter(row => row >= top && row <= bottom);
-  shown.forEach(row => {
+  // Every part between two column breaks is a table of its own, on pages of its own.
+  const breaks = activeDoc().extras?.breaks || { rows: [], columns: [] };
+  const cuts = [left, ...breaks.columns.filter(col => col > left && col <= right), right + 1];
+  for (let at = 0; at + 1 < cuts.length; at += 1) paper.append(drawPart(cuts[at], cuts[at + 1] - 1, at > 0));
+  function drawPart(from, to, isNext) {
+    const table = document.createElement('table');
+    table.dataset.columns = `${from}-${to}`;
+    if (isNext) table.style.breakBefore = 'page';
+    shown.forEach((row, index) =>
+      drawLine(table, row, from, to, index > 0 && breaks.rows.some(line => line === row || (line < row && line > shown[index - 1])))
+    );
+    return table;
+  }
+  function drawLine(table, row, from, to, isNewPage) {
     const line = table.insertRow();
-    for (let col = left; col <= right; col++) {
+    line.dataset.row = row;
+    if (isNewPage) line.style.breakBefore = 'page';
+    for (let col = from; col <= to; col++) {
       if (window.BrightdeskSheetGroups.isHidden(activeDoc().extras?.groups, 'column', col)) continue;
       const merged = window.BrightdeskSheetExtras.mergeAt(merges, row, col);
-      if (merged && (row !== merged.top || col !== merged.left)) continue;
+      if (merged && (row !== Math.max(merged.top, shown[0]) || col !== Math.max(merged.left, from))) continue;
       const cell = line.insertCell();
       if (merged) {
-        cell.colSpan = Math.min(merged.right, right) - col + 1;
+        cell.colSpan = Math.min(merged.right, to) - col + 1;
         cell.rowSpan = shown.filter(item => item >= row && item <= merged.bottom).length;
       }
-      cell.textContent = formattedCellValue(row, col);
+      const isBox = (activeDoc().extras?.checks || []).some(range => window.BrightdeskSheetExtras.holds(range, row, col));
+      if (isBox)
+        cell.append(Object.assign(document.createElement('span'), { className: `print-check${/^true$/i.test(formattedCellValue(row, col)) ? ' is-on' : ''}` }));
+      else cell.textContent = formattedCellValue(row, col);
       applyCellVisualStyle(cell, row, col);
       cell.classList.toggle('has-border', cell.style.outline !== '');
       cell.style.outline = '';
     }
-  });
+  }
   if (!chosen) paper.append(...SHEET_TOOLS.chartsForPaper(), ...SHEET_OBJECTS.picturesForPaper());
   document.body.append(paper);
 }
@@ -720,11 +738,16 @@ const sheetsSortChoices = () => [
     caption: activeDoc().autoFilter?.enabled ? 'Turn filters off' : 'Filter',
     pick: toggleSheetAutoFilter
   },
-  { caption: 'Show all rows', pick: clearAllSheetFilters }
+  { caption: 'Advanced filter…', pick: () => SHEET_ANALYSIS.advancedFilter() },
+  { caption: 'Show all rows', pick: showEverySheetRow }
 ];
+function showEverySheetRow() {
+  if (SHEET_ANALYSIS.hasHiddenRows()) SHEET_ANALYSIS.showAllRows();
+  if (Object.keys(activeDoc().autoFilter?.filters || {}).length) clearAllSheetFilters();
+}
 
 function addSheetsRibbon(toolbar, tab) {
-  const { tool, group, menu, addAppearance, make, email } = window.BrightdeskFrame;
+  const { tool, group, stack, menu, addAppearance, make, email } = window.BrightdeskFrame;
   const large = (place, icon, caption, action, more = {}) => tool(place, { icon, caption, size: 'large', action, ...more });
   const table = selectedStructuredTable();
   if (tab === 'insert') {
@@ -737,6 +760,7 @@ function addSheetsRibbon(toolbar, tab) {
     const cells = group(toolbar, 'Cells');
     large(cells, 'rowAdd', 'Row', addSheetRow);
     large(cells, 'columnAdd', 'Column', addSheetColumn);
+    SHEET_VIEWS.buttons.cells(cells);
     const text = group(toolbar, 'Text');
     const write = value => {
       setCell(state.selectedCell.row, state.selectedCell.col, value);
@@ -796,18 +820,16 @@ function addSheetsRibbon(toolbar, tab) {
     large(sort, 'filter', 'Filter', toggleSheetAutoFilter, {
       pressed: activeDoc().autoFilter?.enabled === true
     });
-    large(sort, 'eraser', 'Show all rows', clearAllSheetFilters, {
-      disabled: !Object.keys(activeDoc().autoFilter?.filters || {}).length
+    large(sort, 'eraser', 'Show all rows', showEverySheetRow, {
+      disabled: !Object.keys(activeDoc().autoFilter?.filters || {}).length && !SHEET_ANALYSIS.hasHiddenRows()
     });
+    SHEET_ANALYSIS.buttons.filter(sort);
     const tables = group(toolbar, 'Table');
-    large(tables, 'table', 'Format as table', createStructuredTable);
-    large(tables, 'rename', 'Rename table', renameStructuredTable, {
-      disabled: !table
-    });
-    large(tables, 'grid', 'Back to cells', convertStructuredTableToRange, {
-      disabled: !table,
-      hint: 'Keep the data and turn the table off'
-    });
+    const lines = stack(tables);
+    const small = (icon, caption, action, more = {}) => tool(lines, { icon, caption, size: 'small', action, ...more });
+    small('table', 'Format as table', createStructuredTable);
+    small('rename', 'Rename table', renameStructuredTable, { disabled: !table });
+    small('grid', 'Back to cells', convertStructuredTableToRange, { disabled: !table, hint: 'Keep the data and turn the table off' });
     SHEET_TOOLS.buttons.data(toolbar);
   } else if (tab === 'review') {
     const proofing = group(toolbar, 'Proofing');
