@@ -83,6 +83,8 @@
     borders: 'M4 4h16v16H4zM12 4v16M4 12h16',
     fill: 'M11 3 4 10.500l7 7 7-7zM4.500 10.500h13M20 15c-1.500 2-1.500 4 0 4s1.500-2 0-4',
     pageWords: 'M6 3h12v18H6zM9 6.500h6M9 17.500h6',
+    dataAnalysis: 'M4 20h16M6 16v-4M10 16V8M14 16v-6M18 16V5M4 8c4-5 9 1 14-5',
+    joinTables: 'M3 5h7v14H3zM14 5h7v14h-7zM3 10h7M14 10h7M10 14.500h4',
     findMistakes: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5M11 7.500v4M11 14.200h.01',
     savedViews: 'M4 5h16v11H4zM8 20h8M12 16v4M7.500 8.500h5M7.500 12h9',
     titleRows: 'M5 3h14v18H5zM5 8h14M8 5.500h8M8 12h8M8 16h8',

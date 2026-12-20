@@ -1,5 +1,5 @@
 // Charts, frozen lines, merged cells, colour rules, drop-down lists, comments, protection, PivotTables and Flash Fill in the window.
-/* global SHEET_CARE, SHEET_OBJECTS, SHEET_DATA, $, state, sheetWrap, activeDoc, cellRaw, cellNumeric, setCell, persist, renderSheet, renderToolbar, recordSheetHistory, setStatus, currentSheetRange, sheetNavigation, workbookModel, resetSheetSelection, withSheetCalculator, sheetFormulaContext, startSheetsFormula, chooseSheetsRange, cellFormatting, applySelectedCellStyle */
+/* global SHEET_CARE, SHEET_STUDY, SHEET_OBJECTS, SHEET_DATA, $, state, sheetWrap, activeDoc, cellRaw, cellNumeric, setCell, persist, renderSheet, renderToolbar, recordSheetHistory, setStatus, currentSheetRange, sheetNavigation, workbookModel, resetSheetSelection, withSheetCalculator, sheetFormulaContext, startSheetsFormula, chooseSheetsRange, cellFormatting, applySelectedCellStyle */
 /* exported SheetLockedError, SHEET_TOOLS */
 
 class SheetLockedError extends Error {
@@ -1224,19 +1224,22 @@ const SHEET_TOOLS = (() => {
       }),
     data(toolbar) {
       const group = frame().group(toolbar, 'Data tools');
-      large(group, 'flash', 'Flash Fill', flashFill, {
+      const place = frame().stack(group);
+      const line = (icon, caption, action, more) => frame().tool(place, { icon, caption, size: 'small', action, ...more });
+      line('flash', 'Flash Fill', flashFill, {
         hint: 'Fill the column the way you did the first ones'
       });
       SHEET_DATA.buttons.lists(group);
-      large(group, 'choices', 'Drop-down list', setUpList, {
+      line('choices', 'Drop-down list', setUpList, {
         hint: 'Let these cells take only the choices you give'
       });
-      large(group, 'pivot', 'Refresh', refreshPivot, {
+      line('pivot', 'Refresh', refreshPivot, {
         disabled: !extras().pivot,
         hint: 'Work the PivotTable on this sheet out again'
       });
       SHEET_ANALYSIS.buttons.whatIf(toolbar);
       SHEET_OBJECTS.buttons.outline(toolbar);
+      SHEET_STUDY.buttons.data(toolbar);
     },
     review(toolbar) {
       const comments = frame().group(toolbar, 'Comments');

@@ -857,16 +857,18 @@ function addSheetsRibbon(toolbar, tab) {
   } else if (tab === 'data') {
     SHEET_DATA.buttons.getData(toolbar);
     const sort = group(toolbar, 'Sort & filter');
-    large(sort, 'sort', 'A to Z', () => sortSheetColumn(false), {
+    const order = stack(sort);
+    const line = (icon, caption, action, more = {}) => tool(order, { icon, caption, size: 'small', action, ...more });
+    line('sort', 'A to Z', () => sortSheetColumn(false), {
       hint: 'Sort this column A to Z'
     });
-    large(sort, 'sort', 'Z to A', () => sortSheetColumn(true), {
+    line('sort', 'Z to A', () => sortSheetColumn(true), {
       hint: 'Sort this column Z to A'
     });
     large(sort, 'filter', 'Filter', toggleSheetAutoFilter, {
       pressed: activeDoc().autoFilter?.enabled === true
     });
-    large(sort, 'eraser', 'Show all rows', showEverySheetRow, {
+    line('eraser', 'Show all rows', showEverySheetRow, {
       disabled: !Object.keys(activeDoc().autoFilter?.filters || {}).length && !SHEET_ANALYSIS.hasHiddenRows()
     });
     SHEET_ANALYSIS.buttons.filter(sort);

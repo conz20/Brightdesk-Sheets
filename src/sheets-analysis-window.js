@@ -1230,6 +1230,7 @@ const SHEET_ANALYSIS = (() => {
   };
 
   return Object.freeze({
+    parts: Object.freeze({ makeSheet, readBlock, placeOf }),
     buttons,
     advancedFilter,
     consolidate,
