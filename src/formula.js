@@ -1635,8 +1635,23 @@
       }
     }
 
+    // A block without the cells that hold a subtotal of their own, so nothing is counted twice.
+    plainBlock(node, at) {
+      const place = node.type === 'table' ? this.table(node, at) : node;
+      const sheet = this.sheetOf(place.sheet, at.sheet);
+      const { rows } = this.block(place, at);
+      return new Matrix(
+        rows.map((line, row) =>
+          line.map((value, col) => (/^\s*=[^]*\b(?:SUBTOTAL|AGGREGATE)\(/i.test(this.raw(sheet, place.top + row, place.left + col)) ? null : value))
+        )
+      );
+    }
     call({ name, args }, at) {
       const read = node => (node ? this.read(node, at) : undefined);
+      if (name === 'SUBTOTAL' || name === 'AGGREGATE')
+        return args.length > 1
+          ? BLOCKS[name](...args.map(node => (['ref', 'table'].includes(node.type) ? this.plainBlock(node, at) : read(node))))
+          : fail(VALUE);
       const lazy = LAZY[name];
       if (lazy) return lazy.call(this, args, at, read);
       if (KINDS[name]) {
@@ -1709,6 +1724,32 @@
   };
   const worker = value => (typeof value === 'function' ? value : fail(VALUE));
   const LAZY = {
+    // Works a formula out with another number in one or two other cells: what data tables are made of.
+    DATATABLE(args, at, read) {
+      if (![3, 5].includes(args.length)) fail(VALUE);
+      if (this.context.isTrying) fail('#CYCLE!');
+      const asked = this.place(args[0], at);
+      const home = this.sheetOf(asked.sheet, at.sheet);
+      const cells = at.sheet.cells.slice();
+      for (let index = 1; index < args.length; index += 2) {
+        const { sheet, top, left } = this.place(args[index], at);
+        if (this.sheetOf(sheet, at.sheet) !== at.sheet) fail('#REF!');
+        const value = read(args[index + 1]) ?? '';
+        while (cells.length <= top) cells.push([]);
+        cells[top] = [...cells[top]];
+        while (cells[top].length < left) cells[top].push('');
+        cells[top][left] =
+          typeof value === 'boolean'
+            ? String(value).toUpperCase()
+            : typeof value === 'string' && value.startsWith('=')
+              ? `="${value.replace(/"/g, '""')}"`
+              : String(value);
+      }
+      const worksheets = this.sheets.map(({ id, name, cells: own, tables }) => ({ id, name, tables, cells: id === at.sheet.id ? cells : own }));
+      const trying = new Calculator(home === at.sheet ? cells : home.cells, { ...this.context, worksheets, activeWorksheetId: home.id, isTrying: true });
+      const answer = trying.value(trying.active, asked.top, asked.left);
+      return isError(answer) ? fail(answer.code) : answer;
+    },
     IF(args, at, read) {
       if (args.length < 2 || args.length > 3) fail(VALUE);
       const test = read(args[0]);
@@ -1863,6 +1904,149 @@
     return isDateCell(calculator.active, row, col) ? 'date' : 'general';
   }
 
+  /* ---------- step by step ---------- */
+  const needsMarks = name => !/^[A-Z_\u00c0-\uffff][\w.\u00c0-\uffff]*$/i.test(name) || CELL.test(name);
+  const wordsOf = value => {
+    if (value === null || value === undefined) return '0';
+    if (isError(value)) return value.code;
+    if (value instanceof Matrix) return `{${value.rows.map(row => row.map(wordsOf).join(',')).join(';')}}`;
+    if (typeof value === 'function') return 'LAMBDA';
+    return typeof value === 'string' ? `"${value.replace(/"/g, '""')}"` : String(value).toUpperCase();
+  };
+  const strengthOf = node =>
+    node.type === 'sum'
+      ? POWER[node.sign]
+      : ['minus', 'plus'].includes(node.type) || (node.type === 'value' && node.value < 0)
+        ? 6
+        : node.type === 'percent'
+          ? 7
+          : 9;
+  // Writes a formula again. The marked part is put between two signs that no formula has.
+  function write(node, marked) {
+    const inner = (part, least) => (strengthOf(part) < least ? `(${write(part, marked)})` : write(part, marked));
+    const list = args => args.map(part => write(part, marked)).join(',');
+    const sheet = node.sheet ? `${needsMarks(node.sheet) ? `'${node.sheet.replace(/'/g, "''")}'` : node.sheet}!` : '';
+    const name = (row, col) => `${columnLabel(col)}${row + 1}`;
+    const text = {
+      value: () => wordsOf(node.value),
+      missing: () => '',
+      error: () => node.code,
+      name: () => node.name,
+      table: () => `${node.name}[${node.part}]`,
+      spill: () => `${sheet}${name(node.row, node.col)}#`,
+      ref: () => {
+        if (!Number.isFinite(node.bottom)) return `${sheet}${columnLabel(node.left)}:${columnLabel(node.right)}`;
+        if (!Number.isFinite(node.right)) return `${sheet}${node.top + 1}:${node.bottom + 1}`;
+        return `${sheet}${name(node.top, node.left)}${node.single ? '' : `:${name(node.bottom, node.right)}`}`;
+      },
+      minus: () => `-${inner(node.value, 6)}`,
+      plus: () => `+${inner(node.value, 6)}`,
+      percent: () => `${inner(node.value, 7)}%`,
+      sum: () => `${inner(node.left, POWER[node.sign])}${node.sign}${inner(node.right, POWER[node.sign] + 1)}`,
+      apply: () => `${write(node.target, marked)}(${list(node.args)})`,
+      call: () => `${node.name}(${list(node.args)})`
+    }[node.type]();
+    return node === marked ? `\u0001${text}\u0002` : text;
+  }
+  // These look at places or make names of their own, so they are worked out in one go.
+  const AT_ONCE = new Set(
+    'ROW ROWS COLUMN COLUMNS OFFSET INDIRECT ISREF ISFORMULA FORMULATEXT SHEET SHEETS AREAS CELL LET LAMBDA MAP REDUCE SCAN BYROW BYCOL MAKEARRAY ISOMITTED DATATABLE SUBTOTAL AGGREGATE IFS'.split(
+      ' '
+    )
+  );
+  // The part that is worked out next, or null when nothing is left.
+  function nextPart(node, isInside = false) {
+    const first = parts => parts.reduce((found, part) => found || nextPart(part, true), null);
+    switch (node.type) {
+      case 'value':
+      case 'error':
+      case 'missing':
+        return null;
+      case 'ref':
+        return node.single || !isInside ? node : null;
+      case 'table':
+      case 'spill':
+        return isInside ? null : node;
+      case 'minus':
+      case 'plus':
+      case 'percent':
+        return nextPart(node.value, true) || node;
+      case 'sum':
+        return first([node.left, node.right]) || node;
+      case 'call':
+        if (AT_ONCE.has(node.name)) return node;
+        if (CHOICES.has(node.name)) return (node.args[0] && nextPart(node.args[0], true)) || node;
+        return first(node.args.filter(part => !(RANGES.has(node.name) && part.type === 'ref'))) || node;
+      default:
+        return node;
+    }
+  }
+  const copyTree = node => {
+    const next = { ...node };
+    for (const name of ['left', 'right', 'value', 'target']) if (next[name]?.type && typeof next[name].type === 'string') next[name] = copyTree(next[name]);
+    if (next.args) next.args = next.args.map(copyTree);
+    return next;
+  };
+  // Every step from the formula to its answer: the text, which part of it is worked out, and what that part gives.
+  function explain(cells, row, col, context = {}) {
+    const calculator = new Calculator(cells, context);
+    const sheet = calculator.active;
+    const raw = calculator.raw(sheet, row, col);
+    if (!raw.trimStart().startsWith('=')) throw new Error('There is no formula in this cell.');
+    let tree = copyTree(calculator.tree(sheet, raw));
+    const at = { sheet, row, col, names: null };
+    const steps = [];
+    const before = order;
+    order = calculator.order;
+    const valueOf = node =>
+      attempt(() => {
+        try {
+          return calculator.finish(calculator.read(node, at));
+        } catch (error) {
+          if (error instanceof RangeError) return fail('#NUM!');
+          throw error;
+        }
+      });
+    const asNode = value => (isError(value) ? { type: 'error', code: value.code } : { type: 'value', value });
+    try {
+      for (let part = nextPart(tree); part && steps.length < 500; part = nextPart(tree)) {
+        const marked = write(tree, part);
+        const [from, to] = [marked.indexOf('\u0001'), marked.indexOf('\u0002') - 1];
+        let next;
+        if (part.type === 'call' && part.name === 'IF' && part.args.length > 1 && part.args[0].type === 'value' && !(part.args[0].value instanceof Matrix)) {
+          const isTrue = attempt(() => bool(part.args[0].value));
+          next = isError(isTrue) ? asNode(isTrue) : (part.args[isTrue ? 1 : 2] ?? { type: 'value', value: false });
+          if (next.type === 'missing') next = { type: 'value', value: 0 };
+        } else if (
+          part.type === 'call' &&
+          ['IFERROR', 'IFNA'].includes(part.name) &&
+          part.args.length === 2 &&
+          part.args[0].type === 'error' &&
+          (part.name === 'IFERROR' || part.args[0].code === '#N/A')
+        )
+          [, next] = part.args;
+        else next = asNode(valueOf(part));
+        const target = part.type === 'ref' && part.single ? attempt(() => calculator.sheetOf(part.sheet, sheet)) : null;
+        const hasFormula = target && !isError(target) && calculator.raw(target, part.top, part.left).trimStart().startsWith('=');
+        steps.push({
+          text: marked.replace(/[\u0001\u0002]/g, ''),
+          from,
+          to,
+          value: write(next),
+          ...(hasFormula ? { cell: { sheet: target.id, row: part.top, col: part.left } } : {})
+        });
+        if (part === tree) tree = next;
+        else {
+          for (const name of Object.keys(part)) delete part[name];
+          Object.assign(part, next);
+        }
+      }
+      return { steps, answer: write(tree) };
+    } finally {
+      order = before;
+    }
+  }
+
   function functionNames() {
     return [...new Set([...Object.keys(EACH), ...Object.keys(BLOCKS), ...Object.keys(KINDS), ...Object.keys(LAZY), ...extraFunctions().keys()])].sort();
   }
@@ -1878,6 +2062,7 @@
     calculateCell,
     createCalculator,
     resultKind,
+    explain,
     functionNames,
     formatValue,
     textToNumber

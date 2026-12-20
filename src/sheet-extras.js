@@ -21,6 +21,8 @@
   const MOST_PICTURE = 4_000_000;
   const RULES = ['greater', 'less', 'between', 'equal', 'contains', 'duplicate', 'top', 'scale', 'bars'];
   const TOTALS = ['sum', 'count', 'average', 'min', 'max'];
+  const PAPERS = ['A4', 'A3', 'A5', 'Letter', 'Legal', 'Tabloid'];
+  const PAPER_MARGINS = ['normal', 'narrow', 'moderate', 'wide', 'none'];
   const ADDRESS = /^([A-Z]{1,3})([1-9]\d{0,6})$/;
 
   const whole = (value, low, high) => Number.isInteger(value) && value >= low && value <= high;
@@ -89,6 +91,7 @@
           ...(chart.type === 'combo' && Array.isArray(chart.lines) ? { lines: chart.lines.filter(line => whole(line, 0, 7)).slice(0, 8) } : {}),
           ...(TRENDS.includes(chart.trend) ? { trend: chart.trend } : {}),
           ...(TRENDS.includes(chart.trend) && chart.equation === true ? { equation: true } : {}),
+          ...(chart.pivot === true ? { pivot: true } : {}),
           place: placeOf(chart.place, [180, 130, 460, 280])
         })),
     pictures: list =>
@@ -149,6 +152,32 @@
             by: value.by
           }
         : null,
+    checks: list => listOf(list).filter(isRange).map(copyRange),
+    breaks: value => {
+      const tidy = (list, most) =>
+        [...new Set((Array.isArray(list) ? list : []).filter(line => whole(line, 1, most - 1)))].sort((a, b) => a - b).slice(0, 1000);
+      const [rows, columns] = [tidy(value?.rows, MAX_ROWS), tidy(value?.columns, MAX_COLUMNS)];
+      return rows.length || columns.length ? { rows, columns } : null;
+    },
+    paper: value =>
+      value && PAPERS.includes(value.paper) && PAPER_MARGINS.includes(value.margins) && typeof value.landscape === 'boolean'
+        ? { paper: value.paper, landscape: value.landscape, margins: value.margins }
+        : null,
+    scenarios: list =>
+      listOf(list)
+        .slice(0, 100)
+        .filter(item => words(item?.name, 100) && item.name.trim() && item.values && typeof item.values === 'object')
+        .map(item => ({
+          name: item.name.trim(),
+          ...(words(item.note, 1000) && item.note.trim() ? { note: item.note.trim() } : {}),
+          values: Object.fromEntries(
+            Object.entries(item.values)
+              .filter(([address, value]) => ADDRESS.test(address) && words(value, 32767))
+              .slice(0, 32)
+          )
+        })),
+    watches: list => [...new Set(listOf(list).filter(address => typeof address === 'string' && ADDRESS.test(address)))],
+    hiddenRows: list => [...new Set((Array.isArray(list) ? list : []).filter(row => whole(row, 0, MAX_ROWS - 1)))].sort((a, b) => a - b),
     locked: value => value === true
   };
   function placeOf(place, [leastWide, leastHigh, wide, high]) {
@@ -328,17 +357,24 @@
             }
           : references.GONE;
       });
-    const comments = {};
-    for (const [address, text] of Object.entries(value.comments || {})) {
+    // The new address of one cell, or null when it is gone.
+    const moveAddress = address => {
       const [, letters, digits] = ADDRESS.exec(address);
       const spot = {
         row: Number(digits) - 1,
         col: references.toIndex(letters)
       };
-      if (isGone(spot[part])) continue;
+      if (isGone(spot[part])) return null;
       spot[part] = moved(spot[part]);
-      comments[references.toLetters(spot.col) + (spot.row + 1)] = text;
-    }
+      return references.toLetters(spot.col) + (spot.row + 1);
+    };
+    const moveKeys = item =>
+      Object.fromEntries(
+        Object.entries(item)
+          .map(([address, text]) => [moveAddress(address), text])
+          .filter(([address]) => address)
+      );
+    const comments = moveKeys(value.comments || {});
     return clean({
       ...value,
       merges: (value.merges || []).map(moveRange).filter(Boolean),
@@ -356,7 +392,15 @@
         return isGone(slicer.column) ? [] : [{ ...slicer, column: moved(slicer.column) }];
       }),
       sparks: follow((value.sparks || []).filter(spark => !isGone(spark[part]))).map(spark => ({ ...spark, [part]: moved(spark[part]) })),
-      comments
+      comments,
+      scenarios: (value.scenarios || []).map(item => ({ ...item, values: moveKeys(item.values) })),
+      watches: (value.watches || []).map(moveAddress).filter(Boolean),
+      checks: (value.checks || []).map(moveRange).filter(Boolean),
+      breaks: value.breaks && {
+        ...value.breaks,
+        [kind === 'row' ? 'rows' : 'columns']: value.breaks[kind === 'row' ? 'rows' : 'columns'].filter(line => !isGone(line)).map(moved)
+      },
+      hiddenRows: kind === 'row' ? (value.hiddenRows || []).filter(row => !isGone(row)).map(moved) : value.hiddenRows
     });
   }
 

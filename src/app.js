@@ -1154,6 +1154,10 @@ function showSheetValues() {
   updateSheetFormulaBar();
 }
 function navigateSheetCell(input, event) {
+  if (launchAppId === 'sheets' && event.key === ' ' && !event.ctrlKey && !event.shiftKey && !event.metaKey && input.dataset.edited !== 'true' && SHEET_VIEWS.tickChosen()) {
+    event.preventDefault();
+    return true;
+  }
   const row = Number(input.dataset.row);
   const col = Number(input.dataset.col);
   if ((event.ctrlKey || event.metaKey) && ['z', 'y'].includes(event.key.toLowerCase())) {
