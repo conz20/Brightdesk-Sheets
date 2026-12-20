@@ -404,10 +404,19 @@
       }
     }
 
+    for (const sheet of document.worksheets) {
+      for (const link of Object.values(sheet.extras?.links || {})) {
+        if (link.to.startsWith('#')) link.to = `#${updateFormulaSheetReferences(`=${link.to.slice(1)}`, previousName, name).slice(1)}`;
+      }
+    }
+
     target.name = name;
     if (document.formulaDefinitions) document.formulaDefinitions = sheetNames.renameSheet(document.formulaDefinitions, previousName, name);
     const active = document.worksheets.find(sheet => sheet.id === document.activeWorksheetId);
-    if (active) document.cells = cloneGrid(active.cells);
+    if (active) {
+      document.cells = cloneGrid(active.cells);
+      putExtras(document, active.extras);
+    }
     return document;
   }
 

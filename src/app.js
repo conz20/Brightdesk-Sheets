@@ -2018,7 +2018,7 @@ function importProject(data){
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 async function openFile() {
   try {
-    const data = await window.brightdesk.openFile();
+    const data = await SHEET_CARE.unlocked(await window.brightdesk.openFile());
     if (!data) return;
     importProject(data);
     persist();

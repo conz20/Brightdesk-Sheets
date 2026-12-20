@@ -8,6 +8,7 @@ const appCatalog = require('./app-catalog');
 const { applyTableStyles } = require('./sheet-tables');
 const { parseSylk } = require('./sylk-import');
 const sheetNames = require('./sheet-names.js');
+const officePassword = require('./office-password.js');
 // Formulas with names in them ask this library what the names stand for.
 require('./formula-library.js');
 
@@ -613,11 +614,14 @@ async function openOtherWorkbook(ext, filePath, buffer) {
     warnings
   };
 }
-async function openOfficeFile(filePath) {
+const LINK_LOOK = { underline: true, color: '#0563C1' };
+
+async function openOfficeFile(filePath, { password } = {}) {
   const ext = path.extname(filePath).toLowerCase();
   const stat = await fs.stat(filePath);
   if (stat.size > 50 * 1024 * 1024) throw new Error('This file is over the 50 MB import limit.');
-  const buffer = await fs.readFile(filePath);
+  let buffer = await fs.readFile(filePath);
+  if (officePassword.isLocked(buffer)) buffer = officePassword.unlock(buffer, password);
   if (ext === '.docx') {
     const mammoth = require('mammoth');
     const result = await mammoth.convertToHtml({ buffer });
@@ -627,6 +631,8 @@ async function openOfficeFile(filePath) {
   if (ext === '.xlsx' || ext === '.xlsm') {
     const ExcelJS = require('exceljs');
     const workbook = new ExcelJS.Workbook();
+    const taken = await sheetExcel.takeLinks(buffer);
+    buffer = taken.buffer;
     await workbook.xlsx.load(buffer);
     const drawings = await sheetExcel.readDrawings(buffer, name => {
       const sheet = workbook.getWorksheet(name);
@@ -678,7 +684,14 @@ async function openOfficeFile(filePath) {
       const tabColour = sheet.properties?.tabColor?.argb;
       if (/^[0-9A-F]{8}$/i.test(tabColour)) importedWorksheet.tabColour = `#${tabColour.slice(2).toUpperCase()}`;
       const extras = sheetExcel.readExtras(sheet, drawings.get(sheet.name)?.charts, drawings.get(sheet.name)?.pictures, drawings.get(sheet.name)?.breaks);
-      if (extras) importedWorksheet.extras = extras;
+      const links = taken.links.get(sheet.name);
+      for (const address of Object.keys(links || {})) {
+        if (styles[address]?.color !== LINK_LOOK.color) continue;
+        const { color, underline, ...rest } = styles[address];
+        if (Object.keys(rest).length) styles[address] = rest;
+        else delete styles[address];
+      }
+      if (extras || links) importedWorksheet.extras = { ...extras, ...(links ? { links } : {}) };
       for (const excelTable of sheet.getTables()) {
         const model = excelTable.model;
         const range = parseExcelRangeAddress(model.tableRef || model.autoFilterRef);
@@ -838,12 +851,14 @@ function toExcelCellValue(value) {
   return Number.isFinite(numeric) ? numeric : value;
 }
 
-async function exportOfficeFile(payload, filePath) {
+async function exportOfficeFile(payload, filePath, { password } = {}) {
   const kind = payload.kind;
   const ext = path.extname(filePath).toLowerCase();
+  if (password && !['.xlsx', '.bdesk'].includes(ext)) throw new Error('Only an Excel workbook or a Brightdesk file can have a password.');
+  const finish = data => (password ? officePassword.lock(Buffer.from(data), password) : data);
   if (ext === '.bdesk') {
     const project = validateProject(payload.project);
-    await fs.writeFile(filePath, JSON.stringify(project, null, 2));
+    await fs.writeFile(filePath, finish(JSON.stringify(project, null, 2)));
     return;
   }
   if (kind === 'pages' && ext === '.docx') {
@@ -897,7 +912,10 @@ async function exportOfficeFile(payload, filePath) {
       rows.forEach((row, r) =>
         row.forEach((value, c) => {
           const cell = sheet.getCell(r + 1, c + 1);
-          const style = source.styles?.[`${columnLabel(c + 1)}${r + 1}`] || (index === activeTab ? payload.styles?.[`${columnLabel(c + 1)}${r + 1}`] : null);
+          const address = `${columnLabel(c + 1)}${r + 1}`;
+          const given = source.styles?.[address] || (index === activeTab ? payload.styles?.[address] : null);
+          // Excel does not show by itself that a cell has a link.
+          const style = source.extras?.links?.[address] && !given?.color ? { ...given, ...LINK_LOOK } : given;
           if (typeof value === 'string' && value.trimStart().startsWith('=')) {
             const { value: formula, block, isDate } = formulaAt(calculated[index], r, c);
             cell.value = block ? { ...formula, shareType: 'array', ref: `${cell.address}:${columnLabel(c + block.width)}${r + block.height}` } : formula;
@@ -964,13 +982,15 @@ async function exportOfficeFile(payload, filePath) {
     }
     workbook.views = [{ activeTab, firstSheet: 0, visibility: 'visible' }];
     const finished = await sheetExcel.addCharts(await workbook.xlsx.writeBuffer(), chartSheets);
-    await fs.writeFile(
-      filePath,
-      await sheetExcel.addColumnBreaks(
-        finished,
-        calculated.map(({ extras }) => extras?.breaks?.columns || [])
-      )
+    const broken = await sheetExcel.addColumnBreaks(
+      finished,
+      calculated.map(({ extras }) => extras?.breaks?.columns || [])
     );
+    const linked = await sheetExcel.addLinks(
+      broken,
+      calculated.map(({ extras }) => extras?.links || {})
+    );
+    await fs.writeFile(filePath, finish(linked));
     return;
   }
   if (kind === 'sheets' && ext === '.csv') {

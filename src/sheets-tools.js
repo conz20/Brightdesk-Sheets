@@ -1,5 +1,5 @@
 // Charts, frozen lines, merged cells, colour rules, drop-down lists, comments, protection, PivotTables and Flash Fill in the window.
-/* global SHEET_OBJECTS, SHEET_DATA, $, state, sheetWrap, activeDoc, cellRaw, cellNumeric, setCell, persist, renderSheet, renderToolbar, recordSheetHistory, setStatus, currentSheetRange, sheetNavigation, workbookModel, resetSheetSelection, withSheetCalculator, sheetFormulaContext, startSheetsFormula, chooseSheetsRange, cellFormatting, applySelectedCellStyle */
+/* global SHEET_CARE, SHEET_OBJECTS, SHEET_DATA, $, state, sheetWrap, activeDoc, cellRaw, cellNumeric, setCell, persist, renderSheet, renderToolbar, recordSheetHistory, setStatus, currentSheetRange, sheetNavigation, workbookModel, resetSheetSelection, withSheetCalculator, sheetFormulaContext, startSheetsFormula, chooseSheetsRange, cellFormatting, applySelectedCellStyle */
 /* exported SheetLockedError, SHEET_TOOLS */
 
 class SheetLockedError extends Error {
@@ -1136,6 +1136,7 @@ const SHEET_TOOLS = (() => {
     placeCharts();
     SHEET_OBJECTS.placeAll();
     SHEET_ANALYSIS.drawWatches();
+    SHEET_CARE.placeAll();
     SHEET_VIEWS.placeAll();
   }
   function refresh() {
@@ -1143,11 +1144,13 @@ const SHEET_TOOLS = (() => {
     SHEET_OBJECTS.refresh();
     SHEET_ANALYSIS.drawWatches();
     if (!sheetWrap.querySelector('.sheet-charts')?.contains(document.activeElement)) placeCharts();
+    SHEET_CARE.refresh();
     SHEET_VIEWS.refresh();
   }
   function afterChoosing() {
     placeFrozen();
     placeListButton();
+    SHEET_CARE.afterChoosing();
   }
 
   // The message has already been shown by then, so nothing more needs to be reported.

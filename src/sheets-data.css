@@ -64,6 +64,26 @@ html.bd-sheets .sheet-arrows :is(path, rect).is-wrong { stroke: #d13438; }
 html.bd-sheets .sheet-arrows circle.is-wrong { fill: #d13438; }
 html.bd-sheets .sheet-arrows marker path.sheet-arrow-tip { fill: context-stroke; stroke: none; }
 
+/* Links, the lists of the two checkers, and saved views. */
+html.bd-sheets .grid-cell.is-link { text-decoration: underline; }
+html.bd-sheets .grid-cell.is-link:not([style*='color:']) { color: #0b5cad; }
+html.bd-sheets.bd-dark .grid-cell.is-link:not([style*='color:']) { color: #7cb8f7; }
+html.bd-sheets .sheet-link-card { position: fixed; z-index: 45; display: flex; align-items: center; gap: 4px; max-width: min(460px, 92vw); padding: 5px; background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 7px; box-shadow: 0 6px 18px rgb(0 0 0 / .2); font-size: 13px; }
+html.bd-sheets :is(.sheet-link-card, .sheet-care) button { min-height: 28px; padding: 3px 9px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 5px; font: inherit; cursor: pointer; }
+html.bd-sheets :is(.sheet-link-card, .sheet-care) button:hover { background: var(--bd-hover); }
+html.bd-sheets .sheet-link-card .sheet-link-open { overflow: hidden; color: #0b5cad; border-color: transparent; text-decoration: underline; text-overflow: ellipsis; white-space: nowrap; }
+html.bd-sheets.bd-dark .sheet-link-card .sheet-link-open { color: #7cb8f7; }
+html.bd-sheets .sheet-care { position: fixed; z-index: 40; top: 190px; right: 18px; bottom: 64px; display: flex; flex-direction: column; width: min(340px, 92vw); padding: 12px 14px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 8px; box-shadow: 0 10px 30px rgb(0 0 0 / .22); font-size: 13px; }
+html.bd-sheets .sheet-care header { display: flex; align-items: center; gap: 8px; }
+html.bd-sheets .sheet-care h2 { flex: 1; margin: 0; font-size: 15px; }
+html.bd-sheets .sheet-care p { margin: 4px 0; }
+html.bd-sheets .sheet-care-count { font-weight: 600; }
+html.bd-sheets .sheet-care-list { flex: 1; min-height: 0; margin: 4px 0 0; padding: 0; overflow: auto; list-style: none; }
+html.bd-sheets .sheet-care-list li { padding: 10px 4px 10px 0; border-top: 1px solid var(--bd-rule); overflow-wrap: anywhere; }
+html.bd-sheets .sheet-care-list strong { display: block; margin-top: 4px; }
+html.bd-sheets .sheet-care .sheet-care-place { min-height: 24px; padding: 1px 7px; color: var(--bd-accent2); }
+html.bd-sheets .sheet-care-fixes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
 /* What if, Solver, the watch window and formulas step by step. */
 html.bd-sheets .sheet-button-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 2px; }
 html.bd-sheets .bd-dialog .sheet-button-row button { margin: 0; }

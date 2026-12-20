@@ -6,11 +6,12 @@
     inNode ? require('./sheet-references.js') : root.BrightdeskSheetReferences,
     inNode ? require('./sheet-import.js') : root.BrightdeskSheetImport,
     inNode ? require('./sheet-icon-sets.js') : root.BrightdeskSheetIconSets,
-    inNode ? require('./sheet-more-charts.js') : root.BrightdeskSheetMoreCharts
+    inNode ? require('./sheet-more-charts.js') : root.BrightdeskSheetMoreCharts,
+    inNode ? require('./sheet-links.js') : root.BrightdeskSheetLinks
   );
   if (inNode) module.exports = api;
   else root.BrightdeskSheetExtras = api;
-})(typeof window === 'undefined' ? globalThis : window, (references, imports, iconSets, moreCharts) => {
+})(typeof window === 'undefined' ? globalThis : window, (references, imports, iconSets, moreCharts, links) => {
   'use strict';
 
   const MAX_ROWS = 1_048_576;
@@ -26,6 +27,7 @@
   const PAPERS = ['A4', 'A3', 'A5', 'Letter', 'Legal', 'Tabloid'];
   const PAPER_MARGINS = ['normal', 'narrow', 'moderate', 'wide', 'none'];
   const ADDRESS = /^([A-Z]{1,3})([1-9]\d{0,6})$/;
+  const VIEW_PARTS = ['frozen', 'groups', 'hiddenRows', 'paper', 'breaks', 'marks', 'titles'];
 
   const whole = (value, low, high) => Number.isInteger(value) && value >= low && value <= high;
   const words = (value, most = 2000) => typeof value === 'string' && value.length <= most;
@@ -193,9 +195,43 @@
           )
         })),
     watches: list => [...new Set(listOf(list).filter(address => typeof address === 'string' && ADDRESS.test(address)))],
+    // Where the words in a cell lead, and what is said about it.
+    links: value =>
+      Object.fromEntries(
+        Object.entries(value && typeof value === 'object' ? value : {})
+          .filter(([address, link]) => ADDRESS.test(address) && links.isLink(link?.to))
+          .slice(0, 10000)
+          .map(([address, { to, tip }]) => [address, { to, ...(words(tip, 255) && tip.trim() ? { tip: tip.trim() } : {}) }])
+      ),
+    // Cells the checker does not talk about again.
+    ignored: list => [...new Set(listOf(list).filter(address => typeof address === 'string' && ADDRESS.test(address)))],
+    views: list =>
+      listOf(list)
+        .slice(0, 100)
+        .filter(view => words(view?.name, 100) && view.name.trim())
+        .map(view => ({
+          name: view.name.trim(),
+          zoom: size(view.zoom, 10, 400, 100),
+          ...(typeof view.cell === 'string' && ADDRESS.test(view.cell) ? { cell: view.cell } : {}),
+          filter: filterOf(view.filter),
+          parts: Object.fromEntries(
+            VIEW_PARTS.map(name => [name, view.parts?.[name] === undefined ? null : CLEANERS[name](view.parts[name])]).filter(([, part]) => !isEmpty(part))
+          )
+        })),
     hiddenRows: list => [...new Set((Array.isArray(list) ? list : []).filter(row => whole(row, 0, MAX_ROWS - 1)))].sort((a, b) => a - b),
     locked: value => value === true
   };
+  function filterOf(value) {
+    const isColumn = column => /^(?:0|[1-9]\d*)$/.test(column) && Number(column) < MAX_COLUMNS;
+    return {
+      enabled: value?.enabled === true,
+      filters: Object.fromEntries(
+        Object.entries(value?.filters && typeof value.filters === 'object' ? value.filters : {}).filter(
+          ([column, kept]) => isColumn(column) && Array.isArray(kept) && kept.length <= 10000 && kept.every(text => words(text, 32767))
+        )
+      )
+    };
+  }
   function iconChoices({ value, steps, by, reverse, only }) {
     const isRight =
       Array.isArray(steps) &&
@@ -249,7 +285,7 @@
           ? item.map(inOrder)
           : item;
     if (JSON.stringify(inOrder(kept ?? {})) !== JSON.stringify(inOrder(value)))
-      throw new Error('The Brightdesk Sheets workbook contains an invalid chart, picture, rule, list, comment, group or merged cell.');
+      throw new Error('The Brightdesk Sheets workbook contains an invalid chart, picture, rule, list, comment, link, view, group or merged cell.');
     return kept;
   }
 
@@ -413,6 +449,27 @@
       return lines - Math.max(0, Math.min(lines, at + count) - Math.min(lines, at));
     };
     const comments = moveKeys(value.comments || {});
+    const moveFilter = ({ enabled, filters }) => ({
+      enabled,
+      filters:
+        kind === 'row'
+          ? filters
+          : Object.fromEntries(
+              Object.entries(filters)
+                .filter(([column]) => !isGone(Number(column)))
+                .map(([column, kept]) => [moved(Number(column)), kept])
+            )
+    });
+    const moveView = view => {
+      const { cell, ...rest } = view;
+      const next = cell && moveAddress(cell);
+      return {
+        ...rest,
+        ...(next ? { cell: next } : {}),
+        filter: moveFilter(view.filter),
+        parts: moveLines(view.parts, { change, kind, at, count }) || {}
+      };
+    };
     return clean({
       ...value,
       merges: (value.merges || []).map(moveRange).filter(Boolean),
@@ -433,6 +490,9 @@
       comments,
       scenarios: (value.scenarios || []).map(item => ({ ...item, values: moveKeys(item.values) })),
       watches: (value.watches || []).map(moveAddress).filter(Boolean),
+      ignored: (value.ignored || []).map(moveAddress).filter(Boolean),
+      links: moveKeys(value.links || {}),
+      views: (value.views || []).map(moveView),
       checks: (value.checks || []).map(moveRange).filter(Boolean),
       breaks: value.breaks && {
         ...value.breaks,
@@ -446,6 +506,7 @@
   return Object.freeze({
     CHARTS,
     RULES,
+    VIEW_PARTS,
     TOTALS,
     MOST_PICTURE,
     clean,

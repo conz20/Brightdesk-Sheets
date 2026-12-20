@@ -1,6 +1,6 @@
 // The Brightdesk Sheets window: ribbon, headings, sheet tabs and bottom bar, on top of the shared Brightdesk window.
 // Loaded before app.js and shares its helpers. Nothing here runs on load.
-/* global SHEET_ANALYSIS, SHEET_VIEWS, SHEET_DATA, SHEET_OBJECTS, $, state, t, sheetWrap, activeDoc, currentSheetRange, selectedCellStyle, applySelectedCellStyle, clearSelectedCellStyle, applySheetHistory, fillSelectedRangeDown, fillSelectedRangeRight, addSheetRow, addSheetColumn, insertColumnFormula, sortSheetColumn, toggleSheetAutoFilter, clearAllSheetFilters, selectedStructuredTable, createStructuredTable, renameStructuredTable, convertStructuredTableToRange, checkCurrentDocumentSpelling, changeSheetZoom, applySheetZoom, setCell, renderSheet, renderToolbar, cellNumeric, cellRaw, formattedCellValue, letter, jumpToSheetCell, storeDocuments, sheetNavigation, sheetRange, recordSheetHistory, persist, resetSheetSelection, updateSheetFormulaBar, setStatus */
+/* global SHEET_CARE, SHEET_ANALYSIS, SHEET_VIEWS, SHEET_DATA, SHEET_OBJECTS, $, state, t, sheetWrap, activeDoc, currentSheetRange, selectedCellStyle, applySelectedCellStyle, clearSelectedCellStyle, applySheetHistory, fillSelectedRangeDown, fillSelectedRangeRight, addSheetRow, addSheetColumn, insertColumnFormula, sortSheetColumn, toggleSheetAutoFilter, clearAllSheetFilters, selectedStructuredTable, createStructuredTable, renameStructuredTable, convertStructuredTableToRange, checkCurrentDocumentSpelling, changeSheetZoom, applySheetZoom, setCell, renderSheet, renderToolbar, cellNumeric, cellRaw, formattedCellValue, letter, jumpToSheetCell, storeDocuments, sheetNavigation, sheetRange, recordSheetHistory, persist, resetSheetSelection, updateSheetFormulaBar, setStatus */
 /* exported startSheetsWindow, addSheetsRibbon, decorateSheetsGrid, updateSheetsStatus, SHEETS_WINDOW_ROWS, SHEETS_WINDOW_COLUMNS */
 
 const SHEETS_WINDOW_ROWS = 50;
@@ -87,11 +87,21 @@ function sheetsAsText() {
 
 function startSheetsWindow() {
   SHEET_TOOLS.begin();
+  SHEET_CARE.begin();
   const frame = window.BrightdeskFrame;
   frame.start({
     id: 'sheets',
     icon: 'assets/icons/sheets.svg',
     exportCaption: 'Save as Excel workbook…',
+    exportItems: [
+      {
+        caption: 'File with a password',
+        about: 'Locks a copy of the workbook, so only people with the password can open it.',
+        drawing: 'pages',
+        action: 'Lock',
+        pick: () => SHEET_CARE.passwordDialog()
+      }
+    ],
     read: readSheetsForSaving,
     write: storeDocuments,
     scopes: [
@@ -796,6 +806,7 @@ function addSheetsRibbon(toolbar, tab) {
     large(cells, 'rowAdd', 'Row', addSheetRow);
     large(cells, 'columnAdd', 'Column', addSheetColumn);
     SHEET_VIEWS.buttons.cells(cells);
+    SHEET_CARE.buttons.link(toolbar);
     const text = group(toolbar, 'Text');
     const write = value => {
       setCell(state.selectedCell.row, state.selectedCell.col, value);
@@ -873,6 +884,7 @@ function addSheetsRibbon(toolbar, tab) {
       hint: state.installedDictionaries.length ? 'Check the spelling of this sheet' : 'No spelling dictionary is installed'
     });
     large(group(toolbar, 'Language'), 'language', 'Languages', () => $('manage-languages').click());
+    SHEET_CARE.buttons.access(toolbar);
     SHEET_TOOLS.buttons.review(toolbar);
     const share = group(toolbar, 'Email');
     large(share, 'email', 'Email text', () => email(false), {
@@ -888,6 +900,7 @@ function addSheetsRibbon(toolbar, tab) {
     large(zoom, 'zoomFit', '100%', () => changeSheetZoom(100 - state.sheetZoom));
     large(zoom, 'zoomIn', 'Zoom in', () => changeSheetZoom(10));
     SHEET_TOOLS.buttons.view(toolbar);
+    SHEET_CARE.buttons.views(toolbar);
     const show = group(toolbar, 'Show');
     large(show, 'function', 'Show formulas', toggleSheetFormulas, {
       hint: 'Show the formulas instead of the answers',

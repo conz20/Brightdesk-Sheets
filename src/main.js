@@ -1,6 +1,6 @@
 const electron = require('electron');
 const { installFonts } = require('./vendor/brightdesk-type-preview/electron/fonts.cjs');
-const { app, BrowserWindow, Menu, ipcMain, dialog } = electron;
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = electron;
 installFonts(electron);
 const { createDesktopFrame } = require('./frame/desktop-frame');
 const { blockSpellCheckDownloads } = require('./spellcheck-network');
@@ -18,6 +18,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = require('./file-service');
+const { mayOpen } = require('./sheet-links');
 const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require('./language-service');
 const { DictionaryService } = require('./dictionary-service');
 const { createVoiceManagerHost } = require('@brightdesk/voice/electron/voice-manager');
@@ -275,9 +276,34 @@ ipcMain.handle('file:open', async event => {
     filters: [{ name: 'Office files', extensions: ['docx','xlsx','xlsm','xlsb','ods','csv','tsv','slk','pptx','txt','md','html','bdesk'] }, { name: 'All files', extensions: ['*'] }]
   });
   if (result.canceled || !result.filePaths[0]) return null;
-  return openOfficeFile(result.filePaths[0]);
+  return openChosen(result.filePaths[0]);
 });
-ipcMain.handle('file:export', async (event, payload) => {
+// A file with a password: the window asks for it, and the file chosen last is tried again.
+let lockedFile = null;
+async function openChosen(filePath, password) {
+  lockedFile = null;
+  try {
+    return await openOfficeFile(filePath, { password });
+  } catch (error) {
+    if (!['NEEDS_PASSWORD', 'WRONG_PASSWORD'].includes(error.code)) throw error;
+    lockedFile = filePath;
+    return { locked: true, name: path.basename(filePath), wrong: error.code === 'WRONG_PASSWORD' };
+  }
+}
+ipcMain.handle('file:unlock', (event, password) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (!lockedFile) throw new Error('Choose the file again.');
+  return openChosen(lockedFile, String(password ?? ''));
+});
+const readPassword = value => (typeof value === 'string' && value ? { password: value } : {});
+// A link a person opens goes to their own browser or email program, never to a page in here.
+ipcMain.handle('links:open-external', async (event, address) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (!mayOpen(address)) throw new Error('Only web and email addresses can be opened.');
+  await shell.openExternal(address);
+  return { opened: true };
+});
+ipcMain.handle('file:export', async (event, payload, password) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   if (!payload || !['pages','sheets','slides','notes'].includes(payload.kind)) throw new Error('Unsupported export request.');
   const filters = {
@@ -289,21 +315,21 @@ ipcMain.handle('file:export', async (event, payload) => {
   const result = await dialog.showSaveDialog(mainWindow, { defaultPath: cleanFileName(payload.title), filters });
   if (result.canceled || !result.filePath) return { canceled: true };
   const filePath = ensureExtension(result.filePath, filters[0]?.extensions?.[0]);
-  await exportOfficeFile(payload, filePath);
+  await exportOfficeFile(payload, filePath, readPassword(password));
   return { canceled: false, filePath };
 });
-ipcMain.handle('project:save', async (event, project) => {
+ipcMain.handle('project:save', async (event, project, password) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const result = await dialog.showSaveDialog(mainWindow, { defaultPath: cleanFileName(project?.title || 'Brightdesk project') + '.bdesk', filters: [{ name: 'Brightdesk project', extensions: ['bdesk'] }] });
   if (result.canceled || !result.filePath) return { canceled: true };
   const filePath = ensureExtension(result.filePath, 'bdesk');
-  await exportOfficeFile({ project }, filePath); return { canceled: false, filePath };
+  await exportOfficeFile({ project }, filePath, readPassword(password)); return { canceled: false, filePath };
 });
 ipcMain.handle('project:open', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const result = await dialog.showOpenDialog(mainWindow, { properties: ['openFile'], filters: [{ name: 'Brightdesk project', extensions: ['bdesk'] }] });
   if (result.canceled || !result.filePaths[0]) return null;
-  return openOfficeFile(result.filePaths[0]);
+  return openChosen(result.filePaths[0]);
 });
 ipcMain.handle('file:pdf', async (event, payload) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
