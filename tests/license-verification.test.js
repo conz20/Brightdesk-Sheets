@@ -33,6 +33,15 @@ test('MIT Brightdesk and licensed dependencies pass the local verification', () 
   assert.match(fs.readFileSync(paths.outputPath, 'utf8'), /BSD 2-Clause License/);
 });
 
+test('the generated notices keep the SYLK implementation notice', () => {
+  const notices = fs.readFileSync(path.join(__dirname, '..', 'THIRD_PARTY_NOTICES.md'), 'utf8');
+  const generator = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'verify-licenses.js'), 'utf8');
+  for (const text of [notices, generator]) {
+    assert.match(text, /## SYLK compatibility implementation/);
+    assert.match(text, /823197fcff9ec689f6e09abca9d6976f64f06f84/);
+  }
+});
+
 test('explicitly unlicensed dependencies are rejected', () => {
   const paths = fixture();
   const manifestPath = path.join(paths.nodeModulesDir, 'sample-package', 'package.json');

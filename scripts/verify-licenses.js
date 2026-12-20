@@ -34,6 +34,13 @@ const BUNDLED_VOICE_NOTICE_LINES = [
   ""
 ];
 
+const SYLK_NOTICE_LINES = [
+  "## SYLK compatibility implementation",
+  "",
+  "Brightdesk Sheets' `src/sylk-import.js` is a JavaScript implementation written for Brightdesk's local import and workbook limits. Its format-handling behavior was informed by the SYLK reader in Storytold's `craft-csv` project, pinned at commit `823197fcff9ec689f6e09abca9d6976f64f06f84` (https://github.com/storytold/craft-libs/tree/823197fcff9ec689f6e09abca9d6976f64f06f84/crates/csv). The upstream project is dual-licensed under MIT OR Apache-2.0. Brightdesk does not vendor the upstream Rust crate or its dependencies; the JavaScript implementation applies Brightdesk's 50 MB and 250,000-cell limits and reports unsupported column widths.",
+  ""
+];
+
 const BUNDLED_SPEECH_NOTICE_LINES = [
   "## Bundled speech model",
   "",
@@ -225,7 +232,7 @@ function auditProject({ rootDir, nodeModulesDir, outputPath }) {
     lines.push('');
   }
 
-  lines.push(...BUNDLED_SPEECH_NOTICE_LINES, '', ...BUNDLED_VOICE_NOTICE_LINES, ...bundledFormulaNotice(rootDir));
+  lines.push(...BUNDLED_SPEECH_NOTICE_LINES, '', ...BUNDLED_VOICE_NOTICE_LINES, ...SYLK_NOTICE_LINES, ...bundledFormulaNotice(rootDir));
   const report = `${lines.join('\n').trim()}\n`;
   fs.writeFileSync(outputPath, report, 'utf8');
   return { packageCount: packages.length, outputPath, report };
