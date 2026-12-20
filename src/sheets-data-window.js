@@ -402,6 +402,7 @@ const SHEET_DATA = (() => {
     frame().menu(button, 'Names', [
       ...all.slice(0, 30).map(({ name }) => ({
         caption: name,
+        own: true,
         pick: () => SHEET_TOOLS.parts.typeInFormula(name)
       })),
       { caption: 'New name…', pick: () => editName(null) },
