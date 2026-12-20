@@ -1,6 +1,6 @@
 // The Brightdesk Sheets window: ribbon, headings, sheet tabs and bottom bar, on top of the shared Brightdesk window.
 // Loaded before app.js and shares its helpers. Nothing here runs on load.
-/* global SHEET_ANALYSIS, SHEET_VIEWS, SHEET_DATA, SHEET_OBJECTS, $, state, t, sheetWrap, activeDoc, currentSheetRange, selectedCellStyle, applySelectedCellStyle, clearSelectedCellStyle, applySheetHistory, fillSelectedRangeDown, fillSelectedRangeRight, addSheetRow, addSheetColumn, insertColumnFormula, sortSheetColumn, toggleSheetAutoFilter, clearAllSheetFilters, selectedStructuredTable, createStructuredTable, renameStructuredTable, convertStructuredTableToRange, checkCurrentDocumentSpelling, changeSheetZoom, applySheetZoom, setCell, renderSheet, renderToolbar, cellNumeric, cellRaw, formattedCellValue, letter, jumpToSheetCell, storeDocuments, sheetNavigation, sheetRange, recordSheetHistory, persist, resetSheetSelection, updateSheetFormulaBar, setStatus */
+/* global SHEET_CARE, SHEET_DRAW, SHEET_ANALYSIS, SHEET_VIEWS, SHEET_DATA, SHEET_OBJECTS, $, state, t, sheetWrap, activeDoc, currentSheetRange, selectedCellStyle, applySelectedCellStyle, clearSelectedCellStyle, applySheetHistory, fillSelectedRangeDown, fillSelectedRangeRight, addSheetRow, addSheetColumn, insertColumnFormula, sortSheetColumn, toggleSheetAutoFilter, clearAllSheetFilters, selectedStructuredTable, createStructuredTable, renameStructuredTable, convertStructuredTableToRange, checkCurrentDocumentSpelling, changeSheetZoom, applySheetZoom, setCell, renderSheet, renderToolbar, cellNumeric, cellRaw, formattedCellValue, letter, jumpToSheetCell, storeDocuments, sheetNavigation, sheetRange, recordSheetHistory, persist, resetSheetSelection, updateSheetFormulaBar, setStatus */
 /* exported startSheetsWindow, addSheetsRibbon, decorateSheetsGrid, updateSheetsStatus, SHEETS_WINDOW_ROWS, SHEETS_WINDOW_COLUMNS */
 
 const SHEETS_WINDOW_ROWS = 50;
@@ -87,11 +87,21 @@ function sheetsAsText() {
 
 function startSheetsWindow() {
   SHEET_TOOLS.begin();
+  SHEET_CARE.begin();
   const frame = window.BrightdeskFrame;
   frame.start({
     id: 'sheets',
     icon: 'assets/icons/sheets.svg',
     exportCaption: 'Save as Excel workbook…',
+    exportItems: [
+      {
+        caption: 'File with a password',
+        about: 'Locks a copy of the workbook, so only people with the password can open it.',
+        drawing: 'pages',
+        action: 'Lock',
+        pick: () => SHEET_CARE.passwordDialog()
+      }
+    ],
     read: readSheetsForSaving,
     write: storeDocuments,
     scopes: [
@@ -252,9 +262,29 @@ function followSheetsMode(place) {
 
 // Paper and PDF show the filled cells, without the window, headings or empty rows.
 let sheetsPrintArea = null;
+let sheetsPaperRules = null;
+
+// The words above and below each page are rules for the paper. The window never shows them.
+function setPaperWords() {
+  if (!sheetsPaperRules) {
+    sheetsPaperRules = new CSSStyleSheet();
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheetsPaperRules];
+  }
+  const doc = activeDoc();
+  const now = new Date();
+  sheetsPaperRules.replaceSync(
+    window.BrightdeskSheetPaper.toCss(doc.extras?.marks, {
+      date: now.toLocaleDateString(),
+      time: now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+      file: doc.title || '',
+      sheet: doc.worksheets.find(sheet => sheet.id === doc.activeWorksheetId)?.name || ''
+    })
+  );
+}
 
 function preparePrintedSheet() {
   document.getElementById('sheets-print')?.remove();
+  setPaperWords();
   const paper = document.createElement('div');
   paper.id = 'sheets-print';
   paper.hidden = true;
@@ -270,7 +300,11 @@ function preparePrintedSheet() {
   const bottom = chosen ? chosen.bottom : lastColumn.findLastIndex(col => col >= 0);
   const right = chosen ? chosen.right : Math.max(-1, ...lastColumn);
   const merges = activeDoc().extras?.merges || [];
-  const shown = visibleSheetRowIndexes().filter(row => row >= top && row <= bottom);
+  const titles = activeDoc().extras?.titles || { rows: 0, columns: 0 };
+  const visible = visibleSheetRowIndexes();
+  const shown = visible.filter(row => row >= top && row <= bottom);
+  // Title rows come back on every page. With chosen cells they come along too.
+  const heads = visible.filter(row => row < titles.rows);
   // Every part between two column breaks is a table of its own, on pages of its own.
   const breaks = activeDoc().extras?.breaks || { rows: [], columns: [] };
   const cuts = [left, ...breaks.columns.filter(col => col > left && col <= right), right + 1];
@@ -279,19 +313,30 @@ function preparePrintedSheet() {
     const table = document.createElement('table');
     table.dataset.columns = `${from}-${to}`;
     if (isNext) table.style.breakBefore = 'page';
-    shown.forEach((row, index) =>
-      drawLine(table, row, from, to, index > 0 && breaks.rows.some(line => line === row || (line < row && line > shown[index - 1])))
+    const body = shown.filter(row => row >= titles.rows);
+    if (heads.length && body.length) {
+      const head = table.createTHead();
+      heads.forEach(row => drawLine(head, row, from, to, false));
+    }
+    const lines = body.length ? body : shown;
+    lines.forEach((row, index) =>
+      drawLine(table, row, from, to, index > 0 && breaks.rows.some(line => line === row || (line < row && line > lines[index - 1])))
     );
     return table;
   }
   function drawLine(table, row, from, to, isNewPage) {
-    const line = table.insertRow();
+    const line = (table.tagName === 'THEAD' ? table : table.tBodies[0] || table.createTBody()).insertRow();
     line.dataset.row = row;
     if (isNewPage) line.style.breakBefore = 'page';
+    // A part after a break between columns begins with the title columns.
+    if (from >= titles.columns && from > left) drawCells(line, row, 0, titles.columns - 1);
+    drawCells(line, row, from, to);
+  }
+  function drawCells(line, row, from, to) {
     for (let col = from; col <= to; col++) {
       if (window.BrightdeskSheetGroups.isHidden(activeDoc().extras?.groups, 'column', col)) continue;
       const merged = window.BrightdeskSheetExtras.mergeAt(merges, row, col);
-      if (merged && (row !== Math.max(merged.top, shown[0]) || col !== Math.max(merged.left, from))) continue;
+      if (merged && (row !== Math.max(merged.top, row < titles.rows ? (heads[0] ?? 0) : shown[0]) || col !== Math.max(merged.left, from))) continue;
       const cell = line.insertCell();
       if (merged) {
         cell.colSpan = Math.min(merged.right, to) - col + 1;
@@ -306,7 +351,7 @@ function preparePrintedSheet() {
       cell.style.outline = '';
     }
   }
-  if (!chosen) paper.append(...SHEET_TOOLS.chartsForPaper(), ...SHEET_OBJECTS.picturesForPaper());
+  if (!chosen) paper.append(...SHEET_TOOLS.chartsForPaper(), ...SHEET_OBJECTS.picturesForPaper(), ...SHEET_DRAW.shapesForPaper());
   document.body.append(paper);
 }
 
@@ -761,6 +806,7 @@ function addSheetsRibbon(toolbar, tab) {
     large(cells, 'rowAdd', 'Row', addSheetRow);
     large(cells, 'columnAdd', 'Column', addSheetColumn);
     SHEET_VIEWS.buttons.cells(cells);
+    SHEET_CARE.buttons.link(toolbar);
     const text = group(toolbar, 'Text');
     const write = value => {
       setCell(state.selectedCell.row, state.selectedCell.col, value);
@@ -811,16 +857,18 @@ function addSheetsRibbon(toolbar, tab) {
   } else if (tab === 'data') {
     SHEET_DATA.buttons.getData(toolbar);
     const sort = group(toolbar, 'Sort & filter');
-    large(sort, 'sort', 'A to Z', () => sortSheetColumn(false), {
+    const order = stack(sort);
+    const line = (icon, caption, action, more = {}) => tool(order, { icon, caption, size: 'small', action, ...more });
+    line('sort', 'A to Z', () => sortSheetColumn(false), {
       hint: 'Sort this column A to Z'
     });
-    large(sort, 'sort', 'Z to A', () => sortSheetColumn(true), {
+    line('sort', 'Z to A', () => sortSheetColumn(true), {
       hint: 'Sort this column Z to A'
     });
     large(sort, 'filter', 'Filter', toggleSheetAutoFilter, {
       pressed: activeDoc().autoFilter?.enabled === true
     });
-    large(sort, 'eraser', 'Show all rows', showEverySheetRow, {
+    line('eraser', 'Show all rows', showEverySheetRow, {
       disabled: !Object.keys(activeDoc().autoFilter?.filters || {}).length && !SHEET_ANALYSIS.hasHiddenRows()
     });
     SHEET_ANALYSIS.buttons.filter(sort);
@@ -838,6 +886,7 @@ function addSheetsRibbon(toolbar, tab) {
       hint: state.installedDictionaries.length ? 'Check the spelling of this sheet' : 'No spelling dictionary is installed'
     });
     large(group(toolbar, 'Language'), 'language', 'Languages', () => $('manage-languages').click());
+    SHEET_CARE.buttons.access(toolbar);
     SHEET_TOOLS.buttons.review(toolbar);
     const share = group(toolbar, 'Email');
     large(share, 'email', 'Email text', () => email(false), {
@@ -853,6 +902,8 @@ function addSheetsRibbon(toolbar, tab) {
     large(zoom, 'zoomFit', '100%', () => changeSheetZoom(100 - state.sheetZoom));
     large(zoom, 'zoomIn', 'Zoom in', () => changeSheetZoom(10));
     SHEET_TOOLS.buttons.view(toolbar);
+    SHEET_CARE.buttons.views(toolbar);
+    SHEET_DRAW.buttons.theme(group(toolbar, 'Theme'));
     const show = group(toolbar, 'Show');
     large(show, 'function', 'Show formulas', toggleSheetFormulas, {
       hint: 'Show the formulas instead of the answers',

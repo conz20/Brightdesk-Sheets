@@ -167,6 +167,8 @@
         { keys: 'Mod+E', does: 'Flash Fill', run: () => SHEET_TOOLS.flashFill() },
         { keys: 'Alt+ArrowDown', does: 'Open the drop-down list', run: () => SHEET_TOOLS.openList() },
         { keys: 'Shift+F2', does: 'Write a comment', run: () => SHEET_TOOLS.writeComment() },
+        { keys: 'Mod+K', does: 'Add or change a link', run: () => SHEET_CARE.linkDialog() },
+        { keys: 'Mod+Shift+K', does: 'Open the link in this cell', run: () => SHEET_CARE.openHere() },
         { keys: 'Mod+Shift+E', does: 'Email as text', press: 'Email text' }
       ]
     },

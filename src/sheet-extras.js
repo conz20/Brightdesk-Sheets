@@ -4,26 +4,32 @@
   const inNode = typeof module === 'object' && module.exports;
   const api = factory(
     inNode ? require('./sheet-references.js') : root.BrightdeskSheetReferences,
-    inNode ? require('./sheet-import.js') : root.BrightdeskSheetImport
+    inNode ? require('./sheet-import.js') : root.BrightdeskSheetImport,
+    inNode ? require('./sheet-icon-sets.js') : root.BrightdeskSheetIconSets,
+    inNode ? require('./sheet-more-charts.js') : root.BrightdeskSheetMoreCharts,
+    inNode ? require('./sheet-links.js') : root.BrightdeskSheetLinks,
+    inNode ? require('./sheet-shapes.js') : root.BrightdeskSheetShapes,
+    inNode ? require('./sheet-controls.js') : root.BrightdeskSheetControls
   );
   if (inNode) module.exports = api;
   else root.BrightdeskSheetExtras = api;
-})(typeof window === 'undefined' ? globalThis : window, (references, imports) => {
+})(typeof window === 'undefined' ? globalThis : window, (references, imports, iconSets, moreCharts, links, shapes, controls) => {
   'use strict';
 
   const MAX_ROWS = 1_048_576;
   const MAX_COLUMNS = 16_384;
   const MOST = 1000;
   const COLOUR = /^#[0-9a-f]{6}$/i;
-  const CHARTS = ['column', 'stacked', 'bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'combo'];
+  const CHARTS = ['column', 'stacked', 'bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'combo', ...moreCharts.TYPES.map(([id]) => id)];
   const TRENDS = ['linear', 'exponential', 'logarithmic', 'power', 'polynomial', 'average'];
   const PICTURE = /^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+=*$/;
   const MOST_PICTURE = 4_000_000;
-  const RULES = ['greater', 'less', 'between', 'equal', 'contains', 'duplicate', 'top', 'scale', 'bars'];
+  const RULES = ['greater', 'less', 'between', 'equal', 'contains', 'duplicate', 'top', 'scale', 'bars', 'icons'];
   const TOTALS = ['sum', 'count', 'average', 'min', 'max'];
   const PAPERS = ['A4', 'A3', 'A5', 'Letter', 'Legal', 'Tabloid'];
   const PAPER_MARGINS = ['normal', 'narrow', 'moderate', 'wide', 'none'];
   const ADDRESS = /^([A-Z]{1,3})([1-9]\d{0,6})$/;
+  const VIEW_PARTS = ['frozen', 'groups', 'hiddenRows', 'paper', 'breaks', 'marks', 'titles'];
 
   const whole = (value, low, high) => Number.isInteger(value) && value >= low && value <= high;
   const words = (value, most = 2000) => typeof value === 'string' && value.length <= most;
@@ -56,14 +62,15 @@
     },
     rules: list =>
       listOf(list)
-        .filter(rule => isRange(rule?.range) && RULES.includes(rule.type))
+        .filter(rule => isRange(rule?.range) && RULES.includes(rule.type) && (rule.type !== 'icons' || Object.hasOwn(iconSets.SETS, rule.value)))
         .map(rule => ({
           range: copyRange(rule.range),
           type: rule.type,
           ...(words(rule.value) ? { value: rule.value } : {}),
           ...(words(rule.value2) ? { value2: rule.value2 } : {}),
           ...(COLOUR.test(rule.fill) ? { fill: rule.fill.toUpperCase() } : {}),
-          ...(COLOUR.test(rule.color) ? { color: rule.color.toUpperCase() } : {})
+          ...(COLOUR.test(rule.color) ? { color: rule.color.toUpperCase() } : {}),
+          ...(rule.type === 'icons' ? iconChoices(rule) : {})
         })),
     lists: list =>
       listOf(list)
@@ -89,6 +96,8 @@
           title: words(chart.title, 255) ? chart.title : '',
           range: copyRange(chart.range),
           ...(chart.type === 'combo' && Array.isArray(chart.lines) ? { lines: chart.lines.filter(line => whole(line, 0, 7)).slice(0, 8) } : {}),
+          ...(chart.type === 'waterfall' && Array.isArray(chart.totals) ? { totals: chart.totals.filter(at => whole(at, -1, 999)).slice(0, 100) } : {}),
+          ...(chart.type === 'histogram' && whole(chart.bins, 1, 100) ? { bins: chart.bins } : {}),
           ...(TRENDS.includes(chart.trend) ? { trend: chart.trend } : {}),
           ...(TRENDS.includes(chart.trend) && chart.equation === true ? { equation: true } : {}),
           ...(chart.pivot === true ? { pivot: true } : {}),
@@ -159,6 +168,17 @@
       const [rows, columns] = [tidy(value?.rows, MAX_ROWS), tidy(value?.columns, MAX_COLUMNS)];
       return rows.length || columns.length ? { rows, columns } : null;
     },
+    // Words above and below each printed page, and how many rows and columns come back on every page.
+    marks: value => {
+      const sides = ['header', 'footer'].map(side =>
+        Array.isArray(value?.[side]) && value[side].length === 3 && value[side].every(text => words(text, 255)) ? value[side].slice() : ['', '', '']
+      );
+      return sides.flat().some(text => text.trim()) ? { header: sides[0], footer: sides[1] } : null;
+    },
+    titles: value => {
+      const [rows, columns] = [value?.rows, value?.columns].map(count => (whole(count, 0, 100) ? count : 0));
+      return rows || columns ? { rows, columns } : null;
+    },
     paper: value =>
       value && PAPERS.includes(value.paper) && PAPER_MARGINS.includes(value.margins) && typeof value.landscape === 'boolean'
         ? { paper: value.paper, landscape: value.landscape, margins: value.margins }
@@ -177,9 +197,75 @@
           )
         })),
     watches: list => [...new Set(listOf(list).filter(address => typeof address === 'string' && ADDRESS.test(address)))],
+    // Where the words in a cell lead, and what is said about it.
+    links: value =>
+      Object.fromEntries(
+        Object.entries(value && typeof value === 'object' ? value : {})
+          .filter(([address, link]) => ADDRESS.test(address) && links.isLink(link?.to))
+          .slice(0, 10000)
+          .map(([address, { to, tip }]) => [address, { to, ...(words(tip, 255) && tip.trim() ? { tip: tip.trim() } : {}) }])
+      ),
+    shapes: list => objectsOf(list, shapes.clean, [4, 4, 200, 120]),
+    controls: list => objectsOf(list, controls.clean, [24, 22, 150, 34]),
+    timelines: list =>
+      objectsOf(
+        list,
+        item =>
+          whole(item.column, 0, MAX_COLUMNS - 1) && ['years', 'quarters', 'months', 'days'].includes(item.level)
+            ? {
+                column: item.column,
+                level: item.level,
+                ...(whole(item.from, 0, 200000) && whole(item.to, item.from, 200000) ? { from: item.from, to: item.to } : {})
+              }
+            : null,
+        [260, 110, 460, 130]
+      ),
+    // Cells the checker does not talk about again.
+    ignored: list => [...new Set(listOf(list).filter(address => typeof address === 'string' && ADDRESS.test(address)))],
+    views: list =>
+      listOf(list)
+        .slice(0, 100)
+        .filter(view => words(view?.name, 100) && view.name.trim())
+        .map(view => ({
+          name: view.name.trim(),
+          zoom: size(view.zoom, 10, 400, 100),
+          ...(typeof view.cell === 'string' && ADDRESS.test(view.cell) ? { cell: view.cell } : {}),
+          filter: filterOf(view.filter),
+          parts: Object.fromEntries(
+            VIEW_PARTS.map(name => [name, view.parts?.[name] === undefined ? null : CLEANERS[name](view.parts[name])]).filter(([, part]) => !isEmpty(part))
+          )
+        })),
     hiddenRows: list => [...new Set((Array.isArray(list) ? list : []).filter(row => whole(row, 0, MAX_ROWS - 1)))].sort((a, b) => a - b),
     locked: value => value === true
   };
+  function filterOf(value) {
+    const isColumn = column => /^(?:0|[1-9]\d*)$/.test(column) && Number(column) < MAX_COLUMNS;
+    return {
+      enabled: value?.enabled === true,
+      filters: Object.fromEntries(
+        Object.entries(value?.filters && typeof value.filters === 'object' ? value.filters : {}).filter(
+          ([column, kept]) => isColumn(column) && Array.isArray(kept) && kept.length <= 10000 && kept.every(text => words(text, 32767))
+        )
+      )
+    };
+  }
+  function iconChoices({ value, steps, by, reverse, only }) {
+    const isRight =
+      Array.isArray(steps) &&
+      steps.length === iconSets.SETS[value].count - 1 &&
+      steps.every((step, at) => Number.isFinite(step) && (!at || step >= steps[at - 1]));
+    return {
+      ...(isRight ? { steps: steps.slice(), ...(by === 'number' ? { by } : {}) } : {}),
+      ...(reverse === true ? { reverse } : {}),
+      ...(only === true ? { only } : {})
+    };
+  }
+  function objectsOf(list, tidy, sizes) {
+    return listOf(list).flatMap(item => {
+      const kept = words(item?.id, 100) && item.id ? tidy(item) : null;
+      return kept ? [{ id: item.id, ...kept, place: placeOf(item.place, sizes) }] : [];
+    });
+  }
   function placeOf(place, [leastWide, leastHigh, wide, high]) {
     return {
       x: size(place?.x, 0, 1e6, 40),
@@ -222,7 +308,9 @@
           ? item.map(inOrder)
           : item;
     if (JSON.stringify(inOrder(kept ?? {})) !== JSON.stringify(inOrder(value)))
-      throw new Error('The Brightdesk Sheets workbook contains an invalid chart, picture, rule, list, comment, group or merged cell.');
+      throw new Error(
+        'The Brightdesk Sheets workbook contains an invalid chart, picture, rule, list, comment, link, view, shape, control, group or merged cell.'
+      );
     return kept;
   }
 
@@ -264,7 +352,7 @@
       const second = number(rule.value2);
       const look = { fill: rule.fill || null, color: rule.color || null };
       const all = [];
-      if (['duplicate', 'top', 'scale', 'bars'].includes(rule.type)) {
+      if (['duplicate', 'top', 'scale', 'bars', 'icons'].includes(rule.type)) {
         for (let row = rule.range.top; row <= rule.range.bottom; row += 1)
           for (let col = rule.range.left; col <= rule.range.right; col += 1) all.push(valueAt(row, col));
       }
@@ -302,6 +390,13 @@
                   bar: high > 0 ? Math.max(0, amount / high) : 0,
                   barColour: rule.fill || '#B7DFC8'
                 };
+          if (rule.type === 'icons') {
+            if (amount === null) return null;
+            const { count } = iconSets.SETS[rule.value];
+            const steps = rule.steps || iconSets.usualSteps(count);
+            const at = steps.filter(step => amount >= (rule.by === 'number' ? step : low + ((high - low) * step) / 100)).length;
+            return { icon: { set: rule.value, at: rule.reverse ? count - 1 - at : at, ...(rule.only ? { only: true } : {}) } };
+          }
           return tests[rule.type](value) ? look : null;
         }
       };
@@ -374,7 +469,32 @@
           .map(([address, text]) => [moveAddress(address), text])
           .filter(([address]) => address)
       );
+    const titleLines = lines => {
+      if (change === 'insert') return at < lines ? lines + count : lines;
+      return lines - Math.max(0, Math.min(lines, at + count) - Math.min(lines, at));
+    };
     const comments = moveKeys(value.comments || {});
+    const moveFilter = ({ enabled, filters }) => ({
+      enabled,
+      filters:
+        kind === 'row'
+          ? filters
+          : Object.fromEntries(
+              Object.entries(filters)
+                .filter(([column]) => !isGone(Number(column)))
+                .map(([column, kept]) => [moved(Number(column)), kept])
+            )
+    });
+    const moveView = view => {
+      const { cell, ...rest } = view;
+      const next = cell && moveAddress(cell);
+      return {
+        ...rest,
+        ...(next ? { cell: next } : {}),
+        filter: moveFilter(view.filter),
+        parts: moveLines(view.parts, { change, kind, at, count }) || {}
+      };
+    };
     return clean({
       ...value,
       merges: (value.merges || []).map(moveRange).filter(Boolean),
@@ -395,11 +515,19 @@
       comments,
       scenarios: (value.scenarios || []).map(item => ({ ...item, values: moveKeys(item.values) })),
       watches: (value.watches || []).map(moveAddress).filter(Boolean),
+      ignored: (value.ignored || []).map(moveAddress).filter(Boolean),
+      links: moveKeys(value.links || {}),
+      controls: (value.controls || []).map(control => {
+        const link = control.link && moveText(`=${control.link}`).slice(1);
+        return { ...control, link: link.includes('#') ? '' : link };
+      }),
+      views: (value.views || []).map(moveView),
       checks: (value.checks || []).map(moveRange).filter(Boolean),
       breaks: value.breaks && {
         ...value.breaks,
         [kind === 'row' ? 'rows' : 'columns']: value.breaks[kind === 'row' ? 'rows' : 'columns'].filter(line => !isGone(line)).map(moved)
       },
+      titles: value.titles && { ...value.titles, [kind === 'row' ? 'rows' : 'columns']: titleLines(value.titles[kind === 'row' ? 'rows' : 'columns']) },
       hiddenRows: kind === 'row' ? (value.hiddenRows || []).filter(row => !isGone(row)).map(moved) : value.hiddenRows
     });
   }
@@ -407,6 +535,7 @@
   return Object.freeze({
     CHARTS,
     RULES,
+    VIEW_PARTS,
     TOTALS,
     MOST_PICTURE,
     clean,

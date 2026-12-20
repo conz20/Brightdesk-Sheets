@@ -847,6 +847,7 @@
     NOT: v => !bool(v),
     N: v => (typeof single(v) === 'string' ? 0 : num(v)),
     T: v => (typeof single(v) === 'string' ? single(v) : ''),
+    HYPERLINK: (to, text) => (text === undefined ? str(to) : single(text)),
     LEN: v => str(v).length,
     LEFT: (v, n) => (int(n, 1) < 0 ? fail(VALUE) : str(v).slice(0, int(n, 1))),
     RIGHT: (v, n) => (int(n, 1) < 0 ? fail(VALUE) : int(n, 1) === 0 ? '' : str(v).slice(-int(n, 1))),

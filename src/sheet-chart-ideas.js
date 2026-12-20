@@ -25,8 +25,15 @@
     const isNumeric = !isCounted && !isOverTime && points > 3 && filled.length === points && filled.every(words => Number.isFinite(Number(words)));
     const isPositive = all.every(value => value >= 0);
     const longest = categories.reduce((most, words) => Math.max(most, words.length), 0);
+    const words = series.map(({ name }) => name.trim().toLowerCase());
     const tops = series.map(({ values }) => Math.max(...values.filter(value => value !== null).map(Math.abs)));
 
+    const prices = words.slice(-3).map((name, at) => [/^high/, /^low/, /^(?:close|last)/][at].test(name));
+    if (words.length === prices.length + (/^open/.test(words[0]) ? 1 : 0) && prices.length === 3 && prices.every(Boolean))
+      add('stock', 'Shows the high, the low and the close of each day', 11);
+    if (many === 1 && isCounted && points >= 12) add('histogram', 'Counts how many numbers lie in each group', 8.6);
+    if (new Set(categories).size <= points / 3 && points >= 9) add('box', 'Compares how far the numbers of each group lie apart', 9.2);
+    if (many === 1 && !isOverTime && !isNumeric && points > 7 && points <= 40 && isPositive) add('treemap', 'Shows many parts of a whole', 7.2);
     if (isNumeric) add('scatter', 'Shows how one number goes with the other', 10);
     if (isOverTime || (isCounted && points > 8)) {
       add('line', isOverTime ? 'Shows how it changes over time' : 'Shows how it goes up and down', 9);
@@ -51,8 +58,9 @@
   }
 
   // Which page every row lands on. `heights` are the heights of the rows on paper, `room` is the height of a page,
-  // and `breaks` are the rows that always begin a page.
-  function pagesOf(heights, room, breaks = []) {
+  // `breaks` are the rows that always begin a page, and the first `titles` rows come back on every page.
+  function pagesOf(heights, room, breaks = [], titles = 0) {
+    const again = heights.slice(0, titles).reduce((sum, height) => sum + height, 0);
     const begins = new Set(breaks);
     const pages = [];
     let used = 0;
@@ -60,7 +68,7 @@
     heights.forEach((height, at) => {
       if (at && (begins.has(at) || used + height > room + 0.5)) {
         page += 1;
-        used = 0;
+        used = at >= titles ? again : 0;
       }
       used += height;
       pages.push(page);

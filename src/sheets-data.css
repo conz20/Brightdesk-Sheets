@@ -64,6 +64,78 @@ html.bd-sheets .sheet-arrows :is(path, rect).is-wrong { stroke: #d13438; }
 html.bd-sheets .sheet-arrows circle.is-wrong { fill: #d13438; }
 html.bd-sheets .sheet-arrows marker path.sheet-arrow-tip { fill: context-stroke; stroke: none; }
 
+/* Shapes, controls, timelines and themes. */
+html.has-sheet-theme .grid-cell { font-family: var(--theme-font); }
+html.has-sheet-theme .sheet-wrap, html.has-sheet-theme .sheet-ideas { --chart-1: var(--theme-1); --chart-2: var(--theme-2); --chart-3: var(--theme-3); --chart-4: var(--theme-4); --chart-5: var(--theme-5); --chart-6: var(--theme-6); --chart-7: var(--theme-7); --chart-8: var(--theme-8); }
+html.bd-sheets.bd-dark.has-sheet-theme .sheet-wrap { --chart-1: var(--theme-dark-1); --chart-2: var(--theme-dark-2); --chart-3: var(--theme-dark-3); --chart-4: var(--theme-dark-4); --chart-5: var(--theme-dark-5); --chart-6: var(--theme-dark-6); --chart-7: var(--theme-dark-7); --chart-8: var(--theme-dark-8); }
+html.bd-sheets :is(.sheet-object.is-shapes, .sheet-diagram-shown) > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sheet-shape-words { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 4px 8px; overflow: hidden; font-family: Inter, system-ui, sans-serif; line-height: 1.2; overflow-wrap: anywhere; white-space: pre-wrap; user-select: none; pointer-events: none; }
+.sheet-shape-words.is-top { justify-content: flex-start; }
+.sheet-shape-words.is-bottom { justify-content: flex-end; }
+html.bd-sheets .sheet-shape-writing { position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 4px 8px; border: 2px solid var(--bd-accent2); border-radius: 0; font-family: Inter, system-ui, sans-serif; line-height: 1.2; resize: none; }
+html.bd-sheets .sheet-diagram-shown { position: relative; width: 430px; height: 270px; margin: 26px auto 0; }
+html.bd-sheets .sheet-shape-gallery { height: min(440px, 58vh); overflow-y: auto; }
+html.bd-sheets .sheet-shape-gallery h3 { margin: 10px 0 5px; font-size: 13px; }
+html.bd-sheets .sheet-shape-list { display: grid; grid-template-columns: repeat(auto-fill, 50px); gap: 4px; }
+html.bd-sheets .bd-dialog .sheet-shape-list button { display: grid; place-items: center; width: 50px; height: 42px; min-height: 0; margin: 0; padding: 0; background: var(--bd-field); border: 1px solid transparent; border-radius: 5px; cursor: pointer; }
+html.bd-sheets .bd-dialog .sheet-shape-list button:is(:hover, :focus-visible) { background: var(--bd-hover); border-color: var(--bd-accent2); }
+html.bd-sheets .sheet-colour-line { display: flex; align-items: center; gap: 18px; margin-bottom: 8px; }
+html.bd-sheets .bd-dialog .sheet-colour-line label { display: flex; align-items: center; gap: 10px; margin: 0; }
+html.bd-sheets .bd-dialog .sheet-colour-line input[type="color"] { width: 46px; height: 28px; margin: 0; padding: 2px; cursor: pointer; }
+html.bd-sheets .sheet-object.is-controls { display: flex; align-items: center; gap: 4px; padding: 3px 5px 3px 2px; color: var(--bd-ink2); background: var(--bd-ribbon); border: 1px solid var(--bd-rule); border-radius: 6px; font-size: 13px; }
+html.bd-sheets .sheet-object.is-controls.has-no-cell { border-style: dashed; opacity: .7; }
+html.bd-sheets .sheet-control-grip { flex: none; align-self: stretch; width: 7px; margin: 2px 0; background: radial-gradient(circle, var(--bd-quiet) 1px, transparent 1.300px) 0 0 / 3.500px 5px; opacity: .6; }
+html.bd-sheets .sheet-control { display: flex; flex: 1; align-items: center; align-self: stretch; gap: 7px; min-width: 0; }
+html.bd-sheets .sheet-control.is-choices { flex-direction: column; align-items: flex-start; gap: 3px; overflow-y: auto; }
+html.bd-sheets .sheet-control .sheet-tick { display: flex; align-items: center; gap: 7px; min-height: 22px; cursor: pointer; }
+html.bd-sheets .sheet-control .sheet-tick input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--bd-fill); }
+html.bd-sheets .sheet-control-name { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+html.bd-sheets .sheet-control output { min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; }
+html.bd-sheets .sheet-control :is(button, select) { min-height: 26px; padding: 2px 9px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 5px; font: inherit; cursor: pointer; }
+html.bd-sheets .sheet-control button:hover { background: var(--bd-hover); }
+html.bd-sheets .sheet-control .sheet-control-button { flex: 1; align-self: stretch; color: #fff; background: var(--bd-fill); border-color: transparent; font-weight: 600; }
+html.bd-sheets .sheet-control .sheet-control-button:hover { filter: brightness(1.1); background: var(--bd-fill); }
+html.bd-sheets .sheet-control :is(input[type="range"], select) { flex: 1; min-width: 40px; accent-color: var(--bd-fill); }
+html.bd-sheets .is-controls .sheet-chart-more { position: static; flex: none; width: 22px; height: 22px; }
+html.bd-sheets .sheet-object.is-timelines { display: flex; flex-direction: column; overflow: hidden; color: var(--bd-ink2); background: var(--bd-ribbon); border: 1px solid var(--bd-rule); border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); font-size: 13px; }
+html.bd-sheets .is-timelines .sheet-slicer-head strong { flex: 0 1 auto; }
+html.bd-sheets .sheet-timeline-now { flex: 1; overflow: hidden; padding-left: 8px; color: var(--bd-quiet); text-overflow: ellipsis; white-space: nowrap; }
+html.bd-sheets .is-timelines .sheet-slicer-head label { margin: 0; }
+html.bd-sheets .is-timelines select { height: 25px; padding: 0 4px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 4px; font: inherit; }
+html.bd-sheets .sheet-timeline-list { display: flex; flex: 1; align-items: flex-end; gap: 2px; padding: 24px 9px 9px; overflow-x: auto; }
+html.bd-sheets .sheet-timeline-list button { position: relative; flex: none; min-width: 42px; height: 30px; min-height: 0; padding: 0 7px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 3px; font: inherit; cursor: pointer; }
+html.bd-sheets .sheet-timeline-list button[data-under]::before { content: attr(data-under); position: absolute; bottom: calc(100% + 4px); left: 1px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+html.bd-sheets .sheet-timeline-list button[aria-pressed="true"] { color: #1e6847; background: #cfe8da; border-color: #9fcdb3; }
+html.bd-sheets.bd-dark .sheet-timeline-list button[aria-pressed="true"] { color: #d5f3e2; background: #1f5238; border-color: #2f7350; }
+html.bd-sheets .sheet-timeline-list button.is-away { opacity: .55; }
+html.bd-sheets .sheet-timeline-list button:focus-visible { outline: 2px solid var(--bd-accent2); outline-offset: 1px; }
+html.bd-sheets .sheet-theme-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+html.bd-sheets .bd-dialog .sheet-theme-list button { display: flex; flex-direction: column; height: auto; margin: 0; padding: 0; overflow: hidden; background: #fff; border: 1px solid var(--bd-rule); border-radius: 7px; cursor: pointer; }
+html.bd-sheets .bd-dialog .sheet-theme-list button:is([aria-pressed="true"], :hover, :focus-visible) { outline: 2px solid var(--bd-accent2); outline-offset: 1px; }
+html.bd-sheets .sheet-theme-name { display: block; padding: 6px 8px; font-size: 12px; font-weight: 700; text-align: left; }
+html.bd-sheets .sheet-theme-bars { display: flex; align-items: flex-end; gap: 4px; height: 46px; padding: 8px; }
+html.bd-sheets .sheet-theme-bars span { flex: 1; }
+
+/* Links, the lists of the two checkers, and saved views. */
+html.bd-sheets .grid-cell.is-link { text-decoration: underline; }
+html.bd-sheets .grid-cell.is-link:not([style*='color:']) { color: #0b5cad; }
+html.bd-sheets.bd-dark .grid-cell.is-link:not([style*='color:']) { color: #7cb8f7; }
+html.bd-sheets .sheet-link-card { position: fixed; z-index: 45; display: flex; align-items: center; gap: 4px; max-width: min(460px, 92vw); padding: 5px; background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 7px; box-shadow: 0 6px 18px rgb(0 0 0 / .2); font-size: 13px; }
+html.bd-sheets :is(.sheet-link-card, .sheet-care) button { min-height: 28px; padding: 3px 9px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 5px; font: inherit; cursor: pointer; }
+html.bd-sheets :is(.sheet-link-card, .sheet-care) button:hover { background: var(--bd-hover); }
+html.bd-sheets .sheet-link-card .sheet-link-open { overflow: hidden; color: #0b5cad; border-color: transparent; text-decoration: underline; text-overflow: ellipsis; white-space: nowrap; }
+html.bd-sheets.bd-dark .sheet-link-card .sheet-link-open { color: #7cb8f7; }
+html.bd-sheets .sheet-care { position: fixed; z-index: 40; top: 190px; right: 18px; bottom: 64px; display: flex; flex-direction: column; width: min(340px, 92vw); padding: 12px 14px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 8px; box-shadow: 0 10px 30px rgb(0 0 0 / .22); font-size: 13px; }
+html.bd-sheets .sheet-care header { display: flex; align-items: center; gap: 8px; }
+html.bd-sheets .sheet-care h2 { flex: 1; margin: 0; font-size: 15px; }
+html.bd-sheets .sheet-care p { margin: 4px 0; }
+html.bd-sheets .sheet-care-count { font-weight: 600; }
+html.bd-sheets .sheet-care-list { flex: 1; min-height: 0; margin: 4px 0 0; padding: 0; overflow: auto; list-style: none; }
+html.bd-sheets .sheet-care-list li { padding: 10px 4px 10px 0; border-top: 1px solid var(--bd-rule); overflow-wrap: anywhere; }
+html.bd-sheets .sheet-care-list strong { display: block; margin-top: 4px; }
+html.bd-sheets .sheet-care .sheet-care-place { min-height: 24px; padding: 1px 7px; color: var(--bd-accent2); }
+html.bd-sheets .sheet-care-fixes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
 /* What if, Solver, the watch window and formulas step by step. */
 html.bd-sheets .sheet-button-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 2px; }
 html.bd-sheets .bd-dialog .sheet-button-row button { margin: 0; }
