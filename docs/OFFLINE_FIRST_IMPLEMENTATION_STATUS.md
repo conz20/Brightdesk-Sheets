@@ -74,3 +74,17 @@ Additional platform-build CI evidence (run 50499183097, tested branch commit `40
 For every test, record the exact repository, full commit SHA, product version, OS/version/architecture, network isolation method, test command or repeatable manual procedure, pass/fail result, benchmark comparison and CI/report link. Never include customer workbook contents in logs.
 
 A product cannot be marked verified based on documentation, compilation, a generic CI job or a development-only test.
+
+## Packaged Rust evidence, 20 December 2026
+
+Commit `9933b1a54ee97138511c994cd6cf14b5479ce087`, Node.js 26.14.0, Rust 1.100.1, Electron 45.8.0, GitHub-hosted runners.
+
+| Build | Result | Rust inside the packaged program |
+| --- | --- | --- |
+| [Build linux desktop installer](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50556069056/job/155997114263) | success | Loaded and gave the right answer (linux x64) |
+| [Build win desktop installer](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50556069056/job/155997114214) | success | Loaded and gave the right answer (win32 x64) |
+| [Build mac desktop installer](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50556069056/job/155997114206) | success | Loaded and gave the right answer (darwin arm64) |
+
+Benchmark on Linux x64 (two cores): 50,000-row CSV: JavaScript 51.98 ms, Rust 32.89 ms (1.58x). Same result.
+
+**Not shown by these builds:** running the installer itself, upgrading, removing, and the offline and reconnection tests in section 8 of the contract.
