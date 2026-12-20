@@ -11,8 +11,13 @@ function fixture() {
   const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-license-test-'));
   const nodeModulesDir = path.join(rootDir, 'node_modules');
   fs.mkdirSync(nodeModulesDir, { recursive: true });
-  fs.writeFileSync(path.join(rootDir, 'package.json'), JSON.stringify({ name: 'brightdesk-suite', version: '0.3.4', license: 'MIT' }));
+  const voiceDependency = 'git+https://github.com/conz20/Brightdesk-Voice.git#d4e58376eee41178a3e6e9a25a738945d897b46d';
+  fs.writeFileSync(path.join(rootDir, 'package.json'), JSON.stringify({ name: 'brightdesk-suite', version: '0.3.4', license: 'MIT', dependencies: { '@brightdesk/voice': voiceDependency } }));
   fs.writeFileSync(path.join(rootDir, 'LICENSE'), 'MIT License\nCopyright test\n');
+  const voiceDir = path.join(nodeModulesDir, '@brightdesk', 'voice');
+  fs.mkdirSync(voiceDir, { recursive: true });
+  fs.writeFileSync(path.join(voiceDir, 'package.json'), JSON.stringify({ name: '@brightdesk/voice', version: '0.1.0', license: 'MIT' }));
+  fs.writeFileSync(path.join(voiceDir, 'LICENSE'), 'MIT License\nCopyright Voice\n');
   const dependencyDir = path.join(nodeModulesDir, 'sample-package');
   fs.mkdirSync(dependencyDir, { recursive: true });
   fs.writeFileSync(path.join(dependencyDir, 'package.json'), JSON.stringify({ name: 'sample-package', version: '1.2.3', license: 'BSD-2-Clause' }));
@@ -23,9 +28,18 @@ function fixture() {
 test('MIT Brightdesk and licensed dependencies pass the local verification', () => {
   const paths = fixture();
   const result = auditProject(paths);
-  assert.equal(result.packageCount, 1);
+  assert.equal(result.packageCount, 2);
   assert.match(fs.readFileSync(paths.outputPath, 'utf8'), /sample-package@1\.2\.3/);
   assert.match(fs.readFileSync(paths.outputPath, 'utf8'), /BSD 2-Clause License/);
+});
+
+test('the generated notices keep the SYLK implementation notice', () => {
+  const notices = fs.readFileSync(path.join(__dirname, '..', 'THIRD_PARTY_NOTICES.md'), 'utf8');
+  const generator = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'verify-licenses.js'), 'utf8');
+  for (const text of [notices, generator]) {
+    assert.match(text, /## SYLK compatibility implementation/);
+    assert.match(text, /823197fcff9ec689f6e09abca9d6976f64f06f84/);
+  }
 });
 
 test('explicitly unlicensed dependencies are rejected', () => {
@@ -45,6 +59,9 @@ test('dependencies with no licence metadata or licence file are rejected', () =>
 
 test('Brightdesk project licence must remain explicitly MIT', () => {
   const paths = fixture();
-  fs.writeFileSync(path.join(paths.rootDir, 'package.json'), JSON.stringify({ name: 'brightdesk-suite', version: '0.3.4', license: 'UNLICENSED' }));
+  const manifestPath = path.join(paths.rootDir, 'package.json');
+  const rootManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  rootManifest.license = 'UNLICENSED';
+  fs.writeFileSync(manifestPath, JSON.stringify(rootManifest));
   assert.throws(() => auditProject(paths), /must keep its declared MIT licence/);
 });
