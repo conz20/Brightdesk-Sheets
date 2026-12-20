@@ -1,5 +1,5 @@
 // Solver, scenarios, data tables, forecasts, advanced filter, subtotals, consolidate, the watch window and formulas step by step.
-/* global BrightdeskSheetStructure, SHEET_DATA, SHEET_TOOLS, state, activeDoc, cellRaw, cellNumeric, chooseSheetsRange, formattedCellValue, letter, persist, readWorkbookToPutAside, recordSheetHistory, renderSheet, renderToolbar, resetSheetSelection, setStatus, sheetFormulaContext, sheetNavigation, sheetWrap, sortSheetColumn, workbookModel */
+/* global SHEET_CARE, BrightdeskSheetStructure, SHEET_DATA, SHEET_TOOLS, state, activeDoc, cellRaw, cellNumeric, chooseSheetsRange, formattedCellValue, letter, persist, readWorkbookToPutAside, recordSheetHistory, renderSheet, renderToolbar, resetSheetSelection, setStatus, sheetFormulaContext, sheetNavigation, sheetWrap, sortSheetColumn, workbookModel */
 /* exported SHEET_ANALYSIS */
 
 const SHEET_ANALYSIS = (() => {
@@ -1225,10 +1225,12 @@ const SHEET_ANALYSIS = (() => {
         pressed: Boolean(panel),
         hint: 'Keep an eye on cells far away'
       });
+      SHEET_CARE.buttons.check(place);
     }
   };
 
   return Object.freeze({
+    parts: Object.freeze({ makeSheet, readBlock, placeOf }),
     buttons,
     advancedFilter,
     consolidate,

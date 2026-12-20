@@ -1,5 +1,5 @@
 // Pictures, slicers, groups that fold away and the arrows that show how formulas are joined.
-/* global SHEET_TOOLS, $, state, sheetWrap, activeDoc, cellNumeric, persist, renderSheet, renderToolbar, recordSheetHistory, setStatus, withSheetCalculator, sheetDataTools, keepSelectedSheetCellVisible, resolveSheetFilterValue, currentSheetRange, letter, visibleSheetRowIndexes */
+/* global SHEET_DRAW, SHEET_TOOLS, $, state, sheetWrap, activeDoc, cellNumeric, persist, renderSheet, renderToolbar, recordSheetHistory, setStatus, withSheetCalculator, sheetDataTools, keepSelectedSheetCellVisible, resolveSheetFilterValue, currentSheetRange, letter, visibleSheetRowIndexes */
 /* exported SHEET_OBJECTS */
 
 const SHEET_OBJECTS = (() => {
@@ -42,7 +42,7 @@ const SHEET_OBJECTS = (() => {
       height: `${height}px`
     });
 
-  function floating(kind, item, { label, ratio, deleted, children }) {
+  function floating(kind, item, { label, ratio, deleted, children, least = ratio ? [16, 16] : [120, 90] }) {
     const holder = make('div', {
       className: `sheet-object is-${kind}`,
       tabIndex: 0
@@ -80,11 +80,11 @@ const SHEET_OBJECTS = (() => {
       event.stopPropagation();
       sheetWrap.querySelector(`.sheet-object[data-id="${item.id}"]`)?.focus({ preventScroll: true });
     });
-    holder.addEventListener('pointerdown', event => drag(event, holder, kind, item, event.target === corner, ratio));
+    holder.addEventListener('pointerdown', event => drag(event, holder, kind, item, event.target === corner, ratio, least));
     return holder;
   }
-  function drag(event, holder, kind, item, sizing, ratio) {
-    if (event.button !== 0 || event.target.closest('button') || SHEET_TOOLS.isLocked()) return;
+  function drag(event, holder, kind, item, sizing, ratio, least) {
+    if (event.button !== 0 || event.target.closest('button, input, select, textarea, label') || SHEET_TOOLS.isLocked()) return;
     event.preventDefault();
     holder.focus({ preventScroll: true });
     holder.setPointerCapture(event.pointerId);
@@ -98,12 +98,12 @@ const SHEET_OBJECTS = (() => {
           y: Math.max(0, Math.round(item.place.y + down))
         });
       else {
-        place.width = Math.max(ratio ? 16 : 120, Math.round(item.place.width + right));
+        place.width = Math.max(least[0], Math.round(item.place.width + right));
         // A picture keeps its shape. Hold Shift to stretch it.
         place.height =
           ratio && !move.shiftKey
-            ? Math.max(16, Math.round((place.width * item.place.height) / item.place.width))
-            : Math.max(ratio ? 16 : 90, Math.round(item.place.height + down));
+            ? Math.max(least[1], Math.round((place.width * item.place.height) / item.place.width))
+            : Math.max(least[1], Math.round(item.place.height + down));
       }
       setPlace(holder, place);
     };
@@ -414,8 +414,9 @@ const SHEET_OBJECTS = (() => {
   function placeObjects() {
     sheetWrap.querySelector('.sheet-objects')?.remove();
     const { pictures = [], slicers = [] } = extras();
-    if (!pictures.length && !slicers.length) return;
-    const layer = make('div', { className: 'sheet-objects' }, [...pictures.map(drawPicture), ...slicers.map(drawSlicer)]);
+    const others = SHEET_DRAW.objects();
+    if (!pictures.length && !slicers.length && !others.length) return;
+    const layer = make('div', { className: 'sheet-objects' }, [...pictures.map(drawPicture), ...slicers.map(drawSlicer), ...others]);
     sheetWrap.append(layer);
   }
 
@@ -793,6 +794,8 @@ const SHEET_OBJECTS = (() => {
       large(group, 'slicer', 'Slicer', addSlicer, {
         hint: 'Buttons that filter a list'
       });
+      SHEET_DRAW.buttons.timeline(group);
+      SHEET_DRAW.buttons.insert(toolbar);
     },
     outline(toolbar) {
       const outline = frame().group(toolbar, 'Outline');
@@ -853,6 +856,7 @@ const SHEET_OBJECTS = (() => {
   }
 
   return Object.freeze({
+    parts: Object.freeze({ floating, freeId, freePlace, change, remove, moreButton }),
     buttons,
     placeAll,
     refresh,

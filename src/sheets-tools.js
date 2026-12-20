@@ -1,5 +1,5 @@
 // Charts, frozen lines, merged cells, colour rules, drop-down lists, comments, protection, PivotTables and Flash Fill in the window.
-/* global SHEET_OBJECTS, SHEET_DATA, $, state, sheetWrap, activeDoc, cellRaw, cellNumeric, setCell, persist, renderSheet, renderToolbar, recordSheetHistory, setStatus, currentSheetRange, sheetNavigation, workbookModel, resetSheetSelection, withSheetCalculator, sheetFormulaContext, startSheetsFormula, chooseSheetsRange, cellFormatting, applySelectedCellStyle */
+/* global SHEET_CARE, SHEET_DRAW, SHEET_STUDY, SHEET_OBJECTS, SHEET_DATA, $, state, sheetWrap, activeDoc, cellRaw, cellNumeric, setCell, persist, renderSheet, renderToolbar, recordSheetHistory, setStatus, currentSheetRange, sheetNavigation, workbookModel, resetSheetSelection, withSheetCalculator, sheetFormulaContext, startSheetsFormula, chooseSheetsRange, cellFormatting, applySelectedCellStyle */
 /* exported SheetLockedError, SHEET_TOOLS */
 
 class SheetLockedError extends Error {
@@ -879,8 +879,30 @@ const SHEET_TOOLS = (() => {
     }
     return rows;
   };
-  function fillPivot(sheet, pivot) {
-    const table = window.BrightdeskSheetPivot.summarise(readRows(sheet, pivot.range), pivot);
+  // The list a PivotTable was made from, with its headings, and which of its columns hold dates.
+  function pivotSource() {
+    const { pivot } = extras();
+    const sheet = pivot && activeDoc().worksheets.find(item => item.id === pivot.sheet);
+    if (!sheet) return null;
+    const rows = readRows(sheet, pivot.range);
+    const { serialOf } = window.BrightdeskSheetTimeline;
+    const isDate = at => {
+      const filled = rows.slice(1).flatMap((row, down) => (row[at] === '' || row[at] === null ? [] : [[row[at], down]]));
+      const looksRight = ([value, down]) => {
+        if (serialOf(value) === null) return false;
+        const [line, col] = [pivot.range.top + 1 + down, pivot.range.left + at];
+        return (
+          typeof value === 'string' ||
+          sheet.styles?.[nameOf(line, col)]?.numberFormat === 'date' ||
+          window.BrightdeskFormula.resultKind(sheet.cells, line, col, { ...sheetFormulaContext(), activeWorksheetId: sheet.id }) === 'date'
+        );
+      };
+      return filled.length > 0 && filled.every(looksRight);
+    };
+    return { rows, isDate };
+  }
+  function fillPivot(sheet, pivot, timelines) {
+    const table = window.BrightdeskSheetPivot.summarise(window.BrightdeskSheetTimeline.keep(readRows(sheet, pivot.range), timelines), pivot);
     const height = Math.max(20, table.length);
     const width = Math.max(12, ...table.map(line => line.length));
     const cells = Array.from({ length: height }, (_, row) => Array.from({ length: width }, (__, col) => String(table[row]?.[col] ?? '')));
@@ -964,7 +986,7 @@ const SHEET_TOOLS = (() => {
       })
     });
   }
-  function refreshPivot() {
+  function refreshPivot(changes = {}, words = 'PivotTable refreshed') {
     const { pivot } = extras();
     const sheet = activeDoc().worksheets.find(item => item.id === pivot.sheet);
     if (!sheet) {
@@ -972,9 +994,9 @@ const SHEET_TOOLS = (() => {
       return;
     }
     recordSheetHistory();
-    fillPivot(sheet, pivot);
-    put({ charts: (extras().charts || []).map(chart => (chart.pivot ? { ...chart, range: pivotCells(activeDoc().cells) } : chart)) });
-    setStatus('PivotTable refreshed');
+    fillPivot(sheet, pivot, changes.timelines || extras().timelines);
+    put({ ...changes, charts: (extras().charts || []).map(chart => (chart.pivot ? { ...chart, range: pivotCells(activeDoc().cells) } : chart)) });
+    setStatus(words);
   }
 
   /* ---------- Flash Fill ---------- */
@@ -1136,6 +1158,8 @@ const SHEET_TOOLS = (() => {
     placeCharts();
     SHEET_OBJECTS.placeAll();
     SHEET_ANALYSIS.drawWatches();
+    SHEET_CARE.placeAll();
+    SHEET_DRAW.showTheme();
     SHEET_VIEWS.placeAll();
   }
   function refresh() {
@@ -1143,11 +1167,14 @@ const SHEET_TOOLS = (() => {
     SHEET_OBJECTS.refresh();
     SHEET_ANALYSIS.drawWatches();
     if (!sheetWrap.querySelector('.sheet-charts')?.contains(document.activeElement)) placeCharts();
+    SHEET_CARE.refresh();
+    SHEET_DRAW.refresh();
     SHEET_VIEWS.refresh();
   }
   function afterChoosing() {
     placeFrozen();
     placeListButton();
+    SHEET_CARE.afterChoosing();
   }
 
   // The message has already been shown by then, so nothing more needs to be reported.
@@ -1221,19 +1248,22 @@ const SHEET_TOOLS = (() => {
       }),
     data(toolbar) {
       const group = frame().group(toolbar, 'Data tools');
-      large(group, 'flash', 'Flash Fill', flashFill, {
+      const place = frame().stack(group);
+      const line = (icon, caption, action, more) => frame().tool(place, { icon, caption, size: 'small', action, ...more });
+      line('flash', 'Flash Fill', flashFill, {
         hint: 'Fill the column the way you did the first ones'
       });
       SHEET_DATA.buttons.lists(group);
-      large(group, 'choices', 'Drop-down list', setUpList, {
+      line('choices', 'Drop-down list', setUpList, {
         hint: 'Let these cells take only the choices you give'
       });
-      large(group, 'pivot', 'Refresh', refreshPivot, {
+      line('pivot', 'Refresh', () => refreshPivot(), {
         disabled: !extras().pivot,
         hint: 'Work the PivotTable on this sheet out again'
       });
       SHEET_ANALYSIS.buttons.whatIf(toolbar);
       SHEET_OBJECTS.buttons.outline(toolbar);
+      SHEET_STUDY.buttons.data(toolbar);
     },
     review(toolbar) {
       const comments = frame().group(toolbar, 'Comments');
@@ -1316,6 +1346,8 @@ const SHEET_TOOLS = (() => {
     openList,
     writeComment,
     flashFill,
+    pivotSource,
+    refreshPivot,
     chooseFunction,
     turnFixed,
     addChart,

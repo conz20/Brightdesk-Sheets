@@ -733,6 +733,7 @@ const SHEET_DATA = (() => {
   };
 
   return Object.freeze({
+    parts: Object.freeze({ previewOf, tick }),
     buttons,
     removeRepeats,
     textToColumns,

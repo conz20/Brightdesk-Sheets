@@ -141,12 +141,16 @@ test('every ribbon icon exists and the window look is limited to the Sheets wind
   }
 });
 
-test('the desktop side accepts messages only from the main window and opens one kind of link', () => {
+test('the desktop side accepts messages only from the main window, and opens an email or a checked link', () => {
   const frame = read('frame/desktop-frame.js');
   assert.match(frame, /event\.senderFrame !== window\.webContents\.mainFrame/);
   assert.equal(frame.match(/ipcMain\.handle\(/g).length, 1);
   assert.deepEqual(frame.match(/openExternal.*/g), ['openExternal(link);']);
-  assert.doesNotMatch(read('main.js'), /openExternal/);
+  // Links in cells: one place opens them, after it has looked at who asks and where the link goes.
+  const main = read('main.js');
+  assert.equal(main.match(/openExternal/g).length, 1);
+  const handler = /ipcMain\.handle\('links:open-external'[^]*?\n\}\);/.exec(main)[0];
+  assert.match(handler, /senderIsMain\(event\)\) throw[^]*!mayOpen\(address\)\) throw[^]*shell\.openExternal\(address\)/);
 });
 
 test('paper and PDF show the filled cells only, never the window', () => {
