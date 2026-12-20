@@ -11220,6 +11220,10 @@ Imported voice models and their Synth, HuBERT, RMVPE, retrieval-index and traini
 Upstream source: https://github.com/MosRat/vocal-fast-rs/tree/5ffc3637f27af1cf74f57394a81a1096106adc48
 oneDNN source: https://github.com/uxlfoundation/oneDNN/tree/4db284662a37cf46401655b5ee99391d9de52c00
 
+## SYLK compatibility implementation
+
+Brightdesk Sheets' `src/sylk-import.js` is a JavaScript implementation written for Brightdesk's local import and workbook limits. Its format-handling behavior was informed by the SYLK reader in Storytold's `craft-csv` project, pinned at commit `823197fcff9ec689f6e09abca9d6976f64f06f84` (https://github.com/storytold/craft-libs/tree/823197fcff9ec689f6e09abca9d6976f64f06f84/crates/csv). The upstream project is dual-licensed under MIT OR Apache-2.0. Brightdesk does not vendor the upstream Rust crate or its dependencies; the JavaScript implementation applies Brightdesk's 50 MB and 250,000-cell limits and reports unsupported column widths.
+
 
 ## Bundled formula functions
 
