@@ -65,6 +65,8 @@ The Windows, macOS and Linux editions use the same approved Brightdesk interface
 | macOS | Universal disk image (.dmg), package installer (.pkg) and archive (.zip) |
 | Linux | x64 AppImage (.AppImage) and Debian package (.deb) |
 
+- The Linux installer build installs the ALSA sound headers (`libasound2-dev`) first, because the dictation part is compiled against them.
+
 These are configured build targets, not confirmation that a package has passed its native build, installation, upgrade and removal checks. Each operating system must pass its own release verification before its download is described as available.
 
 **Terms and first launch:** A valid acceptance of the current Brightdesk Terms and Conditions is required before the product opens. When no current acceptance record exists, a blocking agreement window is shown. Accept continues; declining or closing the window exits the product. This first-use gate is present in the product source for Windows, macOS and Linux. Follow any additional agreement shown by the native installer.
