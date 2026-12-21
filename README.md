@@ -145,6 +145,8 @@ These are configured build targets, not confirmation that a package has passed i
 - **Files with a password**: save a locked copy as an Excel workbook or a Brightdesk file, and open locked Excel workbooks. The locking happens on this computer. Nobody can open the file without the password, and it cannot be found again.
 - **Get data from a file**: text, CSV, JSON and XML. Choose and rename columns, set dates and numbers, leave out empty or repeated rows, keep only some rows and sort, with a preview. Update repeats the same steps with a newer file you choose. Files are read on this computer only.
 - **Templates with real pictures**: 14 ready-made workbooks (a budget, expenses, savings, a loan, an invoice, a sales report, stock, a timeline, timesheets, a roster, a to-do list, habits, a calendar and grades) with working formulas and charts, on the Home and New pages. Search or choose a group, look at a large picture, then press Create. The pictures are taken from Brightdesk Sheets itself, in light and dark, so they show what opens. They come with the product and work offline.
+- **Opens on Home, like Word**: the window starts on the Home page, with a blank file, the template pictures and recent work. Back or Esc goes straight to your work, and File > Options > Start up turns this off. `tests/start-on-home.test.js` covers it.
+- **A real picture of the empty file**: like Word, the empty file is the first card among the templates on Home and New, with a picture of what opens, taken from the product itself in light and dark. `npm run templates:pictures blank` takes it again.
 - **Open ODS and XLSB workbooks** with their values, formulas, cell looks, merged cells, groups, names and hidden sheets. Charts and pictures in those files are left out, and a notice says so. They are saved again as Excel or Brightdesk files.
 - **Colour rules**, drop-down lists, merged cells, frozen rows and columns, comments and sheet protection. Excel workbooks keep them. Protection stops changes by accident; it is not a password.
 - The font boxes change with the rest of the window when you switch between light and dark.
@@ -271,6 +273,21 @@ The standalone installer uses the native identifiers expected by Brightdesk Suit
 
 `scripts/build-app.js` starts electron-builder's own CLI with the running Node.js binary rather than `npx` through a shell, so installer builds on Windows also work from folders whose paths contain spaces or shell characters. `tests/build-app-invocation.test.js` covers this.
 
+## Offline acceptance
+
+`tests/offline-acceptance.e2e.test.js` opens the real Sheets three times with the network turned off, using a new, empty profile each time. While it runs, `tests/offline/network-recorder.js` blocks every connection the main process or any window tries to make, and records each attempt. Brightdesk Pages and Brightdesk Notes use the same recorder. The Sheets-specific steps are in `tests/offline/product-steps.js`: typing into the next empty cell, and using Find and replace. The test checks that:
+
+- the first-start agreement works without a connection;
+- a value typed into a cell is saved without a connection;
+- a bundled language pack installs without a connection;
+- typing still saves while an update check fails, and the check can be tried again without restarting;
+- after closing and reopening Sheets, every value is still there and Find locates it;
+- no request carries the workbook, and nothing tries to reach anywhere except the official update locations. In the current run, Sheets made no network attempts at all.
+
+The test needs a display, so `npm test` skips it. To run it on Windows or macOS, use `BRIGHTDESK_OFFLINE_E2E=1 npm run test:offline`. On Linux, put `xvfb-run -a` in front of that command. To keep the evidence files, set `BRIGHTDESK_OFFLINE_REPORT` to a folder. `.github/workflows/offline-acceptance.yml` runs the test on Windows, macOS and Linux for every change to Sheets, and keeps the evidence for 30 days.
+
+The test runs Sheets from its source code. The installed builds and update checks against a real release have not yet been tested offline, so the offline-first status stays **Not yet evidenced** until they are.
+
 ## Local dependency folder
 
 The `.gitignore` file keeps the locally installed `node_modules/` folder out of the repository, so dependency installs never show up as untracked changes.
@@ -299,7 +316,7 @@ The program used to refuse to start when the language file on the computer diffe
 
 ### Installer icon
 
-The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `assets/icons/sheets.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer.
+The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `assets/icons/sheets.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer. The small Brightdesk logo, `src/assets/brand/brightdesk-mark.svg`, matches the new Brightdesk Office Suite icon: the same four panels on a deep ink tile.
 
 ### Recent work
 

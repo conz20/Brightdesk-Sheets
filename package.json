@@ -16,6 +16,7 @@
     "check:node": "node scripts/check-node26.js",
     "start": "electron .",
     "test": "node --test",
+    "test:offline": "node --test tests/offline-acceptance.e2e.test.js",
     "dist": "npm run verify:licenses && npm run rust:build && electron-builder --publish never",
     "dist:win": "npm run verify:licenses && npm run rust:build && electron-builder --win nsis --x64 --publish never",
     "dist:mac": "npm run verify:licenses && npm run rust:build && electron-builder --mac dmg pkg zip --universal --publish never",
@@ -91,6 +92,7 @@
     "verify:voice-native": "node scripts/verify-native-voice-runtime.js"
   },
   "dependencies": {
+    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#d4e58376eee41178a3e6e9a25a738945d897b46d",
     "docx": "9.16.2",
     "electron-updater": "6.8.12",
     "exceljs": "4.4.0",
@@ -99,8 +101,7 @@
     "mammoth": "1.13.0",
     "nspell": "2.1.5",
     "pptxgenjs": "4.0.1",
-    "sherpa-onnx": "2.0.4",
-    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#d4e58376eee41178a3e6e9a25a738945d897b46d"
+    "sherpa-onnx": "2.0.4"
   },
   "devDependencies": {
     "electron": "45.8.0",
@@ -117,7 +118,8 @@
     },
     "minimatch@^10.2.5": "11.0.10",
     "minimatch@^9.0.3": "11.0.10",
-    "tar": "8.0.4"
+    "tar": "8.0.4",
+    "plist": "^5.2.2"
   },
   "build": {
     "appId": "org.brightdesk.sheets",
