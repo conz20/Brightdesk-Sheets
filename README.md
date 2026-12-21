@@ -43,7 +43,8 @@ The window of Sheets, with its menus and File area, can be shown in 16 languages
 - Formulas keep their English function names, and numbers and dates keep the format of the cell.
 - Command search finds a command by its name in the chosen language and by its English name. Keyboard shortcuts are the same in every language.
 - **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
-- **Still in English:** the titles and explanations inside many pop-up windows, longer button tips, the Fonts window and most messages.
+- Messages are translated too: the notes at the bottom of the window, update messages and the questions Sheets asks in a small window, such as "Delete the worksheet?". A name inside a message, such as a sheet, a cell or an error from the computer, stays as it was written.
+- **Still in English:** the titles and explanations inside many pop-up windows, longer button tips, the Fonts window, and a few messages of the older shared screens.
 - In Arabic the window runs from right to left. The cells keep their left-to-right layout, with column A on the left.
 
 The words are in `src/window-words/`, one file for each language, and `src/window-words.js` shows them. The tests fail when a word, or a blank such as `{count}`, is missing.
