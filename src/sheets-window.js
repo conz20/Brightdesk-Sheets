@@ -111,6 +111,14 @@ function startSheetsWindow() {
     chooseScope: id => {
       sheetsPrintArea = id;
     },
+    scalings: [
+      { id: 'none', caption: 'No scaling', note: 'Print at the actual size', drawing: 'onePage' },
+      { id: 'sheet', caption: 'Fit sheet on one page', note: 'Shrink it to one page' },
+      { id: 'columns', caption: 'Fit all columns on one page', note: 'Shrink it to one page wide' }
+    ],
+    chooseScaling: (id, choices) => {
+      sheetsPrintScaling = ['sheet', 'columns'].includes(id) ? { id, choices } : null;
+    },
     paperChoices: SHEET_VIEWS.paperNow,
     keepPaperChoices: SHEET_VIEWS.keepPaper,
     facts: () => [
@@ -286,6 +294,27 @@ function setPaperWords() {
   );
 }
 
+// Makes the printed sheet smaller, never larger, until it fits on one page or on the width of one page.
+let sheetsPrintScaling = null;
+function shrinkPrintedSheet(paper, { id, choices }) {
+  const { PAPERS, MARGINS } = window.BrightdeskPrintSettings;
+  const [, narrow, long] = PAPERS[choices.paper];
+  const [width, height] = (choices.landscape ? [long, narrow] : [narrow, long]).map(size => (size / 25.4) * 96);
+  const [, upright, sideways] = MARGINS[choices.margins] || [];
+  const { top, bottom, left, right } = choices.margins === 'custom' ? choices.ownMargins : { top: upright, bottom: upright, left: sideways, right: sideways };
+  paper.hidden = false;
+  paper.classList.add('is-measured');
+  paper.style.width = 'max-content';
+  const natural = paper.getBoundingClientRect();
+  let scale = Math.min(1, (width - (left + right) * 96) / natural.width);
+  if (id === 'sheet') scale = Math.min(scale, (height - (top + bottom) * 96) / natural.height);
+  paper.hidden = true;
+  paper.classList.remove('is-measured');
+  paper.style.width = '';
+  // A hair smaller, so that rounding never pushes the last line to a new page.
+  if (scale < 1) paper.style.zoom = String(Math.max(0.1, scale * 0.99));
+}
+
 function preparePrintedSheet() {
   document.getElementById('sheets-print')?.remove();
   setPaperWords();
@@ -310,7 +339,8 @@ function preparePrintedSheet() {
   // Title rows come back on every page. With chosen cells they come along too.
   const heads = visible.filter(row => row < titles.rows);
   // Every part between two column breaks is a table of its own, on pages of its own.
-  const breaks = activeDoc().extras?.breaks || { rows: [], columns: [] };
+  // Breaks are left out when the sheet has to fit on the page.
+  const breaks = (!sheetsPrintScaling && activeDoc().extras?.breaks) || { rows: [], columns: [] };
   const cuts = [left, ...breaks.columns.filter(col => col > left && col <= right), right + 1];
   for (let at = 0; at + 1 < cuts.length; at += 1) paper.append(drawPart(cuts[at], cuts[at + 1] - 1, at > 0));
   function drawPart(from, to, isNext) {
@@ -357,6 +387,7 @@ function preparePrintedSheet() {
   }
   if (!chosen) paper.append(...SHEET_TOOLS.chartsForPaper(), ...SHEET_OBJECTS.picturesForPaper(), ...SHEET_DRAW.shapesForPaper());
   document.body.append(paper);
+  if (sheetsPrintScaling) shrinkPrintedSheet(paper, sheetsPrintScaling);
 }
 
 function chooseSheetsRange(range) {
