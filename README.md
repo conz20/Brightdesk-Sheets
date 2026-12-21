@@ -38,6 +38,7 @@ The stylesheet is packaged with the desktop product and does not load from GitHu
 The window of Sheets, with its menus and File area, can be shown in 16 languages: English (Australia), Arabic, Chinese (Simplified and Traditional), French, German, Hindi, Indonesian, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Spanish, Turkish and Vietnamese.
 
 - The first time it opens, Sheets uses the language of the computer when it is one of these, and English otherwise. Another language can be chosen under Help, Languages. It works at once and needs no internet.
+- The button that leaves the language page says "Back to products" in every language, as it does in English.
 - Cells, headings, sheet names and file names stay as you typed them. A heading such as "Date" also stays the same when a menu or pop-up window lists it.
 - Formulas keep their English function names, and numbers and dates keep the format of the cell.
 - Command search finds a command by its name in the chosen language and by its English name. Keyboard shortcuts are the same in every language.
