@@ -13,7 +13,6 @@
   <link rel="stylesheet" href="motion.css" />
   <link rel="stylesheet" href="vendor/brightdesk-design-system/placeholder.css" />
   <link rel="stylesheet" href="frame/frame-window.css" media="screen" />
-  <link rel="stylesheet" href="frame/status-bar-menu.css" media="screen" />
   <link rel="stylesheet" href="sheets-window.css" media="screen" />
   <link rel="stylesheet" href="sheets-tools.css" media="screen" />
   <link rel="stylesheet" href="sheets-data.css" media="screen" />
@@ -57,11 +56,11 @@
         <span class="sheet-formula-symbol" aria-hidden="true">fx</span>
         <div class="sheet-formula-input-group">
           <label for="formula-input">Formula</label>
-          <input id="formula-input" class="formula-input" type="text" autocomplete="off" spellcheck="false" placeholder="Enter a value or formula" aria-label="Formula bar">
+          <input id="formula-input" class="formula-input" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="Enter a value or formula" aria-label="Formula bar">
         </div>
       </div>
       <div id="editor" class="editor" contenteditable="true" spellcheck="true" aria-label="Document editor"></div>
-      <div id="sheet-wrap" class="sheet-wrap" hidden></div>
+      <div id="sheet-wrap" class="sheet-wrap" dir="ltr" hidden></div>
       <div id="sheet-tabs" class="sheet-tabs" role="group" aria-label="Worksheet tabs" hidden></div>
       <div id="sheet-status-bar" class="sheet-status-bar" role="status" aria-label="Worksheet status and zoom" hidden>
         <div class="sheet-status-left">
@@ -159,6 +158,7 @@
   <script src="workspace-service.js"></script>
   <script src="workspace-editor.js"></script>
   <script src="i18n.js"></script>
+  <script src="window-words.js"></script>
   <script src="vendor/brightdesk-common-libs/json-storage.js"></script>
   <script src="vendor/brightdesk-design-system/placeholder.browser.js"></script>
   <script src="sheet-references.js"></script>
@@ -204,6 +204,7 @@
   <script src="frame/autosave.js"></script>
   <script src="frame/print-settings.js"></script>
   <script src="frame/document-shelf.js"></script>
+  <script src="frame/template-gallery.js"></script>
   <script src="frame/file-area.js"></script>
   <script src="frame/frame-window.js"></script>
   <script src="frame/speech-segmenter.js"></script>
@@ -218,6 +219,7 @@
   <script src="sheets-care-window.js"></script>
   <script src="sheets-study-window.js"></script>
   <script src="sheets-views-window.js"></script>
+  <script src="sheets-templates.js"></script>
   <script src="sheets-window.js"></script>
   <script src="frame/shortcuts.js"></script>
   <script src="sheets-shortcuts.js"></script>

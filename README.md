@@ -13,7 +13,7 @@
 
 <p align="center"><sub>Select the picture to open it full size.</sub></p>
 
-> **Drawn from the real product.** This is a vector drawing of the Brightdesk Sheets window as it was on 20 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
+> **Drawn from the real product.** This is a vector drawing of the Brightdesk Sheets window as it was on 21 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
 
 Brightdesk Sheets is a dedicated desktop application within the independent Brightdesk Office Suite. It uses the shared Brightdesk design language and opens directly into Sheets.
 
@@ -41,6 +41,21 @@ The shared motion stylesheet now animates the entry of the document and product 
 This product bundles the canonical Brightdesk motion stylesheet locally at `src/motion.css`, loaded after `src/design-system.css`. Existing product controls use the shared fast timing and standard easing tokens (120 ms); the shared scale also defines 180 ms and 260 ms transitions. Reusable surface, interactive-control, overlay, progress and loading-indicator primitives are available for product-owned components.
 
 The stylesheet is packaged with the desktop product and does not load from GitHub or another network service at runtime. The `prefers-reduced-motion: reduce` setting disables the shared transitions and spinner animation. Motion does not replace keyboard focus, accessibility semantics or component-specific state handling.
+
+## Languages
+
+The window of Sheets, with its menus and File area, can be shown in 16 languages: English (Australia), Arabic, Chinese (Simplified and Traditional), French, German, Hindi, Indonesian, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Spanish, Turkish and Vietnamese.
+
+- The first time it opens, Sheets uses the language of the computer when it is one of these, and English otherwise. Another language can be chosen under Help, Languages. It works at once and needs no internet.
+- The button that leaves the language page says "Back to products" in every language, as it does in English.
+- Cells, headings, sheet names and file names stay as you typed them. A heading such as "Date" also stays the same when a menu or pop-up window lists it.
+- Formulas keep their English function names, and numbers and dates keep the format of the cell.
+- Command search finds a command by its name in the chosen language and by its English name. Keyboard shortcuts are the same in every language.
+- **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
+- **Still in English:** the titles and explanations inside many pop-up windows, longer button tips, the Fonts window and most messages.
+- In Arabic the window runs from right to left. The cells keep their left-to-right layout, with column A on the left.
+
+The words are in `src/window-words/`, one file for each language, and `src/window-words.js` shows them. The tests fail when a word, or a blank such as `{count}`, is missing.
 
 ## Fonts and text sizes
 
@@ -129,8 +144,10 @@ These are configured build targets, not confirmation that a package has passed i
 - **Saved views** keep the filter, hidden rows, groups, frozen lines, zoom, page settings and chosen cell of a sheet under a name. They are kept in Brightdesk files; Excel workbooks leave them out.
 - **Files with a password**: save a locked copy as an Excel workbook or a Brightdesk file, and open locked Excel workbooks. The locking happens on this computer. Nobody can open the file without the password, and it cannot be found again.
 - **Get data from a file**: text, CSV, JSON and XML. Choose and rename columns, set dates and numbers, leave out empty or repeated rows, keep only some rows and sort, with a preview. Update repeats the same steps with a newer file you choose. Files are read on this computer only.
+- **Templates with real pictures**: 14 ready-made workbooks (a budget, expenses, savings, a loan, an invoice, a sales report, stock, a timeline, timesheets, a roster, a to-do list, habits, a calendar and grades) with working formulas and charts, on the Home and New pages. Search or choose a group, look at a large picture, then press Create. The pictures are taken from Brightdesk Sheets itself, in light and dark, so they show what opens. They come with the product and work offline.
 - **Open ODS and XLSB workbooks** with their values, formulas, cell looks, merged cells, groups, names and hidden sheets. Charts and pictures in those files are left out, and a notice says so. They are saved again as Excel or Brightdesk files.
 - **Colour rules**, drop-down lists, merged cells, frozen rows and columns, comments and sheet protection. Excel workbooks keep them. Protection stops changes by accident; it is not a password.
+- The font boxes change with the rest of the window when you switch between light and dark.
 - **Readable filled cells.** Text on a filled cell is dark on a pale fill and white on a deep one, in light and dark mode. This covers formatted tables. A text colour you choose yourself is kept.
 - **PivotTables** on a new sheet, small charts inside cells and Flash Fill. An Excel workbook gets the answers of a PivotTable, not a live one, and leaves out the small charts.
 - Formula-library groundwork now preserves workbook named ranges and reusable custom functions grouped into local formula modules. The calculation engine can expand these definitions offline. Names have their own manager; an editor for the custom functions is not yet available.
@@ -282,7 +299,7 @@ The program used to refuse to start when the language file on the computer diffe
 
 ### Installer icon
 
-The Windows, macOS and Linux installers use `assets/icons/sheets.svg`. Before, they carried the default Electron icon.
+The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `assets/icons/sheets.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer.
 
 ### Recent work
 
@@ -296,6 +313,10 @@ Opening the program while it is already open now shows the open window. Two copi
 
 Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model. `scripts/prepare-speech-model.js` fetches the model when Sheets is packaged and refuses anything that does not match the pinned SHA-256 values; Sheets itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
 
+
+### Mac microphone permission
+
+A signed Mac build blocks the microphone unless the installer declares it. `installer/entitlements.mac.plist` now does, so dictation and local voice conversion can ask for permission once the installers are signed. This has not been tested in a signed build, because signing credentials are not set up yet.
 
 ## Local voice conversion
 
