@@ -1231,11 +1231,115 @@
         s.boxes('A16:A22').style('A15:A22', { align: 'center' }).style('F16:F22', day);
         return [s.done('sheet-1')];
       }
+    },
+    // The next three carry the figures of the workbooks in GridCraft (MIT, see THIRD_PARTY_NOTICES.md), laid out for Sheets.
+    {
+      id: 'sales-dashboard',
+      name: 'Sales dashboard',
+      group: 'Business',
+      about: 'Four quarters for every region, how fast each one grows, and two charts that follow your numbers.',
+      inside: ['Totals and growth by region', 'Best region and share of online sales', 'A column chart and a pie chart'],
+      words: 'quarterly regions revenue report artcraft gridcraft',
+      sheets() {
+        const s = sheet('Sales', 40, 22, { tab: '#1F5FA8' });
+        s.wide('A1:M1', 'Quarterly sales dashboard', title('#1F5FA8', 24)).wide('A2:M2', 'Change the white cells. Totals, growth and charts follow.', { fill: '#1F5FA8', color: '#DCE9F8' });
+        s.put('A4', [['Region', 'Q1', 'Q2', 'Q3', 'Q4', 'Total', 'Growth']], { ...head('#143F70'), align: 'center' });
+        s.put('A5', [
+          ['North', 48200, 51340, 56010, 61870],
+          ['South', 39150, 37980, 42400, 45120],
+          ['East', 55300, 58910, 57230, 63480],
+          ['West', 61020, 64400, 70150, 76390],
+          ['Central', 28740, 31260, 33980, 36510],
+          ['Online', 72410, 81630, 95220, 112840]
+        ]);
+        s.put('F5', down(5, 6, '=SUM(B#:E#)', '=IF(B#=0,0,E#/B#-1)'));
+        s.put('A11', [['Total', '=SUM(B5:B10)', '=SUM(C5:C10)', '=SUM(D5:D10)', '=SUM(E5:E10)', '=SUM(F5:F10)', '=AVERAGE(G5:G10)']], { ...soft('#DCE9F8'), bold: true });
+        s.style('B5:F11', money).style('G5:G11', share).style('A5:A11', { bold: true });
+        s.rule('G5:G10', { type: 'greater', value: '0.25', fill: '#DDF1E3', color: '#12703F' });
+        s.put('A14', [
+          ['Best region', '=INDEX(A5:A10,MATCH(MAX(F5:F10),F5:F10,0))'],
+          ['Average quarter', '=AVERAGE(B5:E10)'],
+          ['Online share', '=F10/F11'],
+          ['First to last quarter', '=E11/B11-1']
+        ]);
+        s.style('A14:A17', { ...soft('#F2F7FC'), bold: true }).style('B14:B17', { ...soft('#F2F7FC'), align: 'right' }).style('B15', money).style('B16:B17', share);
+        s.chart('regions', 'column', 'Sales by region', 'A4:E10', [0, 0, 10, 10]);
+        s.put('U4', [['Region', 'Total']], head('#143F70')).put('U5', down(5, 6, '=A#', '=F#')).style('V5:V10', money);
+        s.chart('share', 'pie', 'Share of the year', 'U4:V10', [0, 0, 10, 10]);
+        return [s.done('sheet-1')];
+      }
+    },
+    {
+      id: 'household-budget',
+      name: 'Household budget',
+      group: 'Money',
+      about: 'What you planned and what you spent on one page, with red where it was too much.',
+      inside: ['Planned, spent and the difference', 'How much of each part is used', 'A chart that compares both'],
+      words: 'monthly family home spending artcraft gridcraft',
+      sheets() {
+        const s = sheet('Budget', 30, 12, { tab: '#2F7D57' });
+        s.wide('A1:L1', 'Household budget', title('#2F7D57', 24)).wide('A2:L2', 'One month. Change the plan and write down what you spent.', { fill: '#2F7D57', color: '#DDF1E6' });
+        s.put('A4', [['Category', 'Budget', 'Spent', 'Difference', 'Used']], { ...head('#1F5A3D'), align: 'center' });
+        s.put('A5', [
+          ['Rent', 1850, 1850],
+          ['Groceries', 620, 684.35],
+          ['Utilities', 240, 212.8],
+          ['Transport', 180, 203.5],
+          ['Internet and phone', 95, 95],
+          ['Insurance', 210, 210],
+          ['Dining out', 200, 265.9],
+          ['Entertainment', 120, 88.25],
+          ['Savings', 600, 600],
+          ['Art supplies', 150, 172.4]
+        ]);
+        s.put('D5', down(5, 10, '=B#-C#', '=IF(B#=0,0,C#/B#)'));
+        s.put('A15', [['Total', '=SUM(B5:B14)', '=SUM(C5:C14)', '=SUM(D5:D14)', '=IF(B15=0,0,C15/B15)']], { ...soft('#DDF1E6'), bold: true });
+        s.style('B5:D15', money).style('E5:E15', share);
+        s.rule('D5:D14', { type: 'less', value: '0', fill: '#FBDAD7', color: '#A32020' });
+        s.rule('E5:E14', { type: 'greater', value: '1', fill: '#FBDAD7', color: '#A32020' });
+        s.chart('compare', 'bar', 'Budget and spent', 'A4:C14', [0, 0, 10, 10]);
+        return [s.done('sheet-1')];
+      }
+    },
+    {
+      id: 'gradebook-letters',
+      name: 'Gradebook with letters',
+      group: 'School',
+      about: 'Four marks for every student, the average and a letter from A to F.',
+      inside: ['Essay, midterm, project and final', 'The letter follows the average', 'The best marks stand out'],
+      words: 'grades marks teacher students class artcraft gridcraft',
+      sheets() {
+        const s = sheet('Grades', 28, 11, { tab: '#6B4BA3' });
+        s.wide('A1:K1', 'Gradebook', title('#6B4BA3', 24)).wide('A2:K2', 'Write in the four marks. The average and the letter follow.', { fill: '#6B4BA3', color: '#E9E1F6' });
+        s.put('A4', [['Student', 'Essay', 'Midterm', 'Project', 'Final', 'Average', 'Grade']], { ...head('#4A3178'), align: 'center' });
+        s.put('A5', [
+          ['Amara Okafor', 92, 88, 95, 91],
+          ['Bruno Silva', 78, 82, 74, 80],
+          ['Chen Wei', 85, 91, 89, 94],
+          ['Dana Kowalski', 67, 72, 80, 70],
+          ['Elif Yılmaz', 98, 95, 97, 99],
+          ['Farid Haddad', 74, 69, 71, 77],
+          ['Grace Mensah', 88, 84, 90, 86],
+          ['Hiro Tanaka', 59, 64, 70, 62]
+        ]);
+        s.put('F5', down(5, 8, '=ROUND(AVERAGE(B#:E#),1)', '=IF(F#>=90,"A",IF(F#>=80,"B",IF(F#>=70,"C",IF(F#>=60,"D","F"))))'));
+        s.style('B5:G12', { align: 'center' }).style('G5:G12', { bold: true }).style('A5:A12', { bold: true });
+        s.rule('G5:G12', { type: 'equal', value: 'A', fill: '#DDF1E3', color: '#12703F' }).rule('G5:G12', { type: 'equal', value: 'F', fill: '#FBDAD7', color: '#A32020' });
+        s.put('A13', [['Class average', ...['B', 'C', 'D', 'E', 'F'].map(col => `=ROUND(AVERAGE(${col}5:${col}12),1)`)]], { ...soft('#E9E1F6'), bold: true });
+        s.style('B13:F13', { align: 'center' });
+        s.put('I4', [['Grade', 'Students']], head('#4A3178')).put('I5', ['A', 'B', 'C', 'D', 'F'].map((name, at) => [name, `=COUNTIF($G$5:$G$12,I${5 + at})`]));
+        s.style('I4:J9', { align: 'center' });
+        s.chart('letters', 'column', 'Students with each grade', 'I4:J9', [0, 0, 10, 10]);
+        return [s.done('sheet-1')];
+      }
     }
   ];
 
   // Where the charts go: beside or under the numbers, measured in the real window.
   const PLACES = {
+    'sales-dashboard': { regions: { place: [20, 430, 560, 300] }, share: { place: [600, 430, 420, 300] } },
+    'household-budget': { compare: { place: [640, 80, 440, 340] } },
+    'gradebook-letters': { letters: { place: [640, 260, 380, 280] } },
     'monthly-budget': {
       spending: { range: 'A14:B28', place: [525, 160, 510, 360] }
     },

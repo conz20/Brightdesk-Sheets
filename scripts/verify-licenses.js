@@ -41,6 +41,8 @@ const SYLK_NOTICE_LINES = [
   ""
 ];
 
+const { TEMPLATE_NOTICE_LINES } = require('./template-notice');
+
 const BUNDLED_SPEECH_NOTICE_LINES = [
   "## Bundled speech model",
   "",
@@ -233,6 +235,7 @@ function auditProject({ rootDir, nodeModulesDir, outputPath }) {
   }
 
   lines.push(...BUNDLED_SPEECH_NOTICE_LINES, '', ...BUNDLED_VOICE_NOTICE_LINES, ...SYLK_NOTICE_LINES, ...bundledFormulaNotice(rootDir));
+  lines.push('', ...TEMPLATE_NOTICE_LINES);
   const report = `${lines.join('\n').trim()}\n`;
   fs.writeFileSync(outputPath, report, 'utf8');
   return { packageCount: packages.length, outputPath, report };

@@ -9,9 +9,9 @@ html.bd-sheets #sheets-enter:hover { background: var(--bd-hover); }
 html.bd-sheets .sheet-formula-symbol { width: auto; height: auto; padding: 0 6px 0 2px; color: var(--bd-quiet); background: none; border: 0; font-family: Georgia, serif; font-size: 15px; font-style: italic; }
 html.bd-sheets .sheet-wrap:not([hidden]) { flex: 1 1 auto; min-height: 0; padding: 0; overflow: auto; background: var(--bd-field); }
 html.bd-sheets .sheet { width: max-content; margin: 0; color: #1f1f24; background: #fff; border-collapse: separate; border-spacing: 0; }
-html.bd-sheets.bd-dark .sheet { color: #f1f1f4; background: #1b1b1e; }
+/* In a dark window the workbook keeps its own colours, so a template looks the same in light and dark. */
+html.bd-sheets.bd-dark .sheet-wrap { --bd-ink2: #232327; --bd-quiet: #5c5c66; --bd-rule: #d8d8dd; --bd-bar: #f0f0f2; --bd-ribbon: #fbfbfc; --bd-field: #fff; --bd-desk: #e6e6e9; --bd-hover: #e6e6ec; --bd-track: #8a8a94; --bd-accent2: #12703f; --bd-fill: #12703f; --bd-tint: #dcf0e4; color: var(--bd-ink2); color-scheme: light; }
 html.bd-sheets .sheet :is(th, td) { box-sizing: border-box; height: 22px; padding: 0; border: 0 solid #dcdce1; border-width: 0 1px 1px 0; }
-html.bd-sheets.bd-dark .sheet :is(th, td) { border-color: #3a3a40; }
 html.bd-sheets .sheet td { width: 84px; min-width: 84px; background: none; }
 html.bd-sheets .sheet th { position: sticky; z-index: 2; left: 0; min-width: 40px; color: var(--bd-quiet); background: var(--bd-bar); border-color: var(--bd-rule); font-size: 12px; font-weight: 400; text-align: center; cursor: pointer; }
 html.bd-sheets .sheet thead th { top: 0; left: auto; }

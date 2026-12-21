@@ -3,7 +3,6 @@
 
 module.exports = {
   items: require('../src/sheets-templates').items,
-  themes: ['light', 'dark'],
   theme: () => "localStorage.setItem('brightdesk-window-theme', 'system'); 1",
   width: 1440,
   height: 1100,

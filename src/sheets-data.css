@@ -56,8 +56,6 @@ html.bd-sheets .sheet-outline-levels.is-column { top: 2px; right: 2px; flex-dire
 html.bd-sheets .sheet-arrows { position: absolute; z-index: 2; top: 0; left: 0; overflow: visible; pointer-events: none; }
 html.bd-sheets .sheet-arrows :is(path, rect) { fill: none; stroke: #257de0; stroke-width: 1.6; }
 html.bd-sheets .sheet-arrows circle { fill: #257de0; }
-html.bd-sheets.bd-dark .sheet-arrows :is(path, rect) { stroke: #6fb0f5; }
-html.bd-sheets.bd-dark .sheet-arrows circle { fill: #6fb0f5; }
 html.bd-sheets .sheet-arrows :is(path, rect).is-away { stroke: var(--bd-ink2); stroke-dasharray: 4 3; }
 html.bd-sheets .sheet-arrows rect.is-away { fill: var(--bd-field); stroke-dasharray: none; }
 html.bd-sheets .sheet-arrows :is(path, rect).is-wrong { stroke: #d13438; }
@@ -67,7 +65,6 @@ html.bd-sheets .sheet-arrows marker path.sheet-arrow-tip { fill: context-stroke;
 /* Shapes, controls, timelines and themes. */
 html.has-sheet-theme .grid-cell { font-family: var(--theme-font); }
 html.has-sheet-theme .sheet-wrap, html.has-sheet-theme .sheet-ideas { --chart-1: var(--theme-1); --chart-2: var(--theme-2); --chart-3: var(--theme-3); --chart-4: var(--theme-4); --chart-5: var(--theme-5); --chart-6: var(--theme-6); --chart-7: var(--theme-7); --chart-8: var(--theme-8); }
-html.bd-sheets.bd-dark.has-sheet-theme .sheet-wrap { --chart-1: var(--theme-dark-1); --chart-2: var(--theme-dark-2); --chart-3: var(--theme-dark-3); --chart-4: var(--theme-dark-4); --chart-5: var(--theme-dark-5); --chart-6: var(--theme-dark-6); --chart-7: var(--theme-dark-7); --chart-8: var(--theme-dark-8); }
 html.bd-sheets :is(.sheet-object.is-shapes, .sheet-diagram-shown) > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .sheet-shape-words { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 4px 8px; overflow: hidden; font-family: Inter, system-ui, sans-serif; line-height: 1.2; overflow-wrap: anywhere; white-space: pre-wrap; user-select: none; pointer-events: none; }
 .sheet-shape-words.is-top { justify-content: flex-start; }
@@ -119,7 +116,6 @@ html.bd-sheets .sheet-theme-bars span { flex: 1; }
 /* Links, the lists of the two checkers, and saved views. */
 html.bd-sheets .grid-cell.is-link { text-decoration: underline; }
 html.bd-sheets .grid-cell.is-link:not([style*='color:']) { color: #0b5cad; }
-html.bd-sheets.bd-dark .grid-cell.is-link:not([style*='color:']) { color: #7cb8f7; }
 html.bd-sheets .sheet-link-card { position: fixed; z-index: 45; display: flex; align-items: center; gap: 4px; max-width: min(460px, 92vw); padding: 5px; background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 7px; box-shadow: 0 6px 18px rgb(0 0 0 / .2); font-size: 13px; }
 html.bd-sheets :is(.sheet-link-card, .sheet-care) button { min-height: 28px; padding: 3px 9px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 5px; font: inherit; cursor: pointer; }
 html.bd-sheets :is(.sheet-link-card, .sheet-care) button:hover { background: var(--bd-hover); }
