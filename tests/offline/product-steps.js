@@ -10,11 +10,15 @@ module.exports = {
   editorId: "formula-input",
   startNewWork: "",
   // Types the words into the next empty cell of column A, as a person would: type, then leave the cell.
+  // The grid is drawn after the formula bar, so wait for it (it can take longer on a slower machine).
   typeWords: (words) => `
-    const cell = [...document.querySelectorAll('input.grid-cell[data-col="1"]')]
+    const emptyCell = () => [...document.querySelectorAll('input.grid-cell[data-col="1"]')]
       .filter(input => Number(input.dataset.row) >= 1 && !input.value)
       .sort((a, b) => Number(a.dataset.row) - Number(b.dataset.row))[0];
-    if (!cell) throw new Error('No empty cell to type into.');
+    const gridBy = Date.now() + 20000;
+    while (!emptyCell() && Date.now() < gridBy) await wait(250);
+    const cell = emptyCell();
+    if (!cell) throw new Error('No empty cell to type into (cells drawn: ' + document.querySelectorAll('input.grid-cell').length + ', column A values: ' + [...document.querySelectorAll('input.grid-cell[data-col="1"]')].map(i => i.dataset.row + '=' + i.value).slice(0, 6).join(' ') + ').');
     cell.focus();
     cell.value = ${JSON.stringify(words)};
     cell.dispatchEvent(new Event('input', { bubbles: true }));
