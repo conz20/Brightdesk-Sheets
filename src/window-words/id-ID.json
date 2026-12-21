@@ -500,5 +500,7 @@
   "Email opened. It was too long, so only the start is in it": "Email dibuka. Isinya terlalu panjang, jadi hanya bagian awalnya yang dimasukkan",
   "Email opened": "Email dibuka",
   "No email program could be opened on this computer.": "Tidak ada program email yang dapat dibuka di komputer ini.",
-  "{name} cannot be used here": "{name} tidak dapat digunakan di sini"
+  "{name} cannot be used here": "{name} tidak dapat digunakan di sini",
+  "Nothing to undo": "Tidak ada yang bisa diurungkan",
+  "Nothing to redo": "Tidak ada yang bisa diulangi"
 }

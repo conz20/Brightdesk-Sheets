@@ -500,5 +500,7 @@
   "Email opened. It was too long, so only the start is in it": "전자 메일을 열었습니다. 너무 길어서 앞부분만 들어 있습니다",
   "Email opened": "전자 메일을 열었습니다",
   "No email program could be opened on this computer.": "이 컴퓨터에서 전자 메일 프로그램을 열 수 없습니다.",
-  "{name} cannot be used here": "여기에서는 {name}을(를) 사용할 수 없습니다"
+  "{name} cannot be used here": "여기에서는 {name}을(를) 사용할 수 없습니다",
+  "Nothing to undo": "실행 취소할 작업이 없습니다",
+  "Nothing to redo": "다시 실행할 작업이 없습니다"
 }

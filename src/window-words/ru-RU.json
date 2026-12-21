@@ -500,5 +500,7 @@
   "Email opened. It was too long, so only the start is in it": "Письмо открыто. Оно было слишком длинным, поэтому в нём только начало",
   "Email opened": "Письмо открыто",
   "No email program could be opened on this computer.": "На этом компьютере не удалось открыть почтовую программу.",
-  "{name} cannot be used here": "{name}: здесь нельзя использовать"
+  "{name} cannot be used here": "{name}: здесь нельзя использовать",
+  "Nothing to undo": "Нечего отменять",
+  "Nothing to redo": "Нечего повторять"
 }

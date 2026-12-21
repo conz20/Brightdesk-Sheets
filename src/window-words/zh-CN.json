@@ -500,5 +500,7 @@
   "Email opened. It was too long, so only the start is in it": "已打开邮件。内容太长，所以只放入了开头部分",
   "Email opened": "已打开邮件",
   "No email program could be opened on this computer.": "此电脑上无法打开任何电子邮件程序。",
-  "{name} cannot be used here": "此处无法使用 {name}"
+  "{name} cannot be used here": "此处无法使用 {name}",
+  "Nothing to undo": "没有可撤消的操作",
+  "Nothing to redo": "没有可恢复的操作"
 }

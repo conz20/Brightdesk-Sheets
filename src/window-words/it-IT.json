@@ -500,5 +500,7 @@
   "Email opened. It was too long, so only the start is in it": "Email aperta. Era troppo lunga, quindi contiene solo l’inizio",
   "Email opened": "Email aperta",
   "No email program could be opened on this computer.": "Impossibile aprire un programma di posta su questo computer.",
-  "{name} cannot be used here": "{name} non si può usare qui"
+  "{name} cannot be used here": "{name} non si può usare qui",
+  "Nothing to undo": "Niente da annullare",
+  "Nothing to redo": "Niente da ripetere"
 }

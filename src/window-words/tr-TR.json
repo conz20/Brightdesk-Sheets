@@ -500,5 +500,7 @@
   "Email opened. It was too long, so only the start is in it": "E-posta açıldı. Çok uzun olduğu için yalnızca başı içinde",
   "Email opened": "E-posta açıldı",
   "No email program could be opened on this computer.": "Bu bilgisayarda hiçbir e-posta programı açılamadı.",
-  "{name} cannot be used here": "{name} burada kullanılamaz"
+  "{name} cannot be used here": "{name} burada kullanılamaz",
+  "Nothing to undo": "Geri alınacak bir şey yok",
+  "Nothing to redo": "Yinelenecek bir şey yok"
 }

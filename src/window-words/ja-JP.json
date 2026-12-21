@@ -500,5 +500,7 @@
   "Email opened. It was too long, so only the start is in it": "メールを開きました。長すぎたため、最初の部分だけが入っています",
   "Email opened": "メールを開きました",
   "No email program could be opened on this computer.": "このコンピューターではメール プログラムを開けませんでした。",
-  "{name} cannot be used here": "{name} はここでは使用できません"
+  "{name} cannot be used here": "{name} はここでは使用できません",
+  "Nothing to undo": "元に戻す操作はありません",
+  "Nothing to redo": "やり直す操作はありません"
 }

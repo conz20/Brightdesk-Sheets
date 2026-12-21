@@ -500,5 +500,7 @@
   "Email opened. It was too long, so only the start is in it": "تم فتح البريد. كانت الرسالة طويلة جدًا، لذلك يوجد بدايتها فقط",
   "Email opened": "تم فتح البريد",
   "No email program could be opened on this computer.": "تعذّر فتح أي برنامج بريد إلكتروني على هذا الكمبيوتر.",
-  "{name} cannot be used here": "لا يمكن استخدام {name} هنا"
+  "{name} cannot be used here": "لا يمكن استخدام {name} هنا",
+  "Nothing to undo": "لا يوجد ما يمكن التراجع عنه",
+  "Nothing to redo": "لا يوجد ما يمكن إعادته"
 }

@@ -500,5 +500,7 @@
   "Email opened. It was too long, so only the start is in it": "ईमेल खुला। यह बहुत लंबा था, इसलिए इसमें केवल शुरुआत है",
   "Email opened": "ईमेल खुला",
   "No email program could be opened on this computer.": "इस कंप्यूटर पर कोई ईमेल प्रोग्राम नहीं खोला जा सका।",
-  "{name} cannot be used here": "{name} का यहाँ उपयोग नहीं हो सकता"
+  "{name} cannot be used here": "{name} का यहाँ उपयोग नहीं हो सकता",
+  "Nothing to undo": "पूर्ववत करने के लिए कुछ नहीं",
+  "Nothing to redo": "फिर से करने के लिए कुछ नहीं"
 }

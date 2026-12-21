@@ -500,5 +500,7 @@
   "Email opened. It was too long, so only the start is in it": "Đã mở email. Nội dung quá dài nên chỉ có phần đầu",
   "Email opened": "Đã mở email",
   "No email program could be opened on this computer.": "Không thể mở chương trình email nào trên máy tính này.",
-  "{name} cannot be used here": "Không thể dùng {name} ở đây"
+  "{name} cannot be used here": "Không thể dùng {name} ở đây",
+  "Nothing to undo": "Không có gì để hoàn tác",
+  "Nothing to redo": "Không có gì để làm lại"
 }
