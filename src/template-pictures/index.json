@@ -54,5 +54,33 @@
   "grade-book": {
     "made": "a1f5b33efdcdf03f",
     "pictures": 1
+  },
+  "profit-and-loss": {
+    "made": "b0f87258c948881c",
+    "pictures": 1
+  },
+  "kpi-dashboard": {
+    "made": "cbf1b0fc14f3b3f1",
+    "pictures": 1
+  },
+  "event-budget": {
+    "made": "bf64354391f583bf",
+    "pictures": 1
+  },
+  "attendance": {
+    "made": "529ce37c4e09edee",
+    "pictures": 1
+  },
+  "meal-planner": {
+    "made": "3bcb6fbd7fa9ee82",
+    "pictures": 1
+  },
+  "mileage-log": {
+    "made": "32a0488551bb6b92",
+    "pictures": 1
+  },
+  "class-schedule": {
+    "made": "d4730db35ee44530",
+    "pictures": 1
   }
 }
