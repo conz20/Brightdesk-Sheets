@@ -10,11 +10,12 @@
     inNode ? require('./sheet-links.js') : root.BrightdeskSheetLinks,
     inNode ? require('./sheet-shapes.js') : root.BrightdeskSheetShapes,
     inNode ? require('./sheet-controls.js') : root.BrightdeskSheetControls,
-    inNode ? require('./sheet-rich-text.js') : root.BrightdeskSheetRichText
+    inNode ? require('./sheet-rich-text.js') : root.BrightdeskSheetRichText,
+    inNode ? require('./sheet-row-heights.js') : root.BrightdeskSheetRowHeights
   );
   if (inNode) module.exports = api;
   else root.BrightdeskSheetExtras = api;
-})(typeof window === 'undefined' ? globalThis : window, (references, imports, iconSets, moreCharts, links, shapes, controls, richText) => {
+})(typeof window === 'undefined' ? globalThis : window, (references, imports, iconSets, moreCharts, links, shapes, controls, richText, rowHeights) => {
   'use strict';
 
   const MAX_ROWS = 1_048_576;
@@ -247,7 +248,9 @@
           .slice(0, MAX_RUN_CELLS)
           .map(([address, list]) => [address, richText.cleanRuns(list)])
           .filter(([, list]) => list)
-      )
+      ),
+    // Row heights set by hand, in points by row from 0. Other rows fit their words.
+    heights: value => rowHeights.clean(value)
   };
   function filterOf(value) {
     const isColumn = column => /^(?:0|[1-9]\d*)$/.test(column) && Number(column) < MAX_COLUMNS;
@@ -308,8 +311,8 @@
   function check(value) {
     if (value === undefined || value === null) return null;
     const kept = clean(value);
-    // Runs that are wrong are left out quietly: the cell keeps its words, only their looks go.
-    const withoutRuns = item => Object.fromEntries(Object.entries(item ?? {}).filter(([name]) => name !== 'runs'));
+    // Runs and row heights that are wrong are left out quietly: the cell keeps its words, only their looks go.
+    const withoutRuns = item => Object.fromEntries(Object.entries(item ?? {}).filter(([name]) => name !== 'runs' && name !== 'heights'));
     const inOrder = item =>
       item && typeof item === 'object' && !Array.isArray(item)
         ? Object.fromEntries(
@@ -531,6 +534,7 @@
       ignored: (value.ignored || []).map(moveAddress).filter(Boolean),
       links: moveKeys(value.links || {}),
       runs: moveKeys(value.runs || {}),
+      heights: kind === 'row' ? rowHeights.move(value.heights, { change, at, count }) : value.heights,
       controls: (value.controls || []).map(control => {
         const link = control.link && moveText(`=${control.link}`).slice(1);
         return { ...control, link: link.includes('#') ? '' : link };

@@ -54,6 +54,7 @@ const sheetNavigation = window.BrightdeskSheetNavigation;
 const sheetHistory = window.BrightdeskSheetHistory;
 const cellFormatting = window.BrightdeskCellFormatting;
 const sheetRichText = window.BrightdeskSheetRichText;
+const sheetRowHeights = window.BrightdeskSheetRowHeights;
 const sheetClipboard = window.BrightdeskSheetClipboard;
 const sheetRange = window.BrightdeskSheetRange;
 const sheetDataTools = window.BrightdeskSheetDataTools;
@@ -229,6 +230,22 @@ function applyCellVisualStyle(input, row, col) {
   if (launchAppId === 'sheets') SHEET_TOOLS.paintRule(input, row, col);
   if (launchAppId === 'sheets') paintCellRuns(input, row, col, style);
   input.classList.toggle('is-number', shown !== '' && shown !== null && typeof shown !== 'boolean' && Number.isFinite(Number(shown)));
+}
+// How tall each row is drawn, in pixels, for rows that are not the usual height.
+function sheetRowHeightsNow() {
+  if (launchAppId !== 'sheets') return new Map();
+  const doc = activeDoc();
+  return sheetRowHeights.rowHeights({ cells: doc.cells, styles: doc.styles, runs: doc.extras?.runs, heights: doc.extras?.heights });
+}
+// Each row is drawn at its height. The row heading is in the same row, so it stays level with it.
+function paintSheetRowHeights() {
+  const heights = sheetRowHeightsNow();
+  sheetWrap.querySelectorAll('.sheet tbody tr').forEach(line => {
+    const px = heights.get(Number(line.dataset.row));
+    line.classList.toggle('has-height', px !== undefined);
+    if (px === undefined) line.style.removeProperty('--row-height');
+    else line.style.setProperty('--row-height', `${px}px`);
+  });
 }
 // Words in a cell that look different from the rest of it are drawn over the cell, each in its own look.
 function paintCellRuns(element, row, col, style) {
@@ -1200,6 +1217,7 @@ function showSheetValues() {
     input.value = formattedCellValue(row, col);
     applyCellVisualStyle(input, row, col);
   });
+  paintSheetRowHeights();
   if (launchAppId === 'sheets') SHEET_TOOLS.refresh();
   updateSheetFormulaBar();
 }
@@ -1409,6 +1427,7 @@ function drawSheet() {
   const place = [sheetWrap.scrollTop, sheetWrap.scrollLeft];
   sheetWrap.replaceChildren(table);
   [sheetWrap.scrollTop, sheetWrap.scrollLeft] = place;
+  paintSheetRowHeights();
   keepSheetPlace();
   if (launchAppId === 'sheets') SHEET_TOOLS.placeAll();
   applySheetRangeHighlight();
