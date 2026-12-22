@@ -169,6 +169,45 @@
     return tidy([...slice(kept, 0, start), typed, ...slice(kept, before.length - tail, before.length)]);
   }
 
+  /* ---------- the whole cell's look ---------- */
+  // How a cell without a look of its own is drawn.
+  const PLAIN = { fontFamily: null, fontSize: DEFAULT_SIZE, bold: false, italic: false, underline: false, color: null };
+  const spotOf = address => {
+    const found = ADDRESS.exec(address);
+    if (!found) return null;
+    let col = 0;
+    for (const letter of found[1]) col = col * 26 + letter.charCodeAt(0) - 64;
+    return { row: Number(found[2]) - 1, col: col - 1 };
+  };
+
+  // After the whole cell's look changes in the chosen cells, as Excel does it: the change reaches every word,
+  // so the runs let go of what changed and keep the rest of their own looks. With no keys (Clear formats) the runs go.
+  // What a run still says that the cell already says is let go too, and runs that no longer differ are tidied away.
+  // Null when no cell keeps runs.
+  function afterCellLook(runsByAddress, range, keys, styles) {
+    const changed = keys ? keys.filter(key => LOOK_KEYS.includes(key)) : LOOK_KEYS;
+    const kept = {};
+    for (const [address, runs] of Object.entries(runsByAddress && typeof runsByAddress === 'object' ? runsByAddress : {})) {
+      const spot = spotOf(address);
+      const chosen = spot && spot.row >= range.top && spot.row <= range.bottom && spot.col >= range.left && spot.col <= range.right;
+      if (!chosen || !changed.length) {
+        kept[address] = runs;
+        continue;
+      }
+      if (!keys || !Array.isArray(runs)) continue;
+      const cell = { ...PLAIN, ...cleanLook(styles?.[address]) };
+      const next = tidy(
+        runs.map(run => {
+          const look = cleanLook(run);
+          for (const key of LOOK_KEYS) if (changed.includes(key) || look[key] === cell[key]) delete look[key];
+          return { text: String(run?.text ?? ''), ...look };
+        })
+      );
+      if (next) kept[address] = next;
+    }
+    return Object.keys(kept).length ? kept : null;
+  }
+
   /* ---------- drawing ---------- */
   // The pieces to draw, each with its whole look: the run's own look over the cell's.
   function pieces(runs, cellStyle) {
@@ -187,5 +226,5 @@
     });
   }
 
-  return Object.freeze({ MOST_RUNS, LOOK_KEYS, cleanLook, cleanRuns, tidy, fit, fitAll, fromExcel, toExcel, afterEdit, pieces });
+  return Object.freeze({ MOST_RUNS, LOOK_KEYS, cleanLook, cleanRuns, tidy, fit, fitAll, fromExcel, toExcel, afterEdit, afterCellLook, pieces });
 });
