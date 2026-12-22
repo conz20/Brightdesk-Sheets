@@ -47,6 +47,32 @@ test('cells, totals and shortcuts are kept when a word is translated', () => {
   assert.equal(say('Bold (Ctrl+B)'), 'Fett (Ctrl+B)');
 });
 
+test('messages are translated, and names in them stay as they were written', () => {
+  const say = translatorFor('de-DE');
+  assert.equal(say('Chart deleted'), 'Diagramm gelöscht');
+  assert.equal(say('Showing 12 of 40 data rows · 2 column filters'), '12 von 40 Datenzeilen angezeigt · 2 Spaltenfilter');
+  assert.equal(say('Sorted column B A to Z'), 'Spalte B von A bis Z sortiert');
+  assert.equal(say('Pasted 3 rows × 2 columns at C4'), '3 Zeilen × 2 Spalten bei C4 eingefügt');
+  // A sheet that somebody named like a word of the window keeps its own name.
+  assert.equal(say('Delete the worksheet “Data”?'), 'Das Arbeitsblatt „Data“ löschen?');
+  assert.equal(say('Downloading update: 42%'), 'Update wird heruntergeladen: 42 %');
+});
+
+test('the computer’s own small windows ask in the chosen language', () => {
+  const asked = [];
+  const window = { confirm: message => { asked.push(message); return true; } };
+  const document = { querySelectorAll: () => [], body: {} };
+  class MutationObserver { observe() {} disconnect() {} }
+  vm.runInNewContext(read('window-words.js'), { window, document, WeakMap, Set, MutationObserver });
+  const question = 'Delete the worksheet “Budget”?';
+  assert.equal(window.confirm(question), true);
+  window.BrightdeskWindowWords.setWords(wordsOf('ja-JP'));
+  window.confirm(question);
+  window.BrightdeskWindowWords.setWords({});
+  window.confirm(question);
+  assert.deepEqual(asked, [question, 'ワークシート「Budget」を削除しますか?', question]);
+});
+
 test('words that are not from the window stay as they are', () => {
   const say = translatorFor('de-DE');
   for (const own of ['Holiday costs', 'Cell of the month', 'constructor', 'toString']) assert.equal(say(own), own);
