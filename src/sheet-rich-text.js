@@ -208,6 +208,32 @@
     return Object.keys(kept).length ? kept : null;
   }
 
+  const addressOf = (row, col) => {
+    let letters = '';
+    for (let left = col + 1; left > 0; left = Math.floor((left - 1) / 26)) letters = String.fromCharCode(65 + ((left - 1) % 26)) + letters;
+    return `${letters}${row + 1}`;
+  };
+
+  // After Fill Down (direction 'down') or Fill Right ('right') over `range`, as Excel does it: a cell that gets the
+  // same words as the first cell of its column (or row) gets that cell's word looks too, and any other filled cell
+  // lets go of the looks it had. `cells` is the sheet after the fill. Null when no cell keeps runs.
+  function afterFill(runsByAddress, range, direction, cells) {
+    const all = { ...(runsByAddress && typeof runsByAddress === 'object' ? runsByAddress : {}) };
+    const down = direction === 'down';
+    for (let row = range.top + (down ? 1 : 0); row <= range.bottom; row += 1) {
+      for (let col = range.left + (down ? 0 : 1); col <= range.right; col += 1) {
+        const target = addressOf(row, col);
+        const fromRow = down ? range.top : row;
+        const fromCol = down ? col : range.left;
+        const runs = all[addressOf(fromRow, fromCol)];
+        const same = Array.isArray(runs) && cells?.[row]?.[col] === cells?.[fromRow]?.[fromCol];
+        if (same) all[target] = runs.map(run => ({ ...run }));
+        else delete all[target];
+      }
+    }
+    return Object.keys(all).length ? all : null;
+  }
+
   /* ---------- the chosen characters ---------- */
   const TOGGLES = ['bold', 'italic', 'underline'];
   // Whether words can have their own looks: a formula or a number is one value with one look.
@@ -319,5 +345,5 @@
     });
   }
 
-  return Object.freeze({ MOST_RUNS, LOOK_KEYS, cleanLook, cleanRuns, tidy, fit, fitAll, fromExcel, toExcel, afterEdit, afterCellLook, pieces, canHoldRuns, lookOfRange, applyToRange, editPieces, offsetAt, wordAt });
+  return Object.freeze({ MOST_RUNS, LOOK_KEYS, cleanLook, cleanRuns, tidy, fit, fitAll, fromExcel, toExcel, afterEdit, afterCellLook, afterFill, pieces, canHoldRuns, lookOfRange, applyToRange, editPieces, offsetAt, wordAt });
 });
