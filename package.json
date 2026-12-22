@@ -112,7 +112,8 @@
     },
     "minimatch@^10.2.5": "11.0.10",
     "minimatch@^9.0.3": "11.0.10",
-    "tar": "8.0.4"
+    "tar": "8.0.4",
+    "plist": "6.0.0"
   },
   "build": {
     "appId": "org.brightdesk.sheets",
