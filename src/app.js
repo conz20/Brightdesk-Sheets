@@ -291,13 +291,26 @@ function keepRunsAfterEdit(row, col, before, after) {
   else delete runs[address];
   activeDoc().extras = { ...extras, runs };
 }
+// A change to the whole cell's look reaches every word in it, as Excel does: the cell's runs let go of what changed.
+// With no keys (Clear formats) the runs go and the words stay. Null when the runs do not change.
+function runsAfterCellLook(range, keys, styles) {
+  const extras = activeDoc().extras;
+  if (!extras?.runs) return null;
+  const runs = sheetRichText.afterCellLook(extras.runs, range, keys, styles);
+  if (JSON.stringify(runs) === JSON.stringify(extras.runs)) return null;
+  const rest = { ...extras };
+  delete rest.runs;
+  return runs ? { ...rest, runs } : rest;
+}
 function applySelectedCellStyle(changes) {
   const range = currentSheetRange();
   const currentStyles = activeDoc().styles || {};
   const nextStyles = cellFormatting.updateCellStylesInRange(currentStyles, range, changes);
-  if (JSON.stringify(nextStyles) === JSON.stringify(currentStyles)) return;
+  const nextExtras = runsAfterCellLook(range, Object.keys(changes || {}), nextStyles);
+  if (!nextExtras && JSON.stringify(nextStyles) === JSON.stringify(currentStyles)) return;
   recordSheetHistory();
   activeDoc().styles = nextStyles;
+  if (nextExtras) activeDoc().extras = nextExtras;
   persist();
   renderSheet();
   renderToolbar();
@@ -420,9 +433,11 @@ function clearSelectedCellStyle() {
   const range = currentSheetRange();
   const currentStyles = activeDoc().styles || {};
   const nextStyles = cellFormatting.removeCellStylesInRange(currentStyles, range);
-  if (Object.keys(nextStyles).length === Object.keys(currentStyles).length) return;
+  const nextExtras = runsAfterCellLook(range, null, nextStyles);
+  if (!nextExtras && Object.keys(nextStyles).length === Object.keys(currentStyles).length) return;
   recordSheetHistory();
   activeDoc().styles = nextStyles;
+  if (nextExtras) activeDoc().extras = nextExtras;
   persist();
   renderSheet();
   renderToolbar();

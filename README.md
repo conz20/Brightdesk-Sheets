@@ -63,7 +63,7 @@ The words are in `src/window-words/`, one file for each language, and `src/windo
 
 The Font and Font size boxes are drop-down lists you can scroll through or type in. Select cells, then choose their font and size from the Home ribbon. Excel workbooks keep both, at any size Excel allows, such as 10.5 or 13.
 
-When words inside one Excel cell have different fonts, sizes, bold, italic, underline or colours, Sheets shows each word in its own look and saves it back to Excel that way; changing the words keeps the looks of the words around the change, and typing a number or formula makes the cell plain.
+When words inside one Excel cell have different fonts, sizes, bold, italic, underline or colours, Sheets shows each word in its own look and saves it back to Excel that way; changing the words keeps the looks of the words around the change, and typing a number or formula makes the cell plain. Changing the font, size, bold, italic, underline or colour of whole cells changes every word in them, as Excel does, and Clear formats takes away the words' own looks too.
 
 Each row grows to fit the largest words in it, and a row height set in an Excel file is kept when the workbook is opened and saved again.
 
