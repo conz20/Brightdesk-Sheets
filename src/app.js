@@ -53,6 +53,7 @@ const workbookModel = window.BrightdeskWorkbookModel;
 const sheetNavigation = window.BrightdeskSheetNavigation;
 const sheetHistory = window.BrightdeskSheetHistory;
 const cellFormatting = window.BrightdeskCellFormatting;
+const sheetRichText = window.BrightdeskSheetRichText;
 const sheetClipboard = window.BrightdeskSheetClipboard;
 const sheetRange = window.BrightdeskSheetRange;
 const sheetDataTools = window.BrightdeskSheetDataTools;
@@ -226,7 +227,52 @@ function applyCellVisualStyle(input, row, col) {
   input.style.outline = style.border === 'all' ? '1px solid currentColor' : '';
   const shown = cellNumeric(row, col);
   if (launchAppId === 'sheets') SHEET_TOOLS.paintRule(input, row, col);
+  if (launchAppId === 'sheets') paintCellRuns(input, row, col, style);
   input.classList.toggle('is-number', shown !== '' && shown !== null && typeof shown !== 'boolean' && Number.isFinite(Number(shown)));
+}
+// Words in a cell that look different from the rest of it are drawn over the cell, each in its own look.
+function paintCellRuns(element, row, col, style) {
+  const raw = cellRaw(row, col);
+  const isInput = element.tagName === 'INPUT';
+  const holder = isInput ? element.parentElement : element;
+  if (!holder) return;
+  const runs = sheetsShowFormulas ? null : sheetRichText.fit(activeDoc().extras?.runs?.[sheetNavigation.formatCellAddress(row, col)], raw);
+  const pieces = runs && formattedCellValue(row, col) === raw && (isInput || holder.textContent === raw) ? sheetRichText.pieces(runs, style) : null;
+  let layer = isInput ? holder.querySelector(':scope > .cell-runs') : null;
+  holder.classList.toggle('has-runs', Boolean(pieces));
+  if (!pieces) {
+    layer?.remove();
+    return;
+  }
+  if (isInput && !layer) {
+    layer = Object.assign(document.createElement('span'), { className: 'cell-runs' });
+    layer.setAttribute('aria-hidden', 'true');
+    holder.append(layer);
+  }
+  if (layer) Object.assign(layer.style, { justifyContent: { center: 'center', right: 'flex-end' }[style.align] || 'flex-start', color: element.style.color });
+  (layer || holder).replaceChildren(
+    ...pieces.map(piece => {
+      const span = Object.assign(document.createElement('span'), { textContent: piece.text });
+      if (piece.fontFamily) span.style.fontFamily = `"${piece.fontFamily}", Inter, system-ui, sans-serif`;
+      if (piece.fontSize) span.style.fontSize = `${(piece.fontSize * 4) / 3}px`;
+      span.style.fontWeight = piece.bold ? '700' : '400';
+      span.style.fontStyle = piece.italic ? 'italic' : 'normal';
+      span.style.textDecoration = piece.underline ? 'underline' : 'none';
+      if (piece.color) span.style.color = piece.color;
+      return span;
+    })
+  );
+}
+// Words that look different keep their looks when the cell's words change around them.
+function keepRunsAfterEdit(row, col, before, after) {
+  const extras = activeDoc().extras;
+  const address = sheetNavigation.formatCellAddress(row, col);
+  if (!extras?.runs?.[address]) return;
+  const runs = { ...extras.runs };
+  const next = sheetRichText.afterEdit(runs[address], before, after);
+  if (next) runs[address] = next;
+  else delete runs[address];
+  activeDoc().extras = { ...extras, runs };
 }
 function applySelectedCellStyle(changes) {
   const range = currentSheetRange();
@@ -1040,6 +1086,7 @@ function setCell(row,col,value) {
   if (current === String(value ?? '')) return;
   if (launchAppId === 'sheets' && state.app === 'sheets' && SHEET_TOOLS.refuses(row, col, value)) return;
   recordSheetHistory();
+  if (state.app === 'sheets') keepRunsAfterEdit(row, col, current, String(value ?? ''));
   const updatedTableHeader = state.app === 'sheets'
     ? sheetTables.updateWorkbookTableHeader(activeDoc(), row, col, value)
     : null;
@@ -1330,6 +1377,8 @@ function drawSheet() {
       });
       input.addEventListener('keydown', event => navigateSheetCell(input, event));
       td.append(input);
+      // Runs are drawn in the cell, so only once the cell holds the input.
+      if (launchAppId === 'sheets') paintCellRuns(input, rowIndex, c, cellFormatting.normalizeCellStyle(activeDoc().styles?.[sheetNavigation.formatCellAddress(rowIndex, c)]));
       if (rowIndex === 0 && autoFilter.enabled) {
         td.classList.add('sheet-filter-cell');
         input.classList.add('has-filter-button');

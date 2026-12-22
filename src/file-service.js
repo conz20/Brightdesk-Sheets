@@ -11,6 +11,7 @@ const rustEngine = require('./rust-engine');
 const sheetNames = require('./sheet-names.js');
 const officePassword = require('./office-password.js');
 const sheetThemes = require('./sheet-themes.js');
+const sheetRichText = require('./sheet-rich-text.js');
 // Formulas with names in them ask this library what the names stand for.
 require('./formula-library.js');
 
@@ -661,12 +662,16 @@ async function openOfficeFile(filePath, { password } = {}) {
       const name = assertWorksheetName(sheet.name || `Sheet${index + 1}`, usedNames);
       const rows = [];
       const styles = {};
+      const cellRuns = {};
       sheet.eachRow({ includeEmpty: true }, (row, rowNumber) => {
         rows[rowNumber - 1] = [];
         row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
           rows[rowNumber - 1][colNumber - 1] = readExcelCellValue(cell);
           const style = readExcelCellStyle(cell);
           if (style) styles[`${columnLabel(colNumber)}${rowNumber}`] = style;
+          // Words in the cell that look different from the rest of it.
+          const runs = !cell.formula && !(cell.isMerged && cell.master !== cell) && sheetRichText.fromExcel(cell.value?.richText, cell.font);
+          if (runs) cellRuns[`${columnLabel(colNumber)}${rowNumber}`] = runs;
         });
       });
       // A formula that fills other cells needs them free.
@@ -703,6 +708,7 @@ async function openOfficeFile(filePath, { password } = {}) {
         else delete styles[address];
       }
       if (extras || links || shapes.length) importedWorksheet.extras = { ...extras, ...(links ? { links } : {}), ...(shapes.length ? { shapes } : {}) };
+      if (Object.keys(cellRuns).length) importedWorksheet.extras = { ...importedWorksheet.extras, runs: cellRuns };
       for (const excelTable of sheet.getTables()) {
         const model = excelTable.model;
         const range = parseExcelRangeAddress(model.tableRef || model.autoFilterRef);
@@ -921,6 +927,7 @@ async function exportOfficeFile(payload, filePath, { password } = {}) {
         state: source?.hidden === true ? 'hidden' : 'visible',
         properties: source?.tabColour ? { tabColor: { argb: `FF${source.tabColour.slice(1)}` } } : {}
       });
+      const sheetRuns = (source.extras ?? (index === activeTab ? payload.extras : undefined))?.runs;
       rows.forEach((row, r) =>
         row.forEach((value, c) => {
           const cell = sheet.getCell(r + 1, c + 1);
@@ -942,6 +949,8 @@ async function exportOfficeFile(payload, filePath, { password } = {}) {
             return;
           }
           if (value !== '' && value != null) cell.value = toExcelCellValue(value);
+          const runs = sheetRichText.fit(sheetRuns?.[address], String(value ?? ''));
+          if (runs) cell.value = { richText: sheetRichText.toExcel(runs, style) };
           applyExcelCellStyle(cell, style);
         })
       );
