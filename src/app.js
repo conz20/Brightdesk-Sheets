@@ -37,7 +37,7 @@ const state = {
   selectedCell: { row: 0, col: 0 },
   selectionAnchor: { row: 0, col: 0 },
   selectedRange: { top: 0, left: 0, bottom: 0, right: 0, rowCount: 1, columnCount: 1, cellCount: 1 },
-  pendingMouseSelection: false, extendSelectionOnClick: false,
+  pendingMouseSelection: false, extendSelectionOnClick: false, cellEntry: null,
   sheetFilterMenuColumn: null, sheetFilterValues: [], sheetPendingFilterValues: new Set(), sheetFilterSearch: '',
   update: null, ribbonTab: 'home',
   installedApps: [], setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
@@ -329,6 +329,7 @@ function styleChosenWords(changes) {
   const { row, col, text, start, end } = words;
   const address = sheetNavigation.formatCellAddress(row, col);
   const runs = runsOfWords(words);
+  if (!words.bar) noteCellEntry(row, col);
   // The words written so far are entered first, as when the cell is left.
   setCell(row, col, text);
   if (cellRaw(row, col) !== text) return true;
@@ -1453,7 +1454,48 @@ function showSheetValues() {
   if (launchAppId === 'sheets') SHEET_TOOLS.refresh();
   updateSheetFormulaBar();
 }
+// The cell as it was before the person started writing in it and gave chosen words a look. Escape puts it back.
+function noteCellEntry(row, col) {
+  const entry = state.cellEntry;
+  if (entry && entry.row === row && entry.col === col) return;
+  const runs = activeDoc().extras?.runs?.[sheetNavigation.formatCellAddress(row, col)];
+  state.cellEntry = { row, col, raw: cellRaw(row, col), runs: runs ? structuredClone(runs) : null };
+}
+// Escape while writing in a cell takes back what was written and any looks given to chosen words, as in Excel.
+// False when there is nothing to take back.
+function cancelCellEntry(input) {
+  const row = Number(input.dataset.row);
+  const col = Number(input.dataset.col);
+  const entry = state.cellEntry && state.cellEntry.row === row && state.cellEntry.col === col ? state.cellEntry : null;
+  state.cellEntry = null;
+  if (!entry && input.dataset.edited !== 'true') return false;
+  input.dataset.edited = 'false';
+  if (!entry) {
+    input.value = cellRaw(row, col);
+    return true;
+  }
+  setCell(row, col, entry.raw);
+  const address = sheetNavigation.formatCellAddress(row, col);
+  const extras = activeDoc().extras || {};
+  const all = { ...(extras.runs || {}) };
+  if (entry.runs) all[address] = entry.runs;
+  else delete all[address];
+  const rest = { ...extras };
+  delete rest.runs;
+  activeDoc().extras = Object.keys(all).length ? { ...rest, runs: all } : rest;
+  persist();
+  renderSheet();
+  renderToolbar();
+  const cell = sheetWrap.querySelector(`input.grid-cell[data-row="${row}"][data-col="${col}"]`);
+  if (cell) cell.focus({ preventScroll: true });
+  else input.value = entry.raw;
+  return true;
+}
 function navigateSheetCell(input, event) {
+  if (launchAppId === 'sheets' && event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && cancelCellEntry(input)) {
+    event.preventDefault();
+    return true;
+  }
   if (launchAppId === 'sheets' && event.key === ' ' && !event.ctrlKey && !event.shiftKey && !event.metaKey && input.dataset.edited !== 'true' && SHEET_VIEWS.tickChosen()) {
     event.preventDefault();
     return true;
@@ -1481,6 +1523,7 @@ function navigateSheetCell(input, event) {
   if (!target) return false;
 
   event.preventDefault();
+  state.cellEntry = null;
   if (input.dataset.edited === 'true') {
     setCell(row, col, input.value);
     input.dataset.edited = 'false';
@@ -1593,6 +1636,7 @@ function drawSheet() {
         if (!state.extendSelectionOnClick) state.selectionAnchor = { row: rowIndex, col: c };
       });
       input.addEventListener('focus', () => {
+        if (state.cellEntry && (state.cellEntry.row !== rowIndex || state.cellEntry.col !== c)) state.cellEntry = null;
         state.selectedCell = { row: rowIndex, col: c };
         if (!state.pendingMouseSelection) {
           state.selectionAnchor = { row: rowIndex, col: c };
