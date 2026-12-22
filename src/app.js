@@ -329,7 +329,7 @@ function styleChosenWords(changes) {
   const { row, col, text, start, end } = words;
   const address = sheetNavigation.formatCellAddress(row, col);
   const runs = runsOfWords(words);
-  if (!words.bar) noteCellEntry(row, col);
+  noteCellEntry(row, col);
   // The words written so far are entered first, as when the cell is left.
   setCell(row, col, text);
   if (cellRaw(row, col) !== text) return true;
@@ -1462,16 +1462,18 @@ function noteCellEntry(row, col) {
   state.cellEntry = { row, col, raw: cellRaw(row, col), runs: runs ? structuredClone(runs) : null };
 }
 // Escape while writing in a cell takes back what was written and any looks given to chosen words, as in Excel.
-// False when there is nothing to take back.
-function cancelCellEntry(input) {
-  const row = Number(input.dataset.row);
-  const col = Number(input.dataset.col);
+// `bar` is the cell written in through the formula bar. False when there is nothing to take back.
+function cancelCellEntry(input, bar) {
+  const row = bar ? bar.row : Number(input.dataset.row);
+  const col = bar ? bar.col : Number(input.dataset.col);
   const entry = state.cellEntry && state.cellEntry.row === row && state.cellEntry.col === col ? state.cellEntry : null;
   state.cellEntry = null;
-  if (!entry && input.dataset.edited !== 'true') return false;
-  input.dataset.edited = 'false';
+  const written = bar ? input.value !== cellRaw(row, col) : input.dataset.edited === 'true';
+  if (!entry && !written) return false;
+  if (!bar) input.dataset.edited = 'false';
   if (!entry) {
     input.value = cellRaw(row, col);
+    if (bar) sheetWrap.querySelector(`input.grid-cell[data-row="${row}"][data-col="${col}"]`)?.focus({ preventScroll: true });
     return true;
   }
   setCell(row, col, entry.raw);
@@ -1487,8 +1489,8 @@ function cancelCellEntry(input) {
   renderSheet();
   renderToolbar();
   const cell = sheetWrap.querySelector(`input.grid-cell[data-row="${row}"][data-col="${col}"]`);
+  input.value = entry.raw;
   if (cell) cell.focus({ preventScroll: true });
-  else input.value = entry.raw;
   return true;
 }
 function navigateSheetCell(input, event) {
@@ -2495,6 +2497,10 @@ $('sheet-name-box').addEventListener('keydown', event => {
 });
 $('sheet-name-box').addEventListener('change', event => {
   if (document.activeElement === event.currentTarget) jumpToSheetCell(event.currentTarget.value);
+});
+$('formula-input').addEventListener('keydown', event => {
+  if (launchAppId !== 'sheets' || event.key !== 'Escape' || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (cancelCellEntry(event.currentTarget, state.selectedCell)) event.preventDefault();
 });
 $('formula-input').addEventListener('change', event => {
   setCell(state.selectedCell.row, state.selectedCell.col, event.currentTarget.value);

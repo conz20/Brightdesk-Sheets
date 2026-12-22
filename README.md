@@ -65,7 +65,7 @@ The Font and Font size boxes are drop-down lists you can scroll through or type 
 
 When words inside one Excel cell have different fonts, sizes, bold, italic, underline or colours, Sheets shows each word in its own look and saves it back to Excel that way; changing the words keeps the looks of the words around the change, and typing a number or formula makes the cell plain. Changing the font, size, bold, italic, underline or colour of whole cells changes every word in them, as Excel does, and Clear formats takes away the words' own looks too. Fill down and Fill right copy the words' own looks along with the words.
 
-While you write in a cell or the formula bar, choose some of its characters and pick a font, size, bold, italic, underline or colour from the Home ribbon, or press Ctrl+B, Ctrl+I or Ctrl+U, and only those characters change, shown in their new look as you write; with nothing chosen, or in a number or formula, the whole cell changes. Pressing Escape while writing in a cell takes back what you wrote and the looks you gave chosen characters, as in Excel.
+While you write in a cell or the formula bar, choose some of its characters and pick a font, size, bold, italic, underline or colour from the Home ribbon, or press Ctrl+B, Ctrl+I or Ctrl+U, and only those characters change, shown in their new look as you write; with nothing chosen, or in a number or formula, the whole cell changes. Pressing Escape while writing in a cell or in the formula bar takes back what you wrote and the looks you gave chosen characters, as in Excel.
 
 Each row grows to fit the largest words in it, and a row height set in an Excel file is kept when the workbook is opened and saved again.
 
