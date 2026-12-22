@@ -110,3 +110,26 @@ test('a button that the window translated keeps its own English name', () => {
   assert.equal(text.data, 'Dati');
   assert.equal(window.BrightdeskWindowWords.nameOf(button), 'Data');
 });
+
+test('hover tips are translated, and their keys, function names and version stay the same', () => {
+  const say = translatorFor('de-DE');
+  assert.equal(say('Open your email program with the chosen cells as text (Ctrl+Shift+E)'), 'Ihr E-Mail-Programm mit den ausgewählten Zellen als Text öffnen (Ctrl+Shift+E)');
+  assert.equal(say('SUM: Add the numbers'), 'SUM: Die Zahlen addieren');
+  assert.equal(say('Descriptive statistics'), 'Beschreibende Statistik');
+  assert.equal(say('Version 0.1.0. Free and independent. Your workbooks stay on this device.'), 'Version 0.1.0. Kostenlos und unabhängig. Ihre Arbeitsmappen bleiben auf diesem Gerät.');
+});
+
+test('every tip written in the Sheets window has a word in every language', () => {
+  const tips = new Set();
+  for (const file of fs.readdirSync(src).filter(name => name.startsWith('sheets-') && name.endsWith('.js'))) {
+    for (const match of read(file).matchAll(/\b(?:hint|title|tip):\s*'((?:[^'\\]|\\.)+)'/g)) {
+      const text = match[1].replace(/\\'/g, "'").replace(/ \((?:Ctrl|Alt|Shift|F\d)[^)]*\)$/, '');
+      if (/[a-z]/.test(text)) tips.add(text);
+    }
+  }
+  assert.ok(tips.size > 60, `only ${tips.size} tips found`);
+  for (const { code } of translated) {
+    const words = wordsOf(code);
+    assert.deepEqual([...tips].filter(tip => !Object.hasOwn(words, tip)), [], code);
+  }
+});
