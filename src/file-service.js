@@ -698,7 +698,13 @@ async function openOfficeFile(filePath, { password } = {}) {
       if (sheet.state === 'hidden' || sheet.state === 'veryHidden') importedWorksheet.hidden = true;
       const tabColour = sheet.properties?.tabColor?.argb;
       if (/^[0-9A-F]{8}$/i.test(tabColour)) importedWorksheet.tabColour = `#${tabColour.slice(2).toUpperCase()}`;
-      const extras = sheetExcel.readExtras(sheet, drawings.get(sheet.name)?.charts, drawings.get(sheet.name)?.pictures, drawings.get(sheet.name)?.breaks);
+      const extras = sheetExcel.readExtras(
+        sheet,
+        drawings.get(sheet.name)?.charts,
+        drawings.get(sheet.name)?.pictures,
+        drawings.get(sheet.name)?.breaks,
+        drawings.get(sheet.name)?.heights
+      );
       const shapes = drawings.get(sheet.name)?.shapes || [];
       const links = taken.links.get(sheet.name);
       for (const address of Object.keys(links || {})) {

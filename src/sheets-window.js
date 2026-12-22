@@ -335,6 +335,7 @@ function preparePrintedSheet() {
   const merges = activeDoc().extras?.merges || [];
   const titles = activeDoc().extras?.titles || { rows: 0, columns: 0 };
   const visible = visibleSheetRowIndexes();
+  const rowHeights = sheetRowHeightsNow();
   const shown = visible.filter(row => row >= top && row <= bottom);
   // Title rows come back on every page. With chosen cells they come along too.
   const heads = visible.filter(row => row < titles.rows);
@@ -361,6 +362,7 @@ function preparePrintedSheet() {
   function drawLine(table, row, from, to, isNewPage) {
     const line = (table.tagName === 'THEAD' ? table : table.tBodies[0] || table.createTBody()).insertRow();
     line.dataset.row = row;
+    if (rowHeights.has(row)) line.style.height = `${rowHeights.get(row)}px`;
     if (isNewPage) line.style.breakBefore = 'page';
     // A part after a break between columns begins with the title columns.
     if (from >= titles.columns && from > left) drawCells(line, row, 0, titles.columns - 1);
