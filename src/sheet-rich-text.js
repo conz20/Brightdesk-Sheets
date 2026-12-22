@@ -1,0 +1,191 @@
+// Words in one cell that look different from the rest of the cell, as Excel keeps them.
+// Each run holds its text and only what differs from the cell's own look.
+((root, factory) => {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.BrightdeskSheetRichText = api;
+})(typeof window === 'undefined' ? globalThis : window, () => {
+  'use strict';
+
+  const MOST_RUNS = 500;
+  const MOST_TEXT = 32767;
+  const ADDRESS = /^([A-Z]{1,3})([1-9]\d{0,6})$/;
+  const COLOUR = /^#[0-9a-f]{6}$/i;
+  // Any font on the person's computer or from Brightdesk's font list, as a plain name.
+  const FONT_NAME = /^[\p{L}\p{N}][\p{L}\p{N} .&+_-]{0,79}$/u;
+  const isFontSize = size => typeof size === 'number' && Number.isInteger(size * 2) && size >= 1 && size <= 409;
+  const LOOK_KEYS = ['fontFamily', 'fontSize', 'bold', 'italic', 'underline', 'color'];
+  const DEFAULT_SIZE = 11;
+  const NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
+
+  // The part of a look a run may change.
+  function cleanLook(value) {
+    const look = {};
+    if (!value || typeof value !== 'object') return look;
+    if (typeof value.fontFamily === 'string' && FONT_NAME.test(value.fontFamily)) look.fontFamily = value.fontFamily;
+    if (isFontSize(value.fontSize)) look.fontSize = value.fontSize;
+    for (const key of ['bold', 'italic', 'underline']) if (typeof value[key] === 'boolean') look[key] = value[key];
+    if (typeof value.color === 'string' && COLOUR.test(value.color)) look.color = value.color.toUpperCase();
+    return look;
+  }
+  const sameLook = (a, b) => LOOK_KEYS.every(key => a[key] === b[key]);
+
+  // Joins neighbours that look the same and drops empty runs. Null when no run looks different.
+  function tidy(runs) {
+    const kept = [];
+    for (const run of runs) {
+      if (!run.text) continue;
+      const look = cleanLook(run);
+      const last = kept[kept.length - 1];
+      if (last && sameLook(cleanLook(last), look)) last.text += run.text;
+      else kept.push({ text: run.text, ...look });
+    }
+    if (!kept.length || kept.length > MOST_RUNS || kept.every(run => !Object.keys(cleanLook(run)).length)) return null;
+    return kept;
+  }
+
+  // Runs as they are stored, or null when the list is not a list of runs.
+  function cleanRuns(list) {
+    if (!Array.isArray(list) || !list.length || list.length > MOST_RUNS) return null;
+    let length = 0;
+    for (const run of list) {
+      if (!run || typeof run !== 'object' || Array.isArray(run) || typeof run.text !== 'string') return null;
+      if (Object.keys(run).some(key => key !== 'text' && !LOOK_KEYS.includes(key))) return null;
+      length += run.text.length;
+    }
+    return length > MOST_TEXT ? null : tidy(list);
+  }
+
+  // Runs belong to one text: when the cell's words are different, the runs are left out so no word is lost.
+  function fit(runs, text) {
+    const kept = cleanRuns(runs);
+    if (!kept || typeof text !== 'string' || text.startsWith('=')) return null;
+    return kept.map(run => run.text).join('') === text ? kept : null;
+  }
+
+  // Every cell's runs that still match the cell's words, or null when none do.
+  function fitAll(runsByAddress, cells) {
+    const kept = {};
+    for (const [address, runs] of Object.entries(runsByAddress && typeof runsByAddress === 'object' ? runsByAddress : {})) {
+      const found = ADDRESS.exec(address);
+      if (!found) continue;
+      let col = 0;
+      for (const letter of found[1]) col = col * 26 + letter.charCodeAt(0) - 64;
+      const fitted = fit(runs, String(cells?.[Number(found[2]) - 1]?.[col - 1] ?? ''));
+      if (fitted) kept[address] = fitted;
+    }
+    return Object.keys(kept).length ? kept : null;
+  }
+
+  /* ---------- Excel ---------- */
+  function excelColour(colour) {
+    const raw = String(colour?.argb || colour?.rgb || '').replace(/^#/, '');
+    const hex = raw.length === 8 ? raw.slice(-6) : raw;
+    return /^[0-9a-f]{6}$/i.test(hex) ? `#${hex.toUpperCase()}` : null;
+  }
+  // The look of an Excel font. What the font does not say comes from the cell's font.
+  function lookOfExcelFont(font, inherited = {}) {
+    const has = key => Boolean(font) && font[key] !== undefined;
+    return {
+      fontFamily: has('name') && FONT_NAME.test(String(font.name)) ? font.name : (inherited.fontFamily ?? null),
+      fontSize: has('size') && isFontSize(font.size) ? font.size : (inherited.fontSize ?? DEFAULT_SIZE),
+      bold: has('bold') ? font.bold === true : inherited.bold === true,
+      italic: has('italic') ? font.italic === true : inherited.italic === true,
+      underline: has('underline') ? Boolean(font.underline) && font.underline !== 'none' : inherited.underline === true,
+      color: (has('color') && excelColour(font.color)) || inherited.color || null
+    };
+  }
+
+  // Runs from ExcelJS rich text, keeping only what differs from the cell's font. Null when nothing differs.
+  function fromExcel(richText, cellFont) {
+    if (!Array.isArray(richText) || !richText.length || richText.length > MOST_RUNS) return null;
+    const cell = lookOfExcelFont(cellFont);
+    const runs = richText.map(segment => {
+      const look = lookOfExcelFont(segment?.font, cell);
+      const differs = {};
+      for (const key of LOOK_KEYS) {
+        // Plain black is how a cell without a colour is drawn.
+        const same = key === 'color' ? (look.color || '#000000') === (cell.color || '#000000') : look[key] === cell[key];
+        if (!same && look[key] !== null) differs[key] = look[key];
+      }
+      return { text: String(segment?.text ?? ''), ...cleanLook(differs) };
+    });
+    return tidy(runs);
+  }
+
+  // A look as an ExcelJS font.
+  function excelFontOf(look) {
+    const font = { name: look.fontFamily || 'Calibri', size: look.fontSize || DEFAULT_SIZE };
+    if (look.bold) font.bold = true;
+    if (look.italic) font.italic = true;
+    if (look.underline) font.underline = true;
+    if (look.color) font.color = { argb: `FF${look.color.slice(1)}` };
+    return font;
+  }
+  // ExcelJS rich text for runs over the cell's own look.
+  function toExcel(runs, cellStyle) {
+    const cell = cleanLook(cellStyle);
+    return runs.map(run => ({ text: run.text, font: excelFontOf({ ...cell, ...cleanLook(run) }) }));
+  }
+
+  /* ---------- editing ---------- */
+  // The runs covering the old text from one character up to another.
+  function slice(runs, from, to) {
+    const out = [];
+    let at = 0;
+    for (const run of runs) {
+      const end = at + run.text.length;
+      const low = Math.max(from, at);
+      const high = Math.min(to, end);
+      if (high > low) out.push({ ...run, text: run.text.slice(low - at, high - at) });
+      at = end;
+    }
+    return out;
+  }
+  // The look of one character of the old text.
+  function lookAt(runs, index) {
+    let at = 0;
+    for (const run of runs) {
+      if (index < at + run.text.length) return cleanLook(run);
+      at += run.text.length;
+    }
+    return cleanLook(runs[runs.length - 1]);
+  }
+
+  // After the cell's words change, as Excel and PowerPoint do it: words before and after the change keep their looks,
+  // and typed words take the look of the character before them (at the very start, the one after them).
+  // A number or formula has no runs.
+  function afterEdit(runs, before, after) {
+    const kept = fit(runs, before);
+    if (!kept) return null;
+    const text = String(after ?? '');
+    if (text === before) return kept;
+    if (!text || text.startsWith('=') || NUMBER.test(text.trim())) return null;
+    let start = 0;
+    while (start < before.length && start < text.length && before[start] === text[start]) start += 1;
+    let tail = 0;
+    while (tail < before.length - start && tail < text.length - start && before[before.length - 1 - tail] === text[text.length - 1 - tail]) tail += 1;
+    const typed = { text: text.slice(start, text.length - tail), ...lookAt(kept, start > 0 ? start - 1 : 0) };
+    return tidy([...slice(kept, 0, start), typed, ...slice(kept, before.length - tail, before.length)]);
+  }
+
+  /* ---------- drawing ---------- */
+  // The pieces to draw, each with its whole look: the run's own look over the cell's.
+  function pieces(runs, cellStyle) {
+    const cell = cleanLook(cellStyle);
+    return runs.map(run => {
+      const look = { ...cell, ...cleanLook(run) };
+      return {
+        text: run.text,
+        fontFamily: look.fontFamily || null,
+        fontSize: look.fontSize || null,
+        bold: look.bold === true,
+        italic: look.italic === true,
+        underline: look.underline === true,
+        color: look.color || null
+      };
+    });
+  }
+
+  return Object.freeze({ MOST_RUNS, LOOK_KEYS, cleanLook, cleanRuns, tidy, fit, fitAll, fromExcel, toExcel, afterEdit, pieces });
+});

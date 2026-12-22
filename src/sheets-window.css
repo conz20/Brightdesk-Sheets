@@ -49,3 +49,8 @@ html.bd-sheets #sheets-zoom { width: 112px; height: 18px; margin: 0; appearance:
 html.bd-sheets #sheets-zoom::-webkit-slider-runnable-track { height: 4px; background: var(--bd-track); border-radius: 2px; }
 html.bd-sheets #sheets-zoom::-webkit-slider-thumb { width: 18px; height: 14px; margin-top: -5px; appearance: none; background: #fff; border: 1px solid #8a8a94; border-radius: 7px; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
 html.bd-sheets.bd-dark .sheet-filter-menu { color-scheme: light; color: #232327; }
+/* Words in a cell that look different from the rest of it: drawn over the cell until it is edited. */
+html.bd-sheets .sheet td.has-runs { position: relative; }
+html.bd-sheets .sheet td.has-runs .grid-cell:not(:focus):not([data-edited="true"]) { color: transparent !important; }
+html.bd-sheets .sheet .cell-runs { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; padding: 0 4px; overflow: hidden; color: inherit; font-size: 14.67px; line-height: 1.2; white-space: pre; pointer-events: none; }
+html.bd-sheets .sheet td.has-runs:has(.grid-cell:focus, .grid-cell[data-edited="true"]) .cell-runs { display: none; }
