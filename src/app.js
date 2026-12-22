@@ -892,12 +892,23 @@ function renderToolbar() {
     addButton(dictionaryTools, 'Check spelling', checkCurrentDocumentSpelling, 'Check this document with the selected open-source dictionary');
   }
 }
+// The filled cells take the word looks of the cell they copy, as Excel does. Null when the runs do not change.
+function runsAfterFill(range, direction, cells) {
+  const extras = activeDoc().extras;
+  if (!extras?.runs) return null;
+  const runs = sheetRichText.afterFill(extras.runs, range, direction, cells);
+  if (JSON.stringify(runs) === JSON.stringify(extras.runs)) return null;
+  const rest = { ...extras };
+  delete rest.runs;
+  return runs ? { ...rest, runs } : rest;
+}
 function fillSelectedRangeDown() {
   const range = currentSheetRange();
   if (range.rowCount < 2) { setStatus('Select at least two rows to Fill Down.'); return; }
   try {
     const cells = sheetFill.fillRangeDown(activeDoc().cells || [], range);
     const styles = cellFormatting.fillCellStylesDown(activeDoc().styles || {}, range);
+    const extras = runsAfterFill(range, 'down', cells);
     const otherCellCount = activeDoc().worksheets
       .filter(sheet => sheet.id !== activeDoc().activeWorksheetId)
       .reduce((total, sheet) => total + (sheet.cells || []).reduce((count, line) => count + line.length, 0), 0);
@@ -908,6 +919,7 @@ function fillSelectedRangeDown() {
     recordSheetHistory();
     activeDoc().cells = cells;
     activeDoc().styles = styles;
+    if (extras) activeDoc().extras = extras;
     persist();
     renderSheet();
     renderToolbar();
@@ -920,6 +932,7 @@ function fillSelectedRangeRight() {
   try {
     const cells = sheetFill.fillRangeRight(activeDoc().cells || [], range);
     const styles = cellFormatting.fillCellStylesRight(activeDoc().styles || {}, range);
+    const extras = runsAfterFill(range, 'right', cells);
     const otherCellCount = activeDoc().worksheets
       .filter(sheet => sheet.id !== activeDoc().activeWorksheetId)
       .reduce((total, sheet) => total + (sheet.cells || []).reduce((count, line) => count + line.length, 0), 0);
@@ -930,6 +943,7 @@ function fillSelectedRangeRight() {
     recordSheetHistory();
     activeDoc().cells = cells;
     activeDoc().styles = styles;
+    if (extras) activeDoc().extras = extras;
     persist();
     renderSheet();
     renderToolbar();
