@@ -17,11 +17,11 @@
     "start": "electron .",
     "test": "node --test",
     "test:offline": "node --test tests/offline-acceptance.e2e.test.js",
-    "dist": "npm run verify:licenses && electron-builder --publish never",
-    "dist:win": "npm run verify:licenses && electron-builder --win nsis --x64 --publish never",
-    "dist:mac": "npm run verify:licenses && electron-builder --mac dmg pkg zip --universal --publish never",
-    "dist:linux": "npm run verify:licenses && electron-builder --linux AppImage deb --x64 --publish never",
-    "release": "npm run verify:licenses && electron-builder --publish never",
+    "dist": "npm run verify:licenses && npm run rust:build && electron-builder --publish never",
+    "dist:win": "npm run verify:licenses && npm run rust:build && electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "npm run verify:licenses && npm run rust:build && electron-builder --mac dmg pkg zip --universal --publish never",
+    "dist:linux": "npm run verify:licenses && npm run rust:build && electron-builder --linux AppImage deb --x64 --publish never",
+    "release": "npm run verify:licenses && npm run rust:check && electron-builder --publish never",
     "verify:licenses": "node scripts/verify-licenses.js",
     "postinstall": "npm run verify:licenses",
     "dist:apps:win": "node scripts/build-apps.js win",
@@ -83,9 +83,16 @@
     "verify:product:mac": "node scripts/verify-standalone-apps.js mac release/apps sheets",
     "dist:product:linux": "node scripts/build-app.js sheets linux",
     "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps sheets",
+    "rust:fmt": "cargo fmt --manifest-path rust/Cargo.toml --all -- --check",
+    "rust:clippy": "cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets --locked -- -D warnings",
+    "rust:test": "cargo test --manifest-path rust/Cargo.toml --workspace --locked",
+    "rust:build": "node scripts/build-native.js",
+    "rust:check": "npm run rust:fmt && npm run rust:clippy && npm run rust:test && npm run rust:build",
+    "benchmark:csv-native": "node scripts/benchmark-csv-native.js",
     "verify:voice-native": "node scripts/verify-native-voice-runtime.js"
   },
   "dependencies": {
+    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#d4e58376eee41178a3e6e9a25a738945d897b46d",
     "docx": "9.16.2",
     "electron-updater": "6.8.12",
     "exceljs": "4.4.0",
@@ -94,8 +101,7 @@
     "mammoth": "1.13.0",
     "nspell": "2.1.5",
     "pptxgenjs": "4.0.1",
-    "sherpa-onnx": "2.0.4",
-    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#d4e58376eee41178a3e6e9a25a738945d897b46d"
+    "sherpa-onnx": "2.0.4"
   },
   "devDependencies": {
     "electron": "45.8.0",
@@ -127,7 +133,8 @@
       "package.json",
       "LICENSE",
       "THIRD_PARTY_NOTICES.md",
-      "TERMS_AND_CONDITIONS.txt"
+      "TERMS_AND_CONDITIONS.txt",
+      "native/brightdesk_engine.node"
     ],
     "directories": {
       "output": "release"
@@ -179,7 +186,10 @@
       "welcome": "installer/mac-welcome.txt",
       "conclusion": "installer/mac-conclusion.txt",
       "installLocation": "/Applications"
-    }
+    },
+    "asarUnpack": [
+      "native/brightdesk_engine.node"
+    ]
   },
   "desktopName": "org.brightdesk.suite.desktop",
   "brightdeskAppId": "sheets"

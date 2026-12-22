@@ -7,11 +7,14 @@ const { TextDecoder } = require('node:util');
 const appCatalog = require('./app-catalog');
 const { applyTableStyles } = require('./sheet-tables');
 const { parseSylk } = require('./sylk-import');
+const rustEngine = require('./rust-engine');
 const sheetNames = require('./sheet-names.js');
 const officePassword = require('./office-password.js');
 const sheetThemes = require('./sheet-themes.js');
 // Formulas with names in them ask this library what the names stand for.
 require('./formula-library.js');
+
+const RUST_CSV_THRESHOLD_BYTES = 64 * 1024;
 
 const MAX_PROJECT_BYTES = 50 * 1024 * 1024;
 const MAX_DOCUMENT_TEXT_BYTES = 10 * 1024 * 1024;
@@ -481,7 +484,7 @@ function cleanFileName(value) {
       .slice(0, 120) || 'Brightdesk file'
   );
 }
-function parseDelimited(text, delimiter) {
+function parseDelimitedJavaScript(text, delimiter) {
   const rows = [];
   let row = [],
     cell = '',
@@ -558,6 +561,12 @@ function parseDelimited(text, delimiter) {
     rows.push(row);
   }
   return rows;
+}
+function parseDelimited(text, delimiter) {
+  if (rustEngine.available && Buffer.byteLength(text, 'utf8') >= RUST_CSV_THRESHOLD_BYTES) {
+    return rustEngine.parseDelimited(text, delimiter);
+  }
+  return parseDelimitedJavaScript(text, delimiter);
 }
 function parseCsv(text) {
   return parseDelimited(text, ',');
@@ -1034,4 +1043,8 @@ async function exportOfficeFile(payload, filePath, { password } = {}) {
   }
   throw new Error(`This export format is not available for ${kind}.`);
 }
-module.exports = { cleanFileName, parseCsv, parseTsv, ensureExtension, openOfficeFile, exportOfficeFile, validateProject, assertSheetDimensions };
+module.exports = {
+  cleanFileName, parseCsv, parseTsv, ensureExtension, openOfficeFile, exportOfficeFile,
+  validateProject, assertSheetDimensions,
+  parseCsvJavaScriptForBenchmark: text => parseDelimitedJavaScript(text, ','),
+};
