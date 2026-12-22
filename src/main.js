@@ -25,6 +25,7 @@ const { createVoiceManagerHost } = require('@brightdesk/voice/electron/voice-man
 const { getUpdaterPreferences } = require('./update-policy');
 let mainWindow;
 let agreementWindow;
+const { shouldRequireFirstLaunchTerms } = require('./installer-terms-policy');
 let termsAccepted = false;
 let autoUpdater;
 const updatePublishingConfigured = Array.isArray(packageConfig.build?.publish) && packageConfig.build.publish.some(item => item?.provider === 'github' && item?.owner && item.owner !== 'YOUR_GITHUB_ACCOUNT');
@@ -355,6 +356,6 @@ app.whenReady().then(async () => { app.setName(packageConfig.productName || 'Bri
   productName: 'Brightdesk Sheets',
   getMainWindow: () => mainWindow
 });
-Menu.setApplicationMenu(null); termsAccepted = await hasCurrentTermsAcceptance(); if (termsAccepted) { createWindow(); initUpdater(); } else { createAgreementWindow(); } app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) { if (termsAccepted) createWindow(); else createAgreementWindow(); } }); });
+Menu.setApplicationMenu(null); termsAccepted = !shouldRequireFirstLaunchTerms({ platform: process.platform, isPackaged: app.isPackaged }) || await hasCurrentTermsAcceptance(); if (termsAccepted) { createWindow(); initUpdater(); } else { createAgreementWindow(); } app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) { if (termsAccepted) createWindow(); else createAgreementWindow(); } }); });
 app.on('before-quit', () => { void voiceManagerHost?.dispose(); });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
