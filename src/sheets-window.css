@@ -53,7 +53,13 @@ html.bd-sheets.bd-dark .sheet-filter-menu { color-scheme: light; color: #232327;
 html.bd-sheets .sheet tr.has-height > :is(th, td) { height: var(--row-height); }
 html.bd-sheets .sheet tr.has-height .grid-cell { min-height: calc(var(--row-height) - 1px); }
 /* Words in a cell that look different from the rest of it: drawn over the cell until it is edited. */
-html.bd-sheets .sheet td.has-runs { position: relative; }
+html.bd-sheets .sheet td.has-runs, html.bd-sheets .sheet td.is-writing-runs { position: relative; }
 html.bd-sheets .sheet td.has-runs .grid-cell:not(:focus):not([data-edited="true"]) { color: transparent !important; }
 html.bd-sheets .sheet .cell-runs { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; padding: 0 4px; overflow: hidden; color: inherit; font-size: 14.67px; line-height: 1.2; white-space: pre; pointer-events: none; }
 html.bd-sheets .sheet td.has-runs:has(.grid-cell:focus, .grid-cell[data-edited="true"]) .cell-runs { display: none; }
+/* While such words are written, they stay drawn in their looks, with the caret and the chosen characters drawn there. */
+html.bd-sheets .sheet td.is-writing-runs .grid-cell { color: transparent !important; caret-color: transparent; }
+html.bd-sheets .sheet td.is-writing-runs .grid-cell::selection { color: transparent; background: transparent; }
+html.bd-sheets .sheet td.is-writing-runs:has(.grid-cell:focus) .cell-runs { display: flex; pointer-events: auto; cursor: text; }
+html.bd-sheets .sheet .cell-runs .is-chosen { background: color-mix(in srgb, Highlight 45%, transparent); }
+html.bd-sheets .sheet .cell-caret { display: inline-block; align-self: center; width: 0; height: 1.15em; margin-right: -1px; border-left: 1px solid currentColor; }
