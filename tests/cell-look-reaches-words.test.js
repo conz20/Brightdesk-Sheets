@@ -28,6 +28,9 @@ function sheet({ cells = [['Plain Big red', 'Other words']], styles = {}, runs }
   const context = vm.createContext({
     cellFormatting,
     sheetRichText: richText,
+    launchAppId: 'sheets',
+    // No characters are chosen in words being written, so the look is for the whole cell.
+    styleChosenWords: () => false,
     activeDoc: () => doc,
     currentSheetRange: () => range,
     recordSheetHistory: () => sheetHistory.capture(history, doc),

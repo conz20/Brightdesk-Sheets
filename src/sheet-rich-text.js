@@ -208,6 +208,99 @@
     return Object.keys(kept).length ? kept : null;
   }
 
+  /* ---------- the chosen characters ---------- */
+  const TOGGLES = ['bold', 'italic', 'underline'];
+  // Whether words can have their own looks: a formula or a number is one value with one look.
+  const canHoldRuns = text => typeof text === 'string' && text !== '' && !text.startsWith('=') && !NUMBER.test(text.trim());
+  // Every character's run, plain characters included, so each chosen character can be found.
+  const everyRun = runs => (Array.isArray(runs) ? runs : []).map(run => ({ text: String(run?.text ?? ''), ...cleanLook(run) }));
+
+  // What the chosen characters look like over the cell's own look, as the ribbon reads it:
+  // bold, italic and underline only when every chosen character has them; the font, size and colour of the first one.
+  function lookOfRange(runs, cellLook, start, end) {
+    const cell = { ...PLAIN, ...cleanLook(cellLook) };
+    const chosen = slice(everyRun(runs), Math.min(start, end), Math.max(start, end)).map(run => ({ ...cell, ...cleanLook(run) }));
+    if (!chosen.length) return cell;
+    const look = { fontFamily: chosen[0].fontFamily, fontSize: chosen[0].fontSize, color: chosen[0].color };
+    for (const key of TOGGLES) look[key] = chosen.every(run => run[key] === true);
+    return look;
+  }
+
+  // A new look for the characters from one place to another, as Excel does it while words are written: only those
+  // characters change. Bold, italic and underline given as 'toggle' turn on unless every chosen character already has
+  // them. Null for a font, size or colour means the cell's own. What the cell already says is not kept in a run.
+  // The runs hold every character of the words. Null when no character looks different any more.
+  function applyToRange(runs, cellLook, start, end, changes) {
+    const all = everyRun(runs);
+    const length = all.reduce((total, run) => total + run.text.length, 0);
+    const from = Math.max(0, Math.min(start, end, length));
+    const to = Math.min(length, Math.max(start, end, 0));
+    const cell = { ...PLAIN, ...cleanLook(cellLook) };
+    const chosen = slice(all, from, to);
+    const wanted = {};
+    for (const key of LOOK_KEYS) {
+      if (!changes || !Object.prototype.hasOwnProperty.call(changes, key)) continue;
+      const value = changes[key];
+      if (TOGGLES.includes(key)) wanted[key] = value === 'toggle' ? !chosen.every(run => ({ ...cell, ...run })[key] === true) : value === true;
+      else if (value === null || value === undefined || value === '') wanted[key] = cell[key];
+      else {
+        const clean = cleanLook({ [key]: value });
+        if (key in clean) wanted[key] = clean[key];
+      }
+    }
+    const changed = chosen.map(run => {
+      const look = cleanLook(run);
+      for (const [key, value] of Object.entries(wanted)) {
+        // Plain black is how a cell without a colour is drawn.
+        const same = key === 'color' ? (value || '#000000') === (cell.color || '#000000') : value === cell[key];
+        if (same) delete look[key];
+        else look[key] = value;
+      }
+      return { text: run.text, ...look };
+    });
+    return tidy([...slice(all, 0, from), ...changed, ...slice(all, to, length)]);
+  }
+
+  // The pieces to draw while the words are written: cut where the chosen characters start and end, each knowing
+  // where it starts in the words and whether it is chosen.
+  function editPieces(runs, cellStyle, start, end) {
+    const low = Math.min(start, end);
+    const high = Math.max(start, end);
+    const out = [];
+    let at = 0;
+    for (const piece of pieces(runs, cellStyle)) {
+      const from = at;
+      at += piece.text.length;
+      const cuts = [...new Set([from, Math.min(Math.max(low, from), at), Math.min(Math.max(high, from), at), at])];
+      for (let index = 0; index < cuts.length - 1; index += 1) {
+        if (cuts[index + 1] <= cuts[index]) continue;
+        const text = piece.text.slice(cuts[index] - from, cuts[index + 1] - from);
+        out.push({ ...piece, text, from: cuts[index], chosen: low < high && cuts[index] >= low && cuts[index + 1] <= high });
+      }
+    }
+    return out;
+  }
+
+  // The place in the words under the pointer: a character of a drawn piece, or before or after all of them.
+  function offsetAt(drawn, hit) {
+    const length = drawn.reduce((total, piece) => Math.max(total, piece.from + piece.text.length), 0);
+    const piece = Number.isInteger(hit?.piece) ? drawn[hit.piece] : null;
+    if (piece) return piece.from + Math.max(0, Math.min(Number(hit.offset) || 0, piece.text.length));
+    return hit?.before ? 0 : length;
+  }
+
+  // The word around a place in the words, as a double-click chooses it.
+  function wordAt(text, offset) {
+    const isWord = character => /[\p{L}\p{N}_]/u.test(character ?? '');
+    let start = Math.max(0, Math.min(offset, text.length));
+    if (!isWord(text[start]) && start > 0 && isWord(text[start - 1])) start -= 1;
+    if (!isWord(text[start])) return { start, end: Math.min(text.length, start + 1) };
+    let end = start;
+    while (start > 0 && isWord(text[start - 1])) start -= 1;
+    while (end < text.length && isWord(text[end])) end += 1;
+    return { start, end };
+  }
+
   /* ---------- drawing ---------- */
   // The pieces to draw, each with its whole look: the run's own look over the cell's.
   function pieces(runs, cellStyle) {
@@ -226,5 +319,5 @@
     });
   }
 
-  return Object.freeze({ MOST_RUNS, LOOK_KEYS, cleanLook, cleanRuns, tidy, fit, fitAll, fromExcel, toExcel, afterEdit, afterCellLook, pieces });
+  return Object.freeze({ MOST_RUNS, LOOK_KEYS, cleanLook, cleanRuns, tidy, fit, fitAll, fromExcel, toExcel, afterEdit, afterCellLook, pieces, canHoldRuns, lookOfRange, applyToRange, editPieces, offsetAt, wordAt });
 });

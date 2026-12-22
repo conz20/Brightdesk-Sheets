@@ -1,6 +1,6 @@
 // The Brightdesk Sheets window: ribbon, headings, sheet tabs and bottom bar, on top of the shared Brightdesk window.
 // Loaded before app.js and shares its helpers. Nothing here runs on load.
-/* global SHEET_CARE, SHEET_DRAW, SHEET_ANALYSIS, SHEET_VIEWS, SHEET_DATA, SHEET_OBJECTS, $, state, t, sheetWrap, activeDoc, currentSheetRange, selectedCellStyle, applySelectedCellStyle, clearSelectedCellStyle, applySheetHistory, fillSelectedRangeDown, fillSelectedRangeRight, addSheetRow, addSheetColumn, insertColumnFormula, sortSheetColumn, toggleSheetAutoFilter, clearAllSheetFilters, selectedStructuredTable, createStructuredTable, renameStructuredTable, convertStructuredTableToRange, checkCurrentDocumentSpelling, changeSheetZoom, applySheetZoom, setCell, renderSheet, renderToolbar, cellNumeric, cellRaw, formattedCellValue, letter, jumpToSheetCell, storeDocuments, sheetNavigation, sheetRange, recordSheetHistory, persist, resetSheetSelection, updateSheetFormulaBar, setStatus */
+/* global SHEET_CARE, SHEET_DRAW, SHEET_ANALYSIS, SHEET_VIEWS, SHEET_DATA, SHEET_OBJECTS, $, state, t, sheetWrap, activeDoc, currentSheetRange, selectedCellStyle, chosenWordsLook, applySelectedCellStyle, clearSelectedCellStyle, applySheetHistory, fillSelectedRangeDown, fillSelectedRangeRight, addSheetRow, addSheetColumn, insertColumnFormula, sortSheetColumn, toggleSheetAutoFilter, clearAllSheetFilters, selectedStructuredTable, createStructuredTable, renameStructuredTable, convertStructuredTableToRange, checkCurrentDocumentSpelling, changeSheetZoom, applySheetZoom, setCell, renderSheet, renderToolbar, cellNumeric, cellRaw, formattedCellValue, letter, jumpToSheetCell, storeDocuments, sheetNavigation, sheetRange, recordSheetHistory, persist, resetSheetSelection, updateSheetFormulaBar, setStatus */
 /* exported startSheetsWindow, addSheetsRibbon, decorateSheetsGrid, updateSheetsStatus, SHEETS_WINDOW_ROWS, SHEETS_WINDOW_COLUMNS */
 
 const SHEETS_WINDOW_ROWS = 50;
@@ -638,8 +638,10 @@ function addSheetsHomeRibbon(toolbar) {
     value: String(size),
     pick: value => applySelectedCellStyle({ fontSize: Number(value) })
   });
+  // Chosen characters of the words being written grow or shrink from their own size.
   const step = direction => {
-    const next = direction > 0 ? SHEETS_SIZES.find(value => value > size) : SHEETS_SIZES.findLast(value => value < size);
+    const now = chosenWordsLook()?.fontSize || size;
+    const next = direction > 0 ? SHEETS_SIZES.find(value => value > now) : SHEETS_SIZES.findLast(value => value < now);
     if (next) applySelectedCellStyle({ fontSize: next });
   };
   tool(top, { mark: 'A+', caption: 'Larger text', action: () => step(1) });
