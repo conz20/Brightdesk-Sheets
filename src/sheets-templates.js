@@ -931,11 +931,415 @@
         s.chart('grades', 'column', 'Students with each grade', 'I5:J10', [0, 0, 10, 10]).freeze(5, 1);
         return [s.done('sheet-1')];
       }
+    },
+    {
+      id: 'profit-and-loss',
+      name: 'Profit and loss',
+      group: 'Business',
+      about: 'See what your business earned, what it cost and what was left, quarter by quarter and for the whole year.',
+      inside: ['Income, costs and profit for four quarters', 'Profit as a share of income', 'A chart of income and costs'],
+      words: 'income statement accounting finance company',
+      sheets() {
+        const s = sheet('Profit and loss', 30, 12, { tab: '#0F5E74' });
+        s.wide('A1:L1', 'Profit and loss', title('#0F5E74', 24)).wide('A2:L2', 'Type the amounts for each quarter. Totals and profit follow.', { fill: '#0F5E74', color: '#D6EEF4' });
+        const top = ['Quarter 1', 'Quarter 2', 'Quarter 3', 'Quarter 4', 'Year'];
+        const year = (from, count) => down(from, count, '=SUM(B#:E#)');
+        s.put('A4', [['Income', ...top]], head('#0A4252'));
+        s.put('A5', [
+          ['Sales', 84200, 91500, 88300, 112400],
+          ['Services', 21600, 24800, 26100, 29500],
+          ['Other income', 1200, 900, 1500, 2100]
+        ]).put('F5', year(5, 3));
+        const sums = (name, from, to) => [name, ...['B', 'C', 'D', 'E', 'F'].map(col => `=SUM(${col}${from}:${col}${to})`)];
+        s.put('A8', [sums('Total income', 5, 7)], { ...soft('#E3F2F6'), bold: true });
+        s.put('A10', [['Costs', ...top]], head('#0A4252'));
+        s.put('A11', [
+          ['Goods bought', 33800, 36100, 35200, 44900],
+          ['Wages', 38500, 38500, 40200, 42600],
+          ['Rent', 9000, 9000, 9000, 9000],
+          ['Power and water', 2100, 1800, 1900, 2300],
+          ['Marketing', 3200, 4100, 2800, 5600],
+          ['Insurance', 1450, 1450, 1450, 1450],
+          ['Other costs', 1700, 1250, 1900, 2200]
+        ]).put('F11', year(11, 7));
+        s.put('A18', [sums('Total costs', 11, 17)], { ...soft('#E3F2F6'), bold: true });
+        s.put('A20', [['Profit before tax', ...['B', 'C', 'D', 'E', 'F'].map(col => `=${col}8-${col}18`)]], head('#0F5E74'));
+        s.put('A21', [['Share of income', ...['B', 'C', 'D', 'E', 'F'].map(col => `=IF(${col}8=0,0,${col}20/${col}8)`)]], { bold: true, color: '#0F5E74' });
+        ['B5:F8', 'B11:F18', 'B20:F20'].forEach(range => s.style(range, money));
+        s.style('B21:F21', share).style('B4:F4', { align: 'right' }).style('B10:F10', { align: 'right' });
+        [6, 12, 14, 16].forEach(row => s.style(`A${row}:F${row}`, soft('#F4FAFB')));
+        s.put('A24', [['For the chart', 'Income', 'Costs']], { ...soft('#E3F2F6'), bold: true });
+        s.put('A25', [['Quarter 1', '=B8', '=B18'], ['Quarter 2', '=C8', '=C18'], ['Quarter 3', '=D8', '=D18'], ['Quarter 4', '=E8', '=E18']]).style('B24:C28', money);
+        s.chart('quarters', 'column', 'Income and costs', 'A24:C28', [0, 0, 10, 10]);
+        return [s.done('sheet-1')];
+      }
+    },
+    {
+      id: 'kpi-dashboard',
+      name: 'Key figures',
+      group: 'Business',
+      about: 'The numbers that matter on one page: six goals, how close you are and how the year is going.',
+      inside: ['Four large figures at the top', 'Goals with colours for good and bad', 'A chart of sales by month'],
+      words: 'kpi dashboard goals performance metrics report',
+      sheets() {
+        const s = sheet('Key figures', 32, 12, { tab: '#A01746' });
+        s.wide('A1:L1', 'Key figures', title('#A01746', 24)).wide('A2:L2', 'Change the goals and the results below. The figures at the top follow.', { fill: '#A01746', color: '#FBDDE7' });
+        const big = [
+          ['A', 'B', 'Customers', '=MAX(C18:C29)', '#FBE7EE', '#A01746'],
+          ['C', 'D', 'Sales', '=SUM(B18:B29)', '#E8EFFB', '#1F3F7D'],
+          ['E', 'F', 'Goals reached', '=COUNTIF(E10:E15,"Reached")&" of 6"', '#E6F4EA', '#12703F'],
+          ['G', 'H', 'Best month', '=INDEX(A18:A29,MATCH(MAX(B18:B29),B18:B29,0))', '#FFF3D6', '#7A5600']
+        ];
+        big.forEach(([from, to, name, formula, fill, color], at) => {
+          s.wide(`${from}4:${to}4`, name, { fill, align: 'center', bold: true });
+          s.wide(`${from}5:${to}6`, formula, { fill, color, align: 'center', bold: true, fontSize: 20, ...(at === 1 ? { numberFormat: 'currency' } : {}) });
+        });
+        s.put('A9', [['Goal', 'Result', 'Target', 'So far', 'State']], head('#6D0F30'));
+        s.put('A10', [
+          ['New customers', 412, 400],
+          ['Orders on time, %', 96, 95],
+          ['Answers within a day, %', 88, 90],
+          ['Customer rating, out of 5', 4.6, 4.5],
+          ['Goods sent back, fewer than', 14, 20],
+          ['Website visits', 18450, 25000]
+        ]);
+        s.put('D10', down(10, 6, '=IF(C#=0,0,B#/C#)', '=IF(D#>=1,"Reached",IF(D#>=0.9,"Close","Behind"))'));
+        s.put('D14', [['=IF(B14=0,1,C14/B14)']]);
+        s.style('B9:E15', { align: 'center' }).style('D10:D15', share);
+        s.rule('E10:E15', { type: 'equal', value: 'Reached', fill: '#DDF1E3', color: '#12703F' })
+          .rule('E10:E15', { type: 'equal', value: 'Close', fill: '#FFF3D6', color: '#7A5600' })
+          .rule('E10:E15', { type: 'equal', value: 'Behind', fill: '#FBDAD7', color: '#A32020' });
+        s.put('A17', [['Month', 'Sales', 'Customers']], head('#6D0F30'));
+        s.put('A18', [
+          ['January', 31200, 820],
+          ['February', 28900, 845],
+          ['March', 33100, 870],
+          ['April', 34100, 902],
+          ['May', 36400, 941],
+          ['June', 35200, 968],
+          ['July', 32800, 990],
+          ['August', 37900, 1034],
+          ['September', 39600, 1078],
+          ['October', 41200, 1115],
+          ['November', 46800, 1173],
+          ['December', 52300, 1232]
+        ]);
+        s.style('B18:B29', money).style('B17:C17', { align: 'right' }).style('C18:C29', { align: 'right' });
+        times(6, index => s.style(`A${19 + index * 2}:C${19 + index * 2}`, soft('#FDF4F7')));
+        s.chart('sales', 'column', 'Sales by month', 'A17:B29', [0, 0, 10, 10]);
+        return [s.done('sheet-1')];
+      }
+    },
+    {
+      id: 'event-budget',
+      name: 'Event budget',
+      group: 'Money',
+      about: 'Plan what a wedding, a party or a conference costs, and see at once when a part goes over.',
+      inside: ['Costs in groups, planned and real', 'What is paid and what is still to pay', 'A chart by group'],
+      words: 'wedding party conference planning cost',
+      sheets() {
+        const s = sheet('Event', 28, 13, { tab: '#8A3FA0' });
+        s.wide('A1:M1', 'Event budget', title('#8A3FA0', 24)).wide('A2:M2', 'Change the budget in the coloured cell. Tick what is paid.', { fill: '#8A3FA0', color: '#F1DDF7' });
+        s.put('A4', [['Budget', 18000]], { ...soft('#F4E8F8'), bold: true });
+        s.put('A5', [['Planned', '=SUM(C9:C22)'], ['Real so far', '=SUM(D9:D22)']], { bold: true });
+        s.put('D4', [['Still to pay', '=SUMIF(F9:F22,FALSE,D9:D22)'], ['Left in the budget', '=B4-B6']], { ...soft('#F4E8F8'), bold: true });
+        s.style('B4:B6', money).style('E4:E5', money);
+        s.put('A8', [['Group', 'What', 'Planned', 'Real', 'Difference', 'Paid']], head('#5B2570'));
+        s.put('A9', [
+          ['Place', 'Hall for one day', 3800, 3800],
+          ['Place', 'Chairs and tables', 650, 720],
+          ['Food', 'Dinner for 80', 5600, 5450],
+          ['Food', 'Drinks', 1400, 1520],
+          ['Food', 'Cake', 480, 460],
+          ['Music', 'Band', 1800, 1800],
+          ['Music', 'Sound and lights', 550, 600],
+          ['Looks', 'Flowers', 900, 1040],
+          ['Looks', 'Candles and cloths', 260, 215],
+          ['Photos', 'Photographer', 1500, 1500],
+          ['Paper', 'Invitations', 320, 295],
+          ['Travel', 'Bus for guests', 450, 480]
+        ]);
+        s.put('E9', down(9, 12, '=C#-D#')).put('F9', times(12, at => [at < 7 ? 'TRUE' : 'FALSE']));
+        s.style('C9:E22', money).style('C8:E8', { align: 'right' }).style('F8:F22', { align: 'center' }).boxes('F9:F22');
+        times(7, index => s.style(`A${10 + index * 2}:F${10 + index * 2}`, soft('#FBF5FD')));
+        s.rule('E9:E22', { type: 'less', value: '0', color: '#B3261E' });
+        s.put('H8', [['Group', 'Real']], head('#5B2570'));
+        s.put('H9', ['Place', 'Food', 'Music', 'Looks', 'Photos', 'Paper', 'Travel'].map(name => [name])).put('I9', down(9, 7, '=SUMIF($A$9:$A$22,H#,$D$9:$D$22)'));
+        s.style('I9:I15', money).style('I8', { align: 'right' });
+        s.chart('groups', 'doughnut', 'Cost by group', 'H8:I15', [0, 0, 10, 10]);
+        return [s.done('sheet-1')];
+      }
+    },
+    {
+      id: 'attendance',
+      name: 'Attendance',
+      group: 'Work',
+      about: 'Mark who is here, on leave or ill for two weeks. The days are counted for every person.',
+      inside: ['Two weeks on one page', 'Choose here, leave or ill from a list', 'Totals for each person'],
+      words: 'employee staff class register absence leave',
+      sheets() {
+        const s = sheet('Attendance', 24, 15, { tab: '#1C6B3C' });
+        s.wide('A1:O1', 'Attendance', title('#1C6B3C', 24)).wide('A2:O2', 'Choose H for here, L for leave, S for sick and T for training.', { fill: '#1C6B3C', color: '#D5F0DF' });
+        s.put('A4', [['First Monday', '2027-03-01']], { bold: true }).style('B4', { ...soft('#E6F4EA'), numberFormat: 'date' });
+        const cols = ['B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'];
+        s.put('A6', [['Name', ...cols.map((_, at) => `=TEXT($B$4+${at + (at > 4 ? 2 : 0)},"ddd d")`), 'Here', 'Leave', 'Sick']], { ...head('#124A29'), align: 'center' }).style('A6', { align: 'left' });
+        const marks = ['HHHHHHHHHH', 'HHLLLHHHHH', 'HHHHHHSSHH', 'HTTHHHHHHH', 'HHHHHLLLLL', 'SHHHHHHHTT', 'HHHHHHHHHL', 'HHHTTHHHHH'];
+        s.put(
+          'A7',
+          ['Ana Ruiz', 'Ben Cole', 'Grace Webb', 'Ivy Chen', 'Leo Hart', 'Mei Tan', 'Oscar Lund', 'Sam Reid'].map((name, at) => [name, ...marks[at]])
+        );
+        s.put('L7', down(7, 8, '=COUNTIF(B#:K#,"H")+COUNTIF(B#:K#,"T")', '=COUNTIF(B#:K#,"L")', '=COUNTIF(B#:K#,"S")'));
+        s.put('A16', [['Here on the day', ...cols.map(col => `=COUNTIF(${col}7:${col}14,"H")+COUNTIF(${col}7:${col}14,"T")`)]], { ...soft('#E6F4EA'), bold: true, align: 'center' }).style('A16', { align: 'left' });
+        s.style('B7:N14', { align: 'center' }).style('L7:N14', { ...soft('#F3FAF5'), bold: true }).choices('B7:K14', ['H', 'L', 'S', 'T']);
+        [
+          ['L', '#FFF3D6', '#7A5600'],
+          ['S', '#FBDAD7', '#A32020'],
+          ['T', '#DCE8FB', '#1F3F7D']
+        ].forEach(([value, fill, color]) => s.rule('B7:K14', { type: 'equal', value, fill, color }));
+        s.freeze(6, 1);
+        return [s.done('sheet-1')];
+      }
+    },
+    {
+      id: 'meal-planner',
+      name: 'Meal planner',
+      group: 'Home',
+      about: 'Plan breakfast, lunch and dinner for the week, with the shopping list next to it.',
+      inside: ['Seven days with three meals', 'A shopping list to tick off', 'What the week costs'],
+      words: 'food menu groceries shopping week cooking',
+      sheets() {
+        const s = sheet('Meals', 24, 9, { tab: '#B3450F' });
+        s.wide('A1:I1', 'Meal planner', title('#B3450F', 24)).wide('A2:I2', 'Plan the week on the left. Tick off the shopping on the right.', { fill: '#B3450F', color: '#FFE3D1' });
+        s.put('A4', [['Day', 'Breakfast', 'Lunch', 'Dinner']], head('#7A2D08'));
+        s.put('A5', [
+          ['Monday', 'Porridge and berries', 'Tomato soup', 'Pasta with spinach'],
+          ['Tuesday', 'Toast and eggs', 'Pasta salad', 'Chicken and rice'],
+          ['Wednesday', 'Yoghurt and fruit', 'Chicken wraps', 'Vegetable curry'],
+          ['Thursday', 'Porridge and apple', 'Curry from last night', 'Fish and potatoes'],
+          ['Friday', 'Toast and jam', 'Cheese sandwich', 'Homemade pizza'],
+          ['Saturday', 'Pancakes', 'Pizza from last night', 'Dinner with friends'],
+          ['Sunday', 'Eggs and tomatoes', 'Roast vegetables', 'Soup and bread']
+        ]);
+        s.style('A5:A11', { bold: true, color: '#7A2D08' });
+        [6, 8, 10].forEach(row => s.style(`A${row}:D${row}`, soft('#FDF3EC')));
+        s.put('F4', [['Bought', 'Shopping', 'Amount', 'Price']], head('#7A2D08'));
+        s.put('F5', [
+          ['TRUE', 'Oats', '1 kg', 3.5],
+          ['TRUE', 'Eggs', 'One dozen', 6.8],
+          ['TRUE', 'Milk', '2 litres', 3.6],
+          ['FALSE', 'Tomatoes', '1 kg', 5.9],
+          ['FALSE', 'Spinach', '1 bag', 3.2],
+          ['FALSE', 'Chicken', '800 g', 11.5],
+          ['FALSE', 'Rice', '1 kg', 3.9],
+          ['FALSE', 'Potatoes', '2 kg', 4.5],
+          ['FALSE', 'Fish', '600 g', 16],
+          ['FALSE', 'Cheese', '500 g', 8.4],
+          ['FALSE', 'Fruit', '2 kg', 9]
+        ]).boxes('F5:F20');
+        s.style('F4:F20', { align: 'center' }).style('I5:I20', money).style('I4', { align: 'right' });
+        times(8, index => s.style(`F${6 + index * 2}:I${6 + index * 2}`, soft('#FDF3EC')));
+        s.put('H21', [['Total', '=SUM(I5:I20)'], ['Still to buy', '=SUMIF(F5:F20,FALSE,I5:I20)']], { ...soft('#FDEBE1'), bold: true }).style('I21:I22', money);
+        s.wide('A13:D13', 'Notes', { bold: true, color: '#7A2D08' }).wide('A14:D14', 'Take the fish out of the freezer on Wednesday evening.', soft('#FDF3EC')).wide('A15:D15', 'Make extra curry: it is lunch on Thursday.', soft('#FDF3EC'));
+        return [s.done('sheet-1')];
+      }
+    },
+    {
+      id: 'mileage-log',
+      name: 'Mileage log',
+      group: 'Work',
+      about: 'Write down every work trip. The distance and the amount to claim are worked out for you.',
+      inside: ['Start and end of every trip', 'One rate that you can change', 'Totals by month'],
+      words: 'car travel kilometres tax expenses vehicle',
+      sheets() {
+        const s = sheet('Trips', 28, 12, { tab: '#46536B' });
+        s.wide('A1:L1', 'Mileage log', title('#46536B', 24)).wide('A2:L2', 'Type what the car shows before and after a trip. Check the right rate with your tax office.', { fill: '#46536B', color: '#E3E8F1' });
+        s.put('A4', [['Rate for one km', 0.85]], { ...soft('#EEF1F6'), bold: true }).style('B4', money);
+        s.put('D4', [['All kilometres', '=SUM(F7:F26)'], ['Amount to claim', '=SUM(G7:G26)']], { ...soft('#EEF1F6'), bold: true }).style('E5', money);
+        s.put('A6', [['Date', 'From and to', 'Why', 'Start', 'End', 'Km', 'Amount']], head('#2F394C'));
+        s.put('A7', [
+          ['2027-03-02', 'Office to Geelong', 'Customer visit', 41200, 41276],
+          ['2027-03-04', 'Geelong to office', 'Customer visit', 41276, 41352],
+          ['2027-03-09', 'Office to airport', 'Collect a guest', 41410, 41437],
+          ['2027-03-16', 'Office to Ballarat', 'Training', 41530, 41645],
+          ['2027-04-01', 'Ballarat to office', 'Training', 41645, 41760],
+          ['2027-04-08', 'Office to warehouse', 'Stock check', 41822, 41840],
+          ['2027-04-20', 'Office to Bendigo', 'New customer', 41901, 42051],
+          ['2027-05-05', 'Office to Geelong', 'Contract', 42160, 42236]
+        ]);
+        s.put('F7', down(7, 20, '=IF(OR(D#="",E#=""),"",E#-D#)', '=IF(F#="","",F#*$B$4)'));
+        s.style('A7:A26', day).style('G7:G26', money).style('D6:G6', { align: 'right' }).style('D7:F26', { align: 'right' });
+        times(10, index => s.style(`A${8 + index * 2}:G${8 + index * 2}`, soft('#F6F7FA')));
+        s.put('I6', [['Month', 'Km', 'Amount']], head('#2F394C'));
+        s.put('I7', [['March'], ['April'], ['May']]);
+        s.put('J7', times(3, at => [`=SUMPRODUCT((MONTH($A$7:$A$14)=${at + 3})*($E$7:$E$14-$D$7:$D$14))`, `=J${7 + at}*$B$4`]));
+        s.style('K7:K9', money).style('J6:K6', { align: 'right' }).style('J7:J9', { align: 'right' });
+        s.chart('months', 'column', 'Kilometres by month', 'I6:J9', [0, 0, 10, 10]).freeze(6);
+        return [s.done('sheet-1')];
+      }
+    },
+    {
+      id: 'class-schedule',
+      name: 'Class schedule',
+      group: 'School',
+      about: 'See the lessons of the week in colour, with rooms, and count the hours for each subject.',
+      inside: ['Monday to Friday, hour by hour', 'A colour for every subject', 'Hours for each subject'],
+      words: 'timetable school university lessons student',
+      sheets() {
+        const s = sheet('Schedule', 26, 9, { tab: '#5B2570' });
+        s.wide('A1:I1', 'Class schedule', title('#5B2570', 24)).wide('A2:I2', 'Write the name of a subject in a box. It takes the colour from the list.', { fill: '#5B2570', color: '#EBDDF3' });
+        s.put('A4', [['Time', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']], { ...head('#42184F'), align: 'center' });
+        s.put('A5', [
+          ['08:30', 'Maths', 'English', 'Science', 'Maths', 'English'],
+          ['09:30', 'Maths', 'History', 'Science', 'Art', 'History'],
+          ['10:30', 'Break', 'Break', 'Break', 'Break', 'Break'],
+          ['11:00', 'English', 'Science', 'Maths', 'English', 'Science'],
+          ['12:00', 'History', 'Art', 'English', 'Science', 'Maths'],
+          ['13:00', 'Lunch', 'Lunch', 'Lunch', 'Lunch', 'Lunch'],
+          ['14:00', 'Sport', 'Maths', 'Art', 'History', 'Sport'],
+          ['15:00', 'Sport', '', 'Music', '', 'Music']
+        ]);
+        s.style('A5:F12', { align: 'center' }).style('A5:A12', { ...soft('#F3EAF7'), bold: true });
+        const subjects = [
+          ['Maths', '#DCE8FB', '#1F3F7D'],
+          ['English', '#FDEBE1', '#8A3A0E'],
+          ['Science', '#DDF1E3', '#12552F'],
+          ['History', '#FFF3D6', '#6B4B00'],
+          ['Art', '#FBE0EA', '#8C1C4B'],
+          ['Sport', '#D9F1F0', '#0E5452'],
+          ['Music', '#E8DFF6', '#4D2A7A'],
+          ['Break', '#ECEEF2', '#5A6172'],
+          ['Lunch', '#ECEEF2', '#5A6172']
+        ];
+        subjects.forEach(([value, fill, color]) => s.rule('B5:F12', { type: 'equal', value, fill, color }));
+        s.put('H4', [['Subject', 'Hours']], head('#42184F'));
+        s.put('H5', subjects.slice(0, 7).map(([name]) => [name])).put('I5', down(5, 7, '=COUNTIF($B$5:$F$12,H#)'));
+        subjects.slice(0, 7).forEach(([, fill, color], at) => s.style(`H${5 + at}:I${5 + at}`, { fill, color, bold: true }));
+        s.put('H12', [['Together', '=SUM(I5:I11)']], { ...soft('#F3EAF7'), bold: true }).style('I4:I12', { align: 'center' });
+        s.wide('A14:F14', 'Homework and tests', { bold: true, color: '#5B2570' });
+        s.put('A15', [['Done', 'Subject']], head('#42184F')).wide('C15:E15', 'What', head('#42184F')).put('F15', 'By when', head('#42184F'));
+        [
+          ['TRUE', 'Maths', 'Page 42, numbers 1 to 8', '2027-03-02'],
+          ['FALSE', 'English', 'Read chapter 3', '2027-03-04'],
+          ['FALSE', 'History', 'Test on the 1800s', '2027-03-10'],
+          ['FALSE', 'Art', 'Bring charcoal', '2027-03-11'],
+          ['', '', '', ''],
+          ['', '', '', ''],
+          ['', '', '', '']
+        ].forEach(([done, subject, what, when], at) =>
+          s.put(`A${16 + at}`, [[done, subject]]).wide(`C${16 + at}:E${16 + at}`, what).put(`F${16 + at}`, when)
+        );
+        s.boxes('A16:A22').style('A15:A22', { align: 'center' }).style('F16:F22', day);
+        return [s.done('sheet-1')];
+      }
+    },
+    // The next three carry the figures of the workbooks in GridCraft (MIT, see THIRD_PARTY_NOTICES.md), laid out for Sheets.
+    {
+      id: 'sales-dashboard',
+      name: 'Sales dashboard',
+      group: 'Business',
+      about: 'Four quarters for every region, how fast each one grows, and two charts that follow your numbers.',
+      inside: ['Totals and growth by region', 'Best region and share of online sales', 'A column chart and a pie chart'],
+      words: 'quarterly regions revenue report artcraft gridcraft',
+      sheets() {
+        const s = sheet('Sales', 40, 22, { tab: '#1F5FA8' });
+        s.wide('A1:M1', 'Quarterly sales dashboard', title('#1F5FA8', 24)).wide('A2:M2', 'Change the white cells. Totals, growth and charts follow.', { fill: '#1F5FA8', color: '#DCE9F8' });
+        s.put('A4', [['Region', 'Q1', 'Q2', 'Q3', 'Q4', 'Total', 'Growth']], { ...head('#143F70'), align: 'center' });
+        s.put('A5', [
+          ['North', 48200, 51340, 56010, 61870],
+          ['South', 39150, 37980, 42400, 45120],
+          ['East', 55300, 58910, 57230, 63480],
+          ['West', 61020, 64400, 70150, 76390],
+          ['Central', 28740, 31260, 33980, 36510],
+          ['Online', 72410, 81630, 95220, 112840]
+        ]);
+        s.put('F5', down(5, 6, '=SUM(B#:E#)', '=IF(B#=0,0,E#/B#-1)'));
+        s.put('A11', [['Total', '=SUM(B5:B10)', '=SUM(C5:C10)', '=SUM(D5:D10)', '=SUM(E5:E10)', '=SUM(F5:F10)', '=AVERAGE(G5:G10)']], { ...soft('#DCE9F8'), bold: true });
+        s.style('B5:F11', money).style('G5:G11', share).style('A5:A11', { bold: true });
+        s.rule('G5:G10', { type: 'greater', value: '0.25', fill: '#DDF1E3', color: '#12703F' });
+        s.put('A14', [
+          ['Best region', '=INDEX(A5:A10,MATCH(MAX(F5:F10),F5:F10,0))'],
+          ['Average quarter', '=AVERAGE(B5:E10)'],
+          ['Online share', '=F10/F11'],
+          ['First to last quarter', '=E11/B11-1']
+        ]);
+        s.style('A14:A17', { ...soft('#F2F7FC'), bold: true }).style('B14:B17', { ...soft('#F2F7FC'), align: 'right' }).style('B15', money).style('B16:B17', share);
+        s.chart('regions', 'column', 'Sales by region', 'A4:E10', [0, 0, 10, 10]);
+        s.put('U4', [['Region', 'Total']], head('#143F70')).put('U5', down(5, 6, '=A#', '=F#')).style('V5:V10', money);
+        s.chart('share', 'pie', 'Share of the year', 'U4:V10', [0, 0, 10, 10]);
+        return [s.done('sheet-1')];
+      }
+    },
+    {
+      id: 'household-budget',
+      name: 'Household budget',
+      group: 'Money',
+      about: 'What you planned and what you spent on one page, with red where it was too much.',
+      inside: ['Planned, spent and the difference', 'How much of each part is used', 'A chart that compares both'],
+      words: 'monthly family home spending artcraft gridcraft',
+      sheets() {
+        const s = sheet('Budget', 30, 12, { tab: '#2F7D57' });
+        s.wide('A1:L1', 'Household budget', title('#2F7D57', 24)).wide('A2:L2', 'One month. Change the plan and write down what you spent.', { fill: '#2F7D57', color: '#DDF1E6' });
+        s.put('A4', [['Category', 'Budget', 'Spent', 'Difference', 'Used']], { ...head('#1F5A3D'), align: 'center' });
+        s.put('A5', [
+          ['Rent', 1850, 1850],
+          ['Groceries', 620, 684.35],
+          ['Utilities', 240, 212.8],
+          ['Transport', 180, 203.5],
+          ['Internet and phone', 95, 95],
+          ['Insurance', 210, 210],
+          ['Dining out', 200, 265.9],
+          ['Entertainment', 120, 88.25],
+          ['Savings', 600, 600],
+          ['Art supplies', 150, 172.4]
+        ]);
+        s.put('D5', down(5, 10, '=B#-C#', '=IF(B#=0,0,C#/B#)'));
+        s.put('A15', [['Total', '=SUM(B5:B14)', '=SUM(C5:C14)', '=SUM(D5:D14)', '=IF(B15=0,0,C15/B15)']], { ...soft('#DDF1E6'), bold: true });
+        s.style('B5:D15', money).style('E5:E15', share);
+        s.rule('D5:D14', { type: 'less', value: '0', fill: '#FBDAD7', color: '#A32020' });
+        s.rule('E5:E14', { type: 'greater', value: '1', fill: '#FBDAD7', color: '#A32020' });
+        s.chart('compare', 'bar', 'Budget and spent', 'A4:C14', [0, 0, 10, 10]);
+        return [s.done('sheet-1')];
+      }
+    },
+    {
+      id: 'gradebook-letters',
+      name: 'Gradebook with letters',
+      group: 'School',
+      about: 'Four marks for every student, the average and a letter from A to F.',
+      inside: ['Essay, midterm, project and final', 'The letter follows the average', 'The best marks stand out'],
+      words: 'grades marks teacher students class artcraft gridcraft',
+      sheets() {
+        const s = sheet('Grades', 28, 11, { tab: '#6B4BA3' });
+        s.wide('A1:K1', 'Gradebook', title('#6B4BA3', 24)).wide('A2:K2', 'Write in the four marks. The average and the letter follow.', { fill: '#6B4BA3', color: '#E9E1F6' });
+        s.put('A4', [['Student', 'Essay', 'Midterm', 'Project', 'Final', 'Average', 'Grade']], { ...head('#4A3178'), align: 'center' });
+        s.put('A5', [
+          ['Amara Okafor', 92, 88, 95, 91],
+          ['Bruno Silva', 78, 82, 74, 80],
+          ['Chen Wei', 85, 91, 89, 94],
+          ['Dana Kowalski', 67, 72, 80, 70],
+          ['Elif Yılmaz', 98, 95, 97, 99],
+          ['Farid Haddad', 74, 69, 71, 77],
+          ['Grace Mensah', 88, 84, 90, 86],
+          ['Hiro Tanaka', 59, 64, 70, 62]
+        ]);
+        s.put('F5', down(5, 8, '=ROUND(AVERAGE(B#:E#),1)', '=IF(F#>=90,"A",IF(F#>=80,"B",IF(F#>=70,"C",IF(F#>=60,"D","F"))))'));
+        s.style('B5:G12', { align: 'center' }).style('G5:G12', { bold: true }).style('A5:A12', { bold: true });
+        s.rule('G5:G12', { type: 'equal', value: 'A', fill: '#DDF1E3', color: '#12703F' }).rule('G5:G12', { type: 'equal', value: 'F', fill: '#FBDAD7', color: '#A32020' });
+        s.put('A13', [['Class average', ...['B', 'C', 'D', 'E', 'F'].map(col => `=ROUND(AVERAGE(${col}5:${col}12),1)`)]], { ...soft('#E9E1F6'), bold: true });
+        s.style('B13:F13', { align: 'center' });
+        s.put('I4', [['Grade', 'Students']], head('#4A3178')).put('I5', ['A', 'B', 'C', 'D', 'F'].map((name, at) => [name, `=COUNTIF($G$5:$G$12,I${5 + at})`]));
+        s.style('I4:J9', { align: 'center' });
+        s.chart('letters', 'column', 'Students with each grade', 'I4:J9', [0, 0, 10, 10]);
+        return [s.done('sheet-1')];
+      }
     }
   ];
 
   // Where the charts go: beside or under the numbers, measured in the real window.
   const PLACES = {
+    'sales-dashboard': { regions: { place: [20, 430, 560, 300] }, share: { place: [600, 430, 420, 300] } },
+    'household-budget': { compare: { place: [640, 80, 440, 340] } },
+    'gradebook-letters': { letters: { place: [640, 260, 380, 280] } },
     'monthly-budget': {
       spending: { range: 'A14:B28', place: [525, 160, 510, 360] }
     },
@@ -946,7 +1350,11 @@
       months: { place: [475, 160, 700, 270] },
       trend: { place: [475, 445, 700, 220] }
     },
-    'grade-book': { grades: { place: [735, 250, 440, 290] } }
+    'grade-book': { grades: { place: [735, 250, 440, 290] } },
+    'profit-and-loss': { quarters: { place: [770, 80, 480, 340] } },
+    'kpi-dashboard': { sales: { place: [520, 390, 660, 300] } },
+    'event-budget': { groups: { place: [785, 370, 440, 320] } },
+    'mileage-log': { months: { place: [910, 260, 360, 280] } }
   };
 
   // The finished workbook, in the form that Sheets keeps.

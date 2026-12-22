@@ -125,7 +125,7 @@ function startSheetsWindow() {
       ['Sheets', String(activeDoc().worksheets.length)],
       ['Open sheet', activeDoc().worksheets.find(sheet => sheet.id === activeDoc().activeWorksheetId)?.name || '']
     ],
-    templates: { items: window.BrightdeskSheetsTemplates.items, build: window.BrightdeskSheetsTemplates.build, shape: '128 / 80', width: 250, first: 4 },
+    templates: { items: window.BrightdeskSheetsTemplates.items, build: window.BrightdeskSheetsTemplates.build, shape: '128 / 80', width: 250, first: 4, alwaysLight: true },
     documents: {
       store: 'brightdesk-sheets-documents',
       caption: 'Blank workbook',
