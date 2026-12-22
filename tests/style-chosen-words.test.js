@@ -78,7 +78,7 @@ function sheet({ cells = [['Hello big world']], styles = {}, runs } = {}) {
   const parts = [
     'let keptWords', 'const wordsSurface', 'function cellRaw', 'function selectedCellAddress', 'function selectedCellStyle', 'function setCell',
     'function keepRunsAfterEdit', 'function runsAfterCellLook', 'function noteChosenWords', 'function chosenWords', 'function runsOfWords',
-    'function chosenWordsLook', 'function styleChosenWords', 'function returnToWords', 'function applySelectedCellStyle'
+    'function chosenWordsLook', 'function noteCellEntry', 'function styleChosenWords', 'function returnToWords', 'function applySelectedCellStyle'
   ];
   vm.runInContext(`${parts.map(appPart).join('\n')}\nthis.look = applySelectedCellStyle; this.lookOfChosen = chosenWordsLook; this.cellLook = selectedCellStyle;
   this.note = () => noteChosenWords(document.activeElement);`, context);
