@@ -293,6 +293,8 @@ The standalone installer uses the native identifiers expected by Brightdesk Suit
 - after closing and reopening Sheets, every value is still there and Find locates it;
 - no request carries the workbook, and nothing tries to reach anywhere except the official update locations. In the current run, Sheets made no network attempts at all.
 
+The installed-program check (`scripts/verify-offline-work.js`) accepts that the Windows and macOS installers collect the Terms agreement during installation, so the installed program opens straight into the product there. On Linux the check still requires the first-launch Terms window.
+
 The test needs a display, so `npm test` skips it. To run it on Windows or macOS, use `BRIGHTDESK_OFFLINE_E2E=1 npm run test:offline`. On Linux, put `xvfb-run -a` in front of that command. To keep the evidence files, set `BRIGHTDESK_OFFLINE_REPORT` to a folder. `.github/workflows/offline-acceptance.yml` runs the test on Windows, macOS and Linux for every change to Sheets, and keeps the evidence for 30 days.
 
 The test runs Sheets from its source code. The installed builds and update checks against a real release have not yet been tested offline, so the offline-first status stays **Not yet evidenced** until they are.
