@@ -342,12 +342,25 @@ function preparePrintedSheet() {
   // Every part between two column breaks is a table of its own, on pages of its own.
   // Breaks are left out when the sheet has to fit on the page.
   const breaks = (!sheetsPrintScaling && activeDoc().extras?.breaks) || { rows: [], columns: [] };
-  const cuts = [left, ...breaks.columns.filter(col => col > left && col <= right), right + 1];
+  // Columns keep the width they have on screen. Columns that do not fit across the page
+  // go on pages of their own, as in Excel, unless the sheet has to fit on the page.
+  const widthOf = sheetColumnWidths();
+  const isShownColumn = col => !window.BrightdeskSheetGroups.isHidden(activeDoc().extras?.groups, 'column', col);
+  const titleColumns = Array.from({ length: titles.columns }, (_, col) => col).filter(isShownColumn);
+  const titleWidth = titleColumns.reduce((sum, col) => sum + widthOf(col), 0);
+  const pageWidth = sheetsPrintScaling ? Infinity : printableSheetWidth();
+  const cuts = sheetPrintCuts({ left, right, breaks: breaks.columns, titleColumns: titles.columns, titleWidth, pageWidth, widthOf, isShownColumn });
   for (let at = 0; at + 1 < cuts.length; at += 1) paper.append(drawPart(cuts[at], cuts[at + 1] - 1, at > 0));
   function drawPart(from, to, isNext) {
     const table = document.createElement('table');
     table.dataset.columns = `${from}-${to}`;
     if (isNext) table.style.breakBefore = 'page';
+    const parts = Array.from({ length: to - from + 1 }, (_, at) => from + at).filter(isShownColumn);
+    const columns = [...(from >= titles.columns && from > left ? titleColumns : []), ...parts];
+    const group = table.appendChild(document.createElement('colgroup'));
+    columns.forEach(col => (group.appendChild(document.createElement('col')).style.width = `${widthOf(col)}px`));
+    table.style.tableLayout = 'fixed';
+    table.style.width = `${columns.reduce((sum, col) => sum + widthOf(col), 0)}px`;
     const body = shown.filter(row => row >= titles.rows);
     if (heads.length && body.length) {
       const head = table.createTHead();
@@ -441,8 +454,8 @@ function toggleSheetFormulas() {
 }
 
 /* ---------- grid and bottom bar ---------- */
-// Columns grow to show long words, up to a limit.
-function fitSheetsColumns() {
+// Columns grow to show long words, up to a limit. Gives the width of each column in pixels.
+function sheetColumnWidths() {
   const widths = [];
   const { mergeAt } = window.BrightdeskSheetExtras;
   const merges = activeDoc().extras?.merges;
@@ -452,10 +465,44 @@ function fitSheetsColumns() {
       if (value !== '' && !mergeAt(merges, row, col)) widths[col] = Math.max(widths[col] || 0, formattedCellValue(row, col).length);
     })
   );
+  return col => Math.min(280, Math.max(84, (widths[col] || 0) * 8.6 + 14));
+}
+
+function fitSheetsColumns() {
+  const widthOf = sheetColumnWidths();
   sheetWrap.querySelectorAll('thead th').forEach((heading, index) => {
     if (!index) return;
-    heading.style.minWidth = `${Math.min(280, Math.max(84, (widths[index - 1] || 0) * 8.6 + 14))}px`;
+    heading.style.minWidth = `${widthOf(index - 1)}px`;
   });
+}
+
+// Where the printed sheet is cut between columns: at each page break, and wherever the next
+// column would no longer fit across the page. Every part after the first repeats the title columns.
+function sheetPrintCuts({ left, right, breaks, titleColumns, titleWidth, pageWidth, widthOf, isShownColumn }) {
+  const cuts = [left, ...breaks.filter(col => col > left && col <= right), right + 1];
+  for (let at = 0; at + 1 < cuts.length; at += 1) {
+    const from = cuts[at];
+    let used = from >= titleColumns && from > left ? titleWidth : 0;
+    for (let col = from; col < cuts[at + 1]; col += 1) {
+      if (!isShownColumn(col)) continue;
+      if (col > from && used + widthOf(col) > pageWidth) {
+        cuts.splice(at + 1, 0, col);
+        break;
+      }
+      used += widthOf(col);
+    }
+  }
+  return cuts;
+}
+
+// How wide the printed part of a page is, in pixels, on the paper chosen for this sheet.
+function printableSheetWidth() {
+  const { PAPERS, MARGINS } = window.BrightdeskPrintSettings;
+  const choices = SHEET_VIEWS.paperNow();
+  const [, narrow, long] = PAPERS[choices.paper] || PAPERS.A4;
+  const [, , sideways] = MARGINS[choices.margins] || MARGINS.normal;
+  const sides = choices.margins === 'custom' && choices.ownMargins ? choices.ownMargins.left + choices.ownMargins.right : sideways * 2;
+  return ((choices.landscape ? long : narrow) / 25.4) * 96 - sides * 96;
 }
 
 function decorateSheetsGrid() {
