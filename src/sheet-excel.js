@@ -282,7 +282,7 @@ async function writeExtras(sheet, extras) {
   // A break in Excel comes after its row.
   for (const row of breaks?.rows || []) sheet.getRow(row).addPageBreak();
   if (paper) {
-    const { MARGINS } = require('./frame/print-settings.js');
+    const { MARGINS } = require('./vendor/brightdesk-printing/desktop/print-settings.js');
     const [, upright, sideways] = MARGINS[paper.margins];
     Object.assign(sheet.pageSetup, {
       ...(PAPER_NUMBERS[paper.paper] ? { paperSize: PAPER_NUMBERS[paper.paper] } : {}),
@@ -350,7 +350,7 @@ const PAPER_NUMBERS = { Letter: 1, Tabloid: 3, Legal: 5, A3: 8, A4: 9, A5: 11 };
 function readPaper({ pageSetup = {} }) {
   const paper = Object.keys(PAPER_NUMBERS).find(name => PAPER_NUMBERS[name] === Number(pageSetup.paperSize));
   const { left, top } = pageSetup.margins || {};
-  const { MARGINS } = require('./frame/print-settings.js');
+  const { MARGINS } = require('./vendor/brightdesk-printing/desktop/print-settings.js');
   const margins = Object.keys(MARGINS).find(name => MARGINS[name][1] === top && MARGINS[name][2] === left);
   const landscape = pageSetup.orientation === 'landscape';
   // Only when something was chosen. Excel writes its own usual paper in every file.
