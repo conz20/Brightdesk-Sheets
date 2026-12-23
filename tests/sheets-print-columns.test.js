@@ -157,7 +157,7 @@ test('the printed table uses those widths and the cuts, and fitting to the page 
   const prepare = windowFunction('preparePrintedSheet');
   assert.match(
     prepare,
-    /const pageWidth = sheetsPrintScaling \? Infinity : printableSheetWidth\(\) - besides;/,
+    /const pageWidth = sheetsPrintScaling \? Infinity : printableSheetWidth\(sheetsPrintPaper \|\| undefined\) - besides;/,
   );
   assert.match(prepare, /const cuts = sheetPrintCuts\(/);
   assert.match(prepare, /createElement\('colgroup'\)/);

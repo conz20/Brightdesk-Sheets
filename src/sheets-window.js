@@ -118,6 +118,7 @@ function startSheetsWindow() {
       { id: 'columns', caption: 'Fit all columns on one page', note: 'Shrink it to one page wide' }
     ],
     chooseScaling: (id, choices) => {
+      sheetsPrintPaper = id ? choices : null;
       sheetsPrintScaling = ['sheet', 'columns'].includes(id) ? { id, choices } : null;
     },
     paperChoices: SHEET_VIEWS.paperNow,
@@ -297,6 +298,8 @@ function setPaperWords() {
 
 // Makes the printed sheet smaller, never larger, until it fits on one page or on the width of one page.
 let sheetsPrintScaling = null;
+// The paper chosen on the Print page. A whole workbook is printed on it, whatever paper each sheet has.
+let sheetsPrintPaper = null;
 function shrinkPrintedSheet(paper, { id, choices }) {
   const { PAPERS, MARGINS } = window.BrightdeskPrintSettings;
   const [, narrow, long] = PAPERS[choices.paper];
@@ -353,7 +356,7 @@ function preparePrintedSheet() {
   const titleWidth = titleColumns.reduce((sum, col) => sum + widthOf(col), 0);
   // Letters above the columns and numbers beside the rows, when they are asked for.
   const besides = SHEET_VIEWS.paperNow().headings ? SHEET_HEADING_WIDTH : 0;
-  const pageWidth = sheetsPrintScaling ? Infinity : printableSheetWidth() - besides;
+  const pageWidth = sheetsPrintScaling ? Infinity : printableSheetWidth(sheetsPrintPaper || undefined) - besides;
   const cuts = sheetPrintCuts({ left, right, breaks: breaks.columns, titleColumns: titles.columns, titleWidth, pageWidth, widthOf, isShownColumn });
   for (let at = 0; at + 1 < cuts.length; at += 1) paper.append(drawPart(cuts[at], cuts[at + 1] - 1, at > 0));
   function drawPart(from, to, isNext) {
@@ -425,10 +428,15 @@ function preparePrintedWork() {
   const doc = activeDoc();
   const open = doc.activeWorksheetId;
   const ids = doc.worksheets.filter(sheet => !sheet.hidden).map(sheet => sheet.id);
+  const chosen = sheetsPrintScaling;
   const papers = [];
   try {
     for (const id of ids) {
       workbookModel.activateWorksheet(doc, id);
+      // Each sheet keeps its own fit. The one that is open follows the Print page.
+      const { scaling } = SHEET_VIEWS.paperNow();
+      if (id === open) sheetsPrintScaling = chosen;
+      else sheetsPrintScaling = scaling === 'none' ? null : { id: scaling, choices: sheetsPrintPaper || SHEET_VIEWS.paperNow() };
       withSheetCalculator(preparePrintedSheet);
       const paper = document.getElementById('sheets-print');
       paper.remove();
@@ -436,6 +444,7 @@ function preparePrintedWork() {
       if (paper.querySelector('td, figure')) papers.push(paper);
     }
   } finally {
+    sheetsPrintScaling = chosen;
     workbookModel.activateWorksheet(doc, open);
   }
   setPaperWords();
@@ -542,9 +551,8 @@ function sheetPrintCuts({ left, right, breaks, titleColumns, titleWidth, pageWid
 }
 
 // How wide the printed part of a page is, in pixels, on the paper chosen for this sheet.
-function printableSheetWidth() {
+function printableSheetWidth(choices = SHEET_VIEWS.paperNow()) {
   const { PAPERS, MARGINS } = window.BrightdeskPrintSettings;
-  const choices = SHEET_VIEWS.paperNow();
   const [, narrow, long] = PAPERS[choices.paper] || PAPERS.A4;
   const [, , sideways] = MARGINS[choices.margins] || MARGINS.normal;
   const sides = choices.margins === 'custom' && choices.ownMargins ? choices.ownMargins.left + choices.ownMargins.right : sideways * 2;

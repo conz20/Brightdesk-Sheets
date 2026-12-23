@@ -52,10 +52,13 @@ test('the whole workbook is every sheet that is not hidden, and the open sheet s
   const paperOf = id => ({ name: id, style: {}, remove() {}, removeAttribute() {}, querySelector: () => id !== 'empty' });
   const context = vm.createContext({
     sheetsPrintArea: 'workbook',
+    sheetsPrintScaling: { id: 'chosen' },
+    sheetsPrintPaper: { paper: 'A4' },
+    SHEET_VIEWS: { paperNow: () => ({ scaling: doc.activeWorksheetId === 'a' ? 'columns' : 'sheet' }) },
     activeDoc: () => doc,
     workbookModel: { activateWorksheet: (now, id) => (now.activeWorksheetId = id) },
     withSheetCalculator: work => work(),
-    preparePrintedSheet: () => (latest = paperOf(doc.activeWorksheetId)),
+    preparePrintedSheet: () => (latest = { ...paperOf(doc.activeWorksheetId), fit: context.sheetsPrintScaling }),
     setPaperWords() {},
     document: { getElementById: () => latest, createElement: () => ({ append: (...papers) => printed.push(...papers) }), body: { append() {} } }
   });
@@ -69,4 +72,8 @@ test('the whole workbook is every sheet that is not hidden, and the open sheet s
     [undefined, 'page']
   );
   assert.equal(doc.activeWorksheetId, 'b');
+  // The first sheet has its own fit, on the chosen paper. The open sheet follows the Print page, and so does what comes after.
+  assert.equal(JSON.stringify(printed[0].fit), JSON.stringify({ id: 'columns', choices: { paper: 'A4' } }));
+  assert.equal(printed[1].fit.id, 'chosen');
+  assert.equal(context.sheetsPrintScaling.id, 'chosen');
 });
