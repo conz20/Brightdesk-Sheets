@@ -104,6 +104,38 @@ jobs:
           path: release/apps/sheets/**
           if-no-files-found: error
           retention-days: 14
+  intel-mac:
+    name: Check the mac desktop installer on an Intel Mac
+    needs: build
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+          cache: npm
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.1
+        with:
+          toolchain: 1.100.1
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Brightdesk-Sheets-mac
+          path: release/apps/sheets
+      - name: Unpack the program from the zip installer, which keeps its file permissions
+        run: |
+          test "$(uname -m)" = x86_64
+          zips=(release/apps/sheets/*.zip)
+          test "${#zips[@]}" -eq 1
+          rm -rf release/apps/sheets/mac-universal
+          mkdir -p release/apps/sheets/mac-universal
+          ditto -x -k "${zips[0]}" release/apps/sheets/mac-universal
+      - name: Verify the packaged Rust native engine loads on an Intel Mac
+        run: node scripts/verify-packaged-native-engine.js mac
+      - name: Install it, use it without internet, install it again and uninstall it on an Intel Mac
+        timeout-minutes: 30
+        run: node scripts/verify-installer.js mac release/apps/sheets
   publish:
     name: Publish approved Brightdesk Sheets release
     if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true && inputs.build_installers == true
