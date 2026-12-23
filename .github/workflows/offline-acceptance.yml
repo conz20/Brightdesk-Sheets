@@ -10,6 +10,8 @@ on:
       - 'src/**'
       - 'tests/offline/**'
       - 'tests/offline-acceptance.e2e.test.js'
+      - 'tests/dark-mode/**'
+      - 'tests/sheets-dark-mode.e2e.test.js'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/offline-acceptance.yml'
@@ -61,6 +63,17 @@ jobs:
           BRIGHTDESK_OFFLINE_E2E: '1'
           BRIGHTDESK_OFFLINE_REPORT: ${{ runner.temp }}/sheets-offline-evidence
         run: npm run test:offline
+      # Dark mode in the real window: the cell grid shows dark, templates follow the mode, saved files do not change.
+      - name: Check dark mode in the real window (Linux)
+        if: runner.os == 'Linux'
+        env:
+          BRIGHTDESK_DARK_E2E: '1'
+        run: xvfb-run -a npm run test:dark
+      - name: Check dark mode in the real window (Windows and macOS)
+        if: runner.os != 'Linux'
+        env:
+          BRIGHTDESK_DARK_E2E: '1'
+        run: npm run test:dark
       - name: Keep the evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
