@@ -765,5 +765,13 @@
   "Show later sheet tabs": "Spätere Blattregister anzeigen",
   "Worksheet tabs": "Blattregister",
   "Worksheets": "Arbeitsblätter",
-  "Start from nothing": "Bei null anfangen"
+  "Start from nothing": "Bei null anfangen",
+  "Print entire workbook": "Gesamte Arbeitsmappe drucken",
+  "Every sheet that is not hidden": "Jedes nicht ausgeblendete Blatt",
+  "Print row and column headings": "Zeilen- und Spaltenköpfe drucken",
+  "Fit width": "Breite anpassen",
+  "Show the whole width": "Die ganze Breite zeigen",
+  "Not taking jobs": "Nimmt keine Aufträge an",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Gesendet, aber der Drucker ist angehalten. Er druckt, sobald er wieder startet.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Gesendet, aber der Drucker ist offline. Er druckt, sobald er wieder da ist."
 }

@@ -765,5 +765,13 @@
   "Show later sheet tabs": "다음 시트 탭 표시",
   "Worksheet tabs": "워크시트 탭",
   "Worksheets": "워크시트",
-  "Start from nothing": "처음부터 시작"
+  "Start from nothing": "처음부터 시작",
+  "Print entire workbook": "전체 통합 문서 인쇄",
+  "Every sheet that is not hidden": "숨기지 않은 모든 시트",
+  "Print row and column headings": "행 및 열 머리글 인쇄",
+  "Fit width": "너비에 맞춤",
+  "Show the whole width": "전체 너비 보기",
+  "Not taking jobs": "작업을 받지 않음",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "보냈지만 프린터가 일시 중지되었습니다. 다시 시작하면 인쇄됩니다.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "보냈지만 프린터가 오프라인입니다. 다시 연결되면 인쇄됩니다."
 }

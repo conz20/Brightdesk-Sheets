@@ -106,6 +106,7 @@ function startSheetsWindow() {
     write: storeDocuments,
     scopes: [
       { id: 'sheet', caption: 'Print active sheet', note: 'Only the sheet that is open' },
+      { id: 'workbook', caption: 'Print entire workbook', note: 'Every sheet that is not hidden' },
       { id: 'selection', caption: 'Print selection', note: 'Only the chosen cells' }
     ],
     chooseScope: id => {
@@ -155,7 +156,7 @@ function startSheetsWindow() {
     },
     renderRibbon: () => renderToolbar()
   });
-  window.addEventListener('beforeprint', () => withSheetCalculator(preparePrintedSheet));
+  window.addEventListener('beforeprint', preparePrintedWork);
   window.addEventListener('afterprint', () => document.getElementById('sheets-print')?.remove());
   const selectAll = () => {
     const cells = activeDoc().cells || [];
@@ -315,6 +316,8 @@ function shrinkPrintedSheet(paper, { id, choices }) {
   if (scale < 1) paper.style.zoom = String(Math.max(0.1, scale * 0.99));
 }
 
+const SHEET_HEADING_WIDTH = 44;
+const printedHeading = text => Object.assign(document.createElement('th'), { textContent: text });
 function preparePrintedSheet() {
   document.getElementById('sheets-print')?.remove();
   setPaperWords();
@@ -348,7 +351,9 @@ function preparePrintedSheet() {
   const isShownColumn = col => !window.BrightdeskSheetGroups.isHidden(activeDoc().extras?.groups, 'column', col);
   const titleColumns = Array.from({ length: titles.columns }, (_, col) => col).filter(isShownColumn);
   const titleWidth = titleColumns.reduce((sum, col) => sum + widthOf(col), 0);
-  const pageWidth = sheetsPrintScaling ? Infinity : printableSheetWidth();
+  // Letters above the columns and numbers beside the rows, when they are asked for.
+  const besides = SHEET_VIEWS.paperNow().headings ? SHEET_HEADING_WIDTH : 0;
+  const pageWidth = sheetsPrintScaling ? Infinity : printableSheetWidth() - besides;
   const cuts = sheetPrintCuts({ left, right, breaks: breaks.columns, titleColumns: titles.columns, titleWidth, pageWidth, widthOf, isShownColumn });
   for (let at = 0; at + 1 < cuts.length; at += 1) paper.append(drawPart(cuts[at], cuts[at + 1] - 1, at > 0));
   function drawPart(from, to, isNext) {
@@ -358,9 +363,14 @@ function preparePrintedSheet() {
     const parts = Array.from({ length: to - from + 1 }, (_, at) => from + at).filter(isShownColumn);
     const columns = [...(from >= titles.columns && from > left ? titleColumns : []), ...parts];
     const group = table.appendChild(document.createElement('colgroup'));
+    if (besides) group.appendChild(document.createElement('col')).style.width = `${besides}px`;
     columns.forEach(col => (group.appendChild(document.createElement('col')).style.width = `${widthOf(col)}px`));
     table.style.tableLayout = 'fixed';
-    table.style.width = `${columns.reduce((sum, col) => sum + widthOf(col), 0)}px`;
+    table.style.width = `${columns.reduce((sum, col) => sum + widthOf(col), besides)}px`;
+    if (besides) {
+      const names = table.createTHead().insertRow();
+      names.append(document.createElement('th'), ...columns.map(col => printedHeading(sheetNavigation.formatCellAddress(0, col).replace(/\d+$/, ''))));
+    }
     const body = shown.filter(row => row >= titles.rows);
     if (heads.length && body.length) {
       const head = table.createTHead();
@@ -375,6 +385,7 @@ function preparePrintedSheet() {
   function drawLine(table, row, from, to, isNewPage) {
     const line = (table.tagName === 'THEAD' ? table : table.tBodies[0] || table.createTBody()).insertRow();
     line.dataset.row = row;
+    if (besides) line.append(printedHeading(String(row + 1)));
     if (rowHeights.has(row)) line.style.height = `${rowHeights.get(row)}px`;
     if (isNewPage) line.style.breakBefore = 'page';
     // A part after a break between columns begins with the title columns.
@@ -403,6 +414,41 @@ function preparePrintedSheet() {
   if (!chosen) paper.append(...SHEET_TOOLS.chartsForPaper(), ...SHEET_OBJECTS.picturesForPaper(), ...SHEET_DRAW.shapesForPaper());
   document.body.append(paper);
   if (sheetsPrintScaling) shrinkPrintedSheet(paper, sheetsPrintScaling);
+}
+
+// Paper for the open sheet, or for every sheet of the workbook, one after another.
+function preparePrintedWork() {
+  if (sheetsPrintArea !== 'workbook') {
+    withSheetCalculator(preparePrintedSheet);
+    return;
+  }
+  const doc = activeDoc();
+  const open = doc.activeWorksheetId;
+  const ids = doc.worksheets.filter(sheet => !sheet.hidden).map(sheet => sheet.id);
+  const papers = [];
+  try {
+    for (const id of ids) {
+      workbookModel.activateWorksheet(doc, id);
+      withSheetCalculator(preparePrintedSheet);
+      const paper = document.getElementById('sheets-print');
+      paper.remove();
+      // An empty sheet takes no paper, as in Excel.
+      if (paper.querySelector('td, figure')) papers.push(paper);
+    }
+  } finally {
+    workbookModel.activateWorksheet(doc, open);
+  }
+  setPaperWords();
+  const whole = document.createElement('div');
+  whole.id = 'sheets-print';
+  whole.hidden = true;
+  papers.forEach((paper, at) => {
+    paper.removeAttribute('id');
+    paper.hidden = false;
+    if (at) paper.style.breakBefore = 'page';
+  });
+  whole.append(...papers);
+  document.body.append(whole);
 }
 
 function chooseSheetsRange(range) {

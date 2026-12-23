@@ -100,7 +100,8 @@
       });
     if (look?.bar !== undefined) {
       const part = `${Math.round(look.bar * 100)}%`;
-      layers.push({ image: `linear-gradient(90deg, ${look.barColour} ${part}, transparent ${part})`, place: '0 0', size: '100% 100%' });
+      // One plain colour, as wide as the bar. A change to see-through left a dark edge on paper and in the preview.
+      layers.push({ image: `linear-gradient(${look.barColour}, ${look.barColour})`, place: '0 0', size: `${part} 100%` });
     }
     const all = name => layers.map(layer => layer[name]).join(', ');
     return {

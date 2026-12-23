@@ -765,5 +765,13 @@
   "Show later sheet tabs": "إظهار علامات تبويب الأوراق التالية",
   "Worksheet tabs": "علامات تبويب الأوراق",
   "Worksheets": "أوراق العمل",
-  "Start from nothing": "البدء من الصفر"
+  "Start from nothing": "البدء من الصفر",
+  "Print entire workbook": "طباعة المصنف بأكمله",
+  "Every sheet that is not hidden": "كل ورقة غير مخفية",
+  "Print row and column headings": "طباعة عناوين الصفوف والأعمدة",
+  "Fit width": "ملاءمة العرض",
+  "Show the whole width": "إظهار العرض كاملاً",
+  "Not taking jobs": "لا تقبل المهام",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "أُرسلت، لكن الطابعة متوقفة مؤقتًا. ستطبع عند استئنافها.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "أُرسلت، لكن الطابعة غير متصلة. ستطبع عند عودتها."
 }

@@ -289,7 +289,9 @@ async function writeExtras(sheet, extras) {
     Object.assign(sheet.pageSetup, {
       ...(PAPER_NUMBERS[paper.paper] ? { paperSize: PAPER_NUMBERS[paper.paper] } : {}),
       orientation: paper.landscape ? 'landscape' : 'portrait',
-      margins: { left: sideways, right: sideways, top: upright, bottom: upright, header: 0.3, footer: 0.3 }
+      margins: { left: sideways, right: sideways, top: upright, bottom: upright, header: 0.3, footer: 0.3 },
+      ...(paper.scaling ? { fitToPage: true, fitToWidth: 1, fitToHeight: paper.scaling === 'sheet' ? 1 : 0 } : {}),
+      ...(paper.headings ? { showRowColHeaders: true } : {})
     });
   }
   if (marks) Object.assign(sheet.headerFooter, { oddHeader: pageMarks.toExcel(marks.header), oddFooter: pageMarks.toExcel(marks.footer) });
@@ -355,8 +357,12 @@ function readPaper({ pageSetup = {} }) {
   const { MARGINS } = require('./vendor/brightdesk-printing/desktop/print-settings.js');
   const margins = Object.keys(MARGINS).find(name => MARGINS[name][1] === top && MARGINS[name][2] === left);
   const landscape = pageSetup.orientation === 'landscape';
+  const isFitted = pageSetup.fitToPage === true && Number(pageSetup.fitToWidth ?? 1) === 1;
+  const scaling = isFitted ? (Number(pageSetup.fitToHeight ?? 1) === 0 ? 'columns' : Number(pageSetup.fitToHeight ?? 1) === 1 && 'sheet') : false;
+  const headings = pageSetup.showRowColHeaders === true;
   // Only when something was chosen. Excel writes its own usual paper in every file.
-  return paper && (landscape || paper !== 'A4' || margins) ? { paper, landscape, margins: margins || 'normal' } : null;
+  if (!((paper && (landscape || paper !== 'A4' || margins)) || scaling || headings)) return null;
+  return { paper: paper || 'A4', landscape, margins: margins || 'normal', ...(scaling ? { scaling } : {}), ...(headings ? { headings } : {}) };
 }
 // Titles that begin lower on the sheet are taken from its first row on.
 function readTitles({ pageSetup = {} }) {

@@ -765,5 +765,13 @@
   "Show later sheet tabs": "Tampilkan tab lembar berikutnya",
   "Worksheet tabs": "Tab lembar kerja",
   "Worksheets": "Lembar kerja",
-  "Start from nothing": "Mulai dari nol"
+  "Start from nothing": "Mulai dari nol",
+  "Print entire workbook": "Cetak seluruh buku kerja",
+  "Every sheet that is not hidden": "Setiap lembar yang tidak disembunyikan",
+  "Print row and column headings": "Cetak judul baris dan kolom",
+  "Fit width": "Paskan lebar",
+  "Show the whole width": "Tampilkan seluruh lebar",
+  "Not taking jobs": "Tidak menerima tugas",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Terkirim, tetapi printer dijeda. Pencetakan berjalan saat printer dimulai lagi.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Terkirim, tetapi printer offline. Pencetakan berjalan saat printer kembali."
 }

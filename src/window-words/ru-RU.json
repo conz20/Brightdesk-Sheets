@@ -765,5 +765,13 @@
   "Show later sheet tabs": "Показать следующие ярлыки листов",
   "Worksheet tabs": "Ярлыки листов",
   "Worksheets": "Листы",
-  "Start from nothing": "Начать с нуля"
+  "Start from nothing": "Начать с нуля",
+  "Print entire workbook": "Печатать всю книгу",
+  "Every sheet that is not hidden": "Все листы, кроме скрытых",
+  "Print row and column headings": "Печатать заголовки строк и столбцов",
+  "Fit width": "По ширине",
+  "Show the whole width": "Показать всю ширину",
+  "Not taking jobs": "Не принимает задания",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Отправлено, но принтер приостановлен. Печать начнётся, когда он возобновит работу.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Отправлено, но принтер не в сети. Печать начнётся, когда он снова появится."
 }

@@ -765,5 +765,13 @@
   "Show later sheet tabs": "Mostrar las pestañas siguientes",
   "Worksheet tabs": "Pestañas de hojas",
   "Worksheets": "Hojas",
-  "Start from nothing": "Empezar desde cero"
+  "Start from nothing": "Empezar desde cero",
+  "Print entire workbook": "Imprimir todo el libro",
+  "Every sheet that is not hidden": "Todas las hojas que no están ocultas",
+  "Print row and column headings": "Imprimir encabezados de filas y columnas",
+  "Fit width": "Ajustar al ancho",
+  "Show the whole width": "Mostrar todo el ancho",
+  "Not taking jobs": "No acepta trabajos",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Enviado, pero la impresora está en pausa. Imprimirá cuando se reanude.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Enviado, pero la impresora está sin conexión. Imprimirá cuando vuelva."
 }

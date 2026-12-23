@@ -12,6 +12,7 @@ html.has-sheet-theme #sheets-print { font-family: var(--theme-font); --chart-1: 
 #sheets-print .sheet-shape-words.is-top { justify-content: flex-start; }
 #sheets-print .sheet-shape-words.is-bottom { justify-content: flex-end; }
 #sheets-print figure svg { display: block; width: 100%; height: auto; }
+#sheets-print th { padding: 3px 4px; color: #55555c; background: #f0f0f2; border: 1px solid #c9c9d0; font-size: 12px; font-weight: 400; text-align: center; vertical-align: middle; }
 #sheets-print td { min-width: 60px; padding: 3px 6px; overflow-wrap: break-word; vertical-align: bottom; white-space: pre-wrap; }
 #sheets-print td.is-icon-only { color: transparent !important; }
 #sheets-print td.is-number { text-align: right; }

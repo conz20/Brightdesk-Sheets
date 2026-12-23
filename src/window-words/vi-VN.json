@@ -765,5 +765,13 @@
   "Show later sheet tabs": "Hiện các thẻ trang tính sau",
   "Worksheet tabs": "Thẻ trang tính",
   "Worksheets": "Trang tính",
-  "Start from nothing": "Bắt đầu từ đầu"
+  "Start from nothing": "Bắt đầu từ đầu",
+  "Print entire workbook": "In toàn bộ sổ làm việc",
+  "Every sheet that is not hidden": "Mọi trang tính không bị ẩn",
+  "Print row and column headings": "In tiêu đề hàng và cột",
+  "Fit width": "Vừa chiều rộng",
+  "Show the whole width": "Hiện toàn bộ chiều rộng",
+  "Not taking jobs": "Không nhận lệnh in",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Đã gửi, nhưng máy in đang tạm dừng. Máy sẽ in khi hoạt động lại.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Đã gửi, nhưng máy in đang ngoại tuyến. Máy sẽ in khi kết nối lại."
 }

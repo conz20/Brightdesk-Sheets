@@ -765,5 +765,13 @@
   "Show later sheet tabs": "Sonraki sayfa sekmelerini göster",
   "Worksheet tabs": "Çalışma sayfası sekmeleri",
   "Worksheets": "Çalışma sayfaları",
-  "Start from nothing": "Sıfırdan başla"
+  "Start from nothing": "Sıfırdan başla",
+  "Print entire workbook": "Tüm çalışma kitabını yazdır",
+  "Every sheet that is not hidden": "Gizli olmayan tüm sayfalar",
+  "Print row and column headings": "Satır ve sütun başlıklarını yazdır",
+  "Fit width": "Genişliğe sığdır",
+  "Show the whole width": "Tüm genişliği göster",
+  "Not taking jobs": "İş kabul etmiyor",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Gönderildi, ancak yazıcı duraklatılmış. Yeniden başlayınca yazdıracak.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Gönderildi, ancak yazıcı çevrimdışı. Geri gelince yazdıracak."
 }

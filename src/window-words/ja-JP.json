@@ -765,5 +765,13 @@
   "Show later sheet tabs": "後のシート見出しを表示",
   "Worksheet tabs": "ワークシートの見出し",
   "Worksheets": "ワークシート",
-  "Start from nothing": "一から始める"
+  "Start from nothing": "一から始める",
+  "Print entire workbook": "ブック全体を印刷",
+  "Every sheet that is not hidden": "非表示でないすべてのシート",
+  "Print row and column headings": "行列番号を印刷",
+  "Fit width": "幅に合わせる",
+  "Show the whole width": "幅全体を表示",
+  "Not taking jobs": "ジョブを受け付けていません",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "送信しましたが、プリンターは一時停止中です。再開すると印刷されます。",
+  "Sent, but the printer is offline. It prints when the printer is back.": "送信しましたが、プリンターはオフラインです。戻ると印刷されます。"
 }
