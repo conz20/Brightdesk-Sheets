@@ -38,7 +38,7 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   assert.equal(manifest.devDependencies.electron, '45.8.0');
   assert.equal(manifest.devDependencies['electron-builder'], '26.18.1');
   assert.equal(manifest.dependencies['fast-xml-parser'], '5.12.1');
-  assert.equal(manifest.dependencies.mammoth, '1.13.0');
+  assert.equal(manifest.dependencies.mammoth, '1.13.1');
   assert.equal(manifest.overrides['cross-spawn'], '7.1.2');
   assert.equal(manifest.overrides.exceljs.uuid, '11.1.1');
   assert.equal(manifest.overrides.exceljs.unzipper, '0.12.5');
@@ -57,7 +57,7 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   assert.equal(packages['node_modules/minimatch'].version, '11.0.10');
   assert.equal(packages['node_modules/uuid'].version, '11.1.1');
   assert.equal(packages['node_modules/tar'].version, '8.0.4');
-  assert.equal(packages['node_modules/mammoth'].version, '1.13.0');
+  assert.equal(packages['node_modules/mammoth'].version, '1.13.1');
   assert.equal(packages['node_modules/builder-util-runtime'].version, '9.7.1');
   assert.equal(packages['node_modules/electron-updater'].dependencies['builder-util-runtime'], '9.7.1');
 
