@@ -70,3 +70,19 @@ test('every workbook opens with sheets, and its formulas are written as formulas
   assert.ok(counts.filter(count => count > 0).length >= 8, `formulas: ${counts}`);
   assert.throws(() => build('missing'), /not found/);
 });
+
+test('templates can be found by the words shown in the chosen language', () => {
+  const words = JSON.parse(fs.readFileSync(path.join(__dirname, '../src/window-words/de-DE.json'), 'utf8'));
+  globalThis.BrightdeskWindowWords = { say: text => words[text] ?? text };
+  try {
+    for (const item of items) {
+      const german = words[item.name];
+      assert.ok(german, `no German name for ${item.name}`);
+      assert.ok(search(items, { words: german.toUpperCase() }).includes(item), german);
+    }
+    // English still finds them.
+    assert.ok(search(items, { words: items[0].name }).includes(items[0]));
+  } finally {
+    delete globalThis.BrightdeskWindowWords;
+  }
+});
