@@ -55,6 +55,7 @@ The window of Sheets, with its menus and File area, can be shown in 16 languages
 - Messages are translated too: the notes at the bottom of the window, update messages and the questions Sheets asks in a small window, such as "Delete the worksheet?". A name inside a message, such as a sheet, a cell or an error from the computer, stays as it was written.
 - Hover tips are translated too, including the longer button tips, the AutoSum choices (the function name, such as SUM, stays as it is), the analysis tools and the version line under Help. A keyboard shortcut in a tip stays as it is, such as (Ctrl+Shift+E).
 - The start page is translated too: every template's name, group, description and list of what is inside, the formula bar, the status bar and the tips on the sheet tabs. The name of a sheet on its tab, and the words inside a workbook made from a template, stay as they are.
+- **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
 - **Still in English:** the explanations inside many pop-up windows, the Fonts window, and a few messages of the older shared screens.
 - In Arabic the window runs from right to left. The cells keep their left-to-right layout, with column A on the left.
 
@@ -191,7 +192,7 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 Use Node.js **26.14.0**.
 
-The desktop shell uses Electron **45.8.2**. Run `npm ci` to install the exact dependency versions recorded in the lockfile. The lockfile also pins ExcelJS's nested `unzipper` dependency to the patched **0.12.5** release.
+The desktop shell uses Electron **45.8.0**. Run `npm ci` to install the exact dependency versions recorded in the lockfile. The lockfile also pins ExcelJS's nested `unzipper` dependency to the patched **0.12.5** release.
 
     npm ci
     npm start
@@ -270,7 +271,7 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 
 The Brightdesk Sheets development and release-check runtime is **Node.js 26.14.0 LTS**, aligned across the package, lockfile, runtime setup and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
 
-The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Electron bundles Node.js **24.24.0** internally; that embedded runtime is separate from the Node.js 26.14.0 development runtime. Customers do not need Node.js installed to use the desktop application. Word export uses the docx library **9.18.0**.
+The desktop application uses Electron **45.8.0** (stable) and electron-builder **26.18.1**. Electron bundles Node.js **24.24.0** internally; that embedded runtime is separate from the Node.js 26.14.0 development runtime. Customers do not need Node.js installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
 
 ## Imported Microsoft source code
 
