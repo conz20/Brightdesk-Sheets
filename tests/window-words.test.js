@@ -133,3 +133,44 @@ test('every tip written in the Sheets window has a word in every language', () =
     assert.deepEqual([...tips].filter(tip => !Object.hasOwn(words, tip)), [], code);
   }
 });
+
+test('the start page and every template are shown in every language', () => {
+  const { items } = require('../src/sheets-templates.js');
+  const gallery = ['Start new', 'Start from nothing', 'Templates', 'More templates', 'Search for templates', 'What is inside', 'Create'];
+  const shown = [...gallery];
+  for (const item of items) shown.push(item.name, item.group, item.about, ...item.inside);
+  assert.ok(items.length > 20, `only ${items.length} templates`);
+  for (const language of translated) {
+    const words = wordsOf(language.code);
+    for (const english of shown) assert.ok(words[english], `${language.code}: no word for ${english}`);
+  }
+  const say = translatorFor('de-DE');
+  assert.equal(say('Monthly budget'), 'Monatsbudget');
+  assert.equal(say('Enter a value or formula'), 'Einen Wert oder eine Formel eingeben');
+  assert.equal(say('New sheet (Shift+F11)'), 'Neues Blatt (Shift+F11)');
+});
+
+test('a sheet name on a tab stays as it was written, and the tip on the tab is translated', () => {
+  const window = {};
+  const list = { className: 'sheet-tab-list' };
+  const text = { nodeType: 3, data: 'Monthly budget', parentElement: null };
+  const attributes = { title: 'Drag to move. Double-click to rename. Right-click for more.' };
+  const tab = {
+    nodeType: 1,
+    tagName: 'BUTTON',
+    closest: selector => (selector === '.sheet-tab-list' ? list : null),
+    matches: () => false,
+    hasAttribute: name => name in attributes,
+    getAttribute: name => attributes[name] ?? null,
+    setAttribute: (name, value) => { attributes[name] = value; },
+    get textContent() { return text.data; }
+  };
+  text.parentElement = tab;
+  const walker = () => { const nodes = [text]; return { nextNode() { this.currentNode = nodes.shift(); return Boolean(this.currentNode); } }; };
+  const document = { body: {}, createTreeWalker: walker, querySelectorAll: selector => (selector === '#sheet-tabs' ? [tab] : []) };
+  class MutationObserver { observe() {} disconnect() {} }
+  vm.runInNewContext(read('window-words.js'), { window, document, MutationObserver, Node: { TEXT_NODE: 3, ELEMENT_NODE: 1 }, NodeFilter: { SHOW_ELEMENT: 1, SHOW_TEXT: 4 } });
+  window.BrightdeskWindowWords.setWords(wordsOf('de-DE'), {});
+  assert.equal(text.data, 'Monthly budget');
+  assert.equal(attributes.title, 'Ziehen zum Verschieben. Doppelklicken zum Umbenennen. Rechtsklick für mehr.');
+});
