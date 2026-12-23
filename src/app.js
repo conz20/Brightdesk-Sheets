@@ -2402,9 +2402,9 @@ function importProject(data){
   state.app=kind; state.ribbonTab='home';
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-async function openFile() {
+async function openFile(choose = () => window.brightdesk.openFile()) {
   try {
-    const data = await SHEET_CARE.unlocked(await window.brightdesk.openFile());
+    const data = await SHEET_CARE.unlocked(await choose());
     if (!data) return;
     importProject(data);
     persist();
