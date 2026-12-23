@@ -35,7 +35,7 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   const packages = lock.packages || {};
 
   assert.equal(manifest.engines.node, '26.14.0');
-  assert.equal(manifest.devDependencies.electron, '45.8.0');
+  assert.equal(manifest.devDependencies.electron, '45.8.2');
   assert.equal(manifest.devDependencies['electron-builder'], '26.18.1');
   assert.equal(manifest.dependencies['fast-xml-parser'], '5.12.1');
   assert.equal(manifest.dependencies.mammoth, '1.13.1');
@@ -50,7 +50,7 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   assert.equal(lockedRoot.engines.node, manifest.engines.node);
   assert.equal(lockedRoot.devDependencies.electron, manifest.devDependencies.electron);
   assert.equal(lockedRoot.devDependencies['electron-builder'], manifest.devDependencies['electron-builder']);
-  assert.equal(packages['node_modules/electron'].version, '45.8.0');
+  assert.equal(packages['node_modules/electron'].version, '45.8.2');
   assert.equal(packages['node_modules/electron-builder'].version, '26.18.1');
   assert.equal(packages['node_modules/cross-spawn'].version, '7.1.2');
   assert.equal(packages['node_modules/fast-xml-parser'].version, '5.12.1');
