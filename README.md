@@ -55,6 +55,7 @@ The window of Sheets, with its menus and File area, can be shown in 16 languages
 - Messages are translated too: the notes at the bottom of the window, update messages and the questions Sheets asks in a small window, such as "Delete the worksheet?". A name inside a message, such as a sheet, a cell or an error from the computer, stays as it was written.
 - Hover tips are translated too, including the longer button tips, the AutoSum choices (the function name, such as SUM, stays as it is), the analysis tools and the version line under Help. A keyboard shortcut in a tip stays as it is, such as (Ctrl+Shift+E).
 - The start page is translated too: every template's name, group, description and list of what is inside, the formula bar, the status bar and the tips on the sheet tabs. The name of a sheet on its tab, and the words inside a workbook made from a template, stay as they are.
+- **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
 - **Still in English:** the explanations inside many pop-up windows, the Fonts window, and a few messages of the older shared screens.
 - In Arabic the window runs from right to left. The cells keep their left-to-right layout, with column A on the left.
 
