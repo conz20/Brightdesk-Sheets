@@ -3,6 +3,8 @@
 
 module.exports = {
   items: require('../src/sheets-templates').items,
+  // A light and a dark picture of every template; the window follows the computer's mode for each.
+  themes: ['light', 'dark'],
   theme: () => "localStorage.setItem('brightdesk-window-theme', 'system'); 1",
   width: 1440,
   height: 1100,
