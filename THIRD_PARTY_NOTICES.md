@@ -3492,7 +3492,7 @@ THE SOFTWARE.
 Declared licence: MIT
 The package did not include a recognised standalone licence text file; its declared licence metadata is recorded above.
 
-## docx@9.16.2
+## docx@9.18.0
 
 Declared licence: MIT
 Licence file: LICENSE
