@@ -37,7 +37,7 @@ const state = {
   selectedCell: { row: 0, col: 0 },
   selectionAnchor: { row: 0, col: 0 },
   selectedRange: { top: 0, left: 0, bottom: 0, right: 0, rowCount: 1, columnCount: 1, cellCount: 1 },
-  pendingMouseSelection: false, extendSelectionOnClick: false,
+  pendingMouseSelection: false, extendSelectionOnClick: false, cellEntry: null,
   sheetFilterMenuColumn: null, sheetFilterValues: [], sheetPendingFilterValues: new Set(), sheetFilterSearch: '',
   update: null, ribbonTab: 'home',
   installedApps: [], setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
@@ -53,6 +53,8 @@ const workbookModel = window.BrightdeskWorkbookModel;
 const sheetNavigation = window.BrightdeskSheetNavigation;
 const sheetHistory = window.BrightdeskSheetHistory;
 const cellFormatting = window.BrightdeskCellFormatting;
+const sheetRichText = window.BrightdeskSheetRichText;
+const sheetRowHeights = window.BrightdeskSheetRowHeights;
 const sheetClipboard = window.BrightdeskSheetClipboard;
 const sheetRange = window.BrightdeskSheetRange;
 const sheetDataTools = window.BrightdeskSheetDataTools;
@@ -226,15 +228,293 @@ function applyCellVisualStyle(input, row, col) {
   input.style.outline = style.border === 'all' ? '1px solid currentColor' : '';
   const shown = cellNumeric(row, col);
   if (launchAppId === 'sheets') SHEET_TOOLS.paintRule(input, row, col);
+  if (launchAppId === 'sheets') paintCellRuns(input, row, col, style);
   input.classList.toggle('is-number', shown !== '' && shown !== null && typeof shown !== 'boolean' && Number.isFinite(Number(shown)));
 }
+// How tall each row is drawn, in pixels, for rows that are not the usual height.
+function sheetRowHeightsNow() {
+  if (launchAppId !== 'sheets') return new Map();
+  const doc = activeDoc();
+  return sheetRowHeights.rowHeights({ cells: doc.cells, styles: doc.styles, runs: doc.extras?.runs, heights: doc.extras?.heights });
+}
+// Each row is drawn at its height. The row heading is in the same row, so it stays level with it.
+function paintSheetRowHeights() {
+  const heights = sheetRowHeightsNow();
+  sheetWrap.querySelectorAll('.sheet tbody tr').forEach(line => {
+    const px = heights.get(Number(line.dataset.row));
+    line.classList.toggle('has-height', px !== undefined);
+    if (px === undefined) line.style.removeProperty('--row-height');
+    else line.style.setProperty('--row-height', `${px}px`);
+  });
+}
+// Words in a cell that look different from the rest of it are drawn over the cell, each in its own look.
+function paintCellRuns(element, row, col, style) {
+  const raw = cellRaw(row, col);
+  const isInput = element.tagName === 'INPUT';
+  const holder = isInput ? element.parentElement : element;
+  if (!holder) return;
+  const runs = sheetsShowFormulas ? null : sheetRichText.fit(activeDoc().extras?.runs?.[sheetNavigation.formatCellAddress(row, col)], raw);
+  const pieces = runs && formattedCellValue(row, col) === raw && (isInput || holder.textContent === raw) ? sheetRichText.pieces(runs, style) : null;
+  let layer = isInput ? holder.querySelector(':scope > .cell-runs') : null;
+  holder.classList.toggle('has-runs', Boolean(pieces));
+  if (!pieces) {
+    layer?.remove();
+    return;
+  }
+  if (isInput && !layer) {
+    layer = Object.assign(document.createElement('span'), { className: 'cell-runs' });
+    layer.setAttribute('aria-hidden', 'true');
+    holder.append(layer);
+  }
+  if (layer) Object.assign(layer.style, { justifyContent: { center: 'center', right: 'flex-end' }[style.align] || 'flex-start', color: element.style.color });
+  (layer || holder).replaceChildren(
+    ...pieces.map(runSpan)
+  );
+}
+// Words that look different keep their looks when the cell's words change around them.
+function keepRunsAfterEdit(row, col, before, after) {
+  const extras = activeDoc().extras;
+  const address = sheetNavigation.formatCellAddress(row, col);
+  if (!extras?.runs?.[address]) return;
+  const runs = { ...extras.runs };
+  const next = sheetRichText.afterEdit(runs[address], before, after);
+  if (next) runs[address] = next;
+  else delete runs[address];
+  activeDoc().extras = { ...extras, runs };
+}
+/* ---------- the chosen characters of the words being written ---------- */
+// While words are written in a cell or in the formula bar, the ribbon's font, size, bold, italic, underline and colour
+// reach only the chosen characters, as Excel does. The place is kept while a ribbon control or its menu is used.
+let keptWords = null;
+const wordsSurface = element => (element?.matches?.('input.grid-cell, #formula-input') ? element : null);
+function noteChosenWords(surface) {
+  const bar = surface.id === 'formula-input';
+  keptWords = {
+    bar,
+    row: bar ? state.selectedCell.row : Number(surface.dataset.row),
+    col: bar ? state.selectedCell.col : Number(surface.dataset.col),
+    text: surface.value,
+    start: Math.min(surface.selectionStart ?? 0, surface.selectionEnd ?? 0),
+    end: Math.max(surface.selectionStart ?? 0, surface.selectionEnd ?? 0)
+  };
+}
+// The chosen characters now, or null when no characters are chosen in words that can have their own looks.
+function chosenWords() {
+  const surface = wordsSurface(document.activeElement);
+  if (surface) noteChosenWords(surface);
+  const words = keptWords;
+  if (!words || words.start === words.end || !sheetRichText.canHoldRuns(words.text)) return null;
+  // Every character chosen is the whole cell.
+  if (words.start === 0 && words.end >= words.text.length) return null;
+  const range = currentSheetRange();
+  if (range.top !== words.row || range.bottom !== words.row || range.left !== words.col || range.right !== words.col) return null;
+  return words;
+}
+// The words' runs as they are being written: the stored runs follow the characters typed since.
+function runsOfWords(words) {
+  const stored = activeDoc().extras?.runs?.[sheetNavigation.formatCellAddress(words.row, words.col)];
+  return sheetRichText.afterEdit(stored, cellRaw(words.row, words.col), words.text) || [{ text: words.text }];
+}
+// What the chosen characters look like, or null when the ribbon works on the whole cell.
+function chosenWordsLook() {
+  const words = chosenWords();
+  return words ? sheetRichText.lookOfRange(runsOfWords(words), selectedCellStyle(), words.start, words.end) : null;
+}
+// Gives the chosen characters a new look. False when the change is for the whole cell instead.
+function styleChosenWords(changes) {
+  const keys = Object.keys(changes || {});
+  if (!keys.length || !keys.every(key => sheetRichText.LOOK_KEYS.includes(key))) return false;
+  const words = chosenWords();
+  if (!words) return false;
+  const { row, col, text, start, end } = words;
+  const address = sheetNavigation.formatCellAddress(row, col);
+  const runs = runsOfWords(words);
+  noteCellEntry(row, col);
+  // The words written so far are entered first, as when the cell is left.
+  setCell(row, col, text);
+  if (cellRaw(row, col) !== text) return true;
+  // The ribbon's bold, italic and underline buttons turn the look on unless every chosen character has it.
+  const wanted = { ...changes };
+  for (const key of ['bold', 'italic', 'underline']) if (key in wanted) wanted[key] = 'toggle';
+  const next = sheetRichText.applyToRange(runs, selectedCellStyle(), start, end, wanted);
+  const extras = activeDoc().extras || {};
+  if (JSON.stringify(next) !== JSON.stringify(extras.runs?.[address] ?? null)) {
+    recordSheetHistory();
+    const all = { ...(extras.runs || {}) };
+    if (next) all[address] = next;
+    else delete all[address];
+    const rest = { ...extras };
+    delete rest.runs;
+    activeDoc().extras = Object.keys(all).length ? { ...rest, runs: all } : rest;
+    persist();
+  }
+  renderSheet();
+  returnToWords(words);
+  renderToolbar();
+  setStatus(`Formatted the chosen words in ${address}`);
+  return true;
+}
+// Back to the words, with the same characters chosen, so writing goes on.
+function returnToWords(words) {
+  const surface = words.bar ? $('formula-input') : sheetWrap.querySelector(`input.grid-cell[data-row="${words.row}"][data-col="${words.col}"]`);
+  if (!surface) return;
+  surface.focus({ preventScroll: true });
+  if (surface.value !== words.text) surface.value = words.text;
+  surface.setSelectionRange(words.start, words.end);
+  keptWords = { ...words };
+  if (!words.bar) paintWordsBeingWritten(surface);
+}
+// A piece of words drawn in its own look.
+function runSpan(piece) {
+  const span = Object.assign(document.createElement('span'), { textContent: piece.text });
+  if (piece.fontFamily) span.style.fontFamily = `"${piece.fontFamily}", Inter, system-ui, sans-serif`;
+  if (piece.fontSize) span.style.fontSize = `${(piece.fontSize * 4) / 3}px`;
+  span.style.fontWeight = piece.bold ? '700' : '400';
+  span.style.fontStyle = piece.italic ? 'italic' : 'normal';
+  span.style.textDecoration = piece.underline ? 'underline' : 'none';
+  if (piece.color) span.style.color = piece.color;
+  return span;
+}
+// While words with their own looks are written in the cell, they are drawn in their looks over the cell, with the
+// caret and the chosen characters. The input underneath still takes every key, so typing, moving, pasting, undo and
+// IME work as for any cell; only its own letters are hidden. A formula or a number is written as plain words.
+function paintWordsBeingWritten(input) {
+  const holder = input.parentElement;
+  if (!holder) return;
+  const row = Number(input.dataset.row);
+  const col = Number(input.dataset.col);
+  const address = sheetNavigation.formatCellAddress(row, col);
+  const writing = document.activeElement === input && !sheetsShowFormulas;
+  const runs = writing ? sheetRichText.afterEdit(activeDoc().extras?.runs?.[address], cellRaw(row, col), input.value) : null;
+  const wasWriting = holder.classList.contains('is-writing-runs');
+  holder.classList.toggle('is-writing-runs', Boolean(runs));
+  if (!runs) {
+    if (wasWriting) paintCellRuns(input, row, col, cellFormatting.normalizeCellStyle(activeDoc().styles?.[address]));
+    return;
+  }
+  let layer = holder.querySelector(':scope > .cell-runs');
+  if (!layer) {
+    layer = Object.assign(document.createElement('span'), { className: 'cell-runs' });
+    layer.setAttribute('aria-hidden', 'true');
+    holder.append(layer);
+  }
+  if (!layer.dataset.pointer) {
+    layer.dataset.pointer = 'true';
+    layer.addEventListener('mousedown', event => chooseWordsWithPointer(input, layer, event));
+    layer.addEventListener('dblclick', event => {
+      const { start, end } = sheetRichText.wordAt(input.value, wordsOffsetAt(layer, event));
+      input.setSelectionRange(start, end);
+      paintWordsBeingWritten(input);
+    });
+  }
+  const style = cellFormatting.normalizeCellStyle(activeDoc().styles?.[address]);
+  const start = Math.min(input.selectionStart ?? 0, input.selectionEnd ?? 0);
+  const end = Math.max(input.selectionStart ?? 0, input.selectionEnd ?? 0);
+  layer.style.justifyContent = { center: 'safe center', right: 'safe flex-end' }[style.align] || 'flex-start';
+  layer.style.color = input.style.color;
+  const drawn = sheetRichText.editPieces(runs, style, start, end);
+  const spans = drawn.map(piece => {
+    const span = runSpan(piece);
+    span.dataset.from = String(piece.from);
+    if (piece.chosen) span.classList.add('is-chosen');
+    return span;
+  });
+  if (start === end) {
+    const caret = Object.assign(document.createElement('span'), { className: 'cell-caret' });
+    const after = drawn.findIndex(piece => piece.from === start);
+    const beside = drawn[after >= 0 ? after : drawn.length - 1];
+    if (beside?.fontSize) caret.style.fontSize = `${(beside.fontSize * 4) / 3}px`;
+    spans.splice(after >= 0 ? after : spans.length, 0, caret);
+  }
+  layer.replaceChildren(...spans);
+  // The caret, or the end of the chosen characters, stays in sight in long words.
+  const mark = layer.querySelector('.cell-caret') || [...layer.querySelectorAll('.is-chosen')].pop();
+  if (mark) {
+    if (mark.offsetLeft + mark.offsetWidth > layer.scrollLeft + layer.clientWidth - 4) layer.scrollLeft = mark.offsetLeft + mark.offsetWidth - layer.clientWidth + 4;
+    else if (mark.offsetLeft < layer.scrollLeft) layer.scrollLeft = Math.max(0, mark.offsetLeft - 4);
+  }
+}
+// The place in the words under the pointer.
+function wordsOffsetAt(layer, event) {
+  const spot = document.caretPositionFromPoint?.(event.clientX, event.clientY);
+  const range = spot ? null : document.caretRangeFromPoint?.(event.clientX, event.clientY);
+  const node = spot ? spot.offsetNode : range?.startContainer;
+  const offset = spot ? spot.offset : range?.startOffset;
+  const span = node?.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+  const spans = [...layer.querySelectorAll('span[data-from]')];
+  const drawn = spans.map(piece => ({ from: Number(piece.dataset.from), text: piece.textContent }));
+  const index = spans.indexOf(span);
+  if (index >= 0) return sheetRichText.offsetAt(drawn, { piece: index, offset });
+  return sheetRichText.offsetAt(drawn, { before: Boolean(spans[0]) && event.clientX < spans[0].getBoundingClientRect().left });
+}
+// Pressing and dragging over the drawn words chooses characters, as in any text box. Shift extends the choice.
+function chooseWordsWithPointer(input, layer, event) {
+  if (event.button !== 0) return;
+  event.preventDefault();
+  if (document.activeElement !== input) input.focus({ preventScroll: true });
+  const at = wordsOffsetAt(layer, event);
+  const from = input.selectionDirection === 'backward' ? input.selectionEnd : input.selectionStart;
+  const anchor = event.shiftKey ? from ?? at : at;
+  const choose = to => {
+    input.setSelectionRange(Math.min(anchor, to), Math.max(anchor, to), to < anchor ? 'backward' : 'forward');
+    paintWordsBeingWritten(input);
+  };
+  choose(at);
+  const move = moved => choose(wordsOffsetAt(layer, moved));
+  const stop = () => {
+    document.removeEventListener('mousemove', move);
+    document.removeEventListener('mouseup', stop);
+  };
+  document.addEventListener('mousemove', move);
+  document.addEventListener('mouseup', stop);
+}
+// The chosen characters are kept while a ribbon control or its menu is used, and chosen again on the way back to the
+// words. Using anything else forgets them.
+function followChosenWords() {
+  const note = () => {
+    const surface = wordsSurface(document.activeElement);
+    if (!surface) return;
+    noteChosenWords(surface);
+    if (surface.classList.contains('grid-cell')) paintWordsBeingWritten(surface);
+  };
+  ['selectionchange', 'select', 'keyup', 'mouseup', 'input'].forEach(name => document.addEventListener(name, note, true));
+  document.addEventListener('focusout', event => {
+    if (wordsSurface(event.target) && keptWords) keptWords.away = true;
+  });
+  document.addEventListener('focusin', event => {
+    const surface = wordsSurface(event.target);
+    if (!surface) {
+      if (!event.target.closest?.('#toolbar, .bd-menu')) keptWords = null;
+      return;
+    }
+    const kept = keptWords;
+    const bar = surface.id === 'formula-input';
+    const same = kept && kept.bar === bar && (bar || (kept.row === Number(surface.dataset.row) && kept.col === Number(surface.dataset.col)));
+    if (same && kept.away && surface.value === kept.text) surface.setSelectionRange(kept.start, kept.end);
+    if (kept) kept.away = false;
+  });
+}
+// A change to the whole cell's look reaches every word in it, as Excel does: the cell's runs let go of what changed.
+// With no keys (Clear formats) the runs go and the words stay. Null when the runs do not change.
+function runsAfterCellLook(range, keys, styles) {
+  const extras = activeDoc().extras;
+  if (!extras?.runs) return null;
+  const runs = sheetRichText.afterCellLook(extras.runs, range, keys, styles);
+  if (JSON.stringify(runs) === JSON.stringify(extras.runs)) return null;
+  const rest = { ...extras };
+  delete rest.runs;
+  return runs ? { ...rest, runs } : rest;
+}
 function applySelectedCellStyle(changes) {
+  if (launchAppId === 'sheets' && styleChosenWords(changes)) return;
   const range = currentSheetRange();
   const currentStyles = activeDoc().styles || {};
   const nextStyles = cellFormatting.updateCellStylesInRange(currentStyles, range, changes);
-  if (JSON.stringify(nextStyles) === JSON.stringify(currentStyles)) return;
+  const nextExtras = runsAfterCellLook(range, Object.keys(changes || {}), nextStyles);
+  if (!nextExtras && JSON.stringify(nextStyles) === JSON.stringify(currentStyles)) return;
   recordSheetHistory();
   activeDoc().styles = nextStyles;
+  if (nextExtras) activeDoc().extras = nextExtras;
   persist();
   renderSheet();
   renderToolbar();
@@ -357,9 +637,11 @@ function clearSelectedCellStyle() {
   const range = currentSheetRange();
   const currentStyles = activeDoc().styles || {};
   const nextStyles = cellFormatting.removeCellStylesInRange(currentStyles, range);
-  if (Object.keys(nextStyles).length === Object.keys(currentStyles).length) return;
+  const nextExtras = runsAfterCellLook(range, null, nextStyles);
+  if (!nextExtras && Object.keys(nextStyles).length === Object.keys(currentStyles).length) return;
   recordSheetHistory();
   activeDoc().styles = nextStyles;
+  if (nextExtras) activeDoc().extras = nextExtras;
   persist();
   renderSheet();
   renderToolbar();
@@ -611,12 +893,23 @@ function renderToolbar() {
     addButton(dictionaryTools, 'Check spelling', checkCurrentDocumentSpelling, 'Check this document with the selected open-source dictionary');
   }
 }
+// The filled cells take the word looks of the cell they copy, as Excel does. Null when the runs do not change.
+function runsAfterFill(range, direction, cells) {
+  const extras = activeDoc().extras;
+  if (!extras?.runs) return null;
+  const runs = sheetRichText.afterFill(extras.runs, range, direction, cells);
+  if (JSON.stringify(runs) === JSON.stringify(extras.runs)) return null;
+  const rest = { ...extras };
+  delete rest.runs;
+  return runs ? { ...rest, runs } : rest;
+}
 function fillSelectedRangeDown() {
   const range = currentSheetRange();
   if (range.rowCount < 2) { setStatus('Select at least two rows to Fill Down.'); return; }
   try {
     const cells = sheetFill.fillRangeDown(activeDoc().cells || [], range);
     const styles = cellFormatting.fillCellStylesDown(activeDoc().styles || {}, range);
+    const extras = runsAfterFill(range, 'down', cells);
     const otherCellCount = activeDoc().worksheets
       .filter(sheet => sheet.id !== activeDoc().activeWorksheetId)
       .reduce((total, sheet) => total + (sheet.cells || []).reduce((count, line) => count + line.length, 0), 0);
@@ -627,6 +920,7 @@ function fillSelectedRangeDown() {
     recordSheetHistory();
     activeDoc().cells = cells;
     activeDoc().styles = styles;
+    if (extras) activeDoc().extras = extras;
     persist();
     renderSheet();
     renderToolbar();
@@ -639,6 +933,7 @@ function fillSelectedRangeRight() {
   try {
     const cells = sheetFill.fillRangeRight(activeDoc().cells || [], range);
     const styles = cellFormatting.fillCellStylesRight(activeDoc().styles || {}, range);
+    const extras = runsAfterFill(range, 'right', cells);
     const otherCellCount = activeDoc().worksheets
       .filter(sheet => sheet.id !== activeDoc().activeWorksheetId)
       .reduce((total, sheet) => total + (sheet.cells || []).reduce((count, line) => count + line.length, 0), 0);
@@ -649,6 +944,7 @@ function fillSelectedRangeRight() {
     recordSheetHistory();
     activeDoc().cells = cells;
     activeDoc().styles = styles;
+    if (extras) activeDoc().extras = extras;
     persist();
     renderSheet();
     renderToolbar();
@@ -1040,6 +1336,7 @@ function setCell(row,col,value) {
   if (current === String(value ?? '')) return;
   if (launchAppId === 'sheets' && state.app === 'sheets' && SHEET_TOOLS.refuses(row, col, value)) return;
   recordSheetHistory();
+  if (state.app === 'sheets') keepRunsAfterEdit(row, col, current, String(value ?? ''));
   const updatedTableHeader = state.app === 'sheets'
     ? sheetTables.updateWorkbookTableHeader(activeDoc(), row, col, value)
     : null;
@@ -1153,10 +1450,54 @@ function showSheetValues() {
     input.value = formattedCellValue(row, col);
     applyCellVisualStyle(input, row, col);
   });
+  paintSheetRowHeights();
   if (launchAppId === 'sheets') SHEET_TOOLS.refresh();
   updateSheetFormulaBar();
 }
+// The cell as it was before the person started writing in it and gave chosen words a look. Escape puts it back.
+function noteCellEntry(row, col) {
+  const entry = state.cellEntry;
+  if (entry && entry.row === row && entry.col === col) return;
+  const runs = activeDoc().extras?.runs?.[sheetNavigation.formatCellAddress(row, col)];
+  state.cellEntry = { row, col, raw: cellRaw(row, col), runs: runs ? structuredClone(runs) : null };
+}
+// Escape while writing in a cell takes back what was written and any looks given to chosen words, as in Excel.
+// `bar` is the cell written in through the formula bar. False when there is nothing to take back.
+function cancelCellEntry(input, bar) {
+  const row = bar ? bar.row : Number(input.dataset.row);
+  const col = bar ? bar.col : Number(input.dataset.col);
+  const entry = state.cellEntry && state.cellEntry.row === row && state.cellEntry.col === col ? state.cellEntry : null;
+  state.cellEntry = null;
+  const written = bar ? input.value !== cellRaw(row, col) : input.dataset.edited === 'true';
+  if (!entry && !written) return false;
+  if (!bar) input.dataset.edited = 'false';
+  if (!entry) {
+    input.value = cellRaw(row, col);
+    if (bar) sheetWrap.querySelector(`input.grid-cell[data-row="${row}"][data-col="${col}"]`)?.focus({ preventScroll: true });
+    return true;
+  }
+  setCell(row, col, entry.raw);
+  const address = sheetNavigation.formatCellAddress(row, col);
+  const extras = activeDoc().extras || {};
+  const all = { ...(extras.runs || {}) };
+  if (entry.runs) all[address] = entry.runs;
+  else delete all[address];
+  const rest = { ...extras };
+  delete rest.runs;
+  activeDoc().extras = Object.keys(all).length ? { ...rest, runs: all } : rest;
+  persist();
+  renderSheet();
+  renderToolbar();
+  const cell = sheetWrap.querySelector(`input.grid-cell[data-row="${row}"][data-col="${col}"]`);
+  input.value = entry.raw;
+  if (cell) cell.focus({ preventScroll: true });
+  return true;
+}
 function navigateSheetCell(input, event) {
+  if (launchAppId === 'sheets' && event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && cancelCellEntry(input)) {
+    event.preventDefault();
+    return true;
+  }
   if (launchAppId === 'sheets' && event.key === ' ' && !event.ctrlKey && !event.shiftKey && !event.metaKey && input.dataset.edited !== 'true' && SHEET_VIEWS.tickChosen()) {
     event.preventDefault();
     return true;
@@ -1184,6 +1525,7 @@ function navigateSheetCell(input, event) {
   if (!target) return false;
 
   event.preventDefault();
+  state.cellEntry = null;
   if (input.dataset.edited === 'true') {
     setCell(row, col, input.value);
     input.dataset.edited = 'false';
@@ -1296,6 +1638,7 @@ function drawSheet() {
         if (!state.extendSelectionOnClick) state.selectionAnchor = { row: rowIndex, col: c };
       });
       input.addEventListener('focus', () => {
+        if (state.cellEntry && (state.cellEntry.row !== rowIndex || state.cellEntry.col !== c)) state.cellEntry = null;
         state.selectedCell = { row: rowIndex, col: c };
         if (!state.pendingMouseSelection) {
           state.selectionAnchor = { row: rowIndex, col: c };
@@ -1321,6 +1664,11 @@ function drawSheet() {
         if (input.dataset.edited !== 'true') input.value = formattedCellValue(rowIndex, c);
       });
       input.addEventListener('input', () => { input.dataset.edited = 'true'; });
+      // Words with their own looks are drawn in their looks while they are written.
+      if (launchAppId === 'sheets') {
+        input.addEventListener('focus', () => paintWordsBeingWritten(input));
+        input.addEventListener('blur', () => paintWordsBeingWritten(input));
+      }
       input.addEventListener('change', () => {
         const changed = input.dataset.edited === 'true';
         if (changed) setCell(rowIndex, c, input.value);
@@ -1330,6 +1678,8 @@ function drawSheet() {
       });
       input.addEventListener('keydown', event => navigateSheetCell(input, event));
       td.append(input);
+      // Runs are drawn in the cell, so only once the cell holds the input.
+      if (launchAppId === 'sheets') paintCellRuns(input, rowIndex, c, cellFormatting.normalizeCellStyle(activeDoc().styles?.[sheetNavigation.formatCellAddress(rowIndex, c)]));
       if (rowIndex === 0 && autoFilter.enabled) {
         td.classList.add('sheet-filter-cell');
         input.classList.add('has-filter-button');
@@ -1360,6 +1710,7 @@ function drawSheet() {
   const place = [sheetWrap.scrollTop, sheetWrap.scrollLeft];
   sheetWrap.replaceChildren(table);
   [sheetWrap.scrollTop, sheetWrap.scrollLeft] = place;
+  paintSheetRowHeights();
   keepSheetPlace();
   if (launchAppId === 'sheets') SHEET_TOOLS.placeAll();
   applySheetRangeHighlight();
@@ -2147,10 +2498,15 @@ $('sheet-name-box').addEventListener('keydown', event => {
 $('sheet-name-box').addEventListener('change', event => {
   if (document.activeElement === event.currentTarget) jumpToSheetCell(event.currentTarget.value);
 });
+$('formula-input').addEventListener('keydown', event => {
+  if (launchAppId !== 'sheets' || event.key !== 'Escape' || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (cancelCellEntry(event.currentTarget, state.selectedCell)) event.preventDefault();
+});
 $('formula-input').addEventListener('change', event => {
   setCell(state.selectedCell.row, state.selectedCell.col, event.currentTarget.value);
   refreshSheetAfterFilterableEdit();
 });
+if (launchAppId === 'sheets') followChosenWords();
 $('sheet-zoom-out').addEventListener('click', () => changeSheetZoom(-10));
 $('sheet-zoom-in').addEventListener('click', () => changeSheetZoom(10));
 $('sheet-zoom-reset').addEventListener('click', () => { state.sheetZoom = 100; applySheetZoom(); updateSheetFormulaBar(); });

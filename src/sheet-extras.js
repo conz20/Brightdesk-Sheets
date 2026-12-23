@@ -9,11 +9,13 @@
     inNode ? require('./sheet-more-charts.js') : root.BrightdeskSheetMoreCharts,
     inNode ? require('./sheet-links.js') : root.BrightdeskSheetLinks,
     inNode ? require('./sheet-shapes.js') : root.BrightdeskSheetShapes,
-    inNode ? require('./sheet-controls.js') : root.BrightdeskSheetControls
+    inNode ? require('./sheet-controls.js') : root.BrightdeskSheetControls,
+    inNode ? require('./sheet-rich-text.js') : root.BrightdeskSheetRichText,
+    inNode ? require('./sheet-row-heights.js') : root.BrightdeskSheetRowHeights
   );
   if (inNode) module.exports = api;
   else root.BrightdeskSheetExtras = api;
-})(typeof window === 'undefined' ? globalThis : window, (references, imports, iconSets, moreCharts, links, shapes, controls) => {
+})(typeof window === 'undefined' ? globalThis : window, (references, imports, iconSets, moreCharts, links, shapes, controls, richText, rowHeights) => {
   'use strict';
 
   const MAX_ROWS = 1_048_576;
@@ -29,6 +31,7 @@
   const PAPERS = ['A4', 'A3', 'A5', 'Letter', 'Legal', 'Tabloid'];
   const PAPER_MARGINS = ['normal', 'narrow', 'moderate', 'wide', 'none'];
   const ADDRESS = /^([A-Z]{1,3})([1-9]\d{0,6})$/;
+  const MAX_RUN_CELLS = 250_000;
   const VIEW_PARTS = ['frozen', 'groups', 'hiddenRows', 'paper', 'breaks', 'marks', 'titles'];
 
   const whole = (value, low, high) => Number.isInteger(value) && value >= low && value <= high;
@@ -236,7 +239,18 @@
           )
         })),
     hiddenRows: list => [...new Set((Array.isArray(list) ? list : []).filter(row => whole(row, 0, MAX_ROWS - 1)))].sort((a, b) => a - b),
-    locked: value => value === true
+    locked: value => value === true,
+    // Words in a cell that look different from the rest of it. Whether they still match the cell's words is checked with the cells.
+    runs: value =>
+      Object.fromEntries(
+        Object.entries(value && typeof value === 'object' && !Array.isArray(value) ? value : {})
+          .filter(([address]) => ADDRESS.test(address))
+          .slice(0, MAX_RUN_CELLS)
+          .map(([address, list]) => [address, richText.cleanRuns(list)])
+          .filter(([, list]) => list)
+      ),
+    // Row heights set by hand, in points by row from 0. Other rows fit their words.
+    heights: value => rowHeights.clean(value)
   };
   function filterOf(value) {
     const isColumn = column => /^(?:0|[1-9]\d*)$/.test(column) && Number(column) < MAX_COLUMNS;
@@ -297,6 +311,8 @@
   function check(value) {
     if (value === undefined || value === null) return null;
     const kept = clean(value);
+    // Runs and row heights that are wrong are left out quietly: the cell keeps its words, only their looks go.
+    const withoutRuns = item => Object.fromEntries(Object.entries(item ?? {}).filter(([name]) => name !== 'runs' && name !== 'heights'));
     const inOrder = item =>
       item && typeof item === 'object' && !Array.isArray(item)
         ? Object.fromEntries(
@@ -307,7 +323,7 @@
         : Array.isArray(item)
           ? item.map(inOrder)
           : item;
-    if (JSON.stringify(inOrder(kept ?? {})) !== JSON.stringify(inOrder(value)))
+    if (JSON.stringify(inOrder(withoutRuns(kept))) !== JSON.stringify(inOrder(withoutRuns(value))))
       throw new Error(
         'The Brightdesk Sheets workbook contains an invalid chart, picture, rule, list, comment, link, view, shape, control, group or merged cell.'
       );
@@ -517,6 +533,8 @@
       watches: (value.watches || []).map(moveAddress).filter(Boolean),
       ignored: (value.ignored || []).map(moveAddress).filter(Boolean),
       links: moveKeys(value.links || {}),
+      runs: moveKeys(value.runs || {}),
+      heights: kind === 'row' ? rowHeights.move(value.heights, { change, at, count }) : value.heights,
       controls: (value.controls || []).map(control => {
         const link = control.link && moveText(`=${control.link}`).slice(1);
         return { ...control, link: link.includes('#') ? '' : link };
