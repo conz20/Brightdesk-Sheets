@@ -117,6 +117,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
 - The Print page starts with the default printer of the computer and says when a printer is paused or offline. It leaves out colour or two-sided printing when the printer has said it cannot do them, takes margins of your own in centimetres, and opens the printer settings of the computer to add a printer. What comes out of the printer is the same paper as the preview.
 - **Print scaling**: no scaling, fit the sheet on one page, or fit all columns on one page. A sheet is only ever made smaller.
+- Printed columns are as wide as on screen. Without scaling, columns that do not fit across the page go on pages of their own, as in Excel, and title columns come back on each of them.
 - **Insert and delete rows and columns**: formulas on every sheet, styles, filters and tables follow their cells. **Show formulas**, strikethrough, and **keyboard shortcuts** for moving, choosing, filling and number formats, with the whole list under F1.
 - **More keyboard shortcuts**: Alt and a letter opens a tab, choose to the edge of a block, go round the corners of the chosen cells and email the sheet, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Print the active sheet or only the chosen cells.
