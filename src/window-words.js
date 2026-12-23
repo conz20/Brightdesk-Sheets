@@ -14,12 +14,15 @@
     '#toolbar',
     '#sheet-formula-bar',
     '#sheet-status-bar',
+    '#sheet-tabs',
     '#update-message',
   ];
   // Menus, pop-up windows and the File area are made when they are opened.
   const OPENED = '.bd-menu, .bd-status-menu, dialog.bd-dialog, .bd-file-area, .sheet-care, .sheet-watch';
   // Words of the person inside those places: names, recent workbooks and facts about this one.
   const OWN_WORDS = '[contenteditable="true"], [data-own-words], .bd-file-row:has(time) b, .bd-file-facts dd';
+  // Sheet names: the name on a tab is the person's, but the tip on the tab is Brightdesk's.
+  const OWN_TEXT = '.sheet-tab-list';
   const ATTRIBUTES = ['title', 'aria-label', 'placeholder', 'data-tooltip'];
   const SHORTCUTS =
     /^(.*?)((?: \((?:(?:Ctrl|Alt|Shift|Cmd)\+[^)]*|F\d{1,2}|(?:Shift|Alt|Ctrl)\+F\d{1,2})\))+)$/;
@@ -101,6 +104,7 @@
     if (
       !parent ||
       parent.closest(OWN_WORDS) ||
+      parent.closest(OWN_TEXT) ||
       /^(?:SCRIPT|STYLE|TEXTAREA)$/.test(parent.tagName)
     )
       return;

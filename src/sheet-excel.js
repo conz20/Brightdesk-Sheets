@@ -243,7 +243,7 @@ function fromExcelRule(rule, range) {
 
 /* ---------- one sheet, through ExcelJS ---------- */
 async function writeExtras(sheet, extras) {
-  const { frozen, merges = [], rules = [], lists = [], comments = {}, groups = [], hiddenRows = [], breaks, paper, marks, titles, locked } = extras || {};
+  const { frozen, merges = [], rules = [], lists = [], comments = {}, groups = [], hiddenRows = [], heights = {}, breaks, paper, marks, titles, locked } = extras || {};
   if (frozen) sheet.views = [{ state: 'frozen', ySplit: frozen.rows, xSplit: frozen.columns }];
   for (const range of merges) sheet.mergeCells(nameRange(range));
   rules.forEach((rule, index) =>
@@ -279,6 +279,8 @@ async function writeExtras(sheet, extras) {
     }
   }
   for (const row of hiddenRows) sheet.getRow(row + 1).hidden = true;
+  // Only heights set by hand are written. Excel fits the other rows to their words itself.
+  for (const [row, points] of Object.entries(heights)) sheet.getRow(Number(row) + 1).height = points;
   // A break in Excel comes after its row.
   for (const row of breaks?.rows || []) sheet.getRow(row).addPageBreak();
   if (paper) {
@@ -372,6 +374,17 @@ function readBreaks(xml) {
   });
   return rows.length || columns.length ? { rows, columns } : null;
 }
+// Row heights set by hand. ExcelJS reads every height, also the ones Excel worked out from the words.
+function readHeights(xml) {
+  const heights = {};
+  for (const [, about] of xml.matchAll(/<(?:\w+:)?row\b([^>]*)>/g)) {
+    if (!/\bcustomHeight="(?:1|true)"/.test(about)) continue;
+    const row = Number(/\br="(\d+)"/.exec(about)?.[1]);
+    const points = Number(/\bht="([\d.]+)"/.exec(about)?.[1]);
+    if (row >= 1 && points > 0) heights[row - 1] = points;
+  }
+  return Object.keys(heights).length ? heights : null;
+}
 // ExcelJS writes breaks between rows only.
 async function addColumnBreaks(buffer, sheets) {
   if (!sheets.some(columns => columns.length)) return buffer;
@@ -394,7 +407,7 @@ const readHiddenRows = sheet =>
     const line = sheet.findRow(row + 1);
     return line?.hidden && !line.outlineLevel;
   });
-function readExtras(sheet, sheetCharts = [], pictures = [], breaks = null) {
+function readExtras(sheet, sheetCharts = [], pictures = [], breaks = null, heights = null) {
   const view = sheet.views?.find(item => item.state === 'frozen');
   const comments = {};
   sheet.eachRow(row =>
@@ -428,6 +441,7 @@ function readExtras(sheet, sheetCharts = [], pictures = [], breaks = null) {
     pictures,
     groups: readGroups(sheet),
     hiddenRows: readHiddenRows(sheet),
+    heights,
     breaks,
     paper: readPaper(sheet),
     marks: { header: pageMarks.fromExcel(sheet.headerFooter?.oddHeader), footer: pageMarks.fromExcel(sheet.headerFooter?.oddFooter) },
@@ -961,9 +975,10 @@ async function readDrawings(buffer, widthsOf = () => []) {
     const page = resolve('xl/workbook.xml', bookLinks.get(/\br:id="([^"]*)"/.exec(tag)?.[1]) || '');
     const xmlOfPage = (await read(page)) || '';
     const breaks = readBreaks(xmlOfPage);
+    const heights = readHeights(xmlOfPage);
     const link = /<(?:\w+:)?drawing\b[^>]*\br:id="([^"]*)"/.exec(xmlOfPage)?.[1];
     if (!link) {
-      if (breaks) found.set(name, { charts: [], pictures: [], breaks });
+      if (breaks || heights) found.set(name, { charts: [], pictures: [], breaks, heights });
       continue;
     }
     const drawing = resolve(page, (await linksOf(page)).get(link) || '');
@@ -1003,7 +1018,7 @@ async function readDrawings(buffer, widthsOf = () => []) {
       });
     }
     const drawn = shapes.map((item, at) => ({ id: `shape-${at + 1}`, ...item }));
-    if (list.length || pictures.length || drawn.length || breaks) found.set(name, { charts: list, pictures, shapes: drawn, breaks });
+    if (list.length || pictures.length || drawn.length || breaks || heights) found.set(name, { charts: list, pictures, shapes: drawn, breaks, heights });
   }
   return found;
 }

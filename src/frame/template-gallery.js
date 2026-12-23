@@ -98,16 +98,17 @@
   }
   const pictureName = (item, { number = 1, dark = false } = {}) => `${item.id}${number > 1 ? `-${number}` : ''}${dark ? '-dark' : ''}.webp`;
 
-  // `templates` holds { items, shape, width, alwaysLight, open }. `open(id)` makes the new work from a template.
+  // `templates` holds { items, shape, width, open }. `open(id)` makes the new work from a template.
+  // The pictures you click on are always the light version, in light and dark mode alike; the template itself
+  // opens dark in dark mode. Each template still has its -dark.webp picture of how it looks in dark mode.
   function create(templates, { area }) {
     const { items } = templates;
     const styles = new CSSStyleSheet();
     styles.replaceSync(STYLES);
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, styles];
-    const isDark = () => !templates.alwaysLight && document.documentElement.matches('.bd-dark, .pages-dark-mode');
     const picture = (item, number) =>
       make('img', {
-        src: FOLDER + pictureName(item, { number, dark: isDark() }),
+        src: FOLDER + pictureName(item, { number }),
         alt: `Picture of the ${item.name} template${(item.pictures || 1) > 1 ? `, part ${number}` : ''}`,
         draggable: false
       });
@@ -217,7 +218,7 @@
     const startCard = start => {
       const button = make('button', { type: 'button', className: 'bd-tpl-card bd-tpl-blank' }, [
         make('span', { className: 'bd-tpl-frame' }, [
-          make('img', { src: FOLDER + pictureName(start, { dark: isDark() }), alt: `Picture of ${start.caption}`, draggable: false })
+          make('img', { src: FOLDER + pictureName(start), alt: `Picture of ${start.caption}`, draggable: false })
         ]),
         make('span', {}, [make('b', { text: start.caption }), make('small', { text: start.about || 'Start from nothing' })])
       ]);

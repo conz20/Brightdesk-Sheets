@@ -134,7 +134,8 @@ test('every ribbon icon exists and the window look is limited to the Sheets wind
       .match(/[^{}]+(?=\{)/g)
       .map(value => value.trim());
     assert.deepEqual(
-      selectors.filter(value => !value.startsWith(scope)),
+      // "@media screen" may wrap rules (the dark workbook is on screen only); every rule inside is still checked.
+      selectors.filter(value => !value.startsWith(scope) && value !== '@media screen'),
       [],
       file
     );

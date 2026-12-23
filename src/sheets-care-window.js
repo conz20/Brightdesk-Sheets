@@ -1,5 +1,5 @@
 // Links in cells, formula checking, the accessibility checker, saved views and files with a password.
-/* global SHEET_DATA, SHEET_TOOLS, $, state, activeDoc, applySheetZoom, cellFormatting, cellNumeric, cellRaw, exportPayload, jumpToSheetCell, letter, persist, recordSheetHistory, renderSheet, renderToolbar, resetSheetSelection, setCell, setStatus, sheetFormulaContext, sheetNavigation, sheetWrap, withSheetCalculator, workbookModel */
+/* global SHEET_DATA, SHEET_TOOLS, $, state, activeDoc, applySheetZoom, cellFormatting, runsAfterCellLook, cellNumeric, cellRaw, exportPayload, jumpToSheetCell, letter, persist, recordSheetHistory, renderSheet, renderToolbar, resetSheetSelection, setCell, setStatus, sheetFormulaContext, sheetNavigation, sheetWrap, withSheetCalculator, workbookModel */
 /* exported SHEET_CARE */
 
 const SHEET_CARE = (() => {
@@ -383,6 +383,9 @@ const SHEET_CARE = (() => {
             ...activeDoc().styles,
             [cell]: style.fill ? { ...style, color: cellFormatting.textColourOn(style.fill) } : style
           };
+          // The new colour reaches every word in the cell.
+          const nextExtras = runsAfterCellLook(one, ['color'], activeDoc().styles);
+          if (nextExtras) activeDoc().extras = nextExtras;
           persist();
           renderSheet();
           renderToolbar();

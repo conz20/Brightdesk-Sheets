@@ -2,10 +2,11 @@
   const extras = typeof module !== 'undefined' && module.exports ? require('./sheet-extras.js') : root.BrightdeskSheetExtras;
   const names = typeof module !== 'undefined' && module.exports ? require('./sheet-names.js') : root.BrightdeskSheetNames;
   const themes = typeof module !== 'undefined' && module.exports ? require('./sheet-themes.js') : root.BrightdeskSheetThemes;
-  const api = factory(extras, names, themes);
+  const richText = typeof module !== 'undefined' && module.exports ? require('./sheet-rich-text.js') : root.BrightdeskSheetRichText;
+  const api = factory(extras, names, themes, richText);
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.BrightdeskWorkbookModel = api;
-})(typeof window !== 'undefined' ? window : globalThis, function (sheetExtras, sheetNames, sheetThemes) {
+})(typeof window !== 'undefined' ? window : globalThis, function (sheetExtras, sheetNames, sheetThemes, richText) {
   'use strict';
 
   const DEFAULT_ROW_COUNT = 20;
@@ -129,7 +130,14 @@
 
   // Charts, merged cells, colour rules and the rest. Only kept when there is something.
   function putExtras(target, value) {
-    const kept = sheetExtras.clean(value);
+    let kept = sheetExtras.clean(value);
+    // Runs whose words no longer match the cell are left out, so the cell keeps its words.
+    if (kept?.runs) {
+      const runs = richText.fitAll(kept.runs, target.cells);
+      if (runs) kept.runs = runs;
+      else delete kept.runs;
+      if (!Object.keys(kept).length) kept = null;
+    }
     if (kept) target.extras = kept;
     else delete target.extras;
     return target;
