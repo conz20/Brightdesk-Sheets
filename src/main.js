@@ -277,6 +277,16 @@ function initUpdater() {
   } catch (error) { sendUpdateState({ status: 'unavailable', message: 'Update service is not configured in this build.' }); }
 }
 
+// Templates someone imports: checked, cleaned and kept in this product's user-data folder (see template-library.js).
+require('./template-ipc').registerTemplateHandlers({
+  ipcMain, dialog, shell,
+  userData: () => app.getPath('userData'),
+  families: ['sheet'],
+  isMainSender: senderIsMain,
+  getWindow: () => mainWindow,
+  open: file => openChosen(file),
+  preview: file => openOfficeFile(file, {}).then(opened => require('./template-preview').sheetPreview(opened))
+});
 ipcMain.handle('file:open', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const result = await dialog.showOpenDialog(mainWindow, {
