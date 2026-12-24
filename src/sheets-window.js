@@ -125,7 +125,23 @@ function startSheetsWindow() {
       ['Sheets', String(activeDoc().worksheets.length)],
       ['Open sheet', activeDoc().worksheets.find(sheet => sheet.id === activeDoc().activeWorksheetId)?.name || '']
     ],
-    templates: { items: window.BrightdeskSheetsTemplates.items, build: window.BrightdeskSheetsTemplates.build, shape: '128 / 80', width: 250, first: 4, alwaysLight: true },
+    templates: {
+      items: window.BrightdeskSheetsTemplates.items,
+      build: window.BrightdeskSheetsTemplates.build,
+      shape: '128 / 80',
+      width: 250,
+      first: 4,
+      alwaysLight: true,
+      // Templates someone imported. One opens as a new workbook, through the same checks as any Excel file.
+      own: window.brightdesk.templates && {
+        list: () => window.brightdesk.templates.list(),
+        import: () => window.brightdesk.templates.import(),
+        open: id => openFile(() => window.brightdesk.templates.open(id)),
+        preview: id => window.brightdesk.templates.preview(id),
+        remove: id => window.brightdesk.templates.remove(id),
+        findOnline: () => window.brightdesk.templates.findOnline()
+      }
+    },
     documents: {
       store: 'brightdesk-sheets-documents',
       caption: 'Blank workbook',
