@@ -353,3 +353,71 @@ test('the font list and the size list are found in every language', () => {
 test('in Arabic, words start next to their icon', () => {
   assert.match(read('sheets-window.css'), /\[dir="rtl"\] :is\(\.bd-file-row, \.bd-print-box[^}]*text-align: right/);
 });
+
+test('every function that has a description shows it in every language', () => {
+  const code = read('sheets-tools.js');
+  const start = code.indexOf('const HELP = {');
+  assert.ok(start > 0);
+  const help = [...code.slice(start, code.indexOf('};', start)).matchAll(/^\s+[A-Z]+: (['"])(.+)\1,?$/gm)].map(match => match[2]);
+  assert.ok(help.length > 45, `only ${help.length} descriptions were found`);
+  for (const { code: language } of translated) {
+    const say = translatorFor(language);
+    assert.deepEqual(help.filter(text => say(text) === text), [], language);
+  }
+});
+
+test('the windows of the Insert, Data, Review and Page Layout tabs are shown in every language', () => {
+  const windows = {
+    'sheet-controls.js': ['Spinner (up and down)', 'Go to the cell'],
+    'sheet-joins.js': ['Only rows that are in both'],
+    'sheets-analysis-window.js': ['Leave out repeated rows', 'Watch the chosen cells', 'Put together'],
+    'sheets-care-window.js': ['Nothing to put right on this sheet.', 'The two passwords are not the same.'],
+    'sheets-data-window.js': ['Another sign', 'The answer it must give', 'New name'],
+    'sheets-study-window.js': ['Cells with the numbers', 'Work it out', 'Make the table'],
+    'sheets-views-window.js': ['Put it on the sheet', 'Titles on every page']
+  };
+  for (const [file, phrases] of Object.entries(windows)) {
+    const code = read(file);
+    for (const phrase of phrases) {
+      assert.ok(code.includes(phrase), `${file} no longer says: ${phrase}`);
+      for (const { code: language } of translated) assert.notEqual(translatorFor(language)(phrase), phrase, `${language}: ${phrase}`);
+    }
+  }
+});
+
+test('phrases with cells, numbers and names in them are translated, and those parts stay as they are', () => {
+  const say = translatorFor('de-DE');
+  assert.equal(say('For A1:C9, the best one first.'), 'Für A1:C9, das beste zuerst.');
+  assert.equal(say('Search 480 functions'), '480 Funktionen durchsuchen');
+  assert.equal(say('Repeat row 1'), 'Zeile 1 wiederholen');
+  assert.equal(say('Repeat column A'), 'Spalte A wiederholen');
+  assert.equal(say('3 pages on paper. Drag a blue line to end a page sooner.').startsWith('3 Seiten auf Papier.'), true);
+  assert.equal(say('Type the password of “Budget.xlsx” to open it.').includes('„Budget.xlsx“'), true);
+});
+
+test('every shortcut on the Shortcuts page and every finding of error checking is shown in every language', () => {
+  const shortcuts = [...read('sheets-shortcuts.js').matchAll(/does: '([^']+)'/g)].map(match => match[1]);
+  const checker = read('sheet-checker.js');
+  const start = checker.indexOf("'This formula divides by nothing'");
+  const findings = [...checker.slice(start, checker.indexOf('};', start)).matchAll(/'([A-Z][^'#]+ [^'#]+)'/g)].map(match => match[1]);
+  assert.ok(shortcuts.length > 60, `only ${shortcuts.length} shortcuts were found`);
+  assert.ok(findings.length > 15, `only ${findings.length} findings were found`);
+  for (const { code: language } of translated) {
+    // Some words are the same in both languages, such as Date in French, so this looks in the list of words.
+    const words = JSON.parse(read(`window-words/${language}.json`));
+    assert.deepEqual([...shortcuts, ...findings].filter(text => !words[text]), [], language);
+  }
+});
+
+test('messages that count or name cells are translated for one and for more', () => {
+  const messages = ['1 thing to look at', '4 things to look at', '1 repeated row removed. 8 left.', '2 repeated rows removed. 7 left.', '1 arrow added. Press again to go further.', '3 arrows added. Press again to go further.', 'Found in 1 cell. Now at B4.', 'Found in 12 cells. Now at B4.', '1 cell changed.', '12 cells changed.', 'Every page begins with row 1', 'The mistake starts in B4.', 'Colour rule added to A1:B6', 'B4 has no formula in it.', 'No value of B4 was found that gives 12.5.'];
+  for (const { code: language } of translated) {
+    const say = translatorFor(language);
+    for (const message of messages) {
+      assert.notEqual(say(message), message, `${language}: ${message}`);
+      assert.doesNotMatch(say(message), /[{}]/, `${language}: ${message}`);
+      const cell = message.match(/[A-Z]\d(?::[A-Z]\d)?/)?.[0];
+      if (cell) assert.ok(say(message).includes(cell), `${language}: ${message}`);
+    }
+  }
+});
