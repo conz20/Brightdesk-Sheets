@@ -104,3 +104,15 @@ The internet is replaced by a local stand-in that records every request made by 
 A Rust module that was cut short ended the whole program on Linux. Its length is now checked before loading, and the JavaScript version takes over. The check has unit tests here; opening the packaged program with a damaged module was done in Planner and Lists.
 
 **Still outstanding:** upgrading from an older version (no earlier release exists, so the same version was installed again), Intel Macs, and importing and exporting files through the installed window while offline. With every network connection removed from the test computer, the full test suite passes, including a font download that drops halfway.
+
+## Offline acceptance cases on the installed program, 25 December 2026
+
+`scripts/verify-installed-acceptance.js`, called by `node scripts/verify-installer.js <win|mac|linux> release/apps/sheets` after the first install of each installed form, runs the offline-first test matrix cases on the installed Brightdesk Sheets (see README, "Offline acceptance on the installed program"). Commit `fc00a3de3b733f184d4281927bf79b5d9841618e`, pull request #177, [run 51663128457](https://github.com/conz20/Brightdesk-Sheets/actions/runs/51663128457). Node.js 26.14.0. Each job keeps a JSON report per installed form as `Brightdesk-Sheets-offline-evidence-<platform>` for 30 days.
+
+| System | Installed form | OF-002/003 reopen, OF-003, OF-004, OF-005, OF-007, OF-008, OF-010, OF-011, OF-012, dictation start | Spelling |
+| --- | --- | --- | --- |
+| Linux x64 (Ubuntu, kernel 7.0.0-1024-azure), [job 159717529579](https://github.com/conz20/Brightdesk-Sheets/actions/runs/51663128457/job/159717529579) | deb package, AppImage | Passed | Gap: no dictionary in this build |
+| Windows Server 2025 Datacenter 10.0.26100 x64, [job 159717529753](https://github.com/conz20/Brightdesk-Sheets/actions/runs/51663128457/job/159717529753) | installer | Passed | Gap: no dictionary in this build |
+| macOS arm64 and Intel | disk image, package | Outstanding: the jobs had not started when this was written | Not run on macOS (its own checker) |
+
+Not run, by design or because an unattended test cannot do it: writing an export file and importing a complete template (system Save and Open windows), an online language-resource download (Sheets offers none), stopping the storage-format move half way (it is written only by the next save), and speech recognition with real speech (no microphone; generated sound gave no words, as expected). The update check is not yet configured in these builds, so a real update feed failing is not tested. Overall state stays **In progress**.
