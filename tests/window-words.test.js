@@ -394,3 +394,30 @@ test('phrases with cells, numbers and names in them are translated, and those pa
   assert.equal(say('3 pages on paper. Drag a blue line to end a page sooner.').startsWith('3 Seiten auf Papier.'), true);
   assert.equal(say('Type the password of “Budget.xlsx” to open it.').includes('„Budget.xlsx“'), true);
 });
+
+test('every shortcut on the Shortcuts page and every finding of error checking is shown in every language', () => {
+  const shortcuts = [...read('sheets-shortcuts.js').matchAll(/does: '([^']+)'/g)].map(match => match[1]);
+  const checker = read('sheet-checker.js');
+  const start = checker.indexOf("'This formula divides by nothing'");
+  const findings = [...checker.slice(start, checker.indexOf('};', start)).matchAll(/'([A-Z][^'#]+ [^'#]+)'/g)].map(match => match[1]);
+  assert.ok(shortcuts.length > 60, `only ${shortcuts.length} shortcuts were found`);
+  assert.ok(findings.length > 15, `only ${findings.length} findings were found`);
+  for (const { code: language } of translated) {
+    // Some words are the same in both languages, such as Date in French, so this looks in the list of words.
+    const words = JSON.parse(read(`window-words/${language}.json`));
+    assert.deepEqual([...shortcuts, ...findings].filter(text => !words[text]), [], language);
+  }
+});
+
+test('messages that count or name cells are translated for one and for more', () => {
+  const messages = ['1 thing to look at', '4 things to look at', '1 repeated row removed. 8 left.', '2 repeated rows removed. 7 left.', '1 arrow added. Press again to go further.', '3 arrows added. Press again to go further.', 'Found in 1 cell. Now at B4.', 'Found in 12 cells. Now at B4.', '1 cell changed.', '12 cells changed.', 'Every page begins with row 1', 'The mistake starts in B4.', 'Colour rule added to A1:B6', 'B4 has no formula in it.', 'No value of B4 was found that gives 12.5.'];
+  for (const { code: language } of translated) {
+    const say = translatorFor(language);
+    for (const message of messages) {
+      assert.notEqual(say(message), message, `${language}: ${message}`);
+      assert.doesNotMatch(say(message), /[{}]/, `${language}: ${message}`);
+      const cell = message.match(/[A-Z]\d(?::[A-Z]\d)?/)?.[0];
+      if (cell) assert.ok(say(message).includes(cell), `${language}: ${message}`);
+    }
+  }
+});

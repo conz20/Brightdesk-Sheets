@@ -59,7 +59,8 @@ The window of Sheets, with its menus and File area, can be shown in 16 languages
 - The font list, the size list and the Fonts window now open in every language. Before, they appeared only in English.
 - The windows of the Insert, Formulas, Data, Review and Page Layout tabs are translated too, such as recommended charts, controls, links, the watch window, Goal Seek, joining tables and data analysis.
 - The descriptions of the functions are shown in the chosen language. A function is found by its name, by that description and by the English one. Names of functions, such as SUM, are the same in every language.
-- Not translated yet: many messages that appear while a tool is used, such as when something is not filled in correctly, the tips on the Shortcuts page, and the longer explanations of the single data analysis tools.
+- The messages that appear while a tool is used, the explanations of error checking and accessibility, the Shortcuts page and the data analysis tools are translated too.
+- Not translated yet: some short messages with a name or an amount in them, and some descriptions for screen readers.
 - **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
 - **Still in English:** a few messages of the older shared screens.
 - In Arabic the window runs from right to left. The cells keep their left-to-right layout, with column A on the left.
