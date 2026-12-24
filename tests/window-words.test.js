@@ -353,3 +353,44 @@ test('the font list and the size list are found in every language', () => {
 test('in Arabic, words start next to their icon', () => {
   assert.match(read('sheets-window.css'), /\[dir="rtl"\] :is\(\.bd-file-row, \.bd-print-box[^}]*text-align: right/);
 });
+
+test('every function that has a description shows it in every language', () => {
+  const code = read('sheets-tools.js');
+  const start = code.indexOf('const HELP = {');
+  assert.ok(start > 0);
+  const help = [...code.slice(start, code.indexOf('};', start)).matchAll(/^\s+[A-Z]+: (['"])(.+)\1,?$/gm)].map(match => match[2]);
+  assert.ok(help.length > 45, `only ${help.length} descriptions were found`);
+  for (const { code: language } of translated) {
+    const say = translatorFor(language);
+    assert.deepEqual(help.filter(text => say(text) === text), [], language);
+  }
+});
+
+test('the windows of the Insert, Data, Review and Page Layout tabs are shown in every language', () => {
+  const windows = {
+    'sheet-controls.js': ['Spinner (up and down)', 'Go to the cell'],
+    'sheet-joins.js': ['Only rows that are in both'],
+    'sheets-analysis-window.js': ['Leave out repeated rows', 'Watch the chosen cells', 'Put together'],
+    'sheets-care-window.js': ['Nothing to put right on this sheet.', 'The two passwords are not the same.'],
+    'sheets-data-window.js': ['Another sign', 'The answer it must give', 'New name'],
+    'sheets-study-window.js': ['Cells with the numbers', 'Work it out', 'Make the table'],
+    'sheets-views-window.js': ['Put it on the sheet', 'Titles on every page']
+  };
+  for (const [file, phrases] of Object.entries(windows)) {
+    const code = read(file);
+    for (const phrase of phrases) {
+      assert.ok(code.includes(phrase), `${file} no longer says: ${phrase}`);
+      for (const { code: language } of translated) assert.notEqual(translatorFor(language)(phrase), phrase, `${language}: ${phrase}`);
+    }
+  }
+});
+
+test('phrases with cells, numbers and names in them are translated, and those parts stay as they are', () => {
+  const say = translatorFor('de-DE');
+  assert.equal(say('For A1:C9, the best one first.'), 'Für A1:C9, das beste zuerst.');
+  assert.equal(say('Search 480 functions'), '480 Funktionen durchsuchen');
+  assert.equal(say('Repeat row 1'), 'Zeile 1 wiederholen');
+  assert.equal(say('Repeat column A'), 'Spalte A wiederholen');
+  assert.equal(say('3 pages on paper. Drag a blue line to end a page sooner.').startsWith('3 Seiten auf Papier.'), true);
+  assert.equal(say('Type the password of “Budget.xlsx” to open it.').includes('„Budget.xlsx“'), true);
+});

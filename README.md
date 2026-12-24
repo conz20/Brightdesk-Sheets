@@ -57,9 +57,11 @@ The window of Sheets, with its menus and File area, can be shown in 16 languages
 - The start page is translated too: every template's name, group, description and list of what is inside, the formula bar, the status bar and the tips on the sheet tabs. The name of a sheet on its tab, and the words inside a workbook made from a template, stay as they are.
 - The Print page, the other File pages, the names of all ready-made shapes and the Fonts window are translated too. A shape is found by its name in the chosen language and by its English name. Names of fonts and of their styles stay as they are.
 - The font list, the size list and the Fonts window now open in every language. Before, they appeared only in English.
-- Not translated yet: the descriptions of the functions, and the wording inside several windows of the Insert, Formulas, Data and Page layout tools.
+- The windows of the Insert, Formulas, Data, Review and Page Layout tabs are translated too, such as recommended charts, controls, links, the watch window, Goal Seek, joining tables and data analysis.
+- The descriptions of the functions are shown in the chosen language. A function is found by its name, by that description and by the English one. Names of functions, such as SUM, are the same in every language.
+- Not translated yet: many messages that appear while a tool is used, such as when something is not filled in correctly, the tips on the Shortcuts page, and the longer explanations of the single data analysis tools.
 - **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
-- **Still in English:** the explanations inside many pop-up windows, the Fonts window, and a few messages of the older shared screens.
+- **Still in English:** a few messages of the older shared screens.
 - In Arabic the window runs from right to left. The cells keep their left-to-right layout, with column A on the left.
 
 The words are in `src/window-words/`, one file for each language, and `src/window-words.js` shows them. The tests fail when a word, or a blank such as `{count}`, is missing.
