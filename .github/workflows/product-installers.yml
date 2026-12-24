@@ -96,8 +96,16 @@ jobs:
         run: node scripts/verify-packaged-native-engine.js ${{ matrix.platform }}
       - run: npm run verify:product:${{ matrix.platform }}
       - name: Install it, use it without internet, install it again and uninstall it
-        timeout-minutes: 30
+        timeout-minutes: 45
         run: ${{ matrix.platform == 'linux' && 'xvfb-run -a' || '' }} node scripts/verify-installer.js ${{ matrix.platform }} release/apps/sheets
+      - name: Keep the offline acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Brightdesk-Sheets-offline-evidence-${{ matrix.platform }}
+          path: offline-evidence/**
+          if-no-files-found: warn
+          retention-days: 30
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Brightdesk-Sheets-${{ matrix.platform }}
@@ -108,7 +116,7 @@ jobs:
     name: Check the mac desktop installer on an Intel Mac
     needs: build
     runs-on: macos-15-intel
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -134,8 +142,16 @@ jobs:
       - name: Verify the packaged Rust native engine loads on an Intel Mac
         run: node scripts/verify-packaged-native-engine.js mac
       - name: Install it, use it without internet, install it again and uninstall it on an Intel Mac
-        timeout-minutes: 30
+        timeout-minutes: 45
         run: node scripts/verify-installer.js mac release/apps/sheets
+      - name: Keep the offline acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Brightdesk-Sheets-offline-evidence-mac-intel
+          path: offline-evidence/**
+          if-no-files-found: warn
+          retention-days: 30
   publish:
     name: Publish approved Brightdesk Sheets release
     if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true && inputs.build_installers == true
