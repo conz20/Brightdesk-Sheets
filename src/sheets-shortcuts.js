@@ -201,8 +201,8 @@
     {
       name: 'Sheets',
       entries: [
-        { keys: 'Mod+PageDown', does: 'Next sheet', builtIn: true },
-        { keys: 'Mod+PageUp', does: 'Previous sheet', builtIn: true },
+        { keys: 'Mod+PageDown', does: 'Next worksheet', builtIn: true },
+        { keys: 'Mod+PageUp', does: 'Previous worksheet', builtIn: true },
         { keys: ['Shift+F11', 'Alt+Shift+F1'], does: 'New sheet', run: () => addSheetAt(activeDoc().worksheets.length) }
       ]
     }

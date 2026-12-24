@@ -1,4 +1,6 @@
 /* Brightdesk Sheets: formula bar, grid, sheet tabs and bottom bar */
+/* Text that has to stay readable in light and dark mode. */
+html.bd-sheets :is(input, textarea)::placeholder { color: var(--bd-quiet); opacity: 1; }
 html.bd-sheets .sheet-formula-bar:not([hidden]) { display: flex; flex: 0 0 32px; flex-wrap: nowrap; align-items: center; gap: 6px; height: 32px; min-height: 32px; margin: 0; padding: 0 6px; background: var(--bd-bar); border: 0; border-bottom: 1px solid var(--bd-rule); border-radius: 0; }
 html.bd-sheets :is(.sheet-name-box-group, .sheet-formula-input-group) { display: block; min-width: 0; }
 html.bd-sheets :is(.sheet-name-box-group, .sheet-formula-input-group) label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -69,5 +71,6 @@ html.bd-sheets .sheet .cell-caret { display: inline-block; align-self: center; w
 html.bd-sheets.bd-dark .sheet-wrap { filter: invert(.9) hue-rotate(180deg); }
 html.bd-sheets.bd-dark .sheet-wrap :is(img, video, picture) { filter: invert(1) hue-rotate(180deg); } }
 
-/* Text that has to stay readable in light and dark mode. */
-html.bd-sheets :is(input, textarea)::placeholder { color: var(--bd-quiet); opacity: 1; }
+/* Arabic: words start next to their icon from the right too, and Back points back. */
+html.bd-sheets[dir="rtl"] :is(.bd-file-row, .bd-print-box, .bd-print-menu button, .bd-tpl-card) { text-align: right; }
+html.bd-sheets[dir="rtl"] .bd-file-rail > button[aria-label]:first-child svg { transform: scaleX(-1); }

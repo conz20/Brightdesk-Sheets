@@ -101,7 +101,9 @@ const SHEET_DRAW = (() => {
       const words = search.input.value.trim().toLowerCase();
       place.replaceChildren(
         ...library.GROUPS.flatMap(group => {
-          const names = library.names(group).filter(name => `${name} ${group}`.toLowerCase().includes(words));
+          // A shape is found by its name in the chosen language and by its English name.
+          const shown = word => window.BrightdeskWindowWords.say(word);
+          const names = library.names(group).filter(name => `${name} ${group}\n${shown(name)} ${shown(group)}`.toLowerCase().includes(words));
           if (!names.length) return [];
           const list = make(
             'div',
