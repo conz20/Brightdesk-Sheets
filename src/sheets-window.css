@@ -68,3 +68,6 @@ html.bd-sheets .sheet .cell-caret { display: inline-block; align-self: center; w
 @media screen {
 html.bd-sheets.bd-dark .sheet-wrap { filter: invert(.9) hue-rotate(180deg); }
 html.bd-sheets.bd-dark .sheet-wrap :is(img, video, picture) { filter: invert(1) hue-rotate(180deg); } }
+
+/* Text that has to stay readable in light and dark mode. */
+html.bd-sheets :is(input, textarea)::placeholder { color: var(--bd-quiet); opacity: 1; }
