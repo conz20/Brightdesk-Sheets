@@ -68,3 +68,7 @@ html.bd-sheets .sheet .cell-caret { display: inline-block; align-self: center; w
 @media screen {
 html.bd-sheets.bd-dark .sheet-wrap { filter: invert(.9) hue-rotate(180deg); }
 html.bd-sheets.bd-dark .sheet-wrap :is(img, video, picture) { filter: invert(1) hue-rotate(180deg); } }
+
+/* Arabic: words start next to their icon from the right too, and Back points back. */
+html.bd-sheets[dir="rtl"] :is(.bd-file-row, .bd-print-box, .bd-print-menu button, .bd-tpl-card) { text-align: right; }
+html.bd-sheets[dir="rtl"] .bd-file-rail > button[aria-label]:first-child svg { transform: scaleX(-1); }

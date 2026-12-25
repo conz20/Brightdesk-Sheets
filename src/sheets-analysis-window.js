@@ -768,7 +768,7 @@ const SHEET_ANALYSIS = (() => {
     ['average', 'Average'],
     ['max', 'Largest'],
     ['min', 'Smallest'],
-    ['product', 'Product']
+    ['product', 'Product of the numbers']
   ];
   // Puts lines in or takes them out without asking anything. Formulas on all sheets follow.
   function changeRows(change, at, count) {

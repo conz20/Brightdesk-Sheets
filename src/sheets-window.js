@@ -740,13 +740,14 @@ function addSheetsHomeRibbon(toolbar) {
 
   const font = stack(group(toolbar, 'Font'), 'bd-rows');
   const top = stack(font, 'bd-row');
+  // The shared font list finds these two by this name, because their labels change with the language.
   choice(top, {
     caption: 'Font',
     width: 128,
     choices: [...new Set([style.fontFamily || 'Inter', ...SHEETS_FONTS])].map(name => [name, name]),
     value: style.fontFamily || 'Inter',
     pick: value => applySelectedCellStyle({ fontFamily: value })
-  });
+  }).dataset.fontMenu = 'font';
   const size = style.fontSize || 11;
   choice(top, {
     caption: 'Font size',
@@ -754,7 +755,7 @@ function addSheetsHomeRibbon(toolbar) {
     choices: [...new Set([...SHEETS_SIZES, size])].sort((a, b) => a - b).map(value => [String(value), String(value)]),
     value: String(size),
     pick: value => applySelectedCellStyle({ fontSize: Number(value) })
-  });
+  }).dataset.fontMenu = 'size';
   // Chosen characters of the words being written grow or shrink from their own size.
   const step = direction => {
     const now = chosenWordsLook()?.fontSize || size;

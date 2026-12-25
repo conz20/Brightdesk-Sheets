@@ -19,11 +19,13 @@
   ];
   // Menus, pop-up windows and the File area are made when they are opened.
   const OPENED = '.bd-menu, .bd-status-menu, dialog.bd-dialog, .bd-file-area, .sheet-care, .sheet-watch';
-  // Words of the person inside those places: names, recent workbooks and facts about this one.
-  const OWN_WORDS = '[contenteditable="true"], [data-own-words], .bd-file-row:has(time) b, .bd-file-facts dd';
+  // Words of the person inside those places: names, recent workbooks and facts about this one. Names of
+  // fonts and of their styles, and the text that shows a font, are never translated either.
+  const OWN_WORDS =
+    '[contenteditable="true"], [data-own-words], .bd-file-row:has(time) b, .bd-file-facts dd, .bd-list-name, .bd-title, .bd-specimen, .bd-controls option, .bd-style-row h3, .bd-compare-row h3';
   // Sheet names: the name on a tab is the person's, but the tip on the tab is Brightdesk's.
   const OWN_TEXT = '.sheet-tab-list';
-  const ATTRIBUTES = ['title', 'aria-label', 'placeholder', 'data-tooltip'];
+  const ATTRIBUTES = ['title', 'aria-label', 'placeholder', 'data-tooltip', 'label'];
   const SHORTCUTS =
     /^(.*?)((?: \((?:(?:Ctrl|Alt|Shift|Cmd)\+[^)]*|F\d{1,2}|(?:Shift|Alt|Ctrl)\+F\d{1,2})\))+)$/;
 
