@@ -1134,5 +1134,13 @@
   "Remove from your templates": "Rimuovi dai tuoi modelli",
   "Your templates are kept on this device and work without the internet.": "I tuoi modelli restano su questo dispositivo e funzionano senza internet.",
   "Your template": "Il tuo modello",
-  "Remove this template? The file you downloaded is not changed.": "Rimuovere questo modello? Il file scaricato non viene modificato."
+  "Remove this template? The file you downloaded is not changed.": "Rimuovere questo modello? Il file scaricato non viene modificato.",
+  "Print entire workbook": "Stampa l’intera cartella di lavoro",
+  "Every sheet that is not hidden": "Tutti i fogli non nascosti",
+  "Print row and column headings": "Stampa le intestazioni di righe e colonne",
+  "Fit width": "Adatta alla larghezza",
+  "Show the whole width": "Mostra tutta la larghezza",
+  "Not taking jobs": "Non accetta lavori",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Inviato, ma la stampante è in pausa. Stamperà quando riparte.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Inviato, ma la stampante è offline. Stamperà quando torna disponibile."
 }

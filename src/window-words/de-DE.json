@@ -1134,5 +1134,13 @@
   "Remove from your templates": "Aus Ihren Vorlagen entfernen",
   "Your templates are kept on this device and work without the internet.": "Ihre Vorlagen bleiben auf diesem Gerät und funktionieren ohne Internet.",
   "Your template": "Ihre Vorlage",
-  "Remove this template? The file you downloaded is not changed.": "Diese Vorlage entfernen? Die heruntergeladene Datei bleibt unverändert."
+  "Remove this template? The file you downloaded is not changed.": "Diese Vorlage entfernen? Die heruntergeladene Datei bleibt unverändert.",
+  "Print entire workbook": "Gesamte Arbeitsmappe drucken",
+  "Every sheet that is not hidden": "Jedes nicht ausgeblendete Blatt",
+  "Print row and column headings": "Zeilen- und Spaltenköpfe drucken",
+  "Fit width": "Breite anpassen",
+  "Show the whole width": "Die ganze Breite zeigen",
+  "Not taking jobs": "Nimmt keine Aufträge an",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Gesendet, aber der Drucker ist angehalten. Er druckt, sobald er wieder startet.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Gesendet, aber der Drucker ist offline. Er druckt, sobald er wieder da ist."
 }

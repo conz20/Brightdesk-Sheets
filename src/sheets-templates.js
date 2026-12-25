@@ -1357,6 +1357,9 @@
     'mileage-log': { months: { place: [910, 260, 360, 280] } }
   };
 
+  // These are narrow enough to stand upright. The others lie on their side. All of them fit the width of one page.
+  const UPRIGHT = ['invoice', 'to-do-list', 'monthly-budget', 'household-budget'];
+
   // The finished workbook, in the form that Sheets keeps.
   function build(id) {
     const item = LIST.find(other => other.id === id);
@@ -1367,6 +1370,8 @@
       const [x, y, width, height] = place;
       Object.assign(chart, { place: { x, y, width, height } }, range ? { range: area(range) } : {});
     }
+    for (const sheet of worksheets)
+      sheet.extras = { ...sheet.extras, paper: { paper: 'A4', landscape: !UPRIGHT.includes(id), margins: 'narrow', scaling: 'columns' } };
     return {
       title: item.name,
       worksheets,

@@ -184,7 +184,14 @@
     },
     paper: value =>
       value && PAPERS.includes(value.paper) && PAPER_MARGINS.includes(value.margins) && typeof value.landscape === 'boolean'
-        ? { paper: value.paper, landscape: value.landscape, margins: value.margins }
+        ? {
+            paper: value.paper,
+            landscape: value.landscape,
+            margins: value.margins,
+            // The sheet is made smaller to fit on one page, or on the width of one page.
+            ...(['sheet', 'columns'].includes(value.scaling) ? { scaling: value.scaling } : {}),
+            ...(value.headings === true ? { headings: true } : {})
+          }
         : null,
     scenarios: list =>
       listOf(list)

@@ -1134,5 +1134,13 @@
   "Remove from your templates": "Hapus dari templat Anda",
   "Your templates are kept on this device and work without the internet.": "Templat Anda disimpan di perangkat ini dan berfungsi tanpa internet.",
   "Your template": "Templat Anda",
-  "Remove this template? The file you downloaded is not changed.": "Hapus templat ini? File yang Anda unduh tidak berubah."
+  "Remove this template? The file you downloaded is not changed.": "Hapus templat ini? File yang Anda unduh tidak berubah.",
+  "Print entire workbook": "Cetak seluruh buku kerja",
+  "Every sheet that is not hidden": "Setiap lembar yang tidak disembunyikan",
+  "Print row and column headings": "Cetak judul baris dan kolom",
+  "Fit width": "Paskan lebar",
+  "Show the whole width": "Tampilkan seluruh lebar",
+  "Not taking jobs": "Tidak menerima tugas",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Terkirim, tetapi printer dijeda. Pencetakan berjalan saat printer dimulai lagi.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Terkirim, tetapi printer offline. Pencetakan berjalan saat printer kembali."
 }
