@@ -115,7 +115,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Right-click the bottom bar to choose what it shows. Tick or untick cell mode (Ready, Enter or Edit), selected cells, Caps Lock, Num Lock, Scroll Lock, Average, Count, Numerical count, Minimum, Maximum, Sum and zoom. The choice is remembered on this device.
 - Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
 - Set the font, size, alignment, borders, fill, text colour and number format of cells. Excel workbooks keep them.
-- Dictate in English into a cell. Speech becomes text on this computer, with no internet, and no sound is kept. Say "new line" on its own to move to the cell below.
+- Dictate in 19 languages into a cell, and choose the language in the dictation bar. Speech becomes text on this computer, with no internet, and no sound is kept. Say "new line" on its own to move to the cell below.
 - Use File for New, Open, Info, Save, Save as, Print, Share, Export and Options. New and Open put the document you had aside, and Recent brings it back. The newest 50 are kept on this computer.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
 - The Print page starts with the default printer of the computer and says when a printer is paused or offline. It leaves out colour or two-sided printing when the printer has said it cannot do them, takes margins of your own in centimetres, and opens the printer settings of the computer to add a printer. What comes out of the printer is the same paper as the preview.
@@ -351,7 +351,7 @@ Opening the program while it is already open now shows the open window. Two copi
 
 `src/frame/` holds the shared Brightdesk window: title bar, AutoSave, menus, email, dictation and the question before closing. `src/sheets-window.js` adds the Sheets ribbon, grid and bottom bar. The other Brightdesk products will use the same shared folder.
 
-Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model. `scripts/prepare-speech-model.js` fetches the model when Sheets is packaged and refuses anything that does not match the pinned SHA-256 values; Sheets itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
+Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, and the multilingual Whisper base model for 18 other languages. `scripts/prepare-speech-model.js` fetches the model when Sheets is packaged and refuses anything that does not match the pinned SHA-256 values; Sheets itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
 
 
 ### Mac microphone permission
