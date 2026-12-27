@@ -605,10 +605,13 @@ function typeSheetsPhrase(phrase) {
     jumpToSheetCell(sheetNavigation.formatCellAddress(row + 1, col));
     return;
   }
-  const words = phrase.text.replace(/\.$/, '');
-  const number = words.replace(/,/g, '');
+  const words = phrase.text.replace(/[.。]$/, '');
+  // Other languages write 3,5 and 1.234 differently from English, so only whole numbers are read as numbers there.
+  const english = document.querySelector('#bd-dictation select')?.value === 'en';
+  const number = english ? words.replace(/,/g, '') : words;
+  const isNumber = (english ? /^-?\d+(?:\.\d+)?$/ : /^-?\d+$/).test(number);
   const now = cellRaw(row, col);
-  setCell(row, col, now ? `${now} ${words}` : /^-?\d+(?:\.\d+)?$/.test(number) ? number : words);
+  setCell(row, col, now ? `${now}${window.BrightdeskSpeechSegmenter.spaceBefore(String(now), words)}${words}` : isNumber ? number : words);
   renderSheet();
 }
 
