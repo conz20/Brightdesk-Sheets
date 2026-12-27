@@ -384,10 +384,13 @@ test('bars and icons are put over the colour of a cell, and never take it away',
   }
   assert.equal(paint(null).backgroundImage, '');
   assert.equal(paint(null).paddingLeft, '');
-  assert.match(paint({ bar: 0.4, barColour: '#B7DFC8' }).backgroundImage, /#B7DFC8 40%/);
+  // A bar is one plain colour with the width of its part. A see-through end printed with a dark edge.
+  const bar = paint({ bar: 0.4, barColour: '#B7DFC8' });
+  assert.equal(bar.backgroundImage, 'linear-gradient(#B7DFC8, #B7DFC8)');
+  assert.equal(bar.backgroundSize, '40% 100%');
   const both = paint({ bar: 0.4, barColour: '#B7DFC8', icon: { set: 'flags', at: 1 } });
   assert.match(both.backgroundImage, /^url\(.*\), linear-gradient/);
-  assert.equal(both.backgroundSize, '15px 15px, 100% 100%');
+  assert.equal(both.backgroundSize, '15px 15px, 40% 100%');
   assert.equal(both.paddingLeft, '23px');
   assert.equal(paint({ icon: { set: 'flags', at: 1, only: true } }).paddingLeft, '');
 });
