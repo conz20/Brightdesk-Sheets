@@ -62,6 +62,7 @@ The window of Sheets, with its menus and File area, can be shown in 34 languages
 - The messages that appear while a tool is used, the explanations of error checking and accessibility, the Shortcuts page and the data analysis tools are translated too.
 - Not translated yet: some short messages with a name or an amount in them, and some descriptions for screen readers.
 - **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
+- **Clearer wording:** the label Colour now names a colour to choose in the eight languages where it meant “in colour”, and the start page calls New by its own name in Greek, Tamil and Urdu.
 - **Still in English:** a few messages of the older shared screens.
 - In Arabic the window runs from right to left. The cells keep their left-to-right layout, with column A on the left.
 
