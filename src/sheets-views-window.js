@@ -165,19 +165,26 @@ const SHEET_VIEWS = (() => {
     paper: 'A4',
     landscape: false,
     margins: 'normal',
+    scaling: 'none',
     ...extras().paper
   });
   // How the sheet lands on paper: the same table as for printing, in a place nobody sees.
   function measurePaper() {
-    const { paper, landscape, margins } = paperNow();
+    const { paper, landscape, margins, scaling } = paperNow();
     const [, narrow, long] = rules.PAPERS[paper];
     const [, upright, sideways] = rules.MARGINS[margins];
     const [width, height] = (landscape ? [long, narrow] : [narrow, long]).map(size => (size / 25.4) * 96);
-    preparePrintedSheet();
+    const before = sheetsPrintScaling;
+    sheetsPrintScaling = scaling === 'none' ? null : { id: scaling, choices: paperNow() };
+    try {
+      preparePrintedSheet();
+    } finally {
+      sheetsPrintScaling = before;
+    }
     const page = document.getElementById('sheets-print');
     page.hidden = false;
     page.classList.add('is-measured');
-    page.style.width = `${width - sideways * 192}px`;
+    page.style.width = scaling === 'none' ? `${width - sideways * 192}px` : 'max-content';
     const blocks = [...page.querySelectorAll('table')].map(table => ({
       titles: table.tHead?.rows.length || 0,
       columns: table.dataset.columns.split('-').map(Number),
@@ -365,7 +372,17 @@ const SHEET_VIEWS = (() => {
         caption,
         current: now.margins === id,
         pick: () => set({ margins: id })
-      }))
+      })),
+      {
+        caption: 'Fit all columns on one page',
+        current: now.scaling === 'columns',
+        pick: () => set({ scaling: now.scaling === 'columns' ? 'none' : 'columns' })
+      },
+      {
+        caption: 'Print row and column headings',
+        current: now.headings === true,
+        pick: () => set({ headings: !now.headings })
+      }
     ]);
   }
   /* ---------- words on every page, and titles that come back ---------- */
@@ -434,12 +451,12 @@ const SHEET_VIEWS = (() => {
   }
 
   // The Print page and this sheet use the same paper.
-  function keepPaper({ paper, landscape, margins }) {
+  function keepPaper({ paper, landscape, margins, scaling }) {
     const now = paperNow();
-    if (now.paper === paper && now.landscape === landscape && now.margins === margins) return;
+    if (now.paper === paper && now.landscape === landscape && now.margins === margins && now.scaling === scaling) return;
     activeDoc().extras = model.clean({
       ...extras(),
-      paper: { paper, landscape, margins }
+      paper: { ...now, paper, landscape, margins, scaling }
     });
     persist();
     if (isPaged) renderSheet();
