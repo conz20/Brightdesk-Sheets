@@ -1785,5 +1785,7 @@
   "Found in {count} cells. Now at {cell}.": "Ditemukan di {count} sel. Kini di {cell}.",
   "1 cell changed.": "1 sel diubah.",
   "{count} cells changed.": "{count} sel diubah.",
-  "Turn filters off": "Nonaktifkan filter"
+  "Turn filters off": "Nonaktifkan filter",
+  "Stays on this computer": "Tetap di komputer ini",
+  "Dictation language": "Bahasa dikte"
 }

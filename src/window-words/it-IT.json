@@ -1785,5 +1785,7 @@
   "Found in {count} cells. Now at {cell}.": "Trovato in {count} celle. Ora in {cell}.",
   "1 cell changed.": "1 cella modificata.",
   "{count} cells changed.": "{count} celle modificate.",
-  "Turn filters off": "Disattiva i filtri"
+  "Turn filters off": "Disattiva i filtri",
+  "Stays on this computer": "Resta su questo computer",
+  "Dictation language": "Lingua di dettatura"
 }

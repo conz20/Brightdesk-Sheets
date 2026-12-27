@@ -1785,5 +1785,7 @@
   "Found in {count} cells. Now at {cell}.": "셀 {count}개에서 찾았습니다. 지금은 {cell}입니다.",
   "1 cell changed.": "셀 1개를 바꾸었습니다.",
   "{count} cells changed.": "셀 {count}개를 바꾸었습니다.",
-  "Turn filters off": "필터 끄기"
+  "Turn filters off": "필터 끄기",
+  "Stays on this computer": "이 컴퓨터에만 남습니다",
+  "Dictation language": "받아쓰기 언어"
 }

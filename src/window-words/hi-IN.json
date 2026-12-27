@@ -1785,5 +1785,7 @@
   "Found in {count} cells. Now at {cell}.": "{count} सेल में मिला। अभी {cell} पर।",
   "1 cell changed.": "1 सेल बदला गया।",
   "{count} cells changed.": "{count} सेल बदले गए।",
-  "Turn filters off": "फ़िल्टर बंद करें"
+  "Turn filters off": "फ़िल्टर बंद करें",
+  "Stays on this computer": "इसी कंप्यूटर पर रहता है",
+  "Dictation language": "श्रुतलेख की भाषा"
 }

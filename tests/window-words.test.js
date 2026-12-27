@@ -35,7 +35,7 @@ test('the newer languages have every word of the language page', () => {
     const { translations, direction } = JSON.parse(read('languages', file));
     // Sheets shows the English word, translated by the window, for the two the first languages lack.
     if (!['fr-FR', 'de-DE', 'es-ES'].includes(code)) assert.deepEqual(SHEETS_TRANSLATION_KEYS.filter(key => !translations[key]?.trim()), [], code);
-    assert.equal(direction, code === 'ar-SA' ? 'rtl' : 'ltr');
+    assert.equal(direction, ['ar-SA', 'ur-PK', 'fa-IR', 'he-IL'].includes(code) ? 'rtl' : 'ltr');
   }
 });
 
@@ -361,8 +361,9 @@ test('every function that has a description shows it in every language', () => {
   const help = [...code.slice(start, code.indexOf('};', start)).matchAll(/^\s+[A-Z]+: (['"])(.+)\1,?$/gm)].map(match => match[2]);
   assert.ok(help.length > 45, `only ${help.length} descriptions were found`);
   for (const { code: language } of translated) {
-    const say = translatorFor(language);
-    assert.deepEqual(help.filter(text => say(text) === text), [], language);
+    // Some words are the same in both languages, such as Square root in Filipino, so this looks in the list of words.
+    const words = JSON.parse(read(`window-words/${language}.json`));
+    assert.deepEqual(help.filter(text => !words[text]), [], language);
   }
 });
 

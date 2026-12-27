@@ -1785,5 +1785,7 @@
   "Found in {count} cells. Now at {cell}.": "在 {count} 个单元格中找到。当前位于 {cell}。",
   "1 cell changed.": "已更改 1 个单元格。",
   "{count} cells changed.": "已更改 {count} 个单元格。",
-  "Turn filters off": "关闭筛选"
+  "Turn filters off": "关闭筛选",
+  "Stays on this computer": "仅保留在此计算机上",
+  "Dictation language": "听写语言"
 }

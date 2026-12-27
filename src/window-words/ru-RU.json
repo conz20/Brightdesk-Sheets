@@ -1785,5 +1785,7 @@
   "Found in {count} cells. Now at {cell}.": "Найдено ячеек: {count}. Сейчас: {cell}.",
   "1 cell changed.": "Изменена 1 ячейка.",
   "{count} cells changed.": "Изменено ячеек: {count}.",
-  "Turn filters off": "Выключить фильтры"
+  "Turn filters off": "Выключить фильтры",
+  "Stays on this computer": "Остаётся на этом компьютере",
+  "Dictation language": "Язык диктовки"
 }

@@ -1785,5 +1785,7 @@
   "Found in {count} cells. Now at {cell}.": "{count} 個のセルで見つかりました。現在は {cell} です。",
   "1 cell changed.": "1 個のセルを変更しました。",
   "{count} cells changed.": "{count} 個のセルを変更しました。",
-  "Turn filters off": "フィルターをオフにする"
+  "Turn filters off": "フィルターをオフにする",
+  "Stays on this computer": "このコンピューターから外に出ません",
+  "Dictation language": "音声入力の言語"
 }

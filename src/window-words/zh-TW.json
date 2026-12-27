@@ -1785,5 +1785,7 @@
   "Found in {count} cells. Now at {cell}.": "在 {count} 個儲存格中找到。目前位於 {cell}。",
   "1 cell changed.": "已變更 1 個儲存格。",
   "{count} cells changed.": "已變更 {count} 個儲存格。",
-  "Turn filters off": "關閉篩選"
+  "Turn filters off": "關閉篩選",
+  "Stays on this computer": "僅保留在此電腦上",
+  "Dictation language": "聽寫語言"
 }

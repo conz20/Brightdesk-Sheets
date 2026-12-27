@@ -1785,5 +1785,7 @@
   "Found in {count} cells. Now at {cell}.": "{count} hücrede bulundu. Şimdi {cell} hücresinde.",
   "1 cell changed.": "1 hücre değiştirildi.",
   "{count} cells changed.": "{count} hücre değiştirildi.",
-  "Turn filters off": "Filtreleri kapat"
+  "Turn filters off": "Filtreleri kapat",
+  "Stays on this computer": "Bu bilgisayarda kalır",
+  "Dictation language": "Dikte dili"
 }

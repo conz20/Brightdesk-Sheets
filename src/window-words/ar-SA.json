@@ -1785,5 +1785,7 @@
   "Found in {count} cells. Now at {cell}.": "عدد الخلايا المطابقة: {count}. الآن عند {cell}.",
   "1 cell changed.": "تغيّرت خلية واحدة.",
   "{count} cells changed.": "الخلايا التي تغيّرت: {count}.",
-  "Turn filters off": "إيقاف التصفية"
+  "Turn filters off": "إيقاف التصفية",
+  "Stays on this computer": "يبقى على هذا الكمبيوتر",
+  "Dictation language": "لغة الإملاء"
 }

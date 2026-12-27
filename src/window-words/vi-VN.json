@@ -1785,5 +1785,7 @@
   "Found in {count} cells. Now at {cell}.": "Tìm thấy trong {count} ô. Hiện ở {cell}.",
   "1 cell changed.": "Đã đổi 1 ô.",
   "{count} cells changed.": "Đã đổi {count} ô.",
-  "Turn filters off": "Tắt bộ lọc"
+  "Turn filters off": "Tắt bộ lọc",
+  "Stays on this computer": "Chỉ lưu trên máy tính này",
+  "Dictation language": "Ngôn ngữ đọc chính tả"
 }
