@@ -1106,7 +1106,9 @@ const SHEET_TOOLS = (() => {
     list.setAttribute('aria-label', 'Functions');
     const show = () => {
       const words = search.input.value.trim().toLowerCase();
-      const found = order.filter(name => name.toLowerCase().includes(words) || HELP[name]?.toLowerCase().includes(words));
+      // What a function does is shown in the chosen language, so it is found by those words and by the English ones.
+      const isTold = help => help && [help, window.BrightdeskWindowWords.say(help)].some(text => text.toLowerCase().includes(words));
+      const found = order.filter(name => name.toLowerCase().includes(words) || isTold(HELP[name]));
       found.sort((a, b) => Number(b.toLowerCase().startsWith(words)) - Number(a.toLowerCase().startsWith(words)));
       list.replaceChildren(
         ...found.map(name => {
