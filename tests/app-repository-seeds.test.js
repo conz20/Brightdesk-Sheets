@@ -11,7 +11,8 @@ const {
   repositoryBundleReadme,
   repositoryReadme,
   socialPreview,
-  productWorkflow
+  productWorkflow,
+  shouldCopy
 } = require('../scripts/create-app-repository-seeds');
 
 test('product repository catalogue contains exactly the ten approved products', () => {
@@ -25,6 +26,37 @@ test('product repository catalogue contains exactly the ten approved products', 
     'Brightdesk-Database', 'Brightdesk-Forms', 'Brightdesk-Lists', 'Brightdesk-Planner',
     'Brightdesk-To-Do', 'Brightdesk-Workspace'
   ]);
+});
+
+test('product folders leave out the Rust build output and the built engine, which git never keeps', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-seed-source-'));
+  const output = path.join(root, 'out');
+  try {
+    for (const file of [
+      'rust/Cargo.toml',
+      'rust/crates/brightdesk-engine/src/lib.rs',
+      'rust/target/release/libbrightdesk_engine.so',
+      'native/brightdesk_engine.node',
+      'native/README.md',
+      'src/target/keep.js'
+    ]) {
+      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      fs.writeFileSync(path.join(root, file), 'x');
+    }
+    const copied = file => shouldCopy(path.join(root, file), root, output);
+    assert.equal(copied('rust/target'), false, 'the Cargo build folder is not copied');
+    assert.equal(copied('rust/target/release/libbrightdesk_engine.so'), false);
+    assert.equal(copied('native/brightdesk_engine.node'), false, 'the built engine is not copied');
+    assert.equal(copied('rust'), true);
+    assert.equal(copied('rust/Cargo.toml'), true);
+    assert.equal(copied('rust/crates/brightdesk-engine/src/lib.rs'), true);
+    assert.equal(copied('native/README.md'), true);
+    assert.equal(copied('src/target'), true, 'only the Cargo build folder is left out, not every folder called target');
+    assert.equal(copied('node_modules'), false);
+    assert.equal(copied('out'), false, 'the output folder is never copied into itself');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('generated customer copy uses approved product wording', () => {
@@ -113,6 +145,9 @@ test('product repository generation creates ten locked product folders with orig
       assert.equal((dependabot.match(/interval: weekly/g) || []).length, 2);
       assert.ok(fs.existsSync(path.join(destination, 'src', 'app.js')));
       assert.ok(fs.existsSync(path.join(destination, 'src', 'main.js')));
+      assert.ok(fs.existsSync(path.join(destination, 'rust', 'Cargo.toml')));
+      assert.equal(fs.existsSync(path.join(destination, 'rust', 'target')), false);
+      assert.equal(fs.existsSync(path.join(destination, 'native', 'brightdesk_engine.node')), false);
     }
   } finally {
     fs.rmSync(output, { recursive: true, force: true });
