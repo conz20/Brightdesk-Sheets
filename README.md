@@ -274,6 +274,10 @@ The Electron main process validates the configured product ID against the shared
 `npm test` uses Node.js 24's built-in automatic test discovery (`node --test`). It runs discovered test files under `tests/`, including newly added regression tests, without maintaining a manually curated file list. Platform-specific installer acceptance must still be run on the relevant native operating system; a macOS test run does not verify Windows or Linux installer behaviour.
 
 
+### Product folder tests and build output
+
+`npm run repositories:prepare` and its tests copy the repository into product folders. They leave out `rust/target` and the built `native/*.node`, which git never keeps. After `npm run rust:check` the Rust build folder is about 270 MB, and copying it ten times made the tests run past the 15-minute CI limit on 28 December 2026. The Pages check now prepares only the Pages folder (`appIds: ['pages']`).
+
 ## Local image preview fallbacks
 
 App Centre preview cards now use a shared Brightdesk placeholder when a local preview image cannot be loaded. The browser component, stylesheet and eight original SVG placeholder files are bundled locally under `src/vendor/brightdesk-design-system/`; they do not use a CDN, remote image service or runtime network request. The `UPSTREAM.json` file records the exact Design System source commit and file hashes. The fallback is for unavailable preview media and is not a verified product screenshot.

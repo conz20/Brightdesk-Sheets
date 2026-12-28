@@ -73,6 +73,13 @@ const PRODUCT_TEST_FILES = Object.freeze([
 ]);
 
 const excludedDirectories = new Set(['.git', 'node_modules', 'release', 'reports', 'coverage', '.next', 'dist']);
+// Build output that .gitignore keeps out of the repository. The Rust build folder
+// is hundreds of megabytes after `npm run rust:check`; copying it into ten product
+// folders made the tests run past the CI time limit.
+const excludedBuildOutput = [
+  relative => relative === 'rust/target' || relative.startsWith('rust/target/'),
+  relative => /^native\/[^/]+\.node$/.test(relative)
+];
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -316,12 +323,14 @@ function productWorkflow(product) {
   ].join('\n') + '\n';
 }
 
-function shouldCopy(source, destination, outputDir) {
+function shouldCopy(source, sourceRoot, outputDir) {
   const name = path.basename(source);
   if (excludedDirectories.has(name) || name === '.DS_Store') return false;
   const resolvedOutput = path.resolve(outputDir);
   const resolvedSource = path.resolve(source);
   if (resolvedSource === resolvedOutput || resolvedSource.startsWith(resolvedOutput + path.sep)) return false;
+  const relative = path.relative(path.resolve(sourceRoot), resolvedSource).split(path.sep).join('/');
+  if (excludedBuildOutput.some(isBuildOutput => isBuildOutput(relative))) return false;
   if (name === '.github') return false;
   return true;
 }
@@ -358,8 +367,15 @@ function makePackage(product, target) {
   fs.writeFileSync(lockPath, `${JSON.stringify(lock, null, 2)}\n`);
 }
 
-function createProductRepositorySeeds({ rootDir = path.resolve(__dirname, '..'), outputDir = path.join(rootDir, 'release', 'product-repository-folders') } = {}) {
+function createProductRepositorySeeds({ rootDir = path.resolve(__dirname, '..'), outputDir = path.join(rootDir, 'release', 'product-repository-folders'), appIds } = {}) {
   const sourceRoot = path.resolve(rootDir);
+  let products = PRODUCT_REPOSITORIES;
+  if (appIds !== undefined) {
+    const wanted = new Set(appIds);
+    const unknown = [...wanted].filter(appId => !PRODUCT_REPOSITORIES.some(product => product.appId === appId));
+    if (!wanted.size || unknown.length) throw new Error('Choose one or more of the ten Brightdesk products' + (unknown.length ? ': ' + unknown.join(', ') + ' is not one of them.' : '.'));
+    products = PRODUCT_REPOSITORIES.filter(product => wanted.has(product.appId));
+  }
   const destinationRoot = path.resolve(outputDir);
   if (sourceRoot === destinationRoot || destinationRoot.startsWith(sourceRoot + path.sep) === false && sourceRoot.startsWith(destinationRoot + path.sep)) {
     throw new Error('The repository seed output must not replace or contain the Brightdesk source root.');
@@ -369,15 +385,15 @@ function createProductRepositorySeeds({ rootDir = path.resolve(__dirname, '..'),
   fs.writeFileSync(path.join(destinationRoot, 'README-START-HERE.md'), repositoryBundleReadme());
   const results = [];
 
-  for (const product of PRODUCT_REPOSITORIES) {
+  for (const product of products) {
     const target = path.join(destinationRoot, product.repository);
     fs.rmSync(target, { recursive: true, force: true });
     for (const entry of fs.readdirSync(sourceRoot, { withFileTypes: true })) {
       const source = path.join(sourceRoot, entry.name);
-      if (!shouldCopy(source, target, destinationRoot)) continue;
+      if (!shouldCopy(source, sourceRoot, destinationRoot)) continue;
       fs.cpSync(source, path.join(target, entry.name), {
         recursive: true,
-        filter: nestedSource => shouldCopy(nestedSource, target, destinationRoot)
+        filter: nestedSource => shouldCopy(nestedSource, sourceRoot, destinationRoot)
       });
     }
 
@@ -446,5 +462,6 @@ module.exports = {
   repositoryReadme,
   socialPreview,
   productWorkflow,
+  shouldCopy,
   standaloneWorkflow: productWorkflow
 };
