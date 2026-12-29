@@ -163,14 +163,20 @@ async function openTab(page, tab) {
   );
 }
 
-// Presses a ribbon button by the words on it or its label.
+// Presses a ribbon button by the words on it or its label, also when its group is folded.
 const pressRibbon = (page, caption) =>
   until(`the ribbon button "${caption}"`, () =>
     page.run(`caption => {
-      const button = [...document.querySelectorAll('#toolbar button')].find(item => item.getClientRects().length && !item.disabled && ((item.getAttribute('aria-label') || '').trim() === caption || item.textContent.trim() === caption));
-      if (!button) return false;
-      button.click();
-      return true;
+      const named = [...document.querySelectorAll('#toolbar button')].filter(item => !item.disabled && ((item.getAttribute('aria-label') || '').trim() === caption || item.textContent.trim() === caption));
+      const button = named.find(item => item.getClientRects().length);
+      if (button) {
+        button.click();
+        return true;
+      }
+      // In a narrow window the ribbon folds whole groups into one button. A person opens the group first.
+      const group = named.map(item => item.closest('.bd-group.is-folded:not(.is-open)')).find(Boolean);
+      group?.querySelector(':scope > .bd-ribbon-fold')?.click();
+      return false;
     }`, caption)
   );
 
