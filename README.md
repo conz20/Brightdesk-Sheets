@@ -330,7 +330,7 @@ The test runs Sheets from its source code.
 - OF-005: a change typed 2.5 seconds before the program is ended without warning is still there (Sheets asks for saved work to be written every second), and a template import stopped half way (a `.staging` folder, and a template folder whose description is cut short) is not offered. Sheets keeps workbooks in Chromium's local storage, whose own journal cannot be stopped at a chosen byte from outside. A complete template is **not** imported first, because that needs the system's Open window;
 - OF-007 and OF-008: an optional font download and the update check fail cleanly offline while typing in a cell still saves; after reconnecting, nothing is repeated by itself and asking for new fonts works again without a restart;
 - OF-010: the marker words in cells, names, the CSV file name and the customer folders appear in no request, and only the update and Brightdesk-Fonts addresses are asked for;
-- OF-011: bundled fonts and language packs work offline and a language that is not provided gives only its own message. Spelling is recorded as a **gap** on Windows and Linux, because no dictionary comes with this build (see "Spelling dictionaries and the network"), and as **not run** on macOS, whose own spell checker this check cannot read;
+- OF-011: bundled fonts and language packs work offline and a language that is not provided gives only its own message. A wrong word typed in a text box gets a correction from the right-click menu;
 - OF-012: a workbook in the earlier one-sheet storage format opens as a workbook with sheets offline, its formula calculates, and it is saved in the current format. A move stopped half way is not tested: it happens in memory and is written only by the next save.
 
 `tests/installed-acceptance.test.js` proves the stand-in internet catches customer words in an address, a header or the start of a secure connection, and that the answers the check expects are what Sheets' own formula, sort, filter and table code gives. The update check is not yet configured in these builds, so a real update feed failing has not been tested, and the offline-first status stays **In progress**.
@@ -351,7 +351,11 @@ Every label that the window asks for now has English text. Some ribbon labels sh
 
 ### Spelling dictionaries and the network
 
-On Windows and Linux, Electron's built-in spell checker used to download dictionaries from a Google server when the program opened. `src/spellcheck-network.js` stops that. The automatic red underlines therefore no longer appear there. Spelling can be checked only with a dictionary installed through Brightdesk, and no Brightdesk dictionary pack has been released yet. macOS keeps its own spell checker.
+On Windows and Linux, Electron's built-in spell checker used to download dictionaries from a Google server when the program opened. `src/spellcheck-network.js` stops that. English word lists (Australia, Canada, United Kingdom and United States) come with Brightdesk Sheets in `src/spelling/` instead, and `src/bundled-spelling.js` puts them where the checker looks. Spelling follows the English of the computer. Windows uses its own list where it has one. macOS uses its own spell checker.
+
+Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). There is no "add to dictionary" yet. Linux does not check other languages. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
+
+The word lists are the files Electron publishes with version 45.8.2 (`src/spelling/files.json` has their SHA-256). They are made from SCOWL. Their licences are beside them.
 
 ### Saved work after a sudden stop
 
