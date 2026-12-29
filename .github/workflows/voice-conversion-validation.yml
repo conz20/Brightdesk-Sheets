@@ -22,6 +22,9 @@ on:
   push:
     branches: [feat/local-voice-conversion-integration]
     paths-ignore: ['**/*.md','**/*.mdx']
+  schedule:
+    - cron: '7 16 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -34,19 +37,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: win
-            platform_label: Windows x64
-            runner: windows-latest
-            resources_dir: win-unpacked/resources
-          - platform: mac
-            platform_label: macOS universal2
-            runner: macos-latest
-            resources_dir: mac-universal/Brightdesk Sheets.app/Contents/Resources
-          - platform: linux
-            platform_label: Linux x64
-            runner: ubuntu-latest
-            resources_dir: linux-unpacked/resources
+        # Mac machines are scarce on the free plan, so Mac runs once a day and before a release, not on every change.
+        include: >-
+          ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+          && '[{"platform":"win","platform_label":"Windows x64","runner":"windows-latest","resources_dir":"win-unpacked/resources"},{"platform":"mac","platform_label":"macOS universal2","runner":"macos-latest","resources_dir":"mac-universal/Brightdesk Sheets.app/Contents/Resources"},{"platform":"linux","platform_label":"Linux x64","runner":"ubuntu-latest","resources_dir":"linux-unpacked/resources"}]'
+          || '[{"platform":"win","platform_label":"Windows x64","runner":"windows-latest","resources_dir":"win-unpacked/resources"},{"platform":"linux","platform_label":"Linux x64","runner":"ubuntu-latest","resources_dir":"linux-unpacked/resources"}]') }}
     steps:
       - name: Keep the exact committed line endings
         if: matrix.platform == 'win'
@@ -109,7 +104,7 @@ jobs:
         run: npm run dist:product:${{ matrix.platform }}
       - run: npm run verify:voice-native
       - name: Verify the packaged native voice runtime
-        run: node scripts/verify-native-voice-runtime.js "release/apps/sheets/${{ matrix.resources_dir }}/native-host"
+        run: node scripts/verify-native-voice-runtime.js "release/apps/sheets/${{ matrix.resources_dir }}/native-host" --dictation
       - name: Verify the Sheets ${{ matrix.platform }} installer
         run: npm run verify:product:${{ matrix.platform }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

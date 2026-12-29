@@ -118,3 +118,14 @@ Branch `feat/computer-language-2026-12-27`, made from main at `0e415d1ec6da3b657
 - **Windows and macOS:** outstanding until the Offline acceptance workflow on this pull request has run there. A test on Linux is not evidence for them.
 - **Not yet done:** menus for the 59 catalogue languages that have no translation yet (marked "none yet" in the catalogue); the 33 translated menu packs are machine-made and marked as not yet checked by a native speaker; spelling for a language without a Brightdesk dictionary on Windows and Linux; dictation in languages without an offline speech model.
 
+## Offline acceptance cases on the installed program, 25 December 2026
+
+`scripts/verify-installed-acceptance.js`, called by `node scripts/verify-installer.js <win|mac|linux> release/apps/sheets` after the first install of each installed form, runs the offline-first test matrix cases on the installed Brightdesk Sheets (see README, "Offline acceptance on the installed program"). Commit `fc00a3de3b733f184d4281927bf79b5d9841618e`, pull request #177, [run 51663128457](https://github.com/conz20/Brightdesk-Sheets/actions/runs/51663128457). Node.js 26.14.0. Each job keeps a JSON report per installed form as `Brightdesk-Sheets-offline-evidence-<platform>` for 30 days.
+
+| System | Installed form | OF-002/003 reopen, OF-003, OF-004, OF-005, OF-007, OF-008, OF-010, OF-011, OF-012, dictation start | Spelling |
+| --- | --- | --- | --- |
+| Linux x64 (Ubuntu, kernel 7.0.0-1024-azure), [job 159717529579](https://github.com/conz20/Brightdesk-Sheets/actions/runs/51663128457/job/159717529579) | deb package, AppImage | Passed | Gap: no dictionary in this build |
+| Windows Server 2025 Datacenter 10.0.26100 x64, [job 159717529753](https://github.com/conz20/Brightdesk-Sheets/actions/runs/51663128457/job/159717529753) | installer | Passed | Gap: no dictionary in this build |
+| macOS arm64 and Intel | disk image, package | Outstanding: the jobs had not started when this was written | Not run on macOS (its own checker) |
+
+Not run, by design or because an unattended test cannot do it: writing an export file and importing a complete template (system Save and Open windows), an online language-resource download (Sheets offers none), stopping the storage-format move half way (it is written only by the next save), and speech recognition with real speech (no microphone; generated sound gave no words, as expected). The update check is not yet configured in these builds, so a real update feed failing is not tested. Overall state stays **In progress**.
