@@ -411,3 +411,7 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 ## When the Mac checks run
 
 Windows and Linux checks run on every change to Brightdesk Sheets. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
+
+### macOS installed-app acceptance
+
+The installed-app acceptance check uses the visible Brightdesk font and size pickers, just as a customer does. It verifies the resulting workbook formatting and sheet rename before proceeding to save and sudden-stop/reopen checks. The named `fix/macos-font-picker-acceptance-2026-12-31` pull request temporarily includes the macOS installer runner so this interaction can be verified on the actual installed macOS build; ordinary pull requests keep the normal Windows/Linux matrix, and scheduled or manually started runs keep all three supported desktop platforms.
