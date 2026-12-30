@@ -713,7 +713,8 @@ function findInSheet() {
 /* ---------- ribbon ---------- */
 function addSheetsHomeRibbon(toolbar) {
   const { tool, group, stack, choice, menu } = window.BrightdeskFrame;
-  const style = selectedCellStyle();
+  // The chosen characters' look, or the look waiting at the cursor, over the cell's own.
+  const style = { ...selectedCellStyle(), ...(chosenWordsLook() || {}) };
   const clipboard = group(toolbar, 'Clipboard');
   tool(clipboard, {
     icon: 'paste',
