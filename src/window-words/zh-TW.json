@@ -1861,7 +1861,7 @@
   "Teal": "藍綠色",
   "Move or copy…": "移動或複製…",
   "Unhide…": "取消隱藏…",
-  "Mean": "平均數",
+  "Mean": "平均值",
   "Standard error": "標準誤差",
   "Median": "中位數",
   "Most common": "最常見值",
@@ -1871,7 +1871,7 @@
   "Skewness": "偏態",
   "Largest minus smallest": "最大值減最小值",
   "Too few": "太少",
-  "Certainty of the mean ({count}%)": "平均數的信賴度 ({count}%)",
+  "Certainty of the mean ({count}%)": "平均值的信賴度 ({count}%)",
   "Shared variance": "合併變異數",
   "Difference to test": "要檢定的差異",
   "Degrees of freedom": "自由度",
@@ -1936,6 +1936,6 @@
   "The highest number must be more than the lowest.": "最大的數字必須大於最小的數字。",
   "The standard deviation must be more than 0.": "標準差必須大於 0。",
   "A chance is a number from 0 to 1.": "機率是 0 到 1 之間的數字。",
-  "The mean must be more than 0, and at most 500.": "平均數必須大於 0，且不超過 500。",
+  "The mean must be more than 0, and at most 500.": "平均值必須大於 0，且不超過 500。",
   "Write a number for “{name}”.": "請為「{name}」填寫一個數字。"
 }

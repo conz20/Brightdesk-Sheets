@@ -1929,7 +1929,7 @@
   "There are too few rows. At least {count} are needed.": "แถวน้อยเกินไป ต้องมีอย่างน้อย {count} แถว",
   "Two of these columns say the same thing, or every number in one is the same. Leave one out.": "สองคอลัมน์ในนี้บอกสิ่งเดียวกัน หรือตัวเลขทุกตัวในคอลัมน์หนึ่งเหมือนกัน ให้เอาออกหนึ่งคอลัมน์",
   "Choose between 2 and {count} numbers for each average.": "เลือกตัวเลข 2 ถึง {count} ตัวสำหรับแต่ละค่าเฉลี่ย",
-  "Damping is a number from 0 up to 1, for example 0.3.": "ค่าหน่วงคือตัวเลขตั้งแต่ 0 ถึง 1 เช่น 0.3",
+  "Damping is a number from 0 up to 1, for example 0.3.": "ค่าความเรียบคือตัวเลขตั้งแต่ 0 ถึง 1 เช่น 0.3",
   "This needs 2, 4, 8, 16 … up to 4,096 numbers.": "ต้องใช้ตัวเลข 2, 4, 8, 16 … สูงสุด 4,096 ตัว",
   "Choose a step between 1 and {count}.": "เลือกระยะห่างระหว่าง 1 ถึง {count}",
   "Choose between 1 and 100,000 numbers.": "เลือกตัวเลข 1 ถึง 100,000 ตัว",

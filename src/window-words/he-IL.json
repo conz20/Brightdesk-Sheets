@@ -1929,7 +1929,7 @@
   "There are too few rows. At least {count} are needed.": "יש מעט מדי שורות. נדרשות לפחות {count}.",
   "Two of these columns say the same thing, or every number in one is the same. Leave one out.": "שתיים מהעמודות האלה אומרות אותו דבר, או שכל המספרים באחת מהן זהים. השמיטו אחת.",
   "Choose between 2 and {count} numbers for each average.": "בחרו בין 2 ל-{count} מספרים לכל ממוצע.",
-  "Damping is a number from 0 up to 1, for example 0.3.": "הריסון הוא מספר מ-0 עד 1, למשל 0.3.",
+  "Damping is a number from 0 up to 1, for example 0.3.": "הריכוך הוא מספר מ-0 עד 1, למשל 0.3.",
   "This needs 2, 4, 8, 16 … up to 4,096 numbers.": "נדרשים 2, 4, 8, 16 … עד 4,096 מספרים.",
   "Choose a step between 1 and {count}.": "בחרו צעד בין 1 ל-{count}.",
   "Choose between 1 and 100,000 numbers.": "בחרו בין 1 ל-100,000 מספרים.",

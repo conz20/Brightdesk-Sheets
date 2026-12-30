@@ -1929,7 +1929,7 @@
   "There are too few rows. At least {count} are needed.": "Слишком мало строк. Нужно не менее {count}.",
   "Two of these columns say the same thing, or every number in one is the same. Leave one out.": "Два из этих столбцов говорят одно и то же, или в одном все числа одинаковы. Уберите один.",
   "Choose between 2 and {count} numbers for each average.": "Выберите от 2 до {count} чисел для каждого среднего.",
-  "Damping is a number from 0 up to 1, for example 0.3.": "Сглаживание — это число от 0 до 1, например 0.3.",
+  "Damping is a number from 0 up to 1, for example 0.3.": "Затухание — это число от 0 до 1, например 0.3.",
   "This needs 2, 4, 8, 16 … up to 4,096 numbers.": "Нужно 2, 4, 8, 16 … до 4,096 чисел.",
   "Choose a step between 1 and {count}.": "Выберите шаг от 1 до {count}.",
   "Choose between 1 and 100,000 numbers.": "Выберите от 1 до 100,000 чисел.",

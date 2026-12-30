@@ -1871,7 +1871,7 @@
   "Skewness": "Šikmost",
   "Largest minus smallest": "Největší minus nejmenší",
   "Too few": "Příliš málo",
-  "Certainty of the mean ({count}%)": "Spolehlivost průměru ({count} %)",
+  "Certainty of the mean ({count}%)": "Jistota průměru ({count} %)",
   "Shared variance": "Společný rozptyl",
   "Difference to test": "Testovaný rozdíl",
   "Degrees of freedom": "Stupně volnosti",

@@ -1929,7 +1929,7 @@
   "There are too few rows. At least {count} are needed.": "အတန်းများ နည်းလွန်းသည်။ အနည်းဆုံး {count} ခု လိုအပ်သည်။",
   "Two of these columns say the same thing, or every number in one is the same. Leave one out.": "ဤကော်လံများထဲမှ နှစ်ခုသည် တူညီသောအရာကို ပြနေသည်၊ သို့မဟုတ် တစ်ခုရှိ ဂဏန်းအားလုံး တူညီသည်။ တစ်ခုကို ချန်ထားပါ။",
   "Choose between 2 and {count} numbers for each average.": "ပျမ်းမျှတစ်ခုစီအတွက် ဂဏန်း 2 ခုမှ {count} ခုအထိ ရွေးပါ။",
-  "Damping is a number from 0 up to 1, for example 0.3.": "လျှော့ချမှုသည် 0 မှ 1 အထိ ဂဏန်းဖြစ်သည်၊ ဥပမာ 0.3။",
+  "Damping is a number from 0 up to 1, for example 0.3.": "Damping သည် 0 မှ 1 အထိ ဂဏန်းဖြစ်သည်၊ ဥပမာ 0.3။",
   "This needs 2, 4, 8, 16 … up to 4,096 numbers.": "၎င်းအတွက် ဂဏန်း 2, 4, 8, 16 … 4,096 ခုအထိ လိုအပ်သည်။",
   "Choose a step between 1 and {count}.": "1 နှင့် {count} အကြား အဆင့်တစ်ခု ရွေးပါ။",
   "Choose between 1 and 100,000 numbers.": "ဂဏန်း 1 ခုမှ 100,000 အထိ ရွေးပါ။",

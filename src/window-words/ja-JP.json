@@ -1929,7 +1929,7 @@
   "There are too few rows. At least {count} are needed.": "行が足りません。少なくとも {count} 行必要です。",
   "Two of these columns say the same thing, or every number in one is the same. Leave one out.": "2 つの列が同じ内容を表しているか、ある列の数値がすべて同じです。1 つ外してください。",
   "Choose between 2 and {count} numbers for each average.": "平均ごとに 2 から {count} 個の数値を選んでください。",
-  "Damping is a number from 0 up to 1, for example 0.3.": "減衰は 0 以上 1 未満の数値です (例: 0.3)。",
+  "Damping is a number from 0 up to 1, for example 0.3.": "減衰率は 0 以上 1 未満の数値です (例: 0.3)。",
   "This needs 2, 4, 8, 16 … up to 4,096 numbers.": "2, 4, 8, 16 … 4,096 個までの数値が必要です。",
   "Choose a step between 1 and {count}.": "1 から {count} までの間隔を選んでください。",
   "Choose between 1 and 100,000 numbers.": "1 から 100,000 個の数値を選んでください。",

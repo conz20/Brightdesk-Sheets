@@ -1929,7 +1929,7 @@
   "There are too few rows. At least {count} are needed.": "Barisnya terlalu sedikit. Diperlukan setidaknya {count}.",
   "Two of these columns say the same thing, or every number in one is the same. Leave one out.": "Dua dari kolom ini menyatakan hal yang sama, atau semua angka di salah satunya sama. Keluarkan satu.",
   "Choose between 2 and {count} numbers for each average.": "Pilih antara 2 dan {count} angka untuk setiap rata-rata.",
-  "Damping is a number from 0 up to 1, for example 0.3.": "Redaman adalah angka dari 0 sampai 1, misalnya 0.3.",
+  "Damping is a number from 0 up to 1, for example 0.3.": "Peredaman adalah angka dari 0 sampai 1, misalnya 0.3.",
   "This needs 2, 4, 8, 16 … up to 4,096 numbers.": "Ini memerlukan 2, 4, 8, 16 … hingga 4,096 angka.",
   "Choose a step between 1 and {count}.": "Pilih langkah antara 1 dan {count}.",
   "Choose between 1 and 100,000 numbers.": "Pilih antara 1 dan 100,000 angka.",
