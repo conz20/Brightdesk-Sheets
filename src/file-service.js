@@ -704,7 +704,8 @@ async function openOfficeFile(filePath, { password } = {}) {
         drawings.get(sheet.name)?.charts,
         drawings.get(sheet.name)?.pictures,
         drawings.get(sheet.name)?.breaks,
-        drawings.get(sheet.name)?.heights
+        drawings.get(sheet.name)?.heights,
+        drawings.get(sheet.name)?.area
       );
       const shapes = drawings.get(sheet.name)?.shapes || [];
       const links = taken.links.get(sheet.name);
@@ -1055,7 +1056,11 @@ async function exportOfficeFile(payload, filePath, { password } = {}) {
         workbook.definedNames.add(sheetNames.write(place.sheet, place.range), name);
     }
     workbook.views = [{ activeTab, firstSheet: 0, visibility: 'visible' }];
-    const finished = await sheetExcel.addCharts(await workbook.xlsx.writeBuffer(), chartSheets);
+    const written = await sheetExcel.mendPrintNames(
+      await workbook.xlsx.writeBuffer(),
+      workbook.worksheets.map(sheet => sheet.name)
+    );
+    const finished = await sheetExcel.addCharts(written, chartSheets);
     const broken = await sheetExcel.addColumnBreaks(
       finished,
       calculated.map(({ extras }) => extras?.breaks?.columns || [])
