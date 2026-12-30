@@ -34,7 +34,7 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   const lockedRoot = lock.packages && lock.packages[''];
   const packages = lock.packages || {};
 
-  assert.equal(manifest.engines.node, '26.14.0');
+  assert.equal(manifest.engines.node, '26.15.1');
   assert.equal(manifest.devDependencies.electron, '45.8.2');
   assert.equal(manifest.devDependencies['electron-builder'], '26.18.1');
   assert.equal(manifest.dependencies['fast-xml-parser'], '5.12.1');
@@ -65,7 +65,7 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   const workflows = fs.readdirSync(workflowDir)
     .filter(file => /\.ya?ml$/i.test(file))
     .map(file => fs.readFileSync(path.join(workflowDir, file), 'utf8'));
-  assert.ok(workflows.some(source => /node-version:\s*['"]?26\.14\.0/.test(source)), 'CI must use Node.js 26.14.0');
+  assert.ok(workflows.some(source => /node-version:\s*['"]?26\.15\.1/.test(source)), 'CI must use Node.js 26.15.1');
 
   if (hasFirstPartyRustManifest(root)) {
     assert.ok(workflows.some(source => /toolchain:\s*1\.100\.1/.test(source)), 'Rust projects must use Rust 1.100.1');
