@@ -450,6 +450,18 @@ const SHEET_VIEWS = (() => {
     ]);
   }
 
+  // The cells that belong on paper. Without a print area, everything on the sheet is printed.
+  function areaMenu(button) {
+    const { area } = extras();
+    const chosen = currentSheetRange();
+    const isSame = Boolean(area) && ['top', 'left', 'bottom', 'right'].every(side => area[side] === chosen[side]);
+    const set = value => mayChange() && help.save({ area: value }, 'The paper of this sheet is changed');
+    frame().menu(button, 'Print area', [
+      { caption: 'Print only the chosen cells', current: isSame, pick: () => set({ top: chosen.top, left: chosen.left, bottom: chosen.bottom, right: chosen.right }) },
+      { caption: 'Print the whole sheet', current: !area, pick: () => set(undefined) }
+    ]);
+  }
+
   // The Print page and this sheet use the same paper.
   function keepPaper({ paper, landscape, margins, scaling }) {
     const now = paperNow();
@@ -611,6 +623,7 @@ const SHEET_VIEWS = (() => {
       const words = frame().stack(pages);
       small(words, 'pageWords', 'Header and footer', wordsOnPages, { hint: 'Words, dates and page numbers on every printed page' });
       small(words, 'titleRows', 'Title rows', titleMenu, { menu: true, hint: 'Rows or columns that come back on every printed page' });
+      small(words, 'paper', 'Print area', areaMenu, { menu: true, pressed: Boolean(extras().area), hint: 'Only the chosen cells' });
     },
     split(group) {
       large(
