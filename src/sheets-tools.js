@@ -280,8 +280,8 @@ const SHEET_TOOLS = (() => {
     sheetWrap.append(layer);
   }
   // On paper the charts follow the cells, so they never cover a number.
-  const chartsForPaper = () =>
-    (extras().charts || []).map(chart => {
+  const chartsForPaper = (isPrinted = () => true) =>
+    (extras().charts || []).filter(chart => isPrinted(chart.place)).map(chart => {
       const holder = frame().make('figure');
       const { width, height } = chart.place;
       holder.style.width = `${width}px`;

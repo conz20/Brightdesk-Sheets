@@ -80,7 +80,7 @@ The Font and Font size boxes are drop-down lists you can scroll through or type 
 
 When words inside one Excel cell have different fonts, sizes, bold, italic, underline or colours, Sheets shows each word in its own look and saves it back to Excel that way; changing the words keeps the looks of the words around the change, and typing a number or formula makes the cell plain. Changing the font, size, bold, italic, underline or colour of whole cells changes every word in them, as Excel does, and Clear formats takes away the words' own looks too. Fill down and Fill right copy the words' own looks along with the words.
 
-While you write in a cell or the formula bar, choose some of its characters and pick a font, size, bold, italic, underline or colour from the Home ribbon, or press Ctrl+B, Ctrl+I or Ctrl+U, and only those characters change, shown in their new look as you write; with nothing chosen, or in a number or formula, the whole cell changes. Pressing Escape while writing in a cell or in the formula bar takes back what you wrote and the looks you gave chosen characters, as in Excel.
+While you write in a cell or the formula bar, choose some of its characters and pick a font, size, bold, italic, underline or colour from the Home ribbon, or press Ctrl+B, Ctrl+I or Ctrl+U, and only those characters change, shown in their new look as you write. With the cursor in words you are writing and nothing chosen, the look waits at the cursor and the characters you type next take it, as in Excel; moving the cursor first lets it go. A cell you have only selected, an empty cell, or a number or formula changes as a whole. Pressing Escape while writing in a cell or in the formula bar takes back what you wrote and the looks you gave chosen characters, as in Excel.
 
 Each row grows to fit the largest words in it, and a row height set in an Excel file is kept when the workbook is opened and saved again.
 
@@ -154,7 +154,7 @@ These are configured build targets, not confirmation that a package has passed i
 - **Tick boxes** in cells: click, or press Space. Formulas read TRUE or FALSE. Excel workbooks get the TRUE and FALSE.
 - **Recommended charts** shows charts that suit the chosen cells, the best first. **PivotCharts** follow their PivotTable when you refresh it.
 - **Page breaks** on the View tab shows where each printed page ends. Drag a line, or begin a new page at any row or column. Each sheet keeps its own paper, and Excel workbooks keep the breaks.
-- **Headers and footers**: words, the date, the name of the workbook and page numbers on every printed page. **Title rows and columns** come back on every page. Excel workbooks keep both.
+- **Headers and footers**: words, the date, the name of the workbook and page numbers on every printed page. **Title rows and columns** come back on every page. **Print area** (View) prints only the cells you chose, with the charts, pictures and shapes on them, until you choose the whole sheet again. Excel workbooks keep all three. An Excel sheet with several print areas is printed whole.
 - **Split** shows two parts of one sheet, one above the other or side by side.
 - **Group rows and columns** up to seven deep and fold them away with − and +. Alt+Shift+Right groups rows, and Alt+Shift+Left takes the group away. Excel workbooks keep the groups.
 - **Names for cells**: type a name in the Name Box, or use the Name manager (Ctrl+F3). Names work in formulas, follow inserted rows and columns, and are kept in Excel workbooks.

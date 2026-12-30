@@ -83,5 +83,20 @@
     return list.map(words => words.slice(0, 255));
   }
 
-  return Object.freeze({ FILLED, isEmpty, toCss, toExcel, fromExcel });
+  // Is a chart, picture or shape on the cells of the print area? The sheet has a bar of letters and a bar of numbers.
+  const [LETTERS, NUMBERS, ROW] = [22, 40, 22];
+  function isOnArea({ x, y, width, height }, area, { widthOf, heightOf = () => ROW, isShownRow = () => true, isShownColumn = () => true }) {
+    const sum = (from, to, isShown, sizeOf) => {
+      let total = 0;
+      for (let line = from; line < to; line += 1) if (isShown(line)) total += sizeOf(line);
+      return total;
+    };
+    const left = NUMBERS + sum(0, area.left, isShownColumn, widthOf);
+    const top = LETTERS + sum(0, area.top, isShownRow, heightOf);
+    const right = left + sum(area.left, area.right + 1, isShownColumn, widthOf);
+    const bottom = top + sum(area.top, area.bottom + 1, isShownRow, heightOf);
+    return x < right && x + width > left && y < bottom && y + height > top;
+  }
+
+  return Object.freeze({ isOnArea, FILLED, isEmpty, toCss, toExcel, fromExcel });
 });
