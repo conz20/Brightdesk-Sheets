@@ -5,6 +5,8 @@
 // are found in it, and that the workbook answers the check expects are what Sheets' own code gives.
 
 const test = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
 const assert = require('node:assert/strict');
 const net = require('node:net');
 
@@ -83,4 +85,14 @@ test('a workbook in the earlier one-sheet format, as the installed check stores 
   assert.equal(workbook.worksheets.length, 1);
   assert.equal(workbook.cells[0][0], 'Legacy words BDStestmarker-legacy');
   assert.equal(String(calculateCell(workbook.cells, 0, 3)), '20');
+});
+
+test('installed acceptance waits for the shared font and size pickers before changing formatting', () => {
+  const acceptance = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'verify-installed-acceptance.js'), 'utf8');
+  assert.match(acceptance, /the shared font and size pickers to be ready/);
+  assert.match(acceptance, /select\\[data-font-menu="font"\\]/);
+  assert.match(acceptance, /select\\[data-font-menu="size"\\]/);
+  assert.match(acceptance, /select\\.style\\.display === 'none'/);
+  assert.match(acceptance, /select\\.dispatchEvent\\(new Event\\('change'/);
+  assert.doesNotMatch(acceptance, /select\\[aria-label="Font"\\]/);
 });
