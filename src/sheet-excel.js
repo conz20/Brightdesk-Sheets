@@ -243,7 +243,7 @@ function fromExcelRule(rule, range) {
 
 /* ---------- one sheet, through ExcelJS ---------- */
 async function writeExtras(sheet, extras) {
-  const { frozen, merges = [], rules = [], lists = [], comments = {}, groups = [], hiddenRows = [], heights = {}, breaks, paper, marks, titles, locked } = extras || {};
+  const { frozen, merges = [], rules = [], lists = [], comments = {}, groups = [], hiddenRows = [], heights = {}, breaks, paper, marks, titles, area, locked } = extras || {};
   if (frozen) sheet.views = [{ state: 'frozen', ySplit: frozen.rows, xSplit: frozen.columns }];
   for (const range of merges) sheet.mergeCells(nameRange(range));
   rules.forEach((rule, index) =>
@@ -297,6 +297,7 @@ async function writeExtras(sheet, extras) {
   if (marks) Object.assign(sheet.headerFooter, { oddHeader: pageMarks.toExcel(marks.header), oddFooter: pageMarks.toExcel(marks.footer) });
   if (titles?.rows) sheet.pageSetup.printTitlesRow = `1:${titles.rows}`;
   if (titles?.columns) sheet.pageSetup.printTitlesColumn = `A:${toLetters(titles.columns - 1)}`;
+  if (area) sheet.pageSetup.printArea = `${toLetters(area.left)}$${area.top + 1}:${toLetters(area.right)}$${area.bottom + 1}`;
   // No password is set. It stops changes by accident, as it does in Brightdesk.
   if (locked)
     await sheet.protect('', {
@@ -392,6 +393,32 @@ function readHeights(xml) {
   return Object.keys(heights).length ? heights : null;
 }
 // ExcelJS writes breaks between rows only.
+// ExcelJS writes 'Bob's budget'!A1 for the print area and the title rows. Excel wants the apostrophe twice, or it calls the file damaged.
+async function mendPrintNames(buffer, names) {
+  if (!names.some(name => name.includes("'"))) return buffer;
+  const zip = await JSZip.loadAsync(buffer);
+  const book = await zip.file('xl/workbook.xml').async('string');
+  zip.file(
+    'xl/workbook.xml',
+    book.replace(/(<definedName name="_xlnm\.Print_(?:Area|Titles)" localSheetId="(\d+)">)([^<]*)/g, (all, tag, at, places) => {
+      const name = names[at] || '';
+      return tag + safe(unsafe(places).split(`'${name}'!`).join(`'${name.replace(/'/g, "''")}'!`));
+    })
+  );
+  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+}
+// The print area of each sheet, by its place in the workbook. Excel can keep several areas for one sheet.
+// Those have no place here, so then the whole sheet is printed instead of only the first part.
+function readAreas(book) {
+  const areas = new Map();
+  for (const [, about, formula] of book.matchAll(/<(?:\w+:)?definedName\b([^>]*)>([^<]*)</g)) {
+    if (!/\bname="_xlnm\.Print_Area"/.test(about)) continue;
+    const at = Number(/\blocalSheetId="(\d+)"/.exec(about)?.[1] ?? -1);
+    const place = /^(?:'(?:[^']|'')*'|[^'!,]+)!([^!,]+)$/.exec(unsafe(formula))?.[1];
+    areas.set(at, areas.has(at) || !place ? null : readRange(place));
+  }
+  return areas;
+}
 async function addColumnBreaks(buffer, sheets) {
   if (!sheets.some(columns => columns.length)) return buffer;
   const zip = await JSZip.loadAsync(buffer);
@@ -413,7 +440,7 @@ const readHiddenRows = sheet =>
     const line = sheet.findRow(row + 1);
     return line?.hidden && !line.outlineLevel;
   });
-function readExtras(sheet, sheetCharts = [], pictures = [], breaks = null, heights = null) {
+function readExtras(sheet, sheetCharts = [], pictures = [], breaks = null, heights = null, area = null) {
   const view = sheet.views?.find(item => item.state === 'frozen');
   const comments = {};
   sheet.eachRow(row =>
@@ -452,6 +479,7 @@ function readExtras(sheet, sheetCharts = [], pictures = [], breaks = null, heigh
     paper: readPaper(sheet),
     marks: { header: pageMarks.fromExcel(sheet.headerFooter?.oddHeader), footer: pageMarks.fromExcel(sheet.headerFooter?.oddFooter) },
     titles: readTitles(sheet),
+    area,
     locked: Boolean(sheet.sheetProtection?.sheet ?? sheet.sheetProtection)
   });
 }
@@ -976,7 +1004,9 @@ async function readDrawings(buffer, widthsOf = () => []) {
   const named = new Map(
     [...(book || '').matchAll(/<(?:\w+:)?definedName\b([^>]*)>([^<]*)</g)].map(([, about, formula]) => [/\bname="([^"]*)"/.exec(about)?.[1], unsafe(formula)])
   );
-  for (const [tag] of (book || '').matchAll(/<(?:\w+:)?sheet\b[^>]*>/g)) {
+  const areas = readAreas(book || '');
+  for (const [at, [tag]] of [...(book || '').matchAll(/<(?:\w+:)?sheet\b[^>]*>/g)].entries()) {
+    const area = areas.get(at) || null;
     const name = unsafe(/\bname="([^"]*)"/.exec(tag)?.[1] || '');
     const page = resolve('xl/workbook.xml', bookLinks.get(/\br:id="([^"]*)"/.exec(tag)?.[1]) || '');
     const xmlOfPage = (await read(page)) || '';
@@ -984,7 +1014,7 @@ async function readDrawings(buffer, widthsOf = () => []) {
     const heights = readHeights(xmlOfPage);
     const link = /<(?:\w+:)?drawing\b[^>]*\br:id="([^"]*)"/.exec(xmlOfPage)?.[1];
     if (!link) {
-      if (breaks || heights) found.set(name, { charts: [], pictures: [], breaks, heights });
+      if (breaks || heights || area) found.set(name, { charts: [], pictures: [], breaks, heights, area });
       continue;
     }
     const drawing = resolve(page, (await linksOf(page)).get(link) || '');
@@ -1024,7 +1054,7 @@ async function readDrawings(buffer, widthsOf = () => []) {
       });
     }
     const drawn = shapes.map((item, at) => ({ id: `shape-${at + 1}`, ...item }));
-    if (list.length || pictures.length || drawn.length || breaks || heights) found.set(name, { charts: list, pictures, shapes: drawn, breaks, heights });
+    if (list.length || pictures.length || drawn.length || breaks || heights || area) found.set(name, { charts: list, pictures, shapes: drawn, breaks, heights, area });
   }
   return found;
 }
@@ -1035,6 +1065,7 @@ async function readCharts(buffer, widthsOf) {
 }
 
 module.exports = {
+  mendPrintNames,
   addColumnBreaks,
   addLinks,
   addTheme,
