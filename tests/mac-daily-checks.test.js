@@ -35,8 +35,8 @@ for (const name of files) {
       }
       assert.deepEqual(
         everyChange,
-        namedRepair ? systems : systems.filter(item => !item.startsWith('macos')),
-        namedRepair ? 'only the named repair gets a Mac run on a PR' : 'ordinary changes do not start a Mac run'
+        systems.filter(item => !item.startsWith('macos')),
+        'ordinary changes still leave the Mac runner out'
       );
     }
   });
