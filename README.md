@@ -64,6 +64,7 @@ The window of Sheets, with its menus and File area, can be shown in 52 languages
 - The windows of the Insert, Formulas, Data, Review and Page Layout tabs are translated too, such as recommended charts, controls, links, the watch window, Goal Seek, joining tables and data analysis.
 - The descriptions of the functions are shown in the chosen language. A function is found by its name, by that description and by the English one. Names of functions, such as SUM, are the same in every language.
 - The messages that appear while a tool is used, the explanations of error checking and accessibility, the Shortcuts page and the data analysis tools are translated too.
+- The filter menu of a column, the menu of a sheet tab with its windows, and the question about changes that are not saved are translated too. The values listed in the filter menu stay as they are in the cells.
 - Not translated yet: some short messages with a name or an amount in them, and some descriptions for screen readers.
 - **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
 - **Clearer wording:** the label Colour now names a colour to choose in the eight languages where it meant “in colour”, and the start page calls New by its own name in Greek, Tamil and Urdu.

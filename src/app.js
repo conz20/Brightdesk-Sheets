@@ -1104,6 +1104,8 @@ function renderSheetFilterMenu(cell, column) {
   if (state.sheetFilterMenuColumn !== column) return;
   const menu = document.createElement('div');
   menu.className = 'sheet-filter-menu';
+  // The grid always runs from left to right. The menu runs the way its language is read.
+  menu.dir = document.documentElement.dir || 'ltr';
   menu.setAttribute('role', 'group');
   menu.setAttribute('aria-label', 'Filter options for column ' + letter(column));
   menu.addEventListener('click', event => event.stopPropagation());
@@ -1116,7 +1118,7 @@ function renderSheetFilterMenu(cell, column) {
 
   const heading = document.createElement('div');
   heading.className = 'sheet-filter-heading';
-  heading.textContent = 'Filter ' + letter(column);
+  heading.textContent = 'Filter column ' + letter(column);
   const search = document.createElement('input');
   search.className = 'sheet-filter-search';
   search.type = 'search';
@@ -1164,11 +1166,13 @@ function renderSheetFilterMenu(cell, column) {
     options.replaceChildren();
     const query = search.value.trim().toLocaleLowerCase();
     const matches = state.sheetFilterValues.filter(value =>
-      (value === '' ? '(Blanks)' : value).toLocaleLowerCase().includes(query)
+      (value === '' ? window.BrightdeskWindowWords.say('(Blanks)') : value).toLocaleLowerCase().includes(query)
     );
     matches.slice(0, 200).forEach(value => {
       const label = document.createElement('label');
       label.className = 'sheet-filter-option';
+      // What is in the cells is never translated. Only the name for empty cells is.
+      if (value !== '') label.dataset.ownWords = '';
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
       checkbox.checked = state.sheetPendingFilterValues.has(value);
@@ -1179,6 +1183,7 @@ function renderSheetFilterMenu(cell, column) {
         updateStatus(matches.length);
       });
       const optionLabel = document.createElement('span');
+      optionLabel.dir = 'auto';
       optionLabel.textContent = value === '' ? '(Blanks)' : value;
       label.append(checkbox, optionLabel);
       options.append(label);
@@ -1216,6 +1221,8 @@ function renderSheetFilterMenu(cell, column) {
   menu.append(heading, search, actions, status, options, footer);
   cell.append(menu);
   renderOptions();
+  // The menu is inside the grid, which is not translated, so it asks for its own words.
+  window.BrightdeskWindowWords.show(menu);
 }
 function allOtherWorksheetTables(doc, activeWorksheetId = doc.activeWorksheetId) {
   return (doc.worksheets || [])
@@ -1690,9 +1697,9 @@ function drawSheet() {
         const activeColumnFilter = Object.prototype.hasOwnProperty.call(autoFilter.filters, String(c));
         filterButton.classList.toggle('has-filter', activeColumnFilter);
         filterButton.textContent = '▾';
-        filterButton.title = 'Filter column ' + letter(c);
+        filterButton.title = window.BrightdeskWindowWords.say('Filter column ' + letter(c));
         filterButton.dataset.column = String(c);
-        filterButton.setAttribute('aria-label', (activeColumnFilter ? 'Edit active filter for column ' : 'Filter column ') + letter(c));
+        filterButton.setAttribute('aria-label', window.BrightdeskWindowWords.say((activeColumnFilter ? 'Edit active filter for column ' : 'Filter column ') + letter(c)));
         filterButton.setAttribute('aria-expanded', String(state.sheetFilterMenuColumn === c));
         filterButton.addEventListener('click', event => {
           event.preventDefault();
