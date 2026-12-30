@@ -10,7 +10,7 @@ if (!rustEngine.available) {
   throw new Error('The native CSV parser is required for this Stage 1 benchmark.');
 }
 
-const rowCounts = [50_000, 250_000, 500_000];
+const rowCounts = [50_000, 83_332]; // 83,332 data rows + header = 249,999 cells; stay inside the existing 250,000-cell product limit.
 const TRIALS = 5;
 
 function makeCsv(rowCount) {
