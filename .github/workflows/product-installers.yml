@@ -118,7 +118,7 @@ jobs:
           retention-days: 14
   intel-mac:
     name: Check the mac desktop installer on an Intel Mac
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' || (github.event_name == 'pull_request' && github.head_ref == 'fix/macos-font-picker-acceptance-2026-12-31')
     needs: build
     runs-on: macos-15-intel
     timeout-minutes: 75
