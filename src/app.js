@@ -296,7 +296,9 @@ function noteChosenWords(surface) {
     col: bar ? state.selectedCell.col : Number(surface.dataset.col),
     text: surface.value,
     start: Math.min(surface.selectionStart ?? 0, surface.selectionEnd ?? 0),
-    end: Math.max(surface.selectionStart ?? 0, surface.selectionEnd ?? 0)
+    end: Math.max(surface.selectionStart ?? 0, surface.selectionEnd ?? 0),
+    // Writing in the cell, as in Excel's Edit mode: in the formula bar, or after typing in the cell.
+    writing: bar || surface.dataset?.edited === 'true'
   };
 }
 // The chosen characters now, or null when no characters are chosen in words that can have their own looks.
@@ -319,7 +321,9 @@ function runsOfWords(words) {
 // What the chosen characters look like, or null when the ribbon works on the whole cell.
 function chosenWordsLook() {
   const words = chosenWords();
-  return words ? sheetRichText.lookOfRange(runsOfWords(words), selectedCellStyle(), words.start, words.end) : null;
+  if (words) return sheetRichText.lookOfRange(runsOfWords(words), selectedCellStyle(), words.start, words.end);
+  const spot = cursorInWords();
+  return spot && sameSpot(waitingLook?.spot, spot) ? lookAtCursor(spot) : null;
 }
 // Gives the chosen characters a new look. False when the change is for the whole cell instead.
 function styleChosenWords(changes) {
@@ -354,6 +358,86 @@ function styleChosenWords(changes) {
   renderToolbar();
   setStatus(`Formatted the chosen words in ${address}`);
   return true;
+}
+/* ---------- a look waiting at the cursor ---------- */
+// While words are written, a font, size, bold, italic, underline or colour picked with no characters chosen waits at
+// the cursor, as in Excel: the characters typed there next take it. Moving the cursor or writing anywhere else first
+// lets it go. A cell only chosen, not being written in, still takes the look as a whole.
+let waitingLook = null;
+const sameSpot = (a, b) => Boolean(a && b) && a.bar === b.bar && a.row === b.row && a.col === b.col && a.start === b.start && a.text === b.text;
+// The cursor in the words being written, with no characters chosen, or null.
+function cursorInWords() {
+  const surface = wordsSurface(document.activeElement);
+  if (surface) noteChosenWords(surface);
+  const words = keptWords;
+  if (!words || words.start !== words.end || !sheetRichText.canHoldRuns(words.text)) return null;
+  // A look already waiting here means the person is still writing, even after the cell took the words so far.
+  if (!words.writing && !sameSpot(waitingLook?.spot, words)) return null;
+  const range = currentSheetRange();
+  if (range.top !== words.row || range.bottom !== words.row || range.left !== words.col || range.right !== words.col) return null;
+  return words;
+}
+// How the words look at the cursor: the character before it, or the cell's own look at the start, with what waits there.
+function lookAtCursor(words) {
+  const runs = runsOfWords(words);
+  const look = sheetRichText.lookOfRange(runs, selectedCellStyle(), Math.max(0, words.start - 1), words.start);
+  return sameSpot(waitingLook?.spot, words) ? { ...look, ...waitingLook.look } : look;
+}
+// Keeps a look at the cursor for the characters typed next. False when the look is for the whole cell instead.
+function lookWaitsAtCursor(changes) {
+  const keys = Object.keys(changes || {});
+  if (!keys.length || !keys.every(key => sheetRichText.LOOK_KEYS.includes(key))) return false;
+  const words = cursorInWords();
+  if (!words) return false;
+  const now = lookAtCursor(words);
+  const look = sameSpot(waitingLook?.spot, words) ? { ...waitingLook.look } : {};
+  // The ribbon's bold, italic and underline buttons turn the look on or off from how the words at the cursor look.
+  for (const key of keys) look[key] = ['bold', 'italic', 'underline'].includes(key) ? !now[key] : changes[key];
+  waitingLook = { spot: { ...words }, look };
+  returnToWords(words);
+  renderToolbar();
+  setStatus('The characters you type next take this look');
+  return true;
+}
+// After a change in the words: characters typed where a look waits take it; anything else lets the look go.
+function typeIntoWaitingLook(surface) {
+  const waiting = waitingLook;
+  if (!waiting) return;
+  const { spot } = waiting;
+  const bar = surface.id === 'formula-input';
+  const here = bar === spot.bar && (bar || (Number(surface.dataset.row) === spot.row && Number(surface.dataset.col) === spot.col));
+  const text = surface.value;
+  if (here && text === spot.text) {
+    // Only the cursor moved, or nothing did. The look goes once the cursor leaves its place.
+    if (surface.selectionStart !== spot.start || surface.selectionEnd !== spot.start) waitingLook = null;
+    return;
+  }
+  waitingLook = null;
+  const count = here ? sheetRichText.typedAt(spot.text, text, spot.start) : 0;
+  if (!count || !sheetRichText.canHoldRuns(text)) return;
+  const { row, col } = spot;
+  const address = sheetNavigation.formatCellAddress(row, col);
+  const caret = surface.selectionStart ?? spot.start + count;
+  const runs = sheetRichText.afterEdit(activeDoc().extras?.runs?.[address], cellRaw(row, col), text) || [{ text }];
+  noteCellEntry(row, col);
+  // The words written so far are entered first, as when chosen words take a look.
+  setCell(row, col, text);
+  if (cellRaw(row, col) !== text) return;
+  const next = sheetRichText.applyToRange(runs, selectedCellStyle(), spot.start, spot.start + count, waiting.look);
+  const extras = activeDoc().extras || {};
+  if (JSON.stringify(next) !== JSON.stringify(extras.runs?.[address] ?? null)) {
+    recordSheetHistory();
+    const all = { ...(extras.runs || {}) };
+    if (next) all[address] = next;
+    else delete all[address];
+    const rest = { ...extras };
+    delete rest.runs;
+    activeDoc().extras = Object.keys(all).length ? { ...rest, runs: all } : rest;
+    persist();
+  }
+  renderSheet();
+  returnToWords({ ...spot, text, start: caret, end: caret, writing: true });
+  renderToolbar();
 }
 // Back to the words, with the same characters chosen, so writing goes on.
 function returnToWords(words) {
@@ -472,20 +556,25 @@ function chooseWordsWithPointer(input, layer, event) {
 // The chosen characters are kept while a ribbon control or its menu is used, and chosen again on the way back to the
 // words. Using anything else forgets them.
 function followChosenWords() {
-  const note = () => {
+  const note = event => {
     const surface = wordsSurface(document.activeElement);
     if (!surface) return;
+    if (!event?.isComposing) typeIntoWaitingLook(surface);
+    if (wordsSurface(document.activeElement) !== surface) return;
     noteChosenWords(surface);
     if (surface.classList.contains('grid-cell')) paintWordsBeingWritten(surface);
   };
-  ['selectionchange', 'select', 'keyup', 'mouseup', 'input'].forEach(name => document.addEventListener(name, note, true));
+  ['selectionchange', 'select', 'keyup', 'mouseup', 'input', 'compositionend'].forEach(name => document.addEventListener(name, note, true));
   document.addEventListener('focusout', event => {
     if (wordsSurface(event.target) && keptWords) keptWords.away = true;
   });
   document.addEventListener('focusin', event => {
     const surface = wordsSurface(event.target);
     if (!surface) {
-      if (!event.target.closest?.('#toolbar, .bd-menu')) keptWords = null;
+      if (!event.target.closest?.('#toolbar, .bd-menu')) {
+        keptWords = null;
+        waitingLook = null;
+      }
       return;
     }
     const kept = keptWords;
@@ -507,7 +596,7 @@ function runsAfterCellLook(range, keys, styles) {
   return runs ? { ...rest, runs } : rest;
 }
 function applySelectedCellStyle(changes) {
-  if (launchAppId === 'sheets' && styleChosenWords(changes)) return;
+  if (launchAppId === 'sheets' && (styleChosenWords(changes) || lookWaitsAtCursor(changes))) return;
   const range = currentSheetRange();
   const currentStyles = activeDoc().styles || {};
   const nextStyles = cellFormatting.updateCellStylesInRange(currentStyles, range, changes);
@@ -1104,6 +1193,8 @@ function renderSheetFilterMenu(cell, column) {
   if (state.sheetFilterMenuColumn !== column) return;
   const menu = document.createElement('div');
   menu.className = 'sheet-filter-menu';
+  // The grid always runs from left to right. The menu runs the way its language is read.
+  menu.dir = document.documentElement.dir || 'ltr';
   menu.setAttribute('role', 'group');
   menu.setAttribute('aria-label', 'Filter options for column ' + letter(column));
   menu.addEventListener('click', event => event.stopPropagation());
@@ -1116,7 +1207,7 @@ function renderSheetFilterMenu(cell, column) {
 
   const heading = document.createElement('div');
   heading.className = 'sheet-filter-heading';
-  heading.textContent = 'Filter ' + letter(column);
+  heading.textContent = 'Filter column ' + letter(column);
   const search = document.createElement('input');
   search.className = 'sheet-filter-search';
   search.type = 'search';
@@ -1164,11 +1255,13 @@ function renderSheetFilterMenu(cell, column) {
     options.replaceChildren();
     const query = search.value.trim().toLocaleLowerCase();
     const matches = state.sheetFilterValues.filter(value =>
-      (value === '' ? '(Blanks)' : value).toLocaleLowerCase().includes(query)
+      (value === '' ? window.BrightdeskWindowWords.say('(Blanks)') : value).toLocaleLowerCase().includes(query)
     );
     matches.slice(0, 200).forEach(value => {
       const label = document.createElement('label');
       label.className = 'sheet-filter-option';
+      // What is in the cells is never translated. Only the name for empty cells is.
+      if (value !== '') label.dataset.ownWords = '';
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
       checkbox.checked = state.sheetPendingFilterValues.has(value);
@@ -1179,6 +1272,7 @@ function renderSheetFilterMenu(cell, column) {
         updateStatus(matches.length);
       });
       const optionLabel = document.createElement('span');
+      optionLabel.dir = 'auto';
       optionLabel.textContent = value === '' ? '(Blanks)' : value;
       label.append(checkbox, optionLabel);
       options.append(label);
@@ -1216,6 +1310,8 @@ function renderSheetFilterMenu(cell, column) {
   menu.append(heading, search, actions, status, options, footer);
   cell.append(menu);
   renderOptions();
+  // The menu is inside the grid, which is not translated, so it asks for its own words.
+  window.BrightdeskWindowWords.show(menu);
 }
 function allOtherWorksheetTables(doc, activeWorksheetId = doc.activeWorksheetId) {
   return (doc.worksheets || [])
@@ -1690,9 +1786,9 @@ function drawSheet() {
         const activeColumnFilter = Object.prototype.hasOwnProperty.call(autoFilter.filters, String(c));
         filterButton.classList.toggle('has-filter', activeColumnFilter);
         filterButton.textContent = '▾';
-        filterButton.title = 'Filter column ' + letter(c);
+        filterButton.title = window.BrightdeskWindowWords.say('Filter column ' + letter(c));
         filterButton.dataset.column = String(c);
-        filterButton.setAttribute('aria-label', (activeColumnFilter ? 'Edit active filter for column ' : 'Filter column ') + letter(c));
+        filterButton.setAttribute('aria-label', window.BrightdeskWindowWords.say((activeColumnFilter ? 'Edit active filter for column ' : 'Filter column ') + letter(c)));
         filterButton.setAttribute('aria-expanded', String(state.sheetFilterMenuColumn === c));
         filterButton.addEventListener('click', event => {
           event.preventDefault();

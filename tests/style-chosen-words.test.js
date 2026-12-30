@@ -78,10 +78,11 @@ function sheet({ cells = [['Hello big world']], styles = {}, runs } = {}) {
   const parts = [
     'let keptWords', 'const wordsSurface', 'function cellRaw', 'function selectedCellAddress', 'function selectedCellStyle', 'function setCell',
     'function keepRunsAfterEdit', 'function runsAfterCellLook', 'function noteChosenWords', 'function chosenWords', 'function runsOfWords',
-    'function chosenWordsLook', 'function noteCellEntry', 'function styleChosenWords', 'function returnToWords', 'function applySelectedCellStyle'
+    'function chosenWordsLook', 'function noteCellEntry', 'function styleChosenWords', 'let waitingLook', 'const sameSpot', 'function cursorInWords',
+    'function lookAtCursor', 'function lookWaitsAtCursor', 'function typeIntoWaitingLook', 'function returnToWords', 'function applySelectedCellStyle'
   ];
   vm.runInContext(`${parts.map(appPart).join('\n')}\nthis.look = applySelectedCellStyle; this.lookOfChosen = chosenWordsLook; this.cellLook = selectedCellStyle;
-  this.note = () => noteChosenWords(document.activeElement);`, context);
+  this.note = () => noteChosenWords(document.activeElement); this.typed = place => typeIntoWaitingLook(place);`, context);
   // Writing in the cell, or in the formula bar, with some characters chosen.
   const writeIn = (kind, options) => {
     const place = surface(kind, options);
@@ -99,6 +100,8 @@ function sheet({ cells = [['Hello big world']], styles = {}, runs } = {}) {
     // As the ribbon's Bold button and Ctrl+B do it.
     toggle: key => context.look({ [key]: !context.cellLook()[key] }),
     lookOfChosen: () => context.lookOfChosen(),
+    // As the page checks each change in the words: typing, or moving the cursor.
+    typed: place => context.typed(place),
     undo: () => workbookModel.normalizeWorkbook(sheetHistory.undo(history, structuredClone(doc)))
   };
 }
@@ -225,4 +228,82 @@ test('the drawn words map the pointer and the chosen characters to places in the
   assert.deepEqual(richText.editPieces(runs, {}, 3, 3).map(piece => [piece.text, piece.chosen]), [['Hel', false], ['lo ', false], ['big world', false]]);
   assert.deepEqual(richText.wordAt('Hello big world', 7), { start: 6, end: 9 });
   assert.deepEqual(richText.wordAt('Hello big world', 9), { start: 6, end: 9 });
+});
+
+/* ---------- a look waiting at the cursor ---------- */
+// Writing in the cell, as after typing in it, with the cursor at one place and no characters chosen.
+const writeAt = (writeIn, kind, value, at) => {
+  const place = writeIn(kind, { value, start: at });
+  place.dataset.edited = 'true';
+  return place;
+};
+// Types at the cursor, as a key does, and lets the page check the change.
+const typeAt = (place, typed, typedText) => {
+  const at = place.selectionStart;
+  place.value = place.value.slice(0, at) + typedText + place.value.slice(at);
+  place.setSelectionRange(at + typedText.length, at + typedText.length);
+  typed(place);
+};
+
+test('typedAt counts only characters typed at the one place', () => {
+  assert.equal(richText.typedAt('Hello world', 'Hello big world', 6), 4);
+  assert.equal(richText.typedAt('Hello world', 'Hello big world', 5), 4, 'the same words read as " big" typed at 5');
+  assert.equal(richText.typedAt('Hello world', 'Hello world!', 11), 1);
+  assert.equal(richText.typedAt('Hello world', 'Hello world', 5), 0);
+  assert.equal(richText.typedAt('Hello world', 'Hllo world', 1), 0);
+  assert.equal(richText.typedAt('Hello world', 'XHello world', 5), 0);
+});
+
+test('a font picked with the cursor between words waits there, and the characters typed next take it', () => {
+  const { doc, writeIn, look, typed, lookOfChosen } = sheet({ cells: [['Hello world']] });
+  const place = writeAt(writeIn, 'cell', 'Hello world', 5);
+  look({ fontFamily: 'Georgia' });
+  assert.equal(doc.styles.A1, undefined, 'the cell itself keeps its font');
+  assert.equal(doc.extras?.runs, undefined, 'nothing changes until characters are typed');
+  assert.equal(lookOfChosen().fontFamily, 'Georgia', 'the ribbon shows the font waiting at the cursor');
+  typeAt(place, typed, ' big');
+  assert.equal(doc.cells[0][0], 'Hello big world');
+  assert.deepEqual(doc.extras.runs.A1, [{ text: 'Hello' }, { text: ' big', fontFamily: 'Georgia' }, { text: ' world' }]);
+  assert.deepEqual(doc.worksheets[0].extras.runs.A1, doc.extras.runs.A1, 'the runs are kept with the sheet, so they are saved');
+});
+
+test('looks picked one after another at the cursor all wait, and bold turns on from how the words there look', () => {
+  const { doc, writeIn, look, toggle, typed } = sheet({ cells: [['Plain']], runs: undefined });
+  const place = writeAt(writeIn, 'cell', 'Plain', 5);
+  look({ fontSize: 20 });
+  toggle('bold');
+  typeAt(place, typed, '!');
+  assert.deepEqual(doc.extras.runs.A1, [{ text: 'Plain' }, { text: '!', fontSize: 20, bold: true }]);
+  assert.equal(doc.styles.A1, undefined);
+});
+
+test('moving the cursor before typing lets the waiting look go', () => {
+  const { doc, writeIn, look, typed } = sheet({ cells: [['Hello world']] });
+  const place = writeAt(writeIn, 'cell', 'Hello world', 5);
+  look({ color: '#FF0000' });
+  place.setSelectionRange(11, 11);
+  typed(place);
+  typeAt(place, typed, '!');
+  assert.equal(doc.extras?.runs, undefined, 'the "!" is plain');
+});
+
+test('a cell only chosen, a formula, a number or an empty cell still takes the look as a whole', () => {
+  const chosenOnly = sheet({ cells: [['Hello world']] });
+  chosenOnly.writeIn('cell', { value: 'Hello world', start: 5 });
+  chosenOnly.look({ fontFamily: 'Georgia' });
+  assert.equal(chosenOnly.doc.styles.A1.fontFamily, 'Georgia');
+  for (const words of ['=SUM(1,2)', '12345', '']) {
+    const { doc, writeIn, look } = sheet({ cells: [[words]] });
+    writeAt(writeIn, 'cell', words, words.length);
+    look({ fontFamily: 'Georgia' });
+    assert.equal(doc.styles.A1?.fontFamily, 'Georgia', JSON.stringify(words));
+  }
+});
+
+test('in the formula bar the look waits at the cursor too', () => {
+  const { doc, writeIn, look, typed } = sheet({ cells: [['Total']] });
+  const bar = writeIn('bar', { value: 'Total', start: 5 });
+  look({ italic: true });
+  typeAt(bar, typed, ' due');
+  assert.deepEqual(doc.extras.runs.A1, [{ text: 'Total' }, { text: ' due', italic: true }]);
 });

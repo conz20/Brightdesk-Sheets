@@ -65,6 +65,7 @@ The window of Sheets, with its menus and File area, can be shown in 52 languages
 - The windows of the Insert, Formulas, Data, Review and Page Layout tabs are translated too, such as recommended charts, controls, links, the watch window, Goal Seek, joining tables and data analysis.
 - The descriptions of the functions are shown in the chosen language. A function is found by its name, by that description and by the English one. Names of functions, such as SUM, are the same in every language.
 - The messages that appear while a tool is used, the explanations of error checking and accessibility, the Shortcuts page and the data analysis tools are translated too.
+- The filter menu of a column, the menu of a sheet tab with its windows, and the question about changes that are not saved are translated too. The values listed in the filter menu stay as they are in the cells.
 - Not translated yet: some short messages with a name or an amount in them, and some descriptions for screen readers.
 - **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
 - **Clearer wording:** the label Colour now names a colour to choose in the eight languages where it meant “in colour”, and the start page calls New by its own name in Greek, Tamil and Urdu.
@@ -81,7 +82,7 @@ The Font and Font size boxes are drop-down lists you can scroll through or type 
 
 When words inside one Excel cell have different fonts, sizes, bold, italic, underline or colours, Sheets shows each word in its own look and saves it back to Excel that way; changing the words keeps the looks of the words around the change, and typing a number or formula makes the cell plain. Changing the font, size, bold, italic, underline or colour of whole cells changes every word in them, as Excel does, and Clear formats takes away the words' own looks too. Fill down and Fill right copy the words' own looks along with the words.
 
-While you write in a cell or the formula bar, choose some of its characters and pick a font, size, bold, italic, underline or colour from the Home ribbon, or press Ctrl+B, Ctrl+I or Ctrl+U, and only those characters change, shown in their new look as you write; with nothing chosen, or in a number or formula, the whole cell changes. Pressing Escape while writing in a cell or in the formula bar takes back what you wrote and the looks you gave chosen characters, as in Excel.
+While you write in a cell or the formula bar, choose some of its characters and pick a font, size, bold, italic, underline or colour from the Home ribbon, or press Ctrl+B, Ctrl+I or Ctrl+U, and only those characters change, shown in their new look as you write. With the cursor in words you are writing and nothing chosen, the look waits at the cursor and the characters you type next take it, as in Excel; moving the cursor first lets it go. A cell you have only selected, an empty cell, or a number or formula changes as a whole. Pressing Escape while writing in a cell or in the formula bar takes back what you wrote and the looks you gave chosen characters, as in Excel.
 
 Each row grows to fit the largest words in it, and a row height set in an Excel file is kept when the workbook is opened and saved again.
 
@@ -128,7 +129,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Use File for New, Open, Info, Save, Save as, Print, Share, Export and Options. New and Open put the document you had aside, and Recent brings it back. The newest 50 are kept on this computer.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
 - The Print page starts with the default printer of the computer and says when a printer is paused or offline. It leaves out colour or two-sided printing when the printer has said it cannot do them, takes margins of your own in centimetres, and opens the printer settings of the computer to add a printer. What comes out of the printer is the same paper as the preview.
-- Print the active sheet, the selection or the entire workbook. Every template fits the width of one page. The fit, and row and column headings on paper (View, Paper), are kept with the sheet and in Excel files. The preview can also fit its width. A printer that refuses jobs is named, nothing is said to be sent to it, and a job for a paused or offline printer is said to wait.
+- Print the active sheet, the selection or the entire workbook. Every template fits the width of one page. The fit, and row and column headings on paper (View, Paper), are kept with the sheet and in Excel files. The preview can also fit its width. A printer that refuses jobs is named, nothing is said to be sent to it, and a job for a paused or offline printer is said to wait. The state under the printer's name follows the printer after each job, and a printer that is gone says "Not found".
 - **Print scaling**: no scaling, fit the sheet on one page, or fit all columns on one page. A sheet is only ever made smaller.
 - Printed columns are as wide as on screen. Without scaling, columns that do not fit across the page go on pages of their own, as in Excel, and title columns come back on each of them.
 - **Insert and delete rows and columns**: formulas on every sheet, styles, filters and tables follow their cells. **Show formulas**, strikethrough, and **keyboard shortcuts** for moving, choosing, filling and number formats, with the whole list under F1.
@@ -155,7 +156,7 @@ These are configured build targets, not confirmation that a package has passed i
 - **Tick boxes** in cells: click, or press Space. Formulas read TRUE or FALSE. Excel workbooks get the TRUE and FALSE.
 - **Recommended charts** shows charts that suit the chosen cells, the best first. **PivotCharts** follow their PivotTable when you refresh it.
 - **Page breaks** on the View tab shows where each printed page ends. Drag a line, or begin a new page at any row or column. Each sheet keeps its own paper, and Excel workbooks keep the breaks.
-- **Headers and footers**: words, the date, the name of the workbook and page numbers on every printed page. **Title rows and columns** come back on every page. Excel workbooks keep both.
+- **Headers and footers**: words, the date, the name of the workbook and page numbers on every printed page. **Title rows and columns** come back on every page. **Print area** (View) prints only the cells you chose, with the charts, pictures and shapes on them, until you choose the whole sheet again. Excel workbooks keep all three. An Excel sheet with several print areas is printed whole.
 - **Split** shows two parts of one sheet, one above the other or side by side.
 - **Group rows and columns** up to seven deep and fold them away with − and +. Alt+Shift+Right groups rows, and Alt+Shift+Left takes the group away. Excel workbooks keep the groups.
 - **Names for cells**: type a name in the Name Box, or use the Name manager (Ctrl+F3). Names work in formulas, follow inserted rows and columns, and are kept in Excel workbooks.
@@ -205,7 +206,7 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 ## Run from source
 
-Use Node.js **26.14.0**.
+Use Node.js **26.15.1**.
 
 The desktop shell uses Electron **45.8.2**. Run `npm ci` to install the exact dependency versions recorded in the lockfile. The lockfile also pins ExcelJS's nested `unzipper` dependency to the patched **0.12.5** release.
 
@@ -290,9 +291,9 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 
 ## Current development runtime
 
-The Brightdesk Sheets development and release-check runtime is **Node.js 26.14.0 LTS**, aligned across the package, lockfile, runtime setup and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
+The Brightdesk Sheets development and release-check runtime is **Node.js 26.15.1 LTS**, aligned across the package, lockfile, runtime setup and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
 
-The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Electron bundles Node.js **24.24.0** internally; that embedded runtime is separate from the Node.js 26.14.0 development runtime. Customers do not need Node.js installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
+The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Electron bundles Node.js **24.24.0** internally; that embedded runtime is separate from the Node.js 26.15.1 development runtime. Customers do not need Node.js installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
 
 ## Imported Microsoft source code
 
@@ -310,7 +311,7 @@ The standalone installer uses the native identifiers expected by Brightdesk Suit
 
 `scripts/build-app.js` starts electron-builder's own CLI with the running Node.js binary rather than `npx` through a shell, so installer builds on Windows also work from folders whose paths contain spaces or shell characters. `tests/build-app-invocation.test.js` covers this.
 
-The installer builder uses `tar` 8.1.6, the first version with fixes for the high-severity `tar` notices of December 2026. `tar` is a build tool only and is not part of the installed app.
+The installer builder uses `tar` 8.2.3, which fixes the high-severity `tar` notices of December 2026, including those published late in the month. `tar` is a build tool only and is not part of the installed app.
 
 ## Offline acceptance
 
@@ -335,6 +336,7 @@ The test runs Sheets from its source code.
 - OF-002 and OF-003 after a sudden stop: the program is ended without warning and opened again, and the name, sheet name, sorted rows, formatting, table, chart, filter and formulas are all still there;
 - OF-004: a CSV file is brought in with **Data > From a file**. The test answers the file field in place of the system's Open window, and the product's own "Get data" window puts the rows on a new sheet; a formula over them calculates and Find finds them. Writing an export file opens the system's Save window, which an unattended test cannot answer, so that part is **not run**;
 - OF-005: a change typed 2.5 seconds before the program is ended without warning is still there (Sheets asks for saved work to be written every second), and a template import stopped half way (a `.staging` folder, and a template folder whose description is cut short) is not offered. Sheets keeps workbooks in Chromium's local storage, whose own journal cannot be stopped at a chosen byte from outside. A complete template is **not** imported first, because that needs the system's Open window;
+- OF-005 saving to a file: every Sheets save and export to a file (Brightdesk, Excel, CSV, Word, PowerPoint, web page, text and PDF from File) writes a new file beside the old one, flushes it to the disk and only then gives it the old file's name. `tests/interrupted-save.test.js` stops a save when the file is opened, half way through writing, at the flush and at the rename, and checks each time that the last saved file is unchanged and no unfinished copy is left. Before this, every one of these saves wrote straight over the old file. The PDF made from the Print page still writes directly; it comes from the shared print code of all ten products and will change there;
 - OF-007 and OF-008: an optional font download and the update check fail cleanly offline while typing in a cell still saves; after reconnecting, nothing is repeated by itself and asking for new fonts works again without a restart;
 - OF-010: the marker words in cells, names, the CSV file name and the customer folders appear in no request, and only the update and Brightdesk-Fonts addresses are asked for;
 - OF-011: bundled fonts and language packs work offline and a language that is not provided gives only its own message. A wrong word typed in a text box gets a correction from the right-click menu;

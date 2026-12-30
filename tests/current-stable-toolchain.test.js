@@ -34,7 +34,7 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   const lockedRoot = lock.packages && lock.packages[''];
   const packages = lock.packages || {};
 
-  assert.equal(manifest.engines.node, '26.14.0');
+  assert.equal(manifest.engines.node, '26.15.1');
   assert.equal(manifest.devDependencies.electron, '45.8.2');
   assert.equal(manifest.devDependencies['electron-builder'], '26.18.1');
   assert.equal(manifest.dependencies['fast-xml-parser'], '5.12.1');
@@ -44,7 +44,7 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   assert.equal(manifest.overrides.exceljs.unzipper, '0.12.5');
   assert.equal(manifest.overrides['minimatch@^10.2.5'], '11.0.10');
   assert.equal(manifest.overrides['minimatch@^9.0.3'], '11.0.10');
-  assert.equal(manifest.overrides.tar, '8.1.6');
+  assert.equal(manifest.overrides.tar, '8.2.3');
 
   assert.ok(lockedRoot, 'package-lock.json must contain its root package record');
   assert.equal(lockedRoot.engines.node, manifest.engines.node);
@@ -56,7 +56,7 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   assert.equal(packages['node_modules/fast-xml-parser'].version, '5.12.1');
   assert.equal(packages['node_modules/minimatch'].version, '11.0.10');
   assert.equal(packages['node_modules/uuid'].version, '11.1.1');
-  assert.equal(packages['node_modules/tar'].version, '8.1.6');
+  assert.equal(packages['node_modules/tar'].version, '8.2.3');
   assert.equal(packages['node_modules/mammoth'].version, '1.13.1');
   assert.equal(packages['node_modules/builder-util-runtime'].version, '9.7.1');
   assert.equal(packages['node_modules/electron-updater'].dependencies['builder-util-runtime'], '9.7.1');
@@ -65,7 +65,7 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   const workflows = fs.readdirSync(workflowDir)
     .filter(file => /\.ya?ml$/i.test(file))
     .map(file => fs.readFileSync(path.join(workflowDir, file), 'utf8'));
-  assert.ok(workflows.some(source => /node-version:\s*['"]?26\.14\.0/.test(source)), 'CI must use Node.js 26.14.0');
+  assert.ok(workflows.some(source => /node-version:\s*['"]?26\.15\.1/.test(source)), 'CI must use Node.js 26.15.1');
 
   if (hasFirstPartyRustManifest(root)) {
     assert.ok(workflows.some(source => /toolchain:\s*1\.100\.1/.test(source)), 'Rust projects must use Rust 1.100.1');
