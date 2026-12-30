@@ -415,3 +415,7 @@ Windows and Linux checks run on every change to Brightdesk Sheets. The Mac check
 ### macOS installed-app acceptance
 
 The installed-app acceptance check uses the visible Brightdesk font and size pickers, just as a customer does. It verifies the resulting workbook formatting and sheet rename before proceeding to save and sudden-stop/reopen checks. The named `fix/macos-font-picker-acceptance-2026-12-31` pull request temporarily includes the macOS installer runner so this interaction can be verified on the actual installed macOS build; ordinary pull requests keep the normal Windows/Linux matrix, and scheduled or manually started runs keep all three supported desktop platforms.
+
+### Dependency security note
+
+The build-time `js-yaml` dependency is locked to patched version `4.3.3` to address GHSA-2xrw-5p2q-h55j. Electron Builder remains pinned at `26.18.1`. This is a dependency and lockfile security update only; it does not change the product UI, customer data formats or application workflows.
