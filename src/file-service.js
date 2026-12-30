@@ -1,6 +1,7 @@
 const sheetExcel = require('./sheet-excel.js');
 const { calculateCell, createCalculator, textToNumber } = require('./formula.js');
 const { check: checkSheetExtras, mergeAt } = require('./sheet-extras.js');
+const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { TextDecoder } = require('node:util');
@@ -875,6 +876,44 @@ function toExcelCellValue(value) {
   return Number.isFinite(numeric) ? numeric : value;
 }
 
+// OF-005: a save writes a new file beside the old one, flushes it to the disk and only then gives
+// it the old file's name, so a save that stops part way leaves the last saved file whole.
+async function writeFileSafely(filePath, contents, io = fs) {
+  if (typeof filePath !== 'string' || !path.isAbsolute(filePath)) throw new Error('A file can only be saved to a full path.');
+  const data = typeof contents === 'string' ? Buffer.from(contents, 'utf8') : contents;
+  if (!Buffer.isBuffer(data) && !(data instanceof Uint8Array)) throw new Error('Only text or bytes can be saved.');
+  const partial = path.join(path.dirname(filePath), `.${path.basename(filePath)}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.part`);
+  let handle;
+  try {
+    handle = await io.open(partial, 'wx', 0o666);
+    let offset = 0;
+    while (offset < data.length) {
+      const { bytesWritten } = await handle.write(data, offset, data.length - offset, null);
+      if (!bytesWritten) throw new Error('The file could not be written completely.');
+      offset += bytesWritten;
+    }
+    await handle.sync();
+    await handle.close();
+    handle = null;
+    await io.rename(partial, filePath);
+  } catch (error) {
+    if (handle) await handle.close().catch(() => {});
+    await io.rm(partial, { force: true }).catch(() => {});
+    throw error;
+  }
+  // Make the new name itself last. Not every system can open a folder for this, and the file is
+  // already complete, so a failure here is not a failed save.
+  let folder;
+  try {
+    folder = await io.open(path.dirname(filePath), 'r');
+    await folder.sync();
+  } catch {
+    // Windows cannot flush a folder; the rename is already done.
+  } finally {
+    if (folder) await folder.close().catch(() => {});
+  }
+}
+
 async function exportOfficeFile(payload, filePath, { password } = {}) {
   const kind = payload.kind;
   const ext = path.extname(filePath).toLowerCase();
@@ -882,7 +921,7 @@ async function exportOfficeFile(payload, filePath, { password } = {}) {
   const finish = data => (password ? officePassword.lock(Buffer.from(data), password) : data);
   if (ext === '.bdesk') {
     const project = validateProject(payload.project);
-    await fs.writeFile(filePath, finish(JSON.stringify(project, null, 2)));
+    await writeFileSafely(filePath, finish(JSON.stringify(project, null, 2)));
     return;
   }
   if (kind === 'pages' && ext === '.docx') {
@@ -897,7 +936,7 @@ async function exportOfficeFile(payload, filePath, { password } = {}) {
         })
     );
     const doc = new Document({ sections: [{ children }] });
-    await fs.writeFile(filePath, await Packer.toBuffer(doc));
+    await writeFileSafely(filePath, await Packer.toBuffer(doc));
     return;
   }
   if (kind === 'sheets' && (ext === '.xlsx' || ext === '.xlsm')) {
@@ -1025,12 +1064,12 @@ async function exportOfficeFile(payload, filePath, { password } = {}) {
       broken,
       calculated.map(({ extras }) => extras?.links || {})
     );
-    await fs.writeFile(filePath, finish(await sheetExcel.addTheme(linked, payload.theme)));
+    await writeFileSafely(filePath, finish(await sheetExcel.addTheme(linked, payload.theme)));
     return;
   }
   if (kind === 'sheets' && ext === '.csv') {
     const csv = (payload.rows || []).map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
-    await fs.writeFile(filePath, '\uFEFF' + csv, 'utf8');
+    await writeFileSafely(filePath, '\uFEFF' + csv);
     return;
   }
   if (kind === 'slides' && ext === '.pptx') {
@@ -1045,21 +1084,21 @@ async function exportOfficeFile(payload, filePath, { password } = {}) {
       slide.addText(data.title || '', { x: 0.8, y: 1.1, w: 11, h: 1.2, fontFace: 'Aptos Display', fontSize: 30, bold: true, color: '38356F' });
       slide.addText(data.body || '', { x: 0.85, y: 2.65, w: 10.8, h: 3.7, fontFace: 'Aptos', fontSize: 20, color: '55566B', breakLine: false, valign: 'top' });
     }
-    await pptx.writeFile({ fileName: filePath });
+    await writeFileSafely(filePath, await pptx.write({ outputType: 'nodebuffer' }));
     return;
   }
   if (kind === 'pages' && ext === '.html') {
-    await fs.writeFile(filePath, payload.html || '', 'utf8');
+    await writeFileSafely(filePath, payload.html || '');
     return;
   }
   if (kind === 'notes' && (ext === '.md' || ext === '.txt')) {
-    await fs.writeFile(filePath, payload.text || '', 'utf8');
+    await writeFileSafely(filePath, payload.text || '');
     return;
   }
   throw new Error(`This export format is not available for ${kind}.`);
 }
 module.exports = {
   cleanFileName, parseCsv, parseTsv, ensureExtension, openOfficeFile, exportOfficeFile,
-  validateProject, assertSheetDimensions,
+  validateProject, assertSheetDimensions, writeFileSafely,
   parseCsvJavaScriptForBenchmark: text => parseDelimitedJavaScript(text, ','),
 };
