@@ -12,6 +12,8 @@ on:
       - 'tests/offline-acceptance.e2e.test.js'
       - 'tests/language-detection.e2e.test.js'
       - 'tests/language-detection/**'
+      - 'tests/font-at-cursor/**'
+      - 'tests/font-at-cursor.e2e.test.js'
       - 'tests/dark-mode/**'
       - 'tests/sheets-dark-mode.e2e.test.js'
       - 'package.json'
