@@ -281,22 +281,41 @@ async function main() {
       // Formatting: the heading cell made bold, a bundled font and a larger size, through the Home ribbon.
       await clickCell(page, 0, 0);
       await pressRibbon(page, 'Bold');
+      // The shared type-preview component asynchronously upgrades these native menus into searchable pickers.
+      // Wait until the visible picker is attached and the native source menu is hidden before changing its value;
+      // otherwise a fast runner can win the race before the source select gets its synchronized value setter.
+      await until('the shared font and size pickers to be ready', async () => page.run(`() => {
+        const ready = kind => {
+          const select = document.querySelector(`#toolbar select[data-font-menu="${kind}"]`);
+          const host = select?.nextElementSibling;
+          const input = host?.querySelector('input[role="combobox"]');
+          return !!select && select.dataset.brightdeskFonts === 'on' &&
+            select.style.display === 'none' && !!input && input.isConnected;
+        };
+        return ready('font') && ready('size');
+      }`), 20);
       const family = await page.run(`async () => {
         const library = (await window.brightdeskFonts.call('getLibrary')).value;
         const ready = new Set(library.families.filter(item => item.distribution === 'bundled' && item.status === 'ready').map(item => item.family));
-        const select = document.querySelector('#toolbar select[aria-label="Font"]');
+        const select = document.querySelector('#toolbar select[data-font-menu="font"]');
+        if (!select) return null;
         const pick = [...select.options].map(option => option.value).find(name => ready.has(name) && name !== select.value);
         if (!pick) return null;
         select.value = pick;
+        select.dispatchEvent(new Event('input', { bubbles: true }));
         select.dispatchEvent(new Event('change', { bubbles: true }));
-        return pick;
+        return select.value === pick ? pick : null;
       }`);
-      if (!family) throw new Error('No bundled font other than the current one is offered in the Font box.');
-      await page.run(`() => {
-        const select = document.querySelector('#toolbar select[aria-label="Font size"]');
+      if (!family) throw new Error('No ready bundled font other than the current one could be selected.');
+      const chosenSize = await page.run(`() => {
+        const select = document.querySelector('#toolbar select[data-font-menu="size"]');
+        if (!select) return null;
         select.value = '14';
+        select.dispatchEvent(new Event('input', { bubbles: true }));
         select.dispatchEvent(new Event('change', { bubbles: true }));
+        return select.value;
       }`);
+      if (String(chosenSize) !== '14') throw new Error('The 14-point size could not be selected.');
       const look = await until('the heading cell to be formatted', async () => {
         const style = (await workbook(page)).styles?.A1;
         return style?.bold === true && style.fontFamily === family && Number(style.fontSize) === 14 ? style : false;
