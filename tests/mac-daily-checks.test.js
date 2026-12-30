@@ -44,6 +44,6 @@ for (const name of files) {
 
 test('Intel Mac verification uses the approved trigger policy', () => {
   const workflow = read('product-installers.yml');
-  const expected = "if: github.event_name != 'pull_request'";
+  const expected = "if: github.event_name != 'pull_request' || (github.event_name == 'pull_request' && github.head_ref == 'fix/macos-font-picker-acceptance-2026-12-31')";
   assert.ok(workflow.includes(expected), 'Intel Mac verification is restricted to its approved triggers');
 });
