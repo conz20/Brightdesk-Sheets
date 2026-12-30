@@ -105,6 +105,19 @@ A Rust module that was cut short ended the whole program on Linux. Its length is
 
 **Still outstanding:** upgrading from an older version (no earlier release exists, so the same version was installed again), Intel Macs, and importing and exporting files through the installed window while offline. With every network connection removed from the test computer, the full test suite passes, including a font download that drops halfway.
 
+## Computer language detection, 27 December 2026
+
+Branch `feat/computer-language-2026-12-27`, made from main at `0e415d1ec6da3b657432fb9936d0d61605df2452`.
+
+- **What it does:** the first start reads only the computer's own settings (Electron `app.getPreferredSystemLanguages()`, `app.getSystemLocale()`, `app.getLocale()` and `app.getLocaleCountryCode()`) and sets the menu, spelling, dictation and typing-font languages. No network request is made; the end-to-end check records every request the window makes that is not inside Brightdesk and expects none.
+- **Offline:** the language packs, dictionaries, speech files and fonts it chooses from are all already on the computer. A font that would need a download is only named, never loaded.
+- **Commands and results (Linux, Ubuntu 24.04.5 container, x86_64, Node.js 26.14.0, Electron from package-lock):**
+  - `node --test tests/language-detection.test.js` — 17 of 17 passed. Without this change the file fails, because `src/language-detection.js` does not exist.
+  - `npm test` — 824 tests: 812 passed, 0 failed, 12 skipped (the 4 end-to-end language checks, which need a display, and 8 that were skipped before).
+  - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a npm run test:offline` — 5 of 5 passed, including the 4 language checks: German, Thai, Welsh and Arabic computers, with no requests outside the computer.
+- **Windows and macOS:** outstanding until the Offline acceptance workflow on this pull request has run there. A test on Linux is not evidence for them.
+- **Not yet done:** menus for the 59 catalogue languages that have no translation yet (marked "none yet" in the catalogue); the 33 translated menu packs are machine-made and marked as not yet checked by a native speaker; spelling for a language without a Brightdesk dictionary on Windows and Linux; dictation in languages without an offline speech model.
+
 ## Offline acceptance cases on the installed program, 25 December 2026
 
 `scripts/verify-installed-acceptance.js`, called by `node scripts/verify-installer.js <win|mac|linux> release/apps/sheets` after the first install of each installed form, runs the offline-first test matrix cases on the installed Brightdesk Sheets (see README, "Offline acceptance on the installed program"). Commit `fc00a3de3b733f184d4281927bf79b5d9841618e`, pull request #177, [run 51663128457](https://github.com/conz20/Brightdesk-Sheets/actions/runs/51663128457). Node.js 26.14.0. Each job keeps a JSON report per installed form as `Brightdesk-Sheets-offline-evidence-<platform>` for 30 days.

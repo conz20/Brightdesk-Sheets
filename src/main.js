@@ -22,6 +22,7 @@ const fs = require('node:fs/promises');
 const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = require('./file-service');
 const { mayOpen } = require('./sheet-links');
 const { BUILTIN_LANGUAGES, validateLanguagePack, validateWindowWords, getBuiltinLanguage } = require('./language-service');
+const { readComputerLanguages, languageCatalogue } = require('./computer-language');
 const { DictionaryService } = require('./dictionary-service');
 const { createVoiceManagerHost } = require('@brightdesk/voice/electron/voice-manager');
 const { getUpdaterPreferences } = require('./update-policy');
@@ -182,7 +183,10 @@ ipcMain.handle('languages:list', async event => {
     available: builtIn,
     installed,
     spellCheckerLanguages: process.platform === 'darwin' ? [] : process.platform === 'win32' ? (session.availableSpellCheckerLanguages || []) : [...SPELLING_LANGUAGES],
-    usesNativeMacSpellChecker: process.platform === 'darwin'
+    usesNativeMacSpellChecker: process.platform === 'darwin',
+    // Read from this computer's own settings, so the first start can follow its language and region.
+    computer: readComputerLanguages(app),
+    catalogue: languageCatalogue()
   };
 });
 
