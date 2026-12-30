@@ -12,7 +12,9 @@ const { canGrantSpeechMediaPermission, canCheckSpeechMediaPermission } = require
 const HEIGHT = 40;
 const DARK = { color: '#1f1f22', symbolColor: '#f1f1f4' };
 
-function createDesktopFrame({ electron, productName, accent }) {
+// writeFile is how the Print page writes its PDF; the product passes its safe save (OF-005) so a
+// save that stops part way leaves an earlier PDF of the same name whole.
+function createDesktopFrame({ electron, productName, accent, writeFile }) {
   const { app, dialog, ipcMain, shell, systemPreferences, utilityProcess } = electron;
   const light = { color: accent, symbolColor: '#ffffff' };
   let window = null;
@@ -77,6 +79,7 @@ function createDesktopFrame({ electron, productName, accent }) {
     handle,
     getWindow: () => window,
     showSaveDialog: options => dialog.showSaveDialog(window, options),
+    ...(writeFile ? { writeFile } : {}),
     rememberPdf: filePath => {
       lastPdfPath = filePath;
     }
