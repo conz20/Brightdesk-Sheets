@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Some formulas could not be read, so their answers are shown instead: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Pictures were left out, because they are too large or of an unknown kind: {count}",
   "More notices that are not shown: {count}": "More notices that are not shown: {count}",
-  "Always show the ribbon": "Always show the ribbon"
+  "Always show the ribbon": "Always show the ribbon",
+  "Formatting for the selected text": "Formatting for the selected text",
+  "Clear contents": "Clear contents"
 }

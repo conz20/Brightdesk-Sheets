@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "ਕੁਝ ਫ਼ਾਰਮੂਲੇ ਪੜ੍ਹੇ ਨਹੀਂ ਜਾ ਸਕੇ, ਇਸ ਲਈ ਉਨ੍ਹਾਂ ਦੀ ਥਾਂ ਨਤੀਜੇ ਦਿਖਾਏ ਗਏ ਹਨ: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "ਤਸਵੀਰਾਂ ਛੱਡ ਦਿੱਤੀਆਂ ਗਈਆਂ, ਕਿਉਂਕਿ ਉਹ ਬਹੁਤ ਵੱਡੀਆਂ ਜਾਂ ਅਣਜਾਣ ਕਿਸਮ ਦੀਆਂ ਹਨ: {count}",
   "More notices that are not shown: {count}": "ਹੋਰ ਸੂਚਨਾਵਾਂ ਜੋ ਨਹੀਂ ਦਿਖਾਈਆਂ ਗਈਆਂ: {count}",
-  "Always show the ribbon": "ਰਿਬਨ ਹਮੇਸ਼ਾ ਦਿਖਾਓ"
+  "Always show the ribbon": "ਰਿਬਨ ਹਮੇਸ਼ਾ ਦਿਖਾਓ",
+  "Formatting for the selected text": "ਚੁਣੇ ਗਏ ਲਿਖਤ ਲਈ ਫਾਰਮੈਟਿੰਗ",
+  "Clear contents": "ਸਮੱਗਰੀ ਸਾਫ਼ ਕਰੋ"
 }

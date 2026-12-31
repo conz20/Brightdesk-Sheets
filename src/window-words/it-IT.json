@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Alcune formule non sono leggibili, quindi vengono mostrati i loro risultati: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Immagini omesse perché troppo grandi o di tipo sconosciuto: {count}",
   "More notices that are not shown: {count}": "Altri avvisi non mostrati: {count}",
-  "Always show the ribbon": "Mostra sempre la barra multifunzione"
+  "Always show the ribbon": "Mostra sempre la barra multifunzione",
+  "Formatting for the selected text": "Formattazione del testo selezionato",
+  "Clear contents": "Cancella contenuto"
 }

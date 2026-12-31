@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "کچھ فارمولے پڑھے نہیں جا سکے، اس لیے ان کی جگہ نتائج دکھائے گئے ہیں: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "تصویریں چھوڑ دی گئیں کیونکہ وہ بہت بڑی ہیں یا نامعلوم قسم کی ہیں: {count}",
   "More notices that are not shown: {count}": "مزید اطلاعات جو نہیں دکھائی گئیں: {count}",
-  "Always show the ribbon": "ربن ہمیشہ دکھائیں"
+  "Always show the ribbon": "ربن ہمیشہ دکھائیں",
+  "Formatting for the selected text": "منتخب متن کی فارمیٹنگ",
+  "Clear contents": "مواد صاف کریں"
 }

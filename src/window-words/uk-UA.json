@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Деякі формули не вдалося прочитати, тому замість них показано результати: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Зображення пропущено, бо вони завеликі або невідомого типу: {count}",
   "More notices that are not shown: {count}": "Інші сповіщення, які не показано: {count}",
-  "Always show the ribbon": "Завжди показувати стрічку"
+  "Always show the ribbon": "Завжди показувати стрічку",
+  "Formatting for the selected text": "Форматування виділеного тексту",
+  "Clear contents": "Очистити вміст"
 }
