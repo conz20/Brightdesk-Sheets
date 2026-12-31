@@ -146,7 +146,7 @@
       const letter = free(usual) ? usual : [...name.toUpperCase()].find(free);
       if (!letter) return [];
       used.add(letter);
-      return [{ keys: `Alt+${letter}`, does: `${name} tab`, tab: name }];
+      return [{ keys: `Alt+${letter}`, does: name, tab: name }];
     });
   }
 
@@ -269,19 +269,28 @@ html.bd-keys-dark .bd-keys-none { color: #b9b9c3; }
       close.type = 'button';
       close.setAttribute('aria-label', 'Close');
       close.addEventListener('click', () => box.close());
-      head.append(make('h2', `${name} keyboard shortcuts`), search, close);
+      head.append(make('h2', 'Keyboard shortcuts'), search, close);
       const list = make('div', '', 'bd-keys-list');
       const columns = make('div');
       list.append(columns);
       list.tabIndex = 0;
-      list.setAttribute('aria-label', 'Shortcuts');
+      list.setAttribute('aria-label', 'Keyboard shortcuts');
+      // Shortcuts are found by their words in the chosen language, and in English.
+      const say = text => (window.BrightdeskWindowWords ? window.BrightdeskWindowWords.say(text) : text);
+      // Keys are named as they are printed on the keyboard, and read from left to right in every language.
+      const key = text => {
+        const part = make('kbd', text);
+        part.dataset.ownWords = '';
+        part.dir = 'ltr';
+        return part;
+      };
       const draw = () => {
         const words = search.value.trim().toLowerCase();
         const shown = [...groups, { name: 'Open a tab', entries: tabs() }, { name: 'Everywhere', entries: COMMON }]
           .map(group => ({
             ...group,
             entries: group.entries.filter(entry =>
-              `${entry.does} ${keysOf(entry)
+              `${entry.does} ${say(entry.does)} ${keysOf(entry)
                 .map(keys => label(keys))
                 .join(' ')}`
                 .toLowerCase()
@@ -296,7 +305,7 @@ html.bd-keys-dark .bd-keys-none { color: #b9b9c3; }
             group.entries.forEach(entry => {
               const line = make('div');
               const keys = make('dd');
-              keys.append(...keysOf(entry).map(one => make('kbd', label(one))));
+              keys.append(...keysOf(entry).map(one => key(label(one))));
               line.append(make('dt', entry.does), keys);
               lines.append(line);
             });

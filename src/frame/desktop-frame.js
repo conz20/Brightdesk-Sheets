@@ -3,7 +3,7 @@
 // The desktop side of the shared Brightdesk window: its title bar, the question before closing, email and dictation.
 const path = require('node:path');
 const { guardUnsavedClose } = require('./unsaved-close-guard');
-const { recoverStoppedWindow, readWords } = require('./window-recovery');
+const { recoverStoppedWindow } = require('./window-recovery');
 const { tellDamagedWork } = require('./damaged-work-message');
 const { buildEmailLink } = require('./email-link');
 const { createPrintService } = require('../vendor/brightdesk-printing/desktop/print-service');
@@ -14,7 +14,7 @@ const { canGrantSpeechMediaPermission, canCheckSpeechMediaPermission } = require
 const HEIGHT = 40;
 const DARK = { color: '#1f1f22', symbolColor: '#f1f1f4' };
 
-function createDesktopFrame({ electron, productName, accent }) {
+function createDesktopFrame({ electron, productName, accent, readWords = async () => ({}) }) {
   const { app, dialog, ipcMain, shell, systemPreferences, utilityProcess } = electron;
   const light = { color: accent, symbolColor: '#ffffff' };
   let window = null;
@@ -22,7 +22,7 @@ function createDesktopFrame({ electron, productName, accent }) {
   let closeReady = null;
   let quitting = false;
   let unsavedChanges = false;
-  let windowLanguage = 'en-AU';
+  let words = {};
   let microphoneUntil = 0;
   let lastPdfPath = null;
 
@@ -57,16 +57,18 @@ function createDesktopFrame({ electron, productName, accent }) {
     unsavedChanges = unsaved === true;
     guard.setUnsaved(unsavedChanges, failed);
   });
-  handle('window:language', code => {
-    windowLanguage = code;
+  // Only the code of a language comes from the window. Its words are read from the program's own files.
+  handle('window:language', async code => {
+    words = await readWords(code);
   });
-  handle('work:damaged', (texts, language) =>
+  handle('work:damaged', async (texts, language) =>
     tellDamagedWork({
       texts,
       productName,
       showMessageBox: options => dialog.showMessageBox(window, options),
       showSaveDialog: options => dialog.showSaveDialog(window, options),
-      words: readWords(path.join(__dirname, '..', 'window-words'), language)
+      // Without its words the message is in English.
+      words: await readWords(language).catch(() => ({}))
     })
   );
   handle('window:close-ready', ready => closeReady?.(ready === true));
@@ -161,6 +163,7 @@ function createDesktopFrame({ electron, productName, accent }) {
       guard = guardUnsavedClose({
         window,
         productName,
+        say: text => (Object.hasOwn(words, text) ? words[text] : text),
         showMessageBox: options => dialog.showMessageBox(window, options),
         finish,
         onCancelled: () => {
@@ -175,7 +178,7 @@ function createDesktopFrame({ electron, productName, accent }) {
         productName,
         showMessageBox: options => dialog.showMessageBox(window, options),
         hadUnsavedChanges: () => unsavedChanges,
-        words: () => readWords(path.join(__dirname, '..', 'window-words'), windowLanguage)
+        words: () => words
       });
       window.webContents.on('render-process-gone', () => {
         unsavedChanges = false;

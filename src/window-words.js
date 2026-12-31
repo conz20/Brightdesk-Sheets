@@ -19,14 +19,14 @@
     '#update-message',
   ];
   // Menus, pop-up windows and the File area are made when they are opened.
-  const OPENED = '.bd-menu, .bd-status-menu, dialog.bd-dialog, .bd-file-area, .sheet-care, .sheet-watch';
+  const OPENED = '.bd-menu, .bd-status-menu, dialog.bd-dialog, dialog.bd-keys, #bd-dictation, .bd-file-area, .sheet-care, .sheet-watch';
   // Words of the person inside those places: names, recent workbooks and facts about this one. Names of
   // fonts and of their styles, and the text that shows a font, are never translated either.
   const OWN_WORDS =
     '[contenteditable="true"], [data-own-words], .bd-file-row:has(time) b, .bd-file-facts dd, .bd-list-name, .bd-title, .bd-specimen, .bd-controls option, .bd-style-row h3, .bd-compare-row h3';
   // Sheet names: the name on a tab is the person's, but the tip on the tab is Brightdesk's.
   const OWN_TEXT = '.sheet-tab-list';
-  const ATTRIBUTES = ['title', 'aria-label', 'placeholder', 'data-tooltip', 'label'];
+  const ATTRIBUTES = ['title', 'aria-label', 'aria-description', 'placeholder', 'data-tooltip', 'label', 'alt'];
   const SHORTCUTS =
     /^(.*?)((?: \((?:(?:Ctrl|Alt|Shift|Cmd)\+[^)]*|F\d{1,2}|(?:Shift|Alt|Ctrl)\+F\d{1,2})\))+)$/;
 
@@ -71,7 +71,8 @@
           continue;
         return shown.replace(/\{(\w+)\}/g, (mark, name) => {
           const value = values[names.indexOf(name)];
-          if (isName(names.indexOf(name))) return value;
+          // What went wrong is a whole sentence of the program, as in 'Could not add row: ...'.
+          if (isName(names.indexOf(name))) return value.endsWith('.') ? (known(value) ?? value) : value;
           return known(value) ?? value;
         });
       }

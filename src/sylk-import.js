@@ -330,8 +330,8 @@ function parseSylk(input) {
     if (category !== 'general') styles[address(item.row, item.column)] = { numberFormat: category };
   }
   const warnings = [];
-  if (skipped > 0) warnings.push(skipped + ' SYLK cell record' + (skipped === 1 ? '' : 's') + ' outside the supported worksheet range were skipped.');
-  if (columnWidths.length > 0) warnings.push('SYLK column widths are not imported; cell values, formulas and supported number formats are retained.');
+  if (skipped > 0) warnings.push(`Cells outside the sheet were left out: ${skipped}`);
+  if (columnWidths.length > 0) warnings.push('The column widths are not imported.');
   return { cells: grid, styles, skipped, columnWidths, warnings };
 }
 

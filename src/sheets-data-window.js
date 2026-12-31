@@ -347,12 +347,12 @@ const SHEET_DATA = (() => {
             make('span', {
               text: reference.replace(/^'([A-Za-z_]\w*)'!/, '$1!').replace(/\$/g, '')
             }),
-            button('Show', `Show the cells of ${name}`, () => {
+            button('Show', `Show: ${name}`, () => {
               box.close();
               showName(name);
             }),
-            button('Change', `Change ${name}`, () => editName(name, draw)),
-            button('Delete', `Delete ${name}`, () => {
+            button('Change', `Change: ${name}`, () => editName(name, draw)),
+            button('Delete', `Delete: ${name}`, () => {
               recordSheetHistory('workbook');
               keepNames(names.remove(library(), name), `${name} deleted. Formulas that use it show #NAME?`);
               draw();
@@ -559,13 +559,13 @@ const SHEET_DATA = (() => {
             maxLength: 255,
             disabled: !steps.headings
           });
-          title.setAttribute('aria-label', `Name of ${heading}`);
+          title.setAttribute('aria-label', `Name: ${heading}`);
           title.addEventListener('input', () => {
             column.name = title.value.trim() === heading ? '' : title.value.trim();
             draw();
           });
           const kind = help.picker('', imports.KINDS, column.kind || '');
-          kind.input.setAttribute('aria-label', `Kind of ${heading}`);
+          kind.input.setAttribute('aria-label', `Kind: ${heading}`);
           kind.input.addEventListener('change', () => {
             column.kind = kind.input.value;
             draw();
