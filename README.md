@@ -387,6 +387,16 @@ The word lists are the files Electron publishes with version 45.8.2 (`src/spelli
 
 A sheet of more than 400 rows has every row in its place, but only the rows near the screen have their cells, so it opens and scrolls quickly. Shorter sheets, the page view and the split window draw every cell. `npm run test:offline` checks this in the real window with 10,000 rows.
 
+### A window that stops
+
+If the Sheets window stops working, `src/frame/window-recovery.js` says so and offers **Restart** and **Close**. Before this, the window stayed blank without a word. Restart opens the window again with the saved work. Changes that had not been saved, with AutoSave off, may be lost, and the message says so. After three stops within two minutes, it also says what else to try. The message is in the language chosen for the menus, and in English if those words cannot be read. Nothing is sent anywhere.
+
+`tests/window-recovery.e2e.test.js` stops the real window by force and looks for the saved work afterwards. It runs with the offline acceptance tests.
+
+When a save fails, closing the window says so and keeps it open until the work is saved or the person chooses otherwise.
+
+Saved work that cannot be read is never written over. Brightdesk Sheets keeps the damaged copy on this computer, starts without it, says so in the chosen language and offers to save the copy as a file. The next damaged copy takes its place.
+
 ### Language files after an update
 
 The program used to refuse to start when the language file on the computer differed from its own, which every update with new wording would have caused. `src/language-pack-store.js` now replaces that file with the copy inside the program. A changed file is never used.

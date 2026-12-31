@@ -2075,5 +2075,15 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "有些公式無法讀取，因此改為顯示其結果：{name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "因過大或類型不明而被略過的圖片：{count}",
   "More notices that are not shown: {count}": "未顯示的其他通知：{count}",
-  "Always show the ribbon": "一律顯示功能區"
+  "Always show the ribbon": "一律顯示功能區",
+  "{name} stopped and needs to restart": "{name} 已停止運作，需要重新啟動",
+  "{name} keeps stopping": "{name} 一再停止運作",
+  "Work you have saved is safe.": "您已儲存的工作是安全的。",
+  "Changes you had not saved may be lost.": "未儲存的變更可能會遺失。",
+  "If it stops again, close {name}, restart your computer and open it again.": "如果再次停止運作，請關閉 {name}，重新啟動電腦，然後再次開啟。",
+  "Restart": "重新啟動",
+  "Some saved work in {name} was damaged": "{name} 中儲存的部分工作已損毀",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} 無法開啟它，因此在沒有它的情況下啟動。損毀工作的複本保留在這部電腦上。",
+  "Save the damaged copy as a file": "將損毀的複本另存為檔案",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} 無法儲存您最近的變更。請選擇「儲存」再試一次。如果不儲存，這些變更將會遺失。"
 }

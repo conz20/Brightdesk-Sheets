@@ -2075,5 +2075,15 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "មិនអាចអានរូបមន្តខ្លះបានទេ ដូច្នេះលទ្ធផលត្រូវបានបង្ហាញជំនួស៖ {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "រូបភាពត្រូវបានទុកចោល ព្រោះធំពេក ឬមិនស្គាល់ប្រភេទ៖ {count}",
   "More notices that are not shown: {count}": "ការជូនដំណឹងផ្សេងទៀតដែលមិនបានបង្ហាញ៖ {count}",
-  "Always show the ribbon": "បង្ហាញខ្សែបូជានិច្ច"
+  "Always show the ribbon": "បង្ហាញខ្សែបូជានិច្ច",
+  "{name} stopped and needs to restart": "{name} បានឈប់ ហើយត្រូវចាប់ផ្ដើមឡើងវិញ",
+  "{name} keeps stopping": "{name} នៅតែឈប់ម្ដងហើយម្ដងទៀត",
+  "Work you have saved is safe.": "ការងារដែលអ្នកបានរក្សាទុកមានសុវត្ថិភាព។",
+  "Changes you had not saved may be lost.": "ការផ្លាស់ប្ដូរដែលអ្នកមិនបានរក្សាទុកអាចបាត់បង់។",
+  "If it stops again, close {name}, restart your computer and open it again.": "ប្រសិនបើវាឈប់ម្ដងទៀត សូមបិទ {name} ចាប់ផ្ដើមកុំព្យូទ័ររបស់អ្នកឡើងវិញ ហើយបើកវាម្ដងទៀត។",
+  "Restart": "ចាប់ផ្ដើមឡើងវិញ",
+  "Some saved work in {name} was damaged": "ការងារខ្លះដែលបានរក្សាទុកក្នុង {name} បានខូច",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} មិនអាចបើកវាបានទេ ដូច្នេះវាបានចាប់ផ្ដើមដោយគ្មានការងារនោះ។ ច្បាប់ចម្លងនៃការងារដែលខូចត្រូវបានរក្សាទុកក្នុងកុំព្យូទ័រនេះ។",
+  "Save the damaged copy as a file": "រក្សាទុកច្បាប់ចម្លងដែលខូចជាឯកសារ",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} មិនអាចរក្សាទុកការផ្លាស់ប្ដូរចុងក្រោយរបស់អ្នកបានទេ។ ជ្រើស «រក្សាទុក» ដើម្បីព្យាយាមម្ដងទៀត។ ប្រសិនបើអ្នកមិនរក្សាទុក វានឹងបាត់បង់។"
 }

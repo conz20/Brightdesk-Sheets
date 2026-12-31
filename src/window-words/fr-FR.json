@@ -2075,5 +2075,15 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Certaines formules n’ont pas pu être lues, leurs résultats sont donc affichés à la place : {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Images omises, car trop grandes ou d’un type inconnu : {count}",
   "More notices that are not shown: {count}": "Autres avis non affichés : {count}",
-  "Always show the ribbon": "Toujours afficher le ruban"
+  "Always show the ribbon": "Toujours afficher le ruban",
+  "{name} stopped and needs to restart": "{name} s’est arrêté et doit redémarrer",
+  "{name} keeps stopping": "{name} s’arrête à répétition",
+  "Work you have saved is safe.": "Le travail que vous avez enregistré est en sécurité.",
+  "Changes you had not saved may be lost.": "Les modifications non enregistrées peuvent être perdues.",
+  "If it stops again, close {name}, restart your computer and open it again.": "S’il s’arrête encore, fermez {name}, redémarrez votre ordinateur et ouvrez-le à nouveau.",
+  "Restart": "Redémarrer",
+  "Some saved work in {name} was damaged": "Une partie du travail enregistré dans {name} était endommagée",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} n’a pas pu l’ouvrir et a donc démarré sans ce travail. Une copie du travail endommagé est conservée sur cet ordinateur.",
+  "Save the damaged copy as a file": "Enregistrer la copie endommagée dans un fichier",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} n’a pas pu enregistrer vos dernières modifications. Choisissez « Enregistrer » pour réessayer. Si vous n’enregistrez pas, elles seront perdues."
 }

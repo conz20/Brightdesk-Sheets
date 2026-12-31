@@ -2075,5 +2075,15 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Některé vzorce nebylo možné přečíst, proto se místo nich zobrazují jejich výsledky: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Obrázky byly vynechány, protože jsou příliš velké nebo neznámého druhu: {count}",
   "More notices that are not shown: {count}": "Další upozornění, která nejsou zobrazena: {count}",
-  "Always show the ribbon": "Vždy zobrazovat pás karet"
+  "Always show the ribbon": "Vždy zobrazovat pás karet",
+  "{name} stopped and needs to restart": "{name} přestal fungovat a je třeba ho restartovat",
+  "{name} keeps stopping": "{name} opakovaně přestává fungovat",
+  "Work you have saved is safe.": "Uložená práce je v bezpečí.",
+  "Changes you had not saved may be lost.": "Neuložené změny mohou být ztraceny.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Pokud se to stane znovu, zavřete {name}, restartujte počítač a otevřete ho znovu.",
+  "Restart": "Restartovat",
+  "Some saved work in {name} was damaged": "Část práce uložené v {name} byla poškozena",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} ji nemohl otevřít, a proto se spustil bez ní. Kopie poškozené práce je uložena v tomto počítači.",
+  "Save the damaged copy as a file": "Uložit poškozenou kopii jako soubor",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} nemohl uložit vaše nejnovější změny. Zkuste to znovu volbou „Uložit“. Pokud je neuložíte, budou ztraceny."
 }

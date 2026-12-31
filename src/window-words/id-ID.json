@@ -2075,5 +2075,15 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Beberapa rumus tidak dapat dibaca, jadi hasilnya yang ditampilkan: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Gambar tidak disertakan karena terlalu besar atau jenisnya tidak dikenal: {count}",
   "More notices that are not shown: {count}": "Pemberitahuan lain yang tidak ditampilkan: {count}",
-  "Always show the ribbon": "Selalu tampilkan pita"
+  "Always show the ribbon": "Selalu tampilkan pita",
+  "{name} stopped and needs to restart": "{name} berhenti dan perlu dimulai ulang",
+  "{name} keeps stopping": "{name} terus berhenti",
+  "Work you have saved is safe.": "Pekerjaan yang sudah Anda simpan aman.",
+  "Changes you had not saved may be lost.": "Perubahan yang belum Anda simpan mungkin hilang.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Jika berhenti lagi, tutup {name}, mulai ulang komputer Anda, lalu buka kembali.",
+  "Restart": "Mulai ulang",
+  "Some saved work in {name} was damaged": "Sebagian pekerjaan yang disimpan di {name} rusak",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} tidak dapat membukanya, sehingga dimulai tanpa pekerjaan itu. Salinan pekerjaan yang rusak disimpan di komputer ini.",
+  "Save the damaged copy as a file": "Simpan salinan yang rusak sebagai file",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} tidak dapat menyimpan perubahan terbaru Anda. Pilih \"Simpan\" untuk mencoba lagi. Jika tidak menyimpan, perubahan itu akan hilang."
 }

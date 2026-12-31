@@ -2075,5 +2075,15 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "לא ניתן היה לקרוא חלק מהנוסחאות, ולכן התוצאות שלהן מוצגות במקומן: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "תמונות הושמטו כי הן גדולות מדי או מסוג לא מוכר: {count}",
   "More notices that are not shown: {count}": "הודעות נוספות שאינן מוצגות: {count}",
-  "Always show the ribbon": "הצג תמיד את רצועת הכלים"
+  "Always show the ribbon": "הצג תמיד את רצועת הכלים",
+  "{name} stopped and needs to restart": "{name} הפסיק לפעול ויש להפעיל אותו מחדש",
+  "{name} keeps stopping": "{name} מפסיק לפעול שוב ושוב",
+  "Work you have saved is safe.": "העבודה ששמרת בטוחה.",
+  "Changes you had not saved may be lost.": "שינויים שלא נשמרו עלולים ללכת לאיבוד.",
+  "If it stops again, close {name}, restart your computer and open it again.": "אם זה קורה שוב, יש לסגור את {name}, להפעיל מחדש את המחשב ולפתוח אותו שוב.",
+  "Restart": "הפעלה מחדש",
+  "Some saved work in {name} was damaged": "חלק מהעבודה השמורה ב-{name} נפגם",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} לא הצליח לפתוח אותה, ולכן נפתח בלעדיה. עותק של העבודה הפגומה נשמר במחשב זה.",
+  "Save the damaged copy as a file": "שמירת העותק הפגום כקובץ",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} לא הצליח לשמור את השינויים האחרונים. יש לבחור „שמירה” כדי לנסות שוב. אם לא תשמרו, הם יאבדו."
 }

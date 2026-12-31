@@ -2075,5 +2075,15 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "काही सूत्रे वाचता आली नाहीत, म्हणून त्याऐवजी त्यांची उत्तरे दाखवली आहेत: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "चित्रे वगळली गेली, कारण ती खूप मोठी किंवा अनोळखी प्रकारची आहेत: {count}",
   "More notices that are not shown: {count}": "न दाखवलेल्या आणखी सूचना: {count}",
-  "Always show the ribbon": "रिबन नेहमी दाखवा"
+  "Always show the ribbon": "रिबन नेहमी दाखवा",
+  "{name} stopped and needs to restart": "{name} बंद पडले आहे आणि पुन्हा सुरू करणे आवश्यक आहे",
+  "{name} keeps stopping": "{name} वारंवार बंद पडत आहे",
+  "Work you have saved is safe.": "तुम्ही जतन केलेले काम सुरक्षित आहे.",
+  "Changes you had not saved may be lost.": "तुम्ही जतन न केलेले बदल गमावले जाऊ शकतात.",
+  "If it stops again, close {name}, restart your computer and open it again.": "ते पुन्हा बंद पडल्यास, {name} बंद करा, तुमचा संगणक पुन्हा सुरू करा आणि ते पुन्हा उघडा.",
+  "Restart": "पुन्हा सुरू करा",
+  "Some saved work in {name} was damaged": "{name} मध्ये जतन केलेले काही काम खराब झाले होते",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} ते उघडू शकले नाही, म्हणून त्याशिवाय सुरू झाले आहे. खराब झालेल्या कामाची प्रत या संगणकावर ठेवली आहे.",
+  "Save the damaged copy as a file": "खराब झालेली प्रत फाइल म्हणून जतन करा",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} तुमचे नवीनतम बदल जतन करू शकले नाही. पुन्हा प्रयत्न करण्यासाठी “जतन करा” निवडा. तुम्ही जतन केले नाही, तर ते गमावले जातील."
 }

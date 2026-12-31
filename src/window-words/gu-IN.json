@@ -2075,5 +2075,15 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "કેટલીક ફોર્મ્યુલા વાંચી શકાઈ નહીં, તેથી તેના બદલે તેમનાં પરિણામો બતાવ્યાં છે: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "ચિત્રો છોડી દેવાયાં, કારણ કે તે ખૂબ મોટાં છે અથવા અજાણ્યા પ્રકારનાં છે: {count}",
   "More notices that are not shown: {count}": "વધુ સૂચનાઓ જે બતાવી નથી: {count}",
-  "Always show the ribbon": "હંમેશા રિબન બતાવો"
+  "Always show the ribbon": "હંમેશા રિબન બતાવો",
+  "{name} stopped and needs to restart": "{name} બંધ થઈ ગયું છે અને ફરી શરૂ કરવાની જરૂર છે",
+  "{name} keeps stopping": "{name} વારંવાર બંધ થઈ જાય છે",
+  "Work you have saved is safe.": "તમે સાચવેલું કામ સુરક્ષિત છે.",
+  "Changes you had not saved may be lost.": "તમે ન સાચવેલા ફેરફારો ગુમાવી શકાય છે.",
+  "If it stops again, close {name}, restart your computer and open it again.": "જો તે ફરી બંધ થાય, તો {name} બંધ કરો, તમારું કમ્પ્યુટર ફરી શરૂ કરો અને તેને ફરી ખોલો.",
+  "Restart": "ફરી શરૂ કરો",
+  "Some saved work in {name} was damaged": "{name}માં સાચવેલું કેટલુંક કામ બગડી ગયું હતું",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} તેને ખોલી શક્યું નહીં, તેથી તેના વિના શરૂ થયું છે. બગડેલા કામની એક નકલ આ કમ્પ્યુટર પર રાખેલી છે.",
+  "Save the damaged copy as a file": "બગડેલી નકલને ફાઇલ તરીકે સાચવો",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} તમારા તાજેતરના ફેરફારો સાચવી શક્યું નહીં. ફરી પ્રયાસ કરવા “સાચવો” પસંદ કરો. જો તમે સાચવશો નહીં, તો તે ગુમાવી દેશો."
 }

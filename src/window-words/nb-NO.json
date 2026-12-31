@@ -2075,5 +2075,15 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Noen formler kunne ikke leses, så resultatene vises i stedet: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Bilder ble utelatt fordi de er for store eller av en ukjent type: {count}",
   "More notices that are not shown: {count}": "Flere merknader som ikke vises: {count}",
-  "Always show the ribbon": "Vis alltid båndet"
+  "Always show the ribbon": "Vis alltid båndet",
+  "{name} stopped and needs to restart": "{name} sluttet å virke og må startes på nytt",
+  "{name} keeps stopping": "{name} slutter å virke gjentatte ganger",
+  "Work you have saved is safe.": "Arbeidet du har lagret, er trygt.",
+  "Changes you had not saved may be lost.": "Endringer du ikke hadde lagret, kan gå tapt.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Hvis det skjer igjen, lukker du {name}, starter datamaskinen på nytt og åpner det igjen.",
+  "Restart": "Start på nytt",
+  "Some saved work in {name} was damaged": "Noe lagret arbeid i {name} var skadet",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} kunne ikke åpne det og startet derfor uten det. En kopi av det skadede arbeidet er beholdt på denne datamaskinen.",
+  "Save the damaged copy as a file": "Lagre den skadede kopien som en fil",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} kunne ikke lagre de siste endringene dine. Velg «Lagre» for å prøve igjen. Hvis du ikke lagrer, går de tapt."
 }
