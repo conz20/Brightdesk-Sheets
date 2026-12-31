@@ -380,7 +380,8 @@
       savePdf: () => product.savePdf(),
       email,
       themes: THEMES.map(([id, caption]) => ({ caption, current: () => currentTheme() === id, pick: () => setTheme(id) })),
-      behind: () => [...document.querySelector('.main').children].filter(part => part !== topbar)
+      behind: () => [...document.querySelector('.main').children].filter(part => part !== topbar),
+      toWork: product.toWork
     });
     file.addEventListener('click', () => fileArea.open());
     const share = make('button', { type: 'button', className: 'bd-share' }, [icon('share', 15), 'Share']);
