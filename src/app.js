@@ -2473,7 +2473,7 @@ async function changeDisplayLanguage(code, byPerson = true) {
   }
   state.displayLanguage = code; localStorage.setItem('brightdesk-display-language', code);
   await refreshLanguageData();
-  render();
+  drawKeepingWords(render);
 }
 async function changeProofingLanguage(code, byPerson = true) {
   if (!installedPack(code)) return;
@@ -2492,6 +2492,18 @@ async function changeProofingLanguage(code, byPerson = true) {
   } catch (error) { $('proofing-status').textContent = error.message; }
 }
 
+// Draws the window again without losing the words of a person who is already typing while Sheets is still starting.
+function drawKeepingWords(draw) {
+  const surface = wordsSurface(document.activeElement);
+  if (!surface) return draw();
+  noteChosenWords(surface);
+  const words = keptWords;
+  const isEdited = surface.dataset.edited === 'true';
+  draw();
+  returnToWords(words);
+  const now = wordsSurface(document.activeElement);
+  if (now && isEdited) now.dataset.edited = 'true';
+}
 function render() {
   window.BrightdeskI18n.localizeStaticElements();
   document.querySelectorAll('.nav[data-app]').forEach(btn => {
@@ -2822,10 +2834,9 @@ loadLocal();if(launchAppId==='sheets')startSheetsWindow();$('platform').textCont
   try { await followComputerLanguage({ fonts: false }); } catch (error) { console.warn('The language of this computer could not be used.', error); }
   // Draw the work before waiting for the fonts. Listing them can take many seconds, and until the work is drawn
   // there is nothing to type in.
-  render();
+  drawKeepingWords(render);
   state.fontFamilies = await readFontFamilies();
   applyTypingFont();
   try { await followComputerLanguage(); } catch (error) { console.warn('The language of this computer could not be used.', error); }
-  // The work is already on screen, and drawing it again would interrupt someone who is typing.
-  if (state.view !== 'workspace') render();
+  drawKeepingWords(render);
 })();

@@ -70,6 +70,8 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
 .bd-file-export .bd-file-row { grid-template-columns: 30px minmax(0, 1fr); border-bottom: 0; }
 .bd-file-export .bd-file-row[aria-pressed="true"] { background: var(--fa-tint); box-shadow: inset 0 0 0 1px var(--fa-accent); }
 .bd-file-export h2 { margin-top: 0; }
+.bd-print-go { display: grid; place-items: center; gap: 4px; width: 84px; height: 84px; padding: 8px; color: var(--fa-ink); background: var(--fa-field); border: 1px solid var(--fa-rule); border-radius: 3px; cursor: pointer; }
+.bd-print-go:hover:not(:disabled) { background: var(--fa-tint); border-color: var(--fa-accent); }
 @media (max-width: 1000px) { .bd-file-area { grid-template-columns: 148px minmax(0, 1fr); } .bd-file-rail button { padding: 0 13px; } .bd-file-rail .is-plain { padding-left: 42px; } }
 @media print { .bd-file-area { display: none !important; } }`;
 
@@ -353,7 +355,9 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
       product.behind().forEach(part => {
         part.inert = false;
       });
-      returnTo?.focus?.();
+      // When the window opens on Home, nothing was in use before, so the cursor goes into the work.
+      if (returnTo && returnTo !== document.body) returnTo.focus();
+      else product.toWork?.();
     }
 
     // Like Word's start screen: the window opens on Home, unless the person turns that off under Options.
@@ -428,6 +432,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
         await putAside(tools.subject(), own.read());
         await change();
         tools.changed();
+        tools.toWork?.();
       } catch (error) {
         say(error);
       }
@@ -438,6 +443,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
       const before = own.read();
       await own.open();
       if (own.read() === before) return;
+      tools.toWork?.();
       await Promise.resolve(putAside(name, before)).catch(say);
     };
     const exportOne = product.exportCaption && {
@@ -495,6 +501,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
       updates: click('updates-button'),
       languages: click('manage-languages'),
       behind: tools.behind,
+      toWork: tools.toWork,
       beforeOpen: product.beforeFileArea,
       pageWord: product.pageWord,
       layouts: product.layouts,
