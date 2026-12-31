@@ -303,7 +303,7 @@
       if (!found.length) return;
       menu(
         input,
-        'Commands',
+        'Ribbon commands',
         found.map(item => ({
           caption: `${item.caption}  ·  ${item.name}`,
           pick: () => run(item)
