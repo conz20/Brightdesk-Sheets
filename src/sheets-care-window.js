@@ -154,7 +154,7 @@ const SHEET_CARE = (() => {
       input.classList.toggle('is-link', Boolean(link));
       if (!link) return;
       if (!input.title) input.title = link.tip || links.describe(link.to);
-      if (!input.hasAttribute('aria-description')) input.setAttribute('aria-description', `Link to ${links.describe(link.to)}`);
+      if (!input.hasAttribute('aria-description')) input.setAttribute('aria-description', `${window.BrightdeskWindowWords.say('Link')}: ${links.describe(link.to)}`);
     });
   }
   // The small card below a chosen cell with a link.
@@ -170,7 +170,7 @@ const SHEET_CARE = (() => {
     const link = top === bottom && left === right && linkAt(row, col);
     const input = link && sheetWrap.querySelector(`input.grid-cell[data-row="${row}"][data-col="${col}"]`);
     if (!input) return;
-    const open = button(links.describe(link.to), () => void openLink(link), `Open ${links.describe(link.to)}`);
+    const open = button(links.describe(link.to), () => void openLink(link), `${window.BrightdeskWindowWords.say('Open')}: ${links.describe(link.to)}`);
     open.className = 'sheet-link-open';
     card = make('div', { className: 'sheet-link-card' }, [open, ...(link.isFormula ? [] : [button('Change', linkDialog), button('Remove', removeLink)])]);
     card.setAttribute('role', 'group');
@@ -230,7 +230,7 @@ const SHEET_CARE = (() => {
     panel?.remove();
     panelKind = kind;
     const { title, about } = KINDS[kind];
-    const close = button('', closePanel, `Close ${title.toLowerCase()}`);
+    const close = button('', closePanel, `Close: ${title}`);
     close.append(frame().icon('close', 14));
     panel = make('aside', { className: 'sheet-care' }, [
       make('header', {}, [make('h2', { text: title }), close]),

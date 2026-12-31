@@ -9,6 +9,8 @@ const SHEET_OBJECTS = (() => {
   const frame = () => window.BrightdeskFrame;
   const make = (...given) => frame().make(...given);
   const extras = () => activeDoc().extras || {};
+  // These things lie on the cells, which are never translated, so their own words are said here.
+  const say = text => window.BrightdeskWindowWords.say(text);
   let chosen = null;
 
   /* ---------- things that float over the cells ---------- */
@@ -49,7 +51,7 @@ const SHEET_OBJECTS = (() => {
     });
     holder.dataset.id = item.id;
     holder.setAttribute('role', 'group');
-    holder.setAttribute('aria-label', `${label}. Arrow keys move it, Delete removes it.`);
+    holder.setAttribute('aria-label', `${label}. ${say('Arrow keys move it, Delete removes it.')}`);
     setPlace(holder, item.place);
     const corner = make('span', { className: 'sheet-chart-corner' });
     holder.append(...children, corner);
@@ -250,7 +252,7 @@ const SHEET_OBJECTS = (() => {
       }
     ]);
     return floating('pictures', picture, {
-      label: `Picture ${picture.name}`,
+      label: `${say('Picture')}: ${picture.name}`,
       ratio: true,
       deleted: 'Picture deleted',
       children: [image, more]
@@ -345,7 +347,7 @@ const SHEET_OBJECTS = (() => {
       next.length && next.length < all.length
         ? sheetDataTools.setColumnFilter(filterState(), column, next)
         : sheetDataTools.clearColumnFilter(filterState(), column);
-    setFilter(sheetDataTools.setAutoFilterEnabled(filter, true), next.length === 1 ? `Only ${headingOf(column)}: ${value || '(empty)'}` : 'Slicer changed');
+    setFilter(sheetDataTools.setAutoFilterEnabled(filter, true), next.length === 1 ? `Only ${headingOf(column)}: ${value || say('(empty)')}` : 'Slicer changed');
   }
   function drawSlicer(slicer) {
     const { column } = slicer;
@@ -378,7 +380,7 @@ const SHEET_OBJECTS = (() => {
     shown.slice(0, 500).forEach(value => {
       const button = make('button', {
         type: 'button',
-        text: value || '(empty)'
+        text: value || say('(empty)')
       });
       button.setAttribute('aria-pressed', String(!now || now.includes(value)));
       button.classList.toggle('is-away', !within.has(value));
@@ -388,23 +390,23 @@ const SHEET_OBJECTS = (() => {
     const clear = make('button', {
       type: 'button',
       className: 'sheet-slicer-clear',
-      title: 'Show everything again',
+      title: say('Show everything again'),
       disabled: !now
     });
-    clear.setAttribute('aria-label', `Show everything in ${headingOf(column)} again`);
+    clear.setAttribute('aria-label', `${say('Show everything again')}: ${headingOf(column)}`);
     clear.append(window.BrightdeskFrameIcons.createIcon('clearFilter', 15));
     clear.addEventListener('click', () => setFilter(sheetDataTools.clearColumnFilter(filterState(), column), 'All rows are shown again'));
     const close = make('button', {
       type: 'button',
       className: 'sheet-slicer-clear',
-      title: 'Take the slicer away'
+      title: say('Take the slicer away')
     });
-    close.setAttribute('aria-label', `Take the slicer ${headingOf(column)} away`);
+    close.setAttribute('aria-label', `${say('Take the slicer away')}: ${headingOf(column)}`);
     close.append(window.BrightdeskFrameIcons.createIcon('close', 13));
     close.addEventListener('click', () => remove('slicers', slicer.id, 'Slicer taken away. The filter stays.'));
     const head = make('div', { className: 'sheet-slicer-head' }, [make('strong', { text: headingOf(column) }), clear, close]);
     return floating('slicers', slicer, {
-      label: `Slicer ${headingOf(column)}`,
+      label: `${say('Slicer')}: ${headingOf(column)}`,
       ratio: false,
       deleted: 'Slicer taken away. The filter stays.',
       children: [head, list]
@@ -474,9 +476,9 @@ const SHEET_OBJECTS = (() => {
       className: 'sheet-outline-button',
       text,
       tabIndex: -1,
-      title: label
+      title: say(label)
     });
-    button.setAttribute('aria-label', label);
+    button.setAttribute('aria-label', say(label));
     button.addEventListener('mousedown', event => event.preventDefault());
     button.addEventListener('click', event => {
       event.stopPropagation();

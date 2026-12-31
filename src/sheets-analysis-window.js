@@ -3,6 +3,7 @@
 /* exported SHEET_ANALYSIS */
 
 const SHEET_ANALYSIS = (() => {
+  const say = text => window.BrightdeskWindowWords.say(text);
   const solver = window.BrightdeskSheetSolver;
   const lists = window.BrightdeskSheetSummaries;
   const names = window.BrightdeskSheetNames;
@@ -179,7 +180,7 @@ const SHEET_ANALYSIS = (() => {
     places.input.addEventListener('change', draw);
     draw();
     frame().dialog({
-      title: now ? `Change “${now.name}”` : 'New scenario',
+      title: now ? `Change: ${now.name}` : 'New scenario',
       content: [name.label, places.label, make('p', { text: 'The numbers of this scenario:' }), list, about.label],
       action: 'Save',
       onAction: help.trying(() => {
@@ -216,7 +217,7 @@ const SHEET_ANALYSIS = (() => {
               box.close();
               showScenario(item);
             }),
-            button('Change', () => editScenario(item, draw), `Change ${item.name}`),
+            button('Change', () => editScenario(item, draw), `Change: ${item.name}`),
             button(
               'Delete',
               () => {
@@ -226,7 +227,7 @@ const SHEET_ANALYSIS = (() => {
                 );
                 draw();
               },
-              `Delete ${item.name}`
+              `Delete: ${item.name}`
             )
           ]);
           line.setAttribute('role', 'listitem');
@@ -401,15 +402,15 @@ const SHEET_ANALYSIS = (() => {
             value: limit.left,
             placeholder: 'B2:B5'
           });
-          left.setAttribute('aria-label', `Limit ${at + 1}: cells`);
+          left.setAttribute('aria-label', `${say(`Limit ${at + 1}`)}: ${say('Cells')}`);
           const sign = help.picker('', SIGNS, limit.sign).input;
-          sign.setAttribute('aria-label', `Limit ${at + 1}: kind`);
+          sign.setAttribute('aria-label', `${say(`Limit ${at + 1}`)}: ${say('Kind')}`);
           const right = make('input', {
             type: 'text',
             value: limit.right,
             placeholder: 'A number or cells'
           });
-          right.setAttribute('aria-label', `Limit ${at + 1}: number or cells`);
+          right.setAttribute('aria-label', `${say(`Limit ${at + 1}`)}: ${say('A number or cells')}`);
           const isPlain = () => ['whole', 'yesno'].includes(sign.value);
           right.disabled = isPlain();
           left.addEventListener('input', () => (limit.left = left.value));
@@ -422,7 +423,7 @@ const SHEET_ANALYSIS = (() => {
             left,
             sign,
             right,
-            button('Remove', () => (limits.splice(at, 1), draw()), `Remove limit ${at + 1}`)
+            button('Remove', () => (limits.splice(at, 1), draw()), `Remove: ${say(`Limit ${at + 1}`)}`)
           ]);
         })
       );
@@ -1048,7 +1049,7 @@ const SHEET_ANALYSIS = (() => {
           bringSheetLines([row]);
           sheetWrap.querySelector(`input[data-row="${row}"][data-col="${col}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         });
-        const remove = button('×', () => changeWatches(sheet.id, list => list.filter(item => item !== address)), `Stop watching ${sheet.name} ${address}`);
+        const remove = button('×', () => changeWatches(sheet.id, list => list.filter(item => item !== address)), `Remove: ${sheet.name} ${address}`);
         const value = show(
           engine.calculateCell(sheet.cells, row, col, new Set(), {
             calculator

@@ -977,8 +977,8 @@ function addSheetsRibbon(toolbar, tab) {
     SHEET_TOOLS.buttons.pivot(tables);
     SHEET_TOOLS.buttons.insert(toolbar);
     const cells = group(toolbar, 'Cells');
-    large(cells, 'rowAdd', 'Row', addSheetRow);
-    large(cells, 'columnAdd', 'Column', addSheetColumn);
+    large(cells, 'rowAdd', 'Rows', addSheetRow);
+    large(cells, 'columnAdd', 'Columns', addSheetColumn);
     SHEET_VIEWS.buttons.cells(cells);
     SHEET_CARE.buttons.link(toolbar);
     const text = group(toolbar, 'Text');
