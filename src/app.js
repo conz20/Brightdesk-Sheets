@@ -2471,7 +2471,8 @@ async function changeDisplayLanguage(code, byPerson = true) {
   }
   state.displayLanguage = code; localStorage.setItem('brightdesk-display-language', code);
   await refreshLanguageData();
-  render();
+  // At start-up this follows the computer's language while a person may already be typing in the chosen cell.
+  drawKeepingWords(render);
 }
 async function changeProofingLanguage(code, byPerson = true) {
   if (!installedPack(code)) return;
