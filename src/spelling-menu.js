@@ -46,14 +46,27 @@
       button.style.fontWeight = "600";
       menu.append(button);
     }
+    // A right click on a cell of the grid adds the cell's choices, as in Excel (sheets-cell-menu.js).
+    const cell = window.BrightdeskSheetsCellMenu?.items(document.elementFromPoint(x, y)) || [];
     for (const [caption, action] of [
       ["Cut", "cut"],
       ["Copy", "copy"],
       ["Paste", "paste"],
     ])
       menu.append(
-        choice(caption, () => window.brightdesk.useSpellingMenu({ action })),
+        choice(caption, () =>
+          cell.length
+            ? useSheetsClipboard(action)
+            : window.brightdesk.useSpellingMenu({ action }),
+        ),
       );
+    for (const entry of cell) {
+      if (entry.divider) {
+        const line = document.createElement("hr");
+        line.className = "bd-menu-divider";
+        menu.append(line);
+      } else menu.append(choice(entry.caption, entry.run));
+    }
     menu.addEventListener("toggle", (event) => {
       if (event.newState === "closed") menu.remove();
     });
@@ -62,6 +75,7 @@
     menu.showPopover();
     menu.style.left = `${Math.max(6, Math.min(x, innerWidth - menu.offsetWidth - 6))}px`;
     menu.style.top = `${Math.max(6, Math.min(y + 4, innerHeight - menu.offsetHeight - 6))}px`;
+    if (cell.length) window.BrightdeskMiniToolbar?.showAt({ x, y });
   }
 
   // On macOS and Linux this comes while the button is still down. Letting go would close the menu again.

@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "Nu s-a înregistrat nimic.",
   "This could not be saved.": "Nu s-a putut salva.",
   "{name} was stopped": "{name} a fost oprit",
-  "Done": "Gata"
+  "Done": "Gata",
+  "Formatting for the selected text": "Formatarea textului selectat",
+  "Clear contents": "Golire conținut"
 }

@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "Hiçbir şey kaydedilmedi.",
   "This could not be saved.": "Bu kaydedilemedi.",
   "{name} was stopped": "{name} durduruldu",
-  "Done": "Bitti"
+  "Done": "Bitti",
+  "Formatting for the selected text": "Seçili metin için biçimlendirme",
+  "Clear contents": "İçeriği temizle"
 }

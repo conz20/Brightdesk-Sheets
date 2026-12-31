@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "لم يُسجَّل شيء.",
   "This could not be saved.": "تعذّر حفظ ذلك.",
   "{name} was stopped": "تم إيقاف {name}",
-  "Done": "تم"
+  "Done": "تم",
+  "Formatting for the selected text": "تنسيق النص المحدد",
+  "Clear contents": "مسح المحتويات"
 }

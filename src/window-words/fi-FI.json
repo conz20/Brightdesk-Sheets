@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "Mitään ei tallennettu.",
   "This could not be saved.": "Tätä ei voitu tallentaa.",
   "{name} was stopped": "{name} pysäytettiin",
-  "Done": "Valmis"
+  "Done": "Valmis",
+  "Formatting for the selected text": "Valitun tekstin muotoilu",
+  "Clear contents": "Tyhjennä sisältö"
 }

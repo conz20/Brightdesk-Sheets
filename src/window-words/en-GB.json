@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "Nothing was recorded.",
   "This could not be saved.": "This could not be saved.",
   "{name} was stopped": "{name} was stopped",
-  "Done": "Done"
+  "Done": "Done",
+  "Formatting for the selected text": "Formatting for the selected text",
+  "Clear contents": "Clear contents"
 }

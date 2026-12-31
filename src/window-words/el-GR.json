@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "Δεν έγινε καμία εγγραφή.",
   "This could not be saved.": "Δεν ήταν δυνατή η αποθήκευση.",
   "{name} was stopped": "Το {name} διακόπηκε",
-  "Done": "Τέλος"
+  "Done": "Τέλος",
+  "Formatting for the selected text": "Μορφοποίηση για το επιλεγμένο κείμενο",
+  "Clear contents": "Απαλοιφή περιεχομένων"
 }

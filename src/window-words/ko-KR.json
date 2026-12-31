@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "녹화된 것이 없습니다.",
   "This could not be saved.": "저장할 수 없습니다.",
   "{name} was stopped": "{name}을(를) 중지했습니다",
-  "Done": "완료"
+  "Done": "완료",
+  "Formatting for the selected text": "선택한 텍스트 서식",
+  "Clear contents": "내용 지우기"
 }

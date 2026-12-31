@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "ဘာမှ မရိုက်ကူးခဲ့ပါ။",
   "This could not be saved.": "ဤအရာကို သိမ်းဆည်း၍မရပါ။",
   "{name} was stopped": "{name} ကို ရပ်လိုက်ပြီ",
-  "Done": "ပြီးပြီ"
+  "Done": "ပြီးပြီ",
+  "Formatting for the selected text": "ရွေးထားသော စာသားအတွက် ပုံစံချခြင်း",
+  "Clear contents": "အကြောင်းအရာများ ရှင်းလင်းရန်"
 }

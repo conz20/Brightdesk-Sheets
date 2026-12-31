@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "Нічого не записано.",
   "This could not be saved.": "Не вдалося це зберегти.",
   "{name} was stopped": "{name} зупинено",
-  "Done": "Готово"
+  "Done": "Готово",
+  "Formatting for the selected text": "Форматування виділеного тексту",
+  "Clear contents": "Очистити вміст"
 }

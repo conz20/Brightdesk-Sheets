@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "Nada foi gravado.",
   "This could not be saved.": "Não foi possível salvar.",
   "{name} was stopped": "{name} foi interrompido",
-  "Done": "Concluído"
+  "Done": "Concluído",
+  "Formatting for the selected text": "Formatação do texto selecionado",
+  "Clear contents": "Limpar conteúdo"
 }

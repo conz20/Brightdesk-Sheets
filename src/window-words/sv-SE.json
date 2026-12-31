@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "Inget spelades in.",
   "This could not be saved.": "Det gick inte att spara.",
   "{name} was stopped": "{name} stoppades",
-  "Done": "Klar"
+  "Done": "Klar",
+  "Formatting for the selected text": "Formatering för den markerade texten",
+  "Clear contents": "Rensa innehåll"
 }

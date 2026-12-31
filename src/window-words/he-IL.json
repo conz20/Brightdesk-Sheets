@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "שום דבר לא הוקלט.",
   "This could not be saved.": "לא ניתן היה לשמור את זה.",
   "{name} was stopped": "{name} נעצר",
-  "Done": "בוצע"
+  "Done": "בוצע",
+  "Formatting for the selected text": "עיצוב הטקסט שנבחר",
+  "Clear contents": "ניקוי תוכן"
 }

@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "কিছুই রেকর্ড হয়নি।",
   "This could not be saved.": "এটি সংরক্ষণ করা যায়নি।",
   "{name} was stopped": "{name} থামানো হয়েছে",
-  "Done": "সম্পন্ন"
+  "Done": "সম্পন্ন",
+  "Formatting for the selected text": "নির্বাচিত লেখার বিন্যাস",
+  "Clear contents": "বিষয়বস্তু সাফ করুন"
 }

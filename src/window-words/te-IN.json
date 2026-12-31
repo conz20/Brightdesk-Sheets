@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "ఏమీ రికార్డ్ కాలేదు.",
   "This could not be saved.": "దీనిని సేవ్ చేయలేకపోయాము.",
   "{name} was stopped": "{name} ఆపివేయబడింది",
-  "Done": "పూర్తయింది"
+  "Done": "పూర్తయింది",
+  "Formatting for the selected text": "ఎంచుకున్న వచనానికి ఫార్మాటింగ్",
+  "Clear contents": "కంటెంట్‌ను క్లియర్ చేయి"
 }

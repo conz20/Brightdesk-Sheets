@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "Semmi sem lett rögzítve.",
   "This could not be saved.": "Ezt nem sikerült menteni.",
   "{name} was stopped": "A(z) {name} leállt",
-  "Done": "Kész"
+  "Done": "Kész",
+  "Formatting for the selected text": "A kijelölt szöveg formázása",
+  "Clear contents": "Tartalom törlése"
 }

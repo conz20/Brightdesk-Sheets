@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "何も録画されませんでした。",
   "This could not be saved.": "保存できませんでした。",
   "{name} was stopped": "{name} を停止しました",
-  "Done": "完了"
+  "Done": "完了",
+  "Formatting for the selected text": "選択したテキストの書式",
+  "Clear contents": "数式と値のクリア"
 }

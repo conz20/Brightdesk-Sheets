@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "Hakuna kilichorekodiwa.",
   "This could not be saved.": "Hiki hakikuweza kuhifadhiwa.",
   "{name} was stopped": "{name} imesimamishwa",
-  "Done": "Nimemaliza"
+  "Done": "Nimemaliza",
+  "Formatting for the selected text": "Uumbizaji wa maandishi yaliyochaguliwa",
+  "Clear contents": "Futa maudhui"
 }

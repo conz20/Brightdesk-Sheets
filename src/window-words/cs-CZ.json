@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "Nic se nenahrálo.",
   "This could not be saved.": "Toto se nepodařilo uložit.",
   "{name} was stopped": "{name}: zastaveno",
-  "Done": "Hotovo"
+  "Done": "Hotovo",
+  "Formatting for the selected text": "Formátování vybraného textu",
+  "Clear contents": "Vymazat obsah"
 }

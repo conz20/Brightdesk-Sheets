@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "沒有錄到任何內容。",
   "This could not be saved.": "無法儲存。",
   "{name} was stopped": "{name} 已停止",
-  "Done": "已完成"
+  "Done": "已完成",
+  "Formatting for the selected text": "所選文字的格式",
+  "Clear contents": "清除內容"
 }

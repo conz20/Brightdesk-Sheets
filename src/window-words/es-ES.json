@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "No se grabó nada.",
   "This could not be saved.": "No se pudo guardar.",
   "{name} was stopped": "{name} se detuvo",
-  "Done": "Hecho"
+  "Done": "Hecho",
+  "Formatting for the selected text": "Formato del texto seleccionado",
+  "Clear contents": "Borrar contenido"
 }

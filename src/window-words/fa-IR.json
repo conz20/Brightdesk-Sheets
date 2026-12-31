@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "چیزی ضبط نشد.",
   "This could not be saved.": "ذخیره آن ممکن نشد.",
   "{name} was stopped": "{name} متوقف شد",
-  "Done": "انجام شد"
+  "Done": "انجام شد",
+  "Formatting for the selected text": "قالب‌بندی متن انتخاب‌شده",
+  "Clear contents": "پاک کردن محتوا"
 }

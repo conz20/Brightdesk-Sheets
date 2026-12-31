@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "Ingenting ble tatt opp.",
   "This could not be saved.": "Dette kunne ikke lagres.",
   "{name} was stopped": "{name} ble stoppet",
-  "Done": "Ferdig"
+  "Done": "Ferdig",
+  "Formatting for the selected text": "Formatering for den merkede teksten",
+  "Clear contents": "Fjern innhold"
 }

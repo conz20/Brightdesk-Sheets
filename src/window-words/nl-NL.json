@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "Er is niets opgenomen.",
   "This could not be saved.": "Dit kon niet worden opgeslagen.",
   "{name} was stopped": "{name} is gestopt",
-  "Done": "Gereed"
+  "Done": "Gereed",
+  "Formatting for the selected text": "Opmaak voor de geselecteerde tekst",
+  "Clear contents": "Inhoud wissen"
 }

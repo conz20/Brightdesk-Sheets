@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "គ្មានអ្វីត្រូវបានថតទេ។",
   "This could not be saved.": "មិនអាចរក្សាទុកវាបានទេ។",
   "{name} was stopped": "{name} ត្រូវបានបញ្ឈប់",
-  "Done": "រួចរាល់"
+  "Done": "រួចរាល់",
+  "Formatting for the selected text": "ទម្រង់សម្រាប់អត្ថបទដែលបានជ្រើស",
+  "Clear contents": "សម្អាតខ្លឹមសារ"
 }

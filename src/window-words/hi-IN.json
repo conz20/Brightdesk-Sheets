@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "कुछ रिकॉर्ड नहीं हुआ।",
   "This could not be saved.": "यह सेव नहीं हो सका।",
   "{name} was stopped": "{name} रोका गया",
-  "Done": "हो गया"
+  "Done": "हो गया",
+  "Formatting for the selected text": "चयनित पाठ के लिए स्वरूपण",
+  "Clear contents": "सामग्री साफ़ करें"
 }

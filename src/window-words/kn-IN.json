@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "ಏನನ್ನೂ ರೆಕಾರ್ಡ್ ಮಾಡಲಾಗಿಲ್ಲ.",
   "This could not be saved.": "ಇದನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
   "{name} was stopped": "{name} ನಿಲ್ಲಿಸಲಾಗಿದೆ",
-  "Done": "ಮುಗಿದಿದೆ"
+  "Done": "ಮುಗಿದಿದೆ",
+  "Formatting for the selected text": "ಆಯ್ಕೆ ಮಾಡಿದ ಪಠ್ಯಕ್ಕೆ ಫಾರ್ಮ್ಯಾಟಿಂಗ್",
+  "Clear contents": "ವಿಷಯಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ"
 }

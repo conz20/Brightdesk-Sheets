@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "Intet blev optaget.",
   "This could not be saved.": "Dette kunne ikke gemmes.",
   "{name} was stopped": "{name} blev stoppet",
-  "Done": "Færdig"
+  "Done": "Færdig",
+  "Formatting for the selected text": "Formatering af den markerede tekst",
+  "Clear contents": "Ryd indhold"
 }

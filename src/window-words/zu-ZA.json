@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "Akukho okurekhodiwe.",
   "This could not be saved.": "Lokhu akukwazanga ukugcinwa.",
   "{name} was stopped": "U-{name} umisiwe",
-  "Done": "Kwenziwe"
+  "Done": "Kwenziwe",
+  "Formatting for the selected text": "Ukufometha kombhalo okhethiwe",
+  "Clear contents": "Sula okuqukethwe"
 }

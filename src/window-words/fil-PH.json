@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "Walang na-record.",
   "This could not be saved.": "Hindi ito ma-save.",
   "{name} was stopped": "Inihinto ang {name}",
-  "Done": "Tapos na"
+  "Done": "Tapos na",
+  "Formatting for the selected text": "Pag-format para sa napiling teksto",
+  "Clear contents": "I-clear ang mga nilalaman"
 }

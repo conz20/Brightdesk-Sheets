@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "Ничего не записано.",
   "This could not be saved.": "Не удалось сохранить.",
   "{name} was stopped": "{name}: остановлено",
-  "Done": "Готово"
+  "Done": "Готово",
+  "Formatting for the selected text": "Форматирование выделенного текста",
+  "Clear contents": "Очистить содержимое"
 }

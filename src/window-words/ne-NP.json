@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "केही पनि रेकर्ड भएन।",
   "This could not be saved.": "यो सुरक्षित गर्न सकिएन।",
   "{name} was stopped": "{name} रोकियो",
-  "Done": "सकियो"
+  "Done": "सकियो",
+  "Formatting for the selected text": "चयन गरिएको पाठका लागि ढाँचा",
+  "Clear contents": "सामग्री हटाउनुहोस्"
 }

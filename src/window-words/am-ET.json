@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "ምንም አልተቀረጸም።",
   "This could not be saved.": "ይህን ማስቀመጥ አልተቻለም።",
   "{name} was stopped": "{name} ቆሟል",
-  "Done": "ተከናውኗል"
+  "Done": "ተከናውኗል",
+  "Formatting for the selected text": "ለተመረጠው ጽሑፍ ቅርጸት",
+  "Clear contents": "ይዘቶችን አጽዳ"
 }

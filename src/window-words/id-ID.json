@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "Tidak ada yang terekam.",
   "This could not be saved.": "Ini tidak dapat disimpan.",
   "{name} was stopped": "{name} dihentikan",
-  "Done": "Selesai"
+  "Done": "Selesai",
+  "Formatting for the selected text": "Pemformatan untuk teks yang dipilih",
+  "Clear contents": "Hapus isi"
 }

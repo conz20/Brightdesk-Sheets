@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "ไม่มีการบันทึกใดๆ",
   "This could not be saved.": "บันทึกรายการนี้ไม่ได้",
   "{name} was stopped": "หยุด {name} แล้ว",
-  "Done": "เสร็จสิ้น"
+  "Done": "เสร็จสิ้น",
+  "Formatting for the selected text": "การจัดรูปแบบสำหรับข้อความที่เลือก",
+  "Clear contents": "ล้างเนื้อหา"
 }

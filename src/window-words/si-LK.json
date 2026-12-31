@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "කිසිවක් පටිගත නොවීය.",
   "This could not be saved.": "මෙය සුරැකිය නොහැකි විය.",
   "{name} was stopped": "{name} නවත්වන ලදී",
-  "Done": "නිමයි"
+  "Done": "නිමයි",
+  "Formatting for the selected text": "තෝරාගත් පෙළ සඳහා හැඩසවි ගැන්වීම",
+  "Clear contents": "අන්තර්ගතය හිස් කරන්න"
 }

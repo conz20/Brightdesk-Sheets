@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "काहीही रेकॉर्ड झाले नाही.",
   "This could not be saved.": "हे जतन करता आले नाही.",
   "{name} was stopped": "{name} थांबवले",
-  "Done": "पूर्ण"
+  "Done": "पूर्ण",
+  "Formatting for the selected text": "निवडलेल्या मजकुरासाठी स्वरूपण",
+  "Clear contents": "मजकूर साफ करा"
 }

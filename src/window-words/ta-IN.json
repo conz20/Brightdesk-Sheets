@@ -2094,5 +2094,7 @@
   "Nothing was recorded.": "எதுவும் பதிவாகவில்லை.",
   "This could not be saved.": "இதைச் சேமிக்க முடியவில்லை.",
   "{name} was stopped": "{name} நிறுத்தப்பட்டது",
-  "Done": "முடிந்தது"
+  "Done": "முடிந்தது",
+  "Formatting for the selected text": "தேர்ந்தெடுத்த உரைக்கான வடிவமைப்பு",
+  "Clear contents": "உள்ளடக்கத்தை அழி"
 }
