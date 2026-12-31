@@ -250,7 +250,7 @@ const SHEET_TOOLS = (() => {
       });
       holder.dataset.id = chart.id;
       holder.setAttribute('role', 'group');
-      holder.setAttribute('aria-label', `Chart ${chart.title || nameRange(chart.range)}. Arrow keys move it, Delete removes it.`);
+      holder.setAttribute('aria-label', `${window.BrightdeskWindowWords.say('Chart')}: ${chart.title || nameRange(chart.range)}. ${window.BrightdeskWindowWords.say('Arrow keys move it, Delete removes it.')}`);
       const { x, y, width, height } = chart.place;
       Object.assign(holder.style, {
         left: `${x}px`,

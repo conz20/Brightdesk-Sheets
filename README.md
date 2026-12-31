@@ -44,7 +44,7 @@ The stylesheet is packaged with the desktop product and does not load from GitHu
 
 ## Languages
 
-The window of Sheets, with its menus and File area, can be shown in 52 languages: English (Australia), Amharic, Arabic, Bengali, Burmese, Chinese (Simplified and Traditional), Czech, Danish, Dutch, Filipino, Finnish, French, German, Greek, Gujarati, Hausa, Hebrew, Hindi, Hungarian, Igbo, Indonesian, Italian, Japanese, Kannada, Khmer, Korean, Malay, Malayalam, Marathi, Nepali, Norwegian (Bokmål), Persian, Polish, Portuguese (Brazil), Punjabi, Romanian, Russian, Sinhala, Slovak, Spanish, Swahili, Swedish, Tamil, Telugu, Thai, Turkish, Ukrainian, Urdu, Vietnamese, Yoruba and Zulu. Arabic, Hebrew, Persian and Urdu are shown right to left.
+The window of Sheets, with its menus and File area, can be shown in 59 languages: English (Australia), English for the United States, the United Kingdom, Canada, New Zealand, Ireland, South Africa and India (the same words, with each country's spelling, such as color and organize in American English), Amharic, Arabic, Bengali, Burmese, Chinese (Simplified and Traditional), Czech, Danish, Dutch, Filipino, Finnish, French, German, Greek, Gujarati, Hausa, Hebrew, Hindi, Hungarian, Igbo, Indonesian, Italian, Japanese, Kannada, Khmer, Korean, Malay, Malayalam, Marathi, Nepali, Norwegian (Bokmål), Persian, Polish, Portuguese (Brazil), Punjabi, Romanian, Russian, Sinhala, Slovak, Spanish, Swahili, Swedish, Tamil, Telugu, Thai, Turkish, Ukrainian, Urdu, Vietnamese, Yoruba and Zulu. Arabic, Hebrew, Persian and Urdu are shown right to left.
 
 - **Follows this computer the first time it opens.** Sheets reads the computer's own language and region (never the internet, an address or any online service) and sets four things: the menu language, the spelling language, the dictation language and a typing font for that language's writing system. Each can be changed under Help, Languages, and a choice the person makes is kept: detection never changes it again. **Use this computer's language** on the same page follows the computer once more. Somebody who already used Sheets before keeps their settings.
 - When the computer's language has no menus yet, the menus are in English and the language page says so. Spelling, dictation and the font are still set where this copy has them. Dictate in Sheets has offline speech files for 19 languages (English, Bahasa Indonesia, Bahasa Melayu, Deutsch, Español, Français, Italiano, Nederlands, Polski, Português, Svenska, Tiếng Việt, Türkçe, Русский, Українська, ไทย, 中文, 日本語, 한국어). For any other language, dictation types English and the language page says dictation in that language is not available offline yet.
@@ -67,6 +67,7 @@ The window of Sheets, with its menus and File area, can be shown in 52 languages
 - The messages that appear while a tool is used, the explanations of error checking and accessibility, the Shortcuts page and the data analysis tools are translated too.
 - The filter menu of a column, the menu of a sheet tab with its windows, and the question about changes that are not saved are translated too. The values listed in the filter menu stay as they are in the cells.
 - The answers of the Data Analysis tools are written on their new sheet in the chosen language, with the names of the columns as they were typed. An answer keeps the language it was made in.
+- The question before the window closes, the list of keyboard shortcuts, dictation, the reason a paste or a new row was refused, and what a screen reader says about charts, pictures, slicers, timelines and page breaks are in the chosen language too. When a file cannot be opened, or a part of it is left out, a plain reason is shown in that language.
 - Not translated yet: some short messages with a name or an amount in them, and some descriptions for screen readers.
 - **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
 - **Clearer wording:** the label Colour now names a colour to choose in the eight languages where it meant “in colour”, and the start page calls New by its own name in Greek, Tamil and Urdu.
@@ -129,6 +130,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Dictate in 19 languages into a cell, and choose the language in the dictation bar. Speech becomes text on this computer, with no internet, and no sound is kept. Accuracy differs between languages. If unclear sound makes the speech files repeat themselves, the repeat is typed once. Say "new line" on its own to move to the cell below.
 - Use File for New, Open, Info, Save, Save as, Print, Share, Export and Options. New and Open put the document you had aside, and Recent brings it back. The newest 50 are kept on this computer.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
+- **Help with printing**, next to the Print button, explains the Print page and what to do when a printer is paused, offline or not taking jobs. It works offline and in every language of the window. A PDF that is saved from the Print page replaces an older one only when it is complete.
 - The Print page starts with the default printer of the computer and says when a printer is paused or offline. It leaves out colour or two-sided printing when the printer has said it cannot do them, takes margins of your own in centimetres, and opens the printer settings of the computer to add a printer. What comes out of the printer is the same paper as the preview.
 - Print the active sheet, the selection or the entire workbook. Every template fits the width of one page. The fit, and row and column headings on paper (View, Paper), are kept with the sheet and in Excel files. The preview can also fit its width. A printer that refuses jobs is named, nothing is said to be sent to it, and a job for a paused or offline printer is said to wait. The state under the printer's name follows the printer after each job, and a printer that is gone says "Not found".
 - **Print scaling**: no scaling, fit the sheet on one page, or fit all columns on one page. A sheet is only ever made smaller.
@@ -204,6 +206,16 @@ The latest desktop installers are published from this repository’s verified re
 | Linux | x64 AppImage and Debian package (.deb) |
 
 The complete ten-product desktop suite remains available from [Brightdesk-suite](https://github.com/conz20/Brightdesk-suite).
+
+### Opening Brightdesk Sheets on a Mac for the first time
+
+The Mac installers are not yet signed by Apple, so the first time you open Brightdesk Sheets, macOS stops it and says it cannot check it for harmful software. Brightdesk works the same once it is open, including dictation. To open it the first time:
+
+1. Open **System Settings** and click **Privacy & Security**.
+2. Scroll down to **Security**, find the message about Brightdesk Sheets and click **Open Anyway**.
+3. Click **Open Anyway** again and enter your Mac password.
+
+After that, Brightdesk Sheets opens normally every time. macOS asks once for the microphone the first time you dictate. Since macOS Sequoia, Control-clicking the product and choosing Open no longer gets past this check, so use the steps above. The same steps appear on the last screen of the Mac installer.
 
 ## Run from source
 
