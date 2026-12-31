@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "有些公式無法讀取，因此改為顯示其結果：{name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "因過大或類型不明而被略過的圖片：{count}",
   "More notices that are not shown: {count}": "未顯示的其他通知：{count}",
-  "Always show the ribbon": "一律顯示功能區"
+  "Always show the ribbon": "一律顯示功能區",
+  "Formatting for the selected text": "所選文字的格式",
+  "Clear contents": "清除內容"
 }

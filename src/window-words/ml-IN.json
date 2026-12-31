@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "ചില ഫോർമുലകൾ വായിക്കാനായില്ല, അതിനാൽ പകരം അവയുടെ ഫലങ്ങൾ കാണിക്കുന്നു: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "വളരെ വലുതോ അറിയാത്ത തരമോ ആയതിനാൽ ചിത്രങ്ങൾ ഒഴിവാക്കി: {count}",
   "More notices that are not shown: {count}": "കാണിക്കാത്ത മറ്റ് അറിയിപ്പുകൾ: {count}",
-  "Always show the ribbon": "റിബൺ എപ്പോഴും കാണിക്കുക"
+  "Always show the ribbon": "റിബൺ എപ്പോഴും കാണിക്കുക",
+  "Formatting for the selected text": "തിരഞ്ഞെടുത്ത വാചകത്തിനുള്ള ഫോർമാറ്റിംഗ്",
+  "Clear contents": "ഉള്ളടക്കം മായ്ക്കുക"
 }
