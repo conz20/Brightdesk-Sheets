@@ -1863,5 +1863,7 @@
   "Clear selection": "Kijelölés megszüntetése",
   "Teal": "Kékeszöld",
   "Move or copy…": "Áthelyezés vagy másolás…",
-  "Unhide…": "Felfedés…"
+  "Unhide…": "Felfedés…",
+  "Collapse the ribbon": "Menüszalag összecsukása",
+  "Always show the ribbon": "Menüszalag megjelenítése mindig"
 }

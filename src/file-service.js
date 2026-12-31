@@ -566,7 +566,12 @@ function parseDelimitedJavaScript(text, delimiter) {
 }
 function parseDelimited(text, delimiter) {
   if (rustEngine.available && Buffer.byteLength(text, 'utf8') >= RUST_CSV_THRESHOLD_BYTES) {
-    return rustEngine.parseDelimited(text, delimiter);
+    try {
+      return rustEngine.parseDelimited(text, delimiter);
+    } catch (error) {
+      // JavaScript reads the same file, and reports the same limits in the same words.
+      console.warn('The Rust CSV import was not used.', error.message);
+    }
   }
   return parseDelimitedJavaScript(text, delimiter);
 }
