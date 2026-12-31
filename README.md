@@ -307,7 +307,7 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 
 The Brightdesk Sheets development and release-check runtime is **Node.js 26.15.1 LTS**, aligned across the package, lockfile, runtime setup and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
 
-The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Electron bundles Node.js **24.24.0** internally; that embedded runtime is separate from the Node.js 26.15.1 development runtime. Customers do not need Node.js installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
+The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Electron bundles Node.js **24.24.0** internally; that embedded runtime is separate from the Node.js 26.15.1 development runtime. Customers do not need Node.js installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**. Reading XML uses fast-xml-parser **5.12.2**.
 
 ## Imported Microsoft source code
 
