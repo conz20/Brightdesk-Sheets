@@ -1,5 +1,5 @@
 // Charts, frozen lines, merged cells, colour rules, drop-down lists, comments, protection, PivotTables and Flash Fill in the window.
-/* global SHEET_CARE, SHEET_DRAW, SHEET_STUDY, SHEET_OBJECTS, SHEET_DATA, $, state, sheetWrap, activeDoc, cellRaw, cellNumeric, setCell, persist, renderSheet, renderToolbar, recordSheetHistory, setStatus, currentSheetRange, sheetNavigation, workbookModel, resetSheetSelection, withSheetCalculator, sheetFormulaContext, startSheetsFormula, chooseSheetsRange, cellFormatting, applySelectedCellStyle */
+/* global SHEET_VIEWS, SHEET_CARE, SHEET_DRAW, SHEET_STUDY, SHEET_OBJECTS, SHEET_DATA, $, state, sheetWrap, activeDoc, cellRaw, cellNumeric, setCell, persist, renderSheet, renderToolbar, recordSheetHistory, setStatus, currentSheetRange, sheetNavigation, workbookModel, resetSheetSelection, withSheetCalculator, sheetFormulaContext, startSheetsFormula, chooseSheetsRange, cellFormatting, applySelectedCellStyle */
 /* exported SheetLockedError, SHEET_TOOLS */
 
 class SheetLockedError extends Error {
@@ -1151,6 +1151,16 @@ const SHEET_TOOLS = (() => {
   }
 
   /* ---------- drawing ---------- */
+  // What belongs to single cells, for the rows of a long sheet that get their cells later.
+  function dressCells() {
+    sheetWrap.querySelectorAll('input.grid-cell').forEach(input => (input.readOnly = isLocked()));
+    placeMerges();
+    placeComments();
+    placeSparks();
+    SHEET_CARE.placeLinks();
+    SHEET_VIEWS.placeBoxes();
+    placeFrozen();
+  }
   function placeAll() {
     sheetWrap.classList.toggle('is-locked', isLocked());
     sheetWrap.querySelectorAll('input.grid-cell').forEach(input => (input.readOnly = isLocked()));
@@ -1336,6 +1346,7 @@ const SHEET_TOOLS = (() => {
     begin,
     buttons,
     placeAll,
+    dressCells,
     chartsForPaper,
     refresh,
     afterChoosing,

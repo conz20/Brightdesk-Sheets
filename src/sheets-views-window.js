@@ -1,5 +1,5 @@
 // Tick boxes in cells, recommended charts, the page break preview and the split window.
-/* global SHEET_TOOLS, state, activeDoc, cellNumeric, cellRaw, chooseSheetsRange, fitSheetsColumns, letter, preparePrintedSheet, recordSheetHistory, persist, renderSheet, renderToolbar, setStatus, sheetNavigation, sheetWrap, withSheetCalculator */
+/* global bringEverySheetLine, SHEET_TOOLS, state, activeDoc, cellNumeric, cellRaw, chooseSheetsRange, fitSheetsColumns, letter, preparePrintedSheet, recordSheetHistory, persist, renderSheet, renderToolbar, setStatus, sheetNavigation, sheetWrap, withSheetCalculator */
 /* exported SHEET_VIEWS */
 
 const SHEET_VIEWS = (() => {
@@ -201,6 +201,7 @@ const SHEET_VIEWS = (() => {
     for (const cell of sheetWrap.querySelectorAll('.on-page')) cell.classList.remove('on-page');
     sheetWrap.classList.toggle('is-paged', isPaged);
     if (!isPaged) return;
+    bringEverySheetLine();
     fitSheetsColumns();
     const { rows: own = [], columns = [] } = extras().breaks || {};
     const { blocks, room } = measurePaper();
@@ -518,6 +519,7 @@ const SHEET_VIEWS = (() => {
   }
   function drawCopy() {
     if (!split) return;
+    bringEverySheetLine();
     const { copy } = split;
     const place = [copy.scrollTop, copy.scrollLeft];
     const real = [...sheetWrap.querySelectorAll('input')].map(({ value }) => value);
@@ -585,6 +587,8 @@ const SHEET_VIEWS = (() => {
   }
 
   /* ---------- drawing ---------- */
+  // The pages and the picture of the sheet are made from the drawn cells.
+  const needsEveryRow = () => Boolean(split) || isPaged;
   function placeAll() {
     placeBoxes();
     placePages();
@@ -660,6 +664,8 @@ const SHEET_VIEWS = (() => {
   return Object.freeze({
     buttons,
     placeAll,
+    needsEveryRow,
+    placeBoxes,
     refresh,
     tickChosen,
     toggleBoxes,

@@ -1,5 +1,5 @@
 // Pictures, slicers, groups that fold away and the arrows that show how formulas are joined.
-/* global SHEET_DRAW, SHEET_TOOLS, $, state, sheetWrap, activeDoc, cellNumeric, persist, renderSheet, renderToolbar, recordSheetHistory, setStatus, withSheetCalculator, sheetDataTools, keepSelectedSheetCellVisible, resolveSheetFilterValue, currentSheetRange, letter, visibleSheetRowIndexes */
+/* global bringSheetLines, SHEET_DRAW, SHEET_TOOLS, $, state, sheetWrap, activeDoc, cellNumeric, persist, renderSheet, renderToolbar, recordSheetHistory, setStatus, withSheetCalculator, sheetDataTools, keepSelectedSheetCellVisible, resolveSheetFilterValue, currentSheetRange, letter, visibleSheetRowIndexes */
 /* exported SHEET_OBJECTS */
 
 const SHEET_OBJECTS = (() => {
@@ -686,7 +686,10 @@ const SHEET_OBJECTS = (() => {
     if (arrowSheet !== activeDoc().activeWorksheetId) arrows = [];
     if (!arrows.length) return;
     const table = sheetWrap.querySelector('.sheet');
-    const cellAt = (row, col) => table.querySelector(`input.grid-cell[data-row="${row}"][data-col="${col}"]`)?.parentElement;
+    const cellAt = (row, col) => {
+      bringSheetLines([row]);
+      return table.querySelector(`input.grid-cell[data-row="${row}"][data-col="${col}"]`)?.parentElement;
+    };
     const ns = 'http://www.w3.org/2000/svg';
     const shape = (tag, attributes) => {
       const part = document.createElementNS(ns, tag);

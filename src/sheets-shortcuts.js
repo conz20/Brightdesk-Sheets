@@ -82,6 +82,7 @@
     const now = corners.findIndex(([row, col]) => row === here().row && col === here().col);
     const [row, col] = corners[(now + 1) % 4];
     state.selectedCell = { row, col };
+    bringSheetLines([row]);
     sheetWrap.querySelector(`input[data-row="${row}"][data-col="${col}"]`)?.focus({ preventScroll: false });
     state.selectedRange = range;
     decorateSheetsGrid();

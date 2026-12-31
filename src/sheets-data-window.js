@@ -1,5 +1,5 @@
 // The windows for repeated rows, text to columns, Goal Seek, names and getting data from files.
-/* global SHEET_TOOLS, state, activeDoc, cellRaw, cellNumeric, formattedCellValue, persist, renderSheet, renderToolbar, recordSheetHistory, setStatus, workbookModel, resetSheetSelection, withSheetCalculator, sheetFormulaContext, chooseSheetsRange, sheetNavigation, letter */
+/* global bringSheetLines, SHEET_TOOLS, state, activeDoc, cellRaw, cellNumeric, formattedCellValue, persist, renderSheet, renderToolbar, recordSheetHistory, setStatus, workbookModel, resetSheetSelection, withSheetCalculator, sheetFormulaContext, chooseSheetsRange, sheetNavigation, letter */
 /* exported SHEET_DATA */
 
 const SHEET_DATA = (() => {
@@ -282,6 +282,7 @@ const SHEET_DATA = (() => {
     resetSheetSelection(place.range.top, place.range.left);
     renderSheet();
     chooseSheetsRange(place.range);
+    bringSheetLines([place.range.top]);
     document
       .querySelector(`#sheet-wrap input[data-row="${place.range.top}"][data-col="${place.range.left}"]`)
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });

@@ -626,6 +626,7 @@ const SHEET_CARE = (() => {
     begin,
     buttons,
     placeAll,
+    placeLinks,
     refresh: drawPanel,
     afterChoosing: showCard,
     linkAt,

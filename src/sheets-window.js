@@ -1,6 +1,6 @@
 // The Brightdesk Sheets window: ribbon, headings, sheet tabs and bottom bar, on top of the shared Brightdesk window.
 // Loaded before app.js and shares its helpers. Nothing here runs on load.
-/* global SHEET_CARE, SHEET_DRAW, SHEET_ANALYSIS, SHEET_VIEWS, SHEET_DATA, SHEET_OBJECTS, $, state, t, sheetWrap, activeDoc, currentSheetRange, selectedCellStyle, chosenWordsLook, applySelectedCellStyle, clearSelectedCellStyle, applySheetHistory, fillSelectedRangeDown, fillSelectedRangeRight, addSheetRow, addSheetColumn, insertColumnFormula, sortSheetColumn, toggleSheetAutoFilter, clearAllSheetFilters, selectedStructuredTable, createStructuredTable, renameStructuredTable, convertStructuredTableToRange, checkCurrentDocumentSpelling, changeSheetZoom, applySheetZoom, setCell, renderSheet, renderToolbar, cellNumeric, cellRaw, formattedCellValue, letter, jumpToSheetCell, storeDocuments, sheetNavigation, sheetRange, recordSheetHistory, persist, resetSheetSelection, updateSheetFormulaBar, setStatus */
+/* global bringSheetLines, SHEET_CARE, SHEET_DRAW, SHEET_ANALYSIS, SHEET_VIEWS, SHEET_DATA, SHEET_OBJECTS, $, state, t, sheetWrap, activeDoc, currentSheetRange, selectedCellStyle, chosenWordsLook, applySelectedCellStyle, clearSelectedCellStyle, applySheetHistory, fillSelectedRangeDown, fillSelectedRangeRight, addSheetRow, addSheetColumn, insertColumnFormula, sortSheetColumn, toggleSheetAutoFilter, clearAllSheetFilters, selectedStructuredTable, createStructuredTable, renameStructuredTable, convertStructuredTableToRange, checkCurrentDocumentSpelling, changeSheetZoom, applySheetZoom, setCell, renderSheet, renderToolbar, cellNumeric, cellRaw, formattedCellValue, letter, jumpToSheetCell, storeDocuments, sheetNavigation, sheetRange, recordSheetHistory, persist, resetSheetSelection, updateSheetFormulaBar, setStatus */
 /* exported startSheetsWindow, addSheetsRibbon, decorateSheetsGrid, updateSheetsStatus, SHEETS_WINDOW_ROWS, SHEETS_WINDOW_COLUMNS */
 
 const SHEETS_WINDOW_ROWS = 50;
@@ -515,6 +515,7 @@ function changeSheetLines(change, kind) {
     persist();
     renderSheet();
     chooseSheetsRange({ top: range.top, left: range.left, bottom: range.bottom, right: range.right });
+    bringSheetLines([range.top]);
     $('sheet-wrap').querySelector(`input[data-row="${range.top}"][data-col="${range.left}"]`)?.focus({ preventScroll: true });
     const name = count === 1 ? kind : `${kind}s`;
     window.BrightdeskFrame.showMessage(`${change === 'insert' ? 'Inserted' : 'Deleted'} ${count} ${name}`);
@@ -582,28 +583,32 @@ function printableSheetWidth(choices = SHEET_VIEWS.paperNow()) {
   return ((choices.landscape ? long : narrow) / 25.4) * 96 - sides * 96;
 }
 
+// Shows which cells of one row are chosen.
+function showChosenSheetLine(line) {
+  const range = currentSheetRange();
+  const row = Number(line.dataset.row);
+  const inRows = row >= range.top && row <= range.bottom;
+  line.cells[0].classList.toggle('is-chosen', inRows);
+  [...line.cells].slice(1).forEach((cell, col) => {
+    const chosen = inRows && col >= range.left && col <= range.right;
+    cell.classList.toggle('edge-top', chosen && row === range.top);
+    cell.classList.toggle('edge-bottom', chosen && row === range.bottom);
+    cell.classList.toggle('edge-left', chosen && col === range.left);
+    cell.classList.toggle('edge-right', chosen && col === range.right);
+    const input = cell.querySelector('.grid-cell');
+    input.classList.toggle('in-selected-range', chosen);
+    input.setAttribute('aria-selected', String(chosen));
+    input.classList.toggle('is-active-cell', row === state.selectedCell.row && col === state.selectedCell.col);
+  });
+}
+
 function decorateSheetsGrid() {
   fitSheetsColumns();
   const range = currentSheetRange();
   sheetWrap
     .querySelectorAll('thead th')
     .forEach((heading, index) => heading.classList.toggle('is-chosen', index - 1 >= range.left && index - 1 <= range.right));
-  sheetWrap.querySelectorAll('tbody tr').forEach(line => {
-    const row = Number(line.dataset.row);
-    const inRows = row >= range.top && row <= range.bottom;
-    line.cells[0].classList.toggle('is-chosen', inRows);
-    [...line.cells].slice(1).forEach((cell, col) => {
-      const chosen = inRows && col >= range.left && col <= range.right;
-      cell.classList.toggle('edge-top', chosen && row === range.top);
-      cell.classList.toggle('edge-bottom', chosen && row === range.bottom);
-      cell.classList.toggle('edge-left', chosen && col === range.left);
-      cell.classList.toggle('edge-right', chosen && col === range.right);
-      const input = cell.querySelector('.grid-cell');
-      input.classList.toggle('in-selected-range', chosen);
-      input.setAttribute('aria-selected', String(chosen));
-      input.classList.toggle('is-active-cell', row === state.selectedCell.row && col === state.selectedCell.col);
-    });
-  });
+  sheetWrap.querySelectorAll('tbody tr').forEach(showChosenSheetLine);
   SHEET_TOOLS.afterChoosing();
   updateSheetsStatus();
 }
@@ -644,6 +649,7 @@ function updateSheetsStatus() {
 /* ---------- commands ---------- */
 async function useSheetsClipboard(command) {
   const { row, col } = state.selectedCell;
+  bringSheetLines([row]);
   const cell = sheetWrap.querySelector(`input[data-row="${row}"][data-col="${col}"]`);
   const range = state.selectedRange;
   if (document.activeElement !== cell) cell?.focus({ preventScroll: true });
