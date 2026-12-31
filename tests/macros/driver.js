@@ -239,7 +239,38 @@ async function drive(window) {
   await stop();
   result.steps.careful = (await read()).macros.at(-1);
 
-  // 6. A locked sheet stops the macro, says where, and nothing half done is left.
+  // 6. The right-click menu of a cell and its small bar are written down as the same steps on the ribbon.
+  const fresh = `activeDoc().cells = [['one', 'two', ''], ['three', 'four', ''], ['', '', 'keep']]; activeDoc().styles = {};
+    workbookModel.syncActiveWorksheet(activeDoc()); renderSheet(); renderToolbar();`;
+  await page(fresh);
+  await click(cell(2, 2));
+  await record('Menu', { shortcut: 'Alt+Shift+2' });
+  const rightClick = async (row, col) => {
+    const box = await centre(cell(row, col));
+    const at = { x: Math.round(box.x), y: Math.round(box.y), button: 'right', clickCount: 1 };
+    contents.sendInputEvent({ type: 'mouseDown', ...at });
+    contents.sendInputEvent({ type: 'mouseUp', ...at });
+    await wait(600);
+  };
+  await rightClick(0, 0);
+  await click('.bd-mini-toolbar button', 'Bold');
+  await rightClick(0, 0);
+  await click('.bd-mini-toolbar button', 'Fill colour');
+  await click('.bd-menu-colours button', 'Green');
+  await rightClick(0, 1);
+  await picture('menu');
+  await click('.bd-spelling-menu button', 'Clear contents');
+  await rightClick(1, 0);
+  await click('.bd-spelling-menu button', 'Insert rows above');
+  await stop();
+  result.steps.menu = await read();
+  await page(fresh);
+  await click(cell(2, 2));
+  await press('@', 50, 1 | 8, 'Digit2');
+  await wait(1200);
+  result.steps.menuRan = await read();
+
+  // 7. A locked sheet stops the macro, says where, and nothing half done is left.
   await page(`setCell(0, 0, 'mine'); renderSheet();`);
   await tab('Review');
   await tool('Protect sheet');
@@ -249,7 +280,7 @@ async function drive(window) {
   await wait(800);
   result.steps.locked = await read();
 
-  // 7. Dark mode.
+  // 8. Dark mode.
   await page(`localStorage.setItem('brightdesk-window-theme', 'dark'); document.documentElement.classList.add('bd-dark');`);
   await tab('View');
   await tool('Macros');

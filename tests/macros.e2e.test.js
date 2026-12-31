@@ -64,6 +64,31 @@ test('a macro is recorded and does the same work again, offline', { skip: !enabl
     // A locked sheet stops the macro and keeps its words.
     assert.equal(steps.locked.cells[0][0], 'mine');
     assert.equal(steps.locked.shown, 'Title row stopped at step 1');
+    // The right-click menu and its small bar are recorded too, and the macro does all of it again.
+    const { steps: menuSteps } = steps.menu.macros.find(macro => macro.name === 'Menu');
+    assert.deepEqual(
+      menuSteps.filter(step => step.do !== 'cells').map(step => [step.do, step.name, step.item ?? step.on]),
+      [
+        ['press', 'Bold', true],
+        ['pick', 'Fill colour', 'Green'],
+        ['key', 'Clear contents', undefined],
+        ['pick', 'Insert', 'Insert rows above']
+      ]
+    );
+    // C3 was chosen before each right click. The menu works on the cell that was clicked and leaves C3 alone.
+    for (const done of [steps.menu, steps.menuRan]) {
+      assert.deepEqual(
+        done.cells.slice(0, 4).map(row => [0, 1, 2].map(at => row[at] || '')),
+        [
+          ['one', '', ''],
+          ['', '', ''],
+          ['three', 'four', ''],
+          ['', '', 'keep']
+        ]
+      );
+      assert.deepEqual([done.styles.A1.bold, done.styles.A1.fill], [true, '#B7DFC8']);
+    }
+    assert.equal(steps.menuRan.shown, 'Done');
   } finally {
     fs.rmSync(folder, { recursive: true, force: true });
   }

@@ -29,6 +29,79 @@ function openSheetNamed(name) {
   return true;
 }
 
+// Words still being written are a step before the button that is pressed next.
+function noteSheetsTyping() {
+  const now = sheetsCellBeingWritten();
+  if (now)
+    window.BrightdeskMacros.note({
+      do: 'cell',
+      row: now.row,
+      col: now.col,
+      value: now.field.value
+    });
+}
+
+// The right-click menu of a cell (sheets-cell-menu.js) does what the ribbon does, so each choice is written down as
+// that button: the tab and the button, and what is picked when the button opens a menu.
+const SHEETS_MENU_BUTTONS = {
+  'Insert rows above': ['home', 'Insert', true],
+  'Insert columns on the left': ['home', 'Insert', true],
+  'Delete rows': ['home', 'Delete', true],
+  'Delete columns': ['home', 'Delete', true],
+  'Clear formats': ['home', 'Clear formats'],
+  'Sort A to Z': ['home', 'Sort & filter', true],
+  'Sort Z to A': ['home', 'Sort & filter', true],
+  Filter: ['home', 'Sort & filter', true],
+  'Turn filters off': ['home', 'Sort & filter', true],
+  'New comment': ['review', 'New comment'],
+  'Change comment': ['review', 'Change comment'],
+  Link: ['insert', 'Link'],
+  'Change the link': ['insert', 'Link']
+};
+// The one choice that has no button on the ribbon.
+const SHEETS_CLEAR = 'Clear contents';
+const clearSheetsContents = () =>
+  window.BrightdeskSheetsCellMenu.items(sheetsMacroCell())
+    .find(item => item.caption === SHEETS_CLEAR)
+    ?.run();
+
+function noteSheetsMenus() {
+  const { note } = window.BrightdeskMacros;
+  const { nameOf } = window.BrightdeskWindowWords;
+  const press = (tab, name) => ({ do: 'press', tab, name, nth: 0 });
+  // The button of the small bar above the menu that opened a list of colours.
+  let opener = null;
+  window.addEventListener(
+    'click',
+    event => {
+      const button = event.target.closest?.('button');
+      if (!button) return;
+      const pick = (step, item) => ({ ...step, do: 'pick', item, at: [...button.parentElement.querySelectorAll('button')].indexOf(button) });
+      if (button.closest('.bd-spelling-menu')) {
+        const name = nameOf(button);
+        const [tab, caption, isPicked] = SHEETS_MENU_BUTTONS[name] || [];
+        // Corrections, Cut, Copy and Paste are written down by the cell and the clipboard.
+        if (button.dataset.ownWords !== undefined || (!tab && name !== SHEETS_CLEAR)) return;
+        noteSheetsTyping();
+        if (!tab) note({ do: 'key', name });
+        else note(isPicked ? pick(press(tab, caption), name) : press(tab, caption));
+      } else if (button.closest('.bd-mini-toolbar')) {
+        const step = press('home', nameOf((!button.hasAttribute('aria-label') && button.querySelector('.bd-caption')) || button));
+        opener = ['Fill colour', 'Text colour'].includes(step.name) ? step : null;
+        if (opener) return;
+        const pressed = button.getAttribute('aria-pressed');
+        noteSheetsTyping();
+        note(pressed === null ? step : { ...step, on: pressed === 'false' });
+      } else if (opener && button.closest('.bd-menu-colours')) {
+        noteSheetsTyping();
+        note(pick(opener, nameOf(button)));
+        opener = null;
+      } else opener = null;
+    },
+    true
+  );
+}
+
 function startSheetsMacros() {
   const { groups } = window.BrightdeskSheetsShortcuts;
   const moves = new Set(
@@ -47,7 +120,7 @@ function startSheetsMacros() {
 
   window.BrightdeskMacros.start({
     store: 'brightdesk-sheets-macros',
-    groups,
+    groups: [...groups, { name: 'Right-click menu', entries: [{ does: SHEETS_CLEAR, run: clearSheetsContents }] }],
     work: '#sheet-wrap, #sheet-formula-bar',
     undoButtons: '.bd-quick button',
     dialog: window.BrightdeskFrame.dialog,
@@ -75,17 +148,7 @@ function startSheetsMacros() {
         ...(to.cells && (isOther || !sameCells(from.cells, to.cells)) ? [{ do: 'cells', ...to.cells }] : [])
       ];
     },
-    // Words still being written are a step before the button that is pressed next.
-    noteTyping: () => {
-      const now = sheetsCellBeingWritten();
-      if (now)
-        window.BrightdeskMacros.note({
-          do: 'cell',
-          row: now.row,
-          col: now.col,
-          value: now.field.value
-        });
-    },
+    noteTyping: noteSheetsTyping,
     finishTyping: () => {
       const now = sheetsCellBeingWritten();
       if (!now) return;
@@ -166,6 +229,7 @@ function startSheetsMacros() {
       }
     }
   });
+  noteSheetsMenus();
 }
 
 function addSheetsMacroTools(toolbar) {

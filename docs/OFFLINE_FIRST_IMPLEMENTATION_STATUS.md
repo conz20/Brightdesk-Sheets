@@ -149,7 +149,9 @@ Branch `feat/macros`, made from main at `b50d31772f515f6a5746665f29401c4acf1b794
 - **Commands and results (Linux x86_64 container, Node.js 26.15.1, Electron from package-lock):**
   - `node --test tests/macros.test.js`: all 9 passed.
   - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a node --test tests/macros.e2e.test.js`: 1 of 1 passed. A real window with the network off records a macro with real typing and clicks and runs it again. No request was attempted.
-  - `npm test`: 943 tests: 928 passed, 0 failed, 15 skipped.
+  - `npm test`, after main at `036dca9` and #229 were merged in: 965 tests: 946 passed, 0 failed, 19 skipped.
+  - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a npm run test:offline`, on the same code: 11 of 11 passed.
+- **Found on the way:** a right click on a cell outside the chosen cells left the others chosen, so Clear contents emptied a cell somewhere else. The clicked cell is now chosen first. `tests/macros.e2e.test.js` checks it and fails without the change.
 - **Windows and macOS:** outstanding until the checks have run there.
 ## Typing before the fonts are listed, 1 January 2027
 
