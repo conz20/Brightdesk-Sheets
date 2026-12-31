@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "A kò lè ka àwọn ìṣirò kan, nítorí náà a fi ìdáhùn wọn hàn: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "A fi àwọn àwòrán sílẹ̀ nítorí pé wọ́n tóbi jù tàbí a kò mọ irú wọn: {count}",
   "More notices that are not shown: {count}": "Àwọn ìkìlọ̀ mìíràn tí a kò fi hàn: {count}",
-  "Always show the ribbon": "Máa fi ribbon hàn nígbà gbogbo"
+  "Always show the ribbon": "Máa fi ribbon hàn nígbà gbogbo",
+  "Formatting for the selected text": "Ìṣètò fún ọ̀rọ̀ tí a yàn",
+  "Clear contents": "Mú àkóónú kúrò"
 }

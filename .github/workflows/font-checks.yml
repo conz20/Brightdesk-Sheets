@@ -49,4 +49,4 @@ jobs:
       - name: Install exact locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Run the font tests
-        run: node --test tests/cell-look-reaches-words.test.js tests/cell-rich-text.test.js tests/escape-cancels-cell-entry.test.js tests/escape-in-formula-bar.test.js tests/excel-font-sizes.test.js tests/fill-keeps-word-looks.test.js tests/font-assets.test.js tests/font-network-boundary.test.js tests/font-window-style.test.js tests/style-chosen-words.test.js tests/window-words.test.js
+        run: node --test tests/cell-look-reaches-words.test.js tests/cell-rich-text.test.js tests/escape-cancels-cell-entry.test.js tests/escape-in-formula-bar.test.js tests/excel-font-sizes.test.js tests/fill-keeps-word-looks.test.js tests/font-assets.test.js tests/font-network-boundary.test.js tests/font-window-style.test.js tests/style-chosen-words.test.js tests/window-words.test.js tests/installer-icon.test.js

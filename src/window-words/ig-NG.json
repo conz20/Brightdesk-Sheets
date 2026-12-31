@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Enweghị ike ịgụ ụfọdụ fọmụla, ya mere e gosiri azịza ha: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Ahapụrụ foto n’ihi na ha buru oke ibu ma ọ bụ amaghị ụdị ha: {count}",
   "More notices that are not shown: {count}": "Ọkwa ndị ọzọ a na-egosighị: {count}",
-  "Always show the ribbon": "Na-egosi ribbon mgbe niile"
+  "Always show the ribbon": "Na-egosi ribbon mgbe niile",
+  "Formatting for the selected text": "Nhazi maka ederede a họpụtara",
+  "Clear contents": "Kpochapụ ihe dị n'ime"
 }
