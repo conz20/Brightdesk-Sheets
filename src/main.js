@@ -4,11 +4,13 @@ const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = electron;
 installFonts(electron);
 const { createDesktopFrame } = require('./frame/desktop-frame');
 const { blockSpellCheckDownloads } = require('./spellcheck-network');
+const { SPELLING_LANGUAGES, chooseSpellingLanguage, connectSpellingMenu, placeDictionaries } = require('./bundled-spelling');
 const { keepOfficialLanguageCopy } = require('./language-pack-store');
 const { keepSavedWorkOnDisk } = require('./storage-durability');
 const { keepRecentWork, openOnlyOnce } = require('./recent-work');
 
 blockSpellCheckDownloads(app);
+if (process.platform !== 'darwin') placeDictionaries(app.getPath('userData'));
 keepSavedWorkOnDisk(app);
 const packageConfig = require('../package.json');
 openOnlyOnce(app, BrowserWindow);
@@ -17,9 +19,10 @@ const { APP_SLUGS } = require('./standalone-downloads');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
-const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = require('./file-service');
+const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension, writeFileSafely } = require('./file-service');
 const { mayOpen } = require('./sheet-links');
 const { BUILTIN_LANGUAGES, validateLanguagePack, validateWindowWords, getBuiltinLanguage } = require('./language-service');
+const { readComputerLanguages, languageCatalogue } = require('./computer-language');
 const { DictionaryService } = require('./dictionary-service');
 const { createVoiceManagerHost } = require('@brightdesk/voice/electron/voice-manager');
 const { getUpdaterPreferences } = require('./update-policy');
@@ -54,6 +57,7 @@ function createWindow() {
   });
   desktopFrame?.attach(mainWindow);
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
+  connectSpellingMenu({ ipcMain, contents: mainWindow.webContents, senderIsMain });
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   mainWindow.webContents.on('will-navigate', event => event.preventDefault());
   mainWindow.on('focus', () => { if (autoUpdater) checkForUpdates({ quiet: true }); });
@@ -178,8 +182,11 @@ ipcMain.handle('languages:list', async event => {
   return {
     available: builtIn,
     installed,
-    spellCheckerLanguages: process.platform === 'darwin' ? [] : (session.availableSpellCheckerLanguages || []),
-    usesNativeMacSpellChecker: process.platform === 'darwin'
+    spellCheckerLanguages: process.platform === 'darwin' ? [] : process.platform === 'win32' ? (session.availableSpellCheckerLanguages || []) : [...SPELLING_LANGUAGES],
+    usesNativeMacSpellChecker: process.platform === 'darwin',
+    // Read from this computer's own settings, so the first start can follow its language and region.
+    computer: readComputerLanguages(app),
+    catalogue: languageCatalogue()
   };
 });
 
@@ -210,12 +217,9 @@ ipcMain.handle('languages:set-proofing', async (event, code) => {
   const pack = packs.find(item => item.code === code || (item.proofingCode && item.proofingCode === code));
   if (!pack) throw new Error('Install this language pack before selecting it for proofing.');
   if (process.platform === 'darwin') return { ok: true, usesNativeMacSpellChecker: true, supported: true };
-  const session = mainWindow.webContents.session;
-  const proofingCode = pack.proofingCode || pack.code;
-  const available = session.availableSpellCheckerLanguages || [];
-  if (!available.includes(proofingCode)) return { ok: false, supported: false, available };
-  session.setSpellCheckerLanguages([proofingCode]);
-  return { ok: true, supported: true, code: proofingCode };
+  const language = chooseSpellingLanguage({ session: mainWindow.webContents.session, proofingCode: pack.proofingCode || pack.code, computerLanguages: app.getPreferredSystemLanguages() });
+  if (!language) return { ok: false, supported: false, available: [...SPELLING_LANGUAGES] };
+  return { ok: true, supported: true, code: language };
 });
 
 ipcMain.handle('dictionaries:list', async event => {
@@ -355,7 +359,7 @@ ipcMain.handle('file:pdf', async (event, payload) => {
   if (result.canceled || !result.filePath) return { canceled: true };
   const filePath = ensureExtension(result.filePath, 'pdf');
   const pdf = await mainWindow.webContents.printToPDF({ printBackground: true, pageSize: 'A4', margins: { top: 0.55, bottom: 0.55, left: 0.6, right: 0.6 } });
-  await fs.writeFile(filePath, pdf); desktopFrame?.rememberPdf(filePath); return { canceled: false, filePath };
+  await writeFileSafely(filePath, pdf); desktopFrame?.rememberPdf(filePath); return { canceled: false, filePath };
 });
 ipcMain.handle('updates:check', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); return checkForUpdates({ force: true }); });
 ipcMain.handle('updates:download', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); if (!autoUpdater) return { ok: false }; await autoUpdater.downloadUpdate(); return { ok: true }; });

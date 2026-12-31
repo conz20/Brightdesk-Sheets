@@ -256,8 +256,8 @@ const SHEET_OBJECTS = (() => {
       children: [image, more]
     });
   }
-  const picturesForPaper = () =>
-    (extras().pictures || []).map(picture => {
+  const picturesForPaper = (isPrinted = () => true) =>
+    (extras().pictures || []).filter(picture => isPrinted(picture.place)).map(picture => {
       const holder = make('figure', {}, [make('img', { src: picture.src, alt: picture.name })]);
       holder.style.width = `${picture.place.width}px`;
       return holder;

@@ -31,6 +31,7 @@ function sheet({ cells = [['Plain Big red', 'Other words']], styles = {}, runs }
     launchAppId: 'sheets',
     // No characters are chosen in words being written, so the look is for the whole cell.
     styleChosenWords: () => false,
+    lookWaitsAtCursor: () => false,
     activeDoc: () => doc,
     currentSheetRange: () => range,
     recordSheetHistory: () => sheetHistory.capture(history, doc),

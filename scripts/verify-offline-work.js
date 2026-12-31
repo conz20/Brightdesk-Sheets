@@ -42,18 +42,22 @@ async function until(what, check, seconds = 30) {
 // Stands in for the internet and keeps a note of every request. While "connected" is false it refuses them.
 // Once connected it lets the product begin a secure connection and then hangs up, so nothing is downloaded.
 async function standInInternet() {
-  const internet = { asked: [], reached: [], connected: false };
+  // "carried" keeps the first bytes of every request (and, once connected, the start of the secure connection),
+  // so a check can look for customer words in them. Nothing is sent on.
+  const internet = { asked: [], reached: [], carried: [], connected: false };
   const server = net.createServer(socket => {
     socket.on('error', () => {});
     socket.once('data', data => {
       const [method, target = ''] = data.toString('latin1').split('\r\n')[0].split(' ');
       internet.asked.push(target);
+      internet.carried.push({ target, bytes: Buffer.from(data) });
       if (!internet.connected || method !== 'CONNECT') {
         socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
         return;
       }
-      socket.once('data', () => {
+      socket.once('data', hello => {
         internet.reached.push(target);
+        internet.carried.push({ target, bytes: Buffer.from(hello) });
         socket.destroy();
       });
       socket.write('HTTP/1.1 200 Connection Established\r\n\r\n');
@@ -74,16 +78,18 @@ async function freePort() {
 }
 
 class Page {
-  static async open(port, match) {
+  // type is 'page' for a window, or 'node' for the program's main process when it is started with --inspect.
+  static async open(port, match, type = 'page') {
     const target = await until(
       `a window matching ${match}`,
       async () => {
         const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-        return targets.find(item => item.type === 'page' && match.test(item.url));
+        return targets.find(item => item.type === type && match.test(item.url));
       },
       60
     );
     const page = new Page();
+    page.url = target.url;
     page.waiting = new Map();
     page.count = 0;
     page.socket = new WebSocket(target.webSocketDebuggerUrl);
@@ -289,7 +295,7 @@ const WORK = {
 // Answers { value } or { error }, as the font list in the product receives it.
 const askForNewFonts = page => page.run("() => window.brightdeskFonts.call('refreshCatalogue').catch(error => ({ error: { message: error.message } }))");
 
-function start(program, profile, debugPort, proxyPort) {
+function start(program, profile, debugPort, proxyPort, extra = []) {
   const proxy = `http://127.0.0.1:${proxyPort}`;
   const environment = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/proxy$/i.test(name) && name !== 'NODE_OPTIONS'));
   const child = spawn(
@@ -300,7 +306,8 @@ function start(program, profile, debugPort, proxyPort) {
       '--remote-allow-origins=*',
       `--proxy-server=http://127.0.0.1:${proxyPort}`,
       '--proxy-bypass-list=<-loopback>',
-      ...(process.platform === 'linux' ? ['--no-sandbox'] : [])
+      ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
+      ...extra
     ],
     {
       // Windows and the program behind them use the internet by different routes, so both lead to the stand-in.
@@ -427,10 +434,14 @@ async function main() {
   }
 }
 
-main().then(
-  () => process.exit(0),
-  error => {
-    console.error(error.message);
-    process.exit(1);
-  }
-);
+// The installed acceptance check (scripts/verify-installed-acceptance.js) drives the product with the same tools.
+module.exports = { MARKER, UPDATE_HOSTS, FONT_HOST, Page, until, pause, standInInternet, freePort, start, cutPower, leaveHome, agreeToTerms };
+
+if (require.main === module)
+  main().then(
+    () => process.exit(0),
+    error => {
+      console.error(error.message);
+      process.exit(1);
+    }
+  );
