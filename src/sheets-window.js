@@ -1,6 +1,6 @@
 // The Brightdesk Sheets window: ribbon, headings, sheet tabs and bottom bar, on top of the shared Brightdesk window.
 // Loaded before app.js and shares its helpers. Nothing here runs on load.
-/* global SHEET_CARE, SHEET_DRAW, SHEET_ANALYSIS, SHEET_VIEWS, SHEET_DATA, SHEET_OBJECTS, $, state, t, sheetWrap, activeDoc, currentSheetRange, selectedCellStyle, chosenWordsLook, applySelectedCellStyle, clearSelectedCellStyle, applySheetHistory, fillSelectedRangeDown, fillSelectedRangeRight, addSheetRow, addSheetColumn, insertColumnFormula, sortSheetColumn, toggleSheetAutoFilter, clearAllSheetFilters, selectedStructuredTable, createStructuredTable, renameStructuredTable, convertStructuredTableToRange, checkCurrentDocumentSpelling, changeSheetZoom, applySheetZoom, setCell, renderSheet, renderToolbar, cellNumeric, cellRaw, formattedCellValue, letter, jumpToSheetCell, storeDocuments, sheetNavigation, sheetRange, recordSheetHistory, persist, resetSheetSelection, updateSheetFormulaBar, setStatus */
+/* global SHEET_CARE, SHEET_DRAW, SHEET_ANALYSIS, SHEET_VIEWS, SHEET_DATA, SHEET_OBJECTS, $, state, t, sheetWrap, activeDoc, currentSheetRange, selectedCellStyle, chosenWordsLook, applySelectedCellStyle, clearSelectedCellStyle, applySheetHistory, fillSelectedRangeDown, fillSelectedRangeRight, addSheetRow, addSheetColumn, insertColumnFormula, sortSheetColumn, toggleSheetAutoFilter, clearAllSheetFilters, selectedStructuredTable, createStructuredTable, renameStructuredTable, convertStructuredTableToRange, checkCurrentDocumentSpelling, changeSheetZoom, applySheetZoom, setCell, renderSheet, renderToolbar, cellNumeric, cellRaw, formattedCellValue, letter, jumpToSheetCell, storeDocuments, sheetNavigation, sheetRange, recordSheetHistory, persist, resetSheetSelection, updateSheetFormulaBar, setStatus, startSheetsMacros, addSheetsMacroTools */
 /* exported startSheetsWindow, addSheetsRibbon, decorateSheetsGrid, updateSheetsStatus, SHEETS_WINDOW_ROWS, SHEETS_WINDOW_COLUMNS */
 
 const SHEETS_WINDOW_ROWS = 50;
@@ -88,6 +88,7 @@ function sheetsAsText() {
 function startSheetsWindow() {
   SHEET_TOOLS.begin();
   SHEET_CARE.begin();
+  startSheetsMacros();
   const frame = window.BrightdeskFrame;
   frame.start({
     id: 'sheets',
@@ -1098,6 +1099,7 @@ function addSheetsRibbon(toolbar, tab) {
       },
       { pressed: !$('sheet-formula-bar').hidden }
     );
+    addSheetsMacroTools(toolbar);
   } else if (tab === 'help') {
     const help = group(toolbar, 'Brightdesk Sheets');
     large(help, 'update', 'Check for updates', () => $('updates-button').click());

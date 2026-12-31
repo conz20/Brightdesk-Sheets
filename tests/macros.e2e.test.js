@@ -1,0 +1,73 @@
+'use strict';
+
+// Macros in a real Brightdesk Sheets window, with real typing and clicks and with the network off
+// (tests/macros/driver.js does the work).
+// It needs a display, so it runs with the offline acceptance checks:
+//   BRIGHTDESK_OFFLINE_E2E=1 npm run test:offline        (Windows, macOS)
+//   BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a npm run test:offline   (Linux)
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const enabled = process.env.BRIGHTDESK_OFFLINE_E2E === '1';
+
+test('a macro is recorded and does the same work again, offline', { skip: !enabled && 'set BRIGHTDESK_OFFLINE_E2E=1 to run it in a real window' }, () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'sheets-macros-'));
+  try {
+    const profile = path.join(folder, 'profile');
+    fs.mkdirSync(profile);
+    const resultFile = path.join(folder, 'result.json');
+    const args = ['--disable-gpu', path.join(__dirname, 'macros', 'driver.js')];
+    if (process.platform === 'linux' && process.getuid?.() === 0) args.unshift('--no-sandbox');
+    const run = spawnSync(require('electron'), args, {
+      encoding: 'utf8',
+      timeout: 180000,
+      env: {
+        ...process.env,
+        HOME: profile,
+        LANG: 'en_AU.UTF-8',
+        LANGUAGE: 'en_AU',
+        LC_ALL: 'en_AU.UTF-8',
+        BRIGHTDESK_MACROS_PROFILE: profile,
+        BRIGHTDESK_MACROS_RESULT: resultFile
+      }
+    });
+    assert.ok(
+      fs.existsSync(resultFile),
+      `Sheets did not finish (exit ${run.status}, signal ${run.signal}).\n${(run.stderr || '').split('\n').slice(-15).join('\n')}`
+    );
+    const { error, problems, requests, steps } = JSON.parse(fs.readFileSync(resultFile, 'utf8'));
+    assert.equal(error, undefined, error);
+    assert.deepEqual(problems, []);
+    assert.deepEqual(requests, [], 'nothing leaves this computer');
+    const rows = (cells, count) => cells.slice(0, count).map(row => row[0]);
+    const work = ['Sales', '5', '=A2*2'];
+    assert.deepEqual(rows(steps.recorded.cells, 3), work);
+    // The shortcut writes the cells and gives A1 its looks, and one Undo takes all of it back.
+    assert.deepEqual(rows(steps.ran.cells, 3), work);
+    assert.deepEqual([steps.ran.styles.A1.bold, steps.ran.styles.A1.fill], [true, '#B7DFC8']);
+    assert.equal(steps.ran.shown, 'Done');
+    assert.deepEqual([steps.undone.cells.flat().filter(Boolean), steps.undone.styles], [[], {}]);
+    assert.deepEqual(rows(steps.redone.cells, 3), work);
+    // Bold makes a cell bold. A second run does not take it away.
+    assert.equal(steps.again.styles.A1.bold, true);
+    // From the chosen cell, C5, the formula follows.
+    assert.deepEqual([steps.relative.cells[4][2], steps.relative.cells[5][2]], ['7', '=C5*2']);
+    assert.deepEqual(steps.shown, ['Cell A1: Sales', 'Cell A2: 5', 'Cell A3: =A2*2', 'Go to A1', 'Bold ✓', 'Fill colour › Green']);
+    assert.deepEqual(
+      steps.changed.macros.map(macro => macro.name),
+      ['Title row']
+    );
+    // What was undone while recording is not in the macro.
+    assert.deepEqual(steps.careful.steps, [{ do: 'cell', row: 8, col: 0, value: 'right' }]);
+    // A locked sheet stops the macro and keeps its words.
+    assert.equal(steps.locked.cells[0][0], 'mine');
+    assert.equal(steps.locked.shown, 'Title row stopped at step 1');
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
+});

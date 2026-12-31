@@ -1433,6 +1433,7 @@ function setCell(row,col,value) {
   if (current === String(value ?? '')) return;
   if (launchAppId === 'sheets' && state.app === 'sheets' && SHEET_TOOLS.refuses(row, col, value)) return;
   recordSheetHistory();
+  if (state.app === 'sheets') globalThis.BrightdeskMacros?.note({ do: 'cell', row, col, value: String(value ?? '') });
   if (state.app === 'sheets') keepRunsAfterEdit(row, col, current, String(value ?? ''));
   const updatedTableHeader = state.app === 'sheets'
     ? sheetTables.updateWorkbookTableHeader(activeDoc(), row, col, value)
