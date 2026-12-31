@@ -34,6 +34,8 @@ if (!appNames[appId]) {
 
 const appName = appNames[appId];
 const appSlug = appSlugs[appId];
+// The files Sheets offers to open. The Windows part is in installer/file-types.nsh.
+const fileTypes = appId === 'sheets' ? require('./src/open-from-computer').FILE_TYPES : null;
 const appFiles = appId === 'sheets'
   ? ['src/**/*', 'native/brightdesk_engine.node', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt']
   : ['src/**/*', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'];
@@ -73,9 +75,12 @@ module.exports = {
     createStartMenuShortcut: true,
     menuCategory: 'Brightdesk',
     shortcutName: 'Brightdesk ' + appName,
-    license: 'TERMS_AND_CONDITIONS.txt'
+    license: 'TERMS_AND_CONDITIONS.txt',
+    ...(fileTypes ? { include: 'installer/file-types.nsh' } : {})
   },
   mac: {
+    // Always "Alternate": the program someone already uses for these files stays the chosen one.
+    ...(fileTypes ? { fileAssociations: fileTypes.map(({ ext, name }) => ({ ext, name, role: 'Editor', rank: 'Alternate' })) } : {}),
     x64ArchFiles: 'Contents/Resources/native-host/dictation/**',
     icon: 'installer/icons/icon.icns',
     target: ['dmg', 'pkg', 'zip'],
@@ -97,6 +102,7 @@ module.exports = {
     isRelocatable: false
   },
   linux: {
+    ...(fileTypes ? { fileAssociations: fileTypes } : {}),
     icon: 'installer/icons/linux',
     syncDesktopName: true,
     target: ['AppImage', 'deb'],
