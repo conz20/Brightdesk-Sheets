@@ -359,7 +359,7 @@
   "Choose two columns first: the dates or numbers in order, and what belongs to them.": "Najprv vyberte dva stĺpce: dátumy alebo čísla v poradí a to, čo k nim patrí.",
   "There are no hidden rows here. Choose the rows on both sides of them.": "Tu nie sú žiadne skryté riadky. Vyberte riadky na oboch stranách od nich.",
   "Click inside a list with headings in its first row, then add subtotals.": "Najprv kliknite do zoznamu s nadpismi v prvom riadku a potom pridajte medzisúčty.",
-  "Subtotals need ordinary cells. Turn the table back to cells, or split the merged cells first.": "Medzisúčty vyžadujú obyčajné bunky. Najprv tabuľku prevedte späť na bunky alebo rozdeľte zlúčené bunky.",
+  "Subtotals need ordinary cells. Turn the table back to cells, or split the merged cells first.": "Medzisúčty vyžadujú obyčajné bunky. Najprv tabuľku preveďte späť na bunky alebo rozdeľte zlúčené bunky.",
   "Click a cell with a formula first.": "Najprv kliknite na bunku so vzorcom.",
   "1 scenario side by side on a new sheet": "1 scenár vedľa seba na novom hárku",
   "{count} scenarios side by side on a new sheet": "Scenáre vedľa seba na novom hárku: {count}",
