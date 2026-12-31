@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "셀이 시트 밖에 있습니다.",
   "A filled formula reference would move outside the supported spreadsheet range.": "셀이 시트 밖에 있습니다.",
   "The table range must be inside the worksheet.": "셀이 시트 밖에 있습니다.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "이 종류의 파일은 열 수 없습니다. XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK 또는 BDESK 파일을 선택하세요.",
+  "This file has more than 256 sheets.": "이 파일에는 시트가 256개보다 많습니다.",
+  "Charts and pictures in this file were left out.": "이 파일의 차트와 그림은 제외되었습니다.",
+  "The column widths are not imported.": "열 너비는 가져오지 않습니다.",
+  "Cells outside the sheet were left out: {count}": "시트 밖에 있어 제외된 셀: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "셀로 된 시트가 아니어서 제외되었습니다: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "일부 수식을 읽을 수 없어 대신 결과를 표시합니다: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "너무 크거나 알 수 없는 종류여서 제외된 그림: {count}",
+  "More notices that are not shown: {count}": "표시되지 않은 다른 알림: {count}",
   "Always show the ribbon": "항상 리본 표시"
 }

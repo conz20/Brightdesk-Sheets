@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "Ячейка находится за пределами листа.",
   "A filled formula reference would move outside the supported spreadsheet range.": "Ячейка находится за пределами листа.",
   "The table range must be inside the worksheet.": "Ячейка находится за пределами листа.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "Файлы этого типа открыть нельзя. Выберите файл XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK или BDESK.",
+  "This file has more than 256 sheets.": "В этом файле больше 256 листов.",
+  "Charts and pictures in this file were left out.": "Диаграммы и рисунки из этого файла пропущены.",
+  "The column widths are not imported.": "Ширина столбцов не импортируется.",
+  "Cells outside the sheet were left out: {count}": "Пропущены ячейки за пределами листа: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Это не лист с ячейками, поэтому он пропущен: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "Некоторые формулы не удалось прочитать, поэтому вместо них показаны результаты: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "Рисунки пропущены, так как они слишком большие или неизвестного типа: {count}",
+  "More notices that are not shown: {count}": "Другие уведомления, которые не показаны: {count}",
   "Always show the ribbon": "Всегда показывать ленту"
 }

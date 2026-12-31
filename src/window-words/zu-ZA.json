@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "Iseli lingaphandle kweshidi.",
   "A filled formula reference would move outside the supported spreadsheet range.": "Iseli lingaphandle kweshidi.",
   "The table range must be inside the worksheet.": "Iseli lingaphandle kweshidi.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "Lolu hlobo lwefayela alukwazi ukuvulwa. Khetha ifayela le-XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK noma le-BDESK.",
+  "This file has more than 256 sheets.": "Leli fayela linamashidi angaphezu kuka-256.",
+  "Charts and pictures in this file were left out.": "Amashadi nezithombe ezikuleli fayela zishiyiwe.",
+  "The column widths are not imported.": "Ububanzi bamakholomu abungeniswa.",
+  "Cells outside the sheet were left out: {count}": "Amaseli angaphandle kweshidi ashiyiwe: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Leli akulona ishidi lamaseli, ngakho lishiyiwe: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "Amanye amafomula akakwazanga ukufundwa, ngakho kuboniswa izimpendulo zawo: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "Izithombe zishiyiwe ngoba zinkulu kakhulu noma ziwuhlobo olungaziwa: {count}",
+  "More notices that are not shown: {count}": "Ezinye izaziso ezingabonisiwe: {count}",
   "Always show the ribbon": "Bonisa iribhoni njalo"
 }

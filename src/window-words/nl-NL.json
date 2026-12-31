@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "De cel ligt buiten het blad.",
   "A filled formula reference would move outside the supported spreadsheet range.": "De cel ligt buiten het blad.",
   "The table range must be inside the worksheet.": "De cel ligt buiten het blad.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "Dit soort bestand kan niet worden geopend. Kies een XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK- of BDESK-bestand.",
+  "This file has more than 256 sheets.": "Dit bestand heeft meer dan 256 bladen.",
+  "Charts and pictures in this file were left out.": "Grafieken en afbeeldingen in dit bestand zijn weggelaten.",
+  "The column widths are not imported.": "De kolombreedten worden niet geïmporteerd.",
+  "Cells outside the sheet were left out: {count}": "Cellen buiten het blad zijn weggelaten: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Dit is geen blad met cellen en is daarom weggelaten: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "Sommige formules konden niet worden gelezen, daarom worden de uitkomsten getoond: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "Afbeeldingen zijn weggelaten omdat ze te groot zijn of van een onbekend type: {count}",
+  "More notices that are not shown: {count}": "Meer meldingen die niet worden getoond: {count}",
   "Always show the ribbon": "Lint altijd weergeven"
 }

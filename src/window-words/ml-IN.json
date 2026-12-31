@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "സെൽ ഷീറ്റിന് പുറത്താണ്.",
   "A filled formula reference would move outside the supported spreadsheet range.": "സെൽ ഷീറ്റിന് പുറത്താണ്.",
   "The table range must be inside the worksheet.": "സെൽ ഷീറ്റിന് പുറത്താണ്.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "ഈ തരം ഫയൽ തുറക്കാനാകില്ല. ഒരു XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK അല്ലെങ്കിൽ BDESK ഫയൽ തിരഞ്ഞെടുക്കുക.",
+  "This file has more than 256 sheets.": "ഈ ഫയലിൽ 256-ൽ കൂടുതൽ ഷീറ്റുകളുണ്ട്.",
+  "Charts and pictures in this file were left out.": "ഈ ഫയലിലെ ചാർട്ടുകളും ചിത്രങ്ങളും ഒഴിവാക്കി.",
+  "The column widths are not imported.": "കോളങ്ങളുടെ വീതി ഇമ്പോർട്ട് ചെയ്യുന്നില്ല.",
+  "Cells outside the sheet were left out: {count}": "ഷീറ്റിന് പുറത്തുള്ള സെല്ലുകൾ ഒഴിവാക്കി: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "ഇത് സെല്ലുകളുടെ ഷീറ്റല്ല, അതിനാൽ ഒഴിവാക്കി: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "ചില ഫോർമുലകൾ വായിക്കാനായില്ല, അതിനാൽ പകരം അവയുടെ ഫലങ്ങൾ കാണിക്കുന്നു: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "വളരെ വലുതോ അറിയാത്ത തരമോ ആയതിനാൽ ചിത്രങ്ങൾ ഒഴിവാക്കി: {count}",
+  "More notices that are not shown: {count}": "കാണിക്കാത്ത മറ്റ് അറിയിപ്പുകൾ: {count}",
   "Always show the ribbon": "റിബൺ എപ്പോഴും കാണിക്കുക"
 }

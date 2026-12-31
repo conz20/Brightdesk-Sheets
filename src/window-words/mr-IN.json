@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "सेल शीटच्या बाहेर आहे.",
   "A filled formula reference would move outside the supported spreadsheet range.": "सेल शीटच्या बाहेर आहे.",
   "The table range must be inside the worksheet.": "सेल शीटच्या बाहेर आहे.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "या प्रकारची फाइल उघडता येत नाही. XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK किंवा BDESK फाइल निवडा.",
+  "This file has more than 256 sheets.": "या फाइलमध्ये 256 पेक्षा जास्त शीट आहेत.",
+  "Charts and pictures in this file were left out.": "या फाइलमधील चार्ट आणि चित्रे वगळली गेली.",
+  "The column widths are not imported.": "स्तंभांची रुंदी आयात होत नाही.",
+  "Cells outside the sheet were left out: {count}": "शीटबाहेरील सेल वगळले गेले: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "हे सेलचे शीट नाही, म्हणून ते वगळले गेले: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "काही सूत्रे वाचता आली नाहीत, म्हणून त्याऐवजी त्यांची उत्तरे दाखवली आहेत: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "चित्रे वगळली गेली, कारण ती खूप मोठी किंवा अनोळखी प्रकारची आहेत: {count}",
+  "More notices that are not shown: {count}": "न दाखवलेल्या आणखी सूचना: {count}",
   "Always show the ribbon": "रिबन नेहमी दाखवा"
 }

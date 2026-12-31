@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "Nasa labas ng sheet ang cell.",
   "A filled formula reference would move outside the supported spreadsheet range.": "Nasa labas ng sheet ang cell.",
   "The table range must be inside the worksheet.": "Nasa labas ng sheet ang cell.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "Hindi mabubuksan ang ganitong uri ng file. Pumili ng XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK o BDESK na file.",
+  "This file has more than 256 sheets.": "Mahigit 256 ang sheet ng file na ito.",
+  "Charts and pictures in this file were left out.": "Hindi isinama ang mga chart at larawan sa file na ito.",
+  "The column widths are not imported.": "Hindi ini-import ang lapad ng mga column.",
+  "Cells outside the sheet were left out: {count}": "Mga cell sa labas ng sheet na hindi isinama: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Hindi ito sheet ng mga cell, kaya hindi ito isinama: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "Hindi mabasa ang ilang formula, kaya ang mga sagot ang ipinapakita: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "Mga larawang hindi isinama dahil masyadong malaki o hindi kilala ang uri: {count}",
+  "More notices that are not shown: {count}": "Iba pang paunawang hindi ipinapakita: {count}",
   "Always show the ribbon": "Palaging ipakita ang ribbon"
 }

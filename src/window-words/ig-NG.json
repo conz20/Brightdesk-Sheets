@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "Cell ahụ dị n’èzí mpempe ahụ.",
   "A filled formula reference would move outside the supported spreadsheet range.": "Cell ahụ dị n’èzí mpempe ahụ.",
   "The table range must be inside the worksheet.": "Cell ahụ dị n’èzí mpempe ahụ.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "Enweghị ike imepe ụdị faịlụ a. Họrọ faịlụ XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK ma ọ bụ BDESK.",
+  "This file has more than 256 sheets.": "Faịlụ a nwere ihe karịrị mpempe akwụkwọ 256.",
+  "Charts and pictures in this file were left out.": "Ahapụrụ chaatị na foto ndị dị na faịlụ a.",
+  "The column widths are not imported.": "Anaghị ebubata obosara kọlụm.",
+  "Cells outside the sheet were left out: {count}": "Ahapụrụ cell ndị dị na mpụga mpempe akwụkwọ: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Nke a abụghị mpempe akwụkwọ nwere cell, ya mere ahapụrụ ya: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "Enweghị ike ịgụ ụfọdụ fọmụla, ya mere e gosiri azịza ha: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "Ahapụrụ foto n’ihi na ha buru oke ibu ma ọ bụ amaghị ụdị ha: {count}",
+  "More notices that are not shown: {count}": "Ọkwa ndị ọzọ a na-egosighị: {count}",
   "Always show the ribbon": "Na-egosi ribbon mgbe niile"
 }

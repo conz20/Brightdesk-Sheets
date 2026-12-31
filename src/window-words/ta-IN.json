@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "கலம் தாளுக்கு வெளியே உள்ளது.",
   "A filled formula reference would move outside the supported spreadsheet range.": "கலம் தாளுக்கு வெளியே உள்ளது.",
   "The table range must be inside the worksheet.": "கலம் தாளுக்கு வெளியே உள்ளது.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "இந்த வகைக் கோப்பைத் திறக்க முடியாது. XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK அல்லது BDESK கோப்பைத் தேர்ந்தெடுக்கவும்.",
+  "This file has more than 256 sheets.": "இந்தக் கோப்பில் 256 க்கும் அதிகமான தாள்கள் உள்ளன.",
+  "Charts and pictures in this file were left out.": "இந்தக் கோப்பிலுள்ள விளக்கப்படங்களும் படங்களும் விடப்பட்டன.",
+  "The column widths are not imported.": "நெடுவரிசைகளின் அகலம் இறக்குமதி செய்யப்படுவதில்லை.",
+  "Cells outside the sheet were left out: {count}": "தாளுக்கு வெளியே உள்ள கலங்கள் விடப்பட்டன: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "இது கலங்கள் கொண்ட தாள் அல்ல, எனவே விடப்பட்டது: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "சில சூத்திரங்களைப் படிக்க முடியவில்லை, எனவே அவற்றின் விடைகள் காட்டப்படுகின்றன: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "படங்கள் மிகப் பெரியவை அல்லது அறியாத வகை என்பதால் விடப்பட்டன: {count}",
+  "More notices that are not shown: {count}": "காட்டப்படாத மேலும் அறிவிப்புகள்: {count}",
   "Always show the ribbon": "ரிப்பனை எப்போதும் காட்டு"
 }

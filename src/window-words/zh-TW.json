@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "該儲存格在工作表之外。",
   "A filled formula reference would move outside the supported spreadsheet range.": "該儲存格在工作表之外。",
   "The table range must be inside the worksheet.": "該儲存格在工作表之外。",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "無法開啟這種檔案。請選擇 XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK 或 BDESK 檔案。",
+  "This file has more than 256 sheets.": "此檔案的工作表超過 256 個。",
+  "Charts and pictures in this file were left out.": "此檔案中的圖表和圖片已被略過。",
+  "The column widths are not imported.": "不會匯入欄寬。",
+  "Cells outside the sheet were left out: {count}": "工作表之外被略過的儲存格：{count}",
+  "This is not a sheet of cells, so it was left out: {name}": "這不是由儲存格組成的工作表，因此已被略過：{name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "有些公式無法讀取，因此改為顯示其結果：{name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "因過大或類型不明而被略過的圖片：{count}",
+  "More notices that are not shown: {count}": "未顯示的其他通知：{count}",
   "Always show the ribbon": "一律顯示功能區"
 }

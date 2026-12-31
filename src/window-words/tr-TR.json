@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "Hücre sayfanın dışında.",
   "A filled formula reference would move outside the supported spreadsheet range.": "Hücre sayfanın dışında.",
   "The table range must be inside the worksheet.": "Hücre sayfanın dışında.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "Bu tür dosya açılamaz. Bir XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK veya BDESK dosyası seçin.",
+  "This file has more than 256 sheets.": "Bu dosyada 256’dan fazla sayfa var.",
+  "Charts and pictures in this file were left out.": "Bu dosyadaki grafikler ve resimler atlandı.",
+  "The column widths are not imported.": "Sütun genişlikleri içe aktarılmaz.",
+  "Cells outside the sheet were left out: {count}": "Sayfanın dışındaki hücreler atlandı: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Bu, hücrelerden oluşan bir sayfa olmadığı için atlandı: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "Bazı formüller okunamadı, bu yüzden yerlerine sonuçları gösteriliyor: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "Resimler çok büyük veya bilinmeyen türde olduğu için atlandı: {count}",
+  "More notices that are not shown: {count}": "Gösterilmeyen diğer bildirimler: {count}",
   "Always show the ribbon": "Şeridi her zaman göster"
 }

@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "Sel ɗin yana wajen takardar.",
   "A filled formula reference would move outside the supported spreadsheet range.": "Sel ɗin yana wajen takardar.",
   "The table range must be inside the worksheet.": "Sel ɗin yana wajen takardar.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "Ba za a iya buɗe irin wannan fayil ba. Zaɓi fayil na XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK ko BDESK.",
+  "This file has more than 256 sheets.": "Wannan fayil yana da takardu fiye da 256.",
+  "Charts and pictures in this file were left out.": "An bar zane-zanen ƙididdiga da hotunan wannan fayil.",
+  "The column widths are not imported.": "Ba a shigo da faɗin ginshiƙai.",
+  "Cells outside the sheet were left out: {count}": "An bar sel da ke wajen takardar: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Wannan ba takardar sel ba ce, don haka an bar ta: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "Ba a iya karanta wasu dabarun lissafi ba, don haka ana nuna amsoshinsu: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "An bar hotuna saboda sun yi girma sosai ko ba a san irinsu ba: {count}",
+  "More notices that are not shown: {count}": "Ƙarin sanarwa da ba a nuna ba: {count}",
   "Always show the ribbon": "Koyaushe nuna ribbon"
 }

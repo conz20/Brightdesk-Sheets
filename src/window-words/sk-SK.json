@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "Bunka je mimo hárka.",
   "A filled formula reference would move outside the supported spreadsheet range.": "Bunka je mimo hárka.",
   "The table range must be inside the worksheet.": "Bunka je mimo hárka.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "Tento druh súboru sa nedá otvoriť. Vyberte súbor XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK alebo BDESK.",
+  "This file has more than 256 sheets.": "Tento súbor má viac ako 256 hárkov.",
+  "Charts and pictures in this file were left out.": "Grafy a obrázky v tomto súbore boli vynechané.",
+  "The column widths are not imported.": "Šírky stĺpcov sa neimportujú.",
+  "Cells outside the sheet were left out: {count}": "Bunky mimo hárka boli vynechané: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Toto nie je hárok s bunkami, preto bol vynechaný: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "Niektoré vzorce sa nepodarilo prečítať, preto sa namiesto nich zobrazujú ich výsledky: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "Obrázky boli vynechané, pretože sú príliš veľké alebo neznámeho druhu: {count}",
+  "More notices that are not shown: {count}": "Ďalšie upozornenia, ktoré nie sú zobrazené: {count}",
   "Always show the ribbon": "Vždy zobrazovať pás s nástrojmi"
 }

@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "Клітинка розташована за межами аркуша.",
   "A filled formula reference would move outside the supported spreadsheet range.": "Клітинка розташована за межами аркуша.",
   "The table range must be inside the worksheet.": "Клітинка розташована за межами аркуша.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "Файл такого типу відкрити не можна. Виберіть файл XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK або BDESK.",
+  "This file has more than 256 sheets.": "У цьому файлі понад 256 аркушів.",
+  "Charts and pictures in this file were left out.": "Діаграми та зображення з цього файлу пропущено.",
+  "The column widths are not imported.": "Ширина стовпців не імпортується.",
+  "Cells outside the sheet were left out: {count}": "Пропущено клітинки поза аркушем: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Це не аркуш із клітинками, тому його пропущено: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "Деякі формули не вдалося прочитати, тому замість них показано результати: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "Зображення пропущено, бо вони завеликі або невідомого типу: {count}",
+  "More notices that are not shown: {count}": "Інші сповіщення, які не показано: {count}",
   "Always show the ribbon": "Завжди показувати стрічку"
 }

@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "خانه بیرون از برگه است.",
   "A filled formula reference would move outside the supported spreadsheet range.": "خانه بیرون از برگه است.",
   "The table range must be inside the worksheet.": "خانه بیرون از برگه است.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "این نوع پرونده باز نمی‌شود. یک پروندهٔ XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK یا BDESK انتخاب کنید.",
+  "This file has more than 256 sheets.": "این پرونده بیش از 256 برگه دارد.",
+  "Charts and pictures in this file were left out.": "نمودارها و تصویرهای این پرونده کنار گذاشته شدند.",
+  "The column widths are not imported.": "پهنای ستون‌ها وارد نمی‌شود.",
+  "Cells outside the sheet were left out: {count}": "خانه‌های بیرون از برگه کنار گذاشته شدند: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "این برگهٔ خانه‌ها نیست، پس کنار گذاشته شد: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "برخی فرمول‌ها خوانده نشدند، پس به‌جای آن‌ها نتیجه‌شان نشان داده می‌شود: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "تصویرهایی کنار گذاشته شدند، چون خیلی بزرگ یا از نوعی ناشناخته‌اند: {count}",
+  "More notices that are not shown: {count}": "اعلان‌های دیگری که نشان داده نشده‌اند: {count}",
   "Always show the ribbon": "همیشه نوار ابزار نمایش داده شود"
 }

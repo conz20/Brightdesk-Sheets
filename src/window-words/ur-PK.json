@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "خانہ شیٹ سے باہر ہے۔",
   "A filled formula reference would move outside the supported spreadsheet range.": "خانہ شیٹ سے باہر ہے۔",
   "The table range must be inside the worksheet.": "خانہ شیٹ سے باہر ہے۔",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "اس قسم کی فائل نہیں کھل سکتی۔ XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK یا BDESK فائل منتخب کریں۔",
+  "This file has more than 256 sheets.": "اس فائل میں 256 سے زیادہ شیٹس ہیں۔",
+  "Charts and pictures in this file were left out.": "اس فائل کے چارٹس اور تصویریں چھوڑ دی گئیں۔",
+  "The column widths are not imported.": "کالموں کی چوڑائی امپورٹ نہیں ہوتی۔",
+  "Cells outside the sheet were left out: {count}": "شیٹ سے باہر کے خانے چھوڑ دیے گئے: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "یہ خانوں والی شیٹ نہیں ہے، اس لیے چھوڑ دی گئی: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "کچھ فارمولے پڑھے نہیں جا سکے، اس لیے ان کی جگہ نتائج دکھائے گئے ہیں: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "تصویریں چھوڑ دی گئیں کیونکہ وہ بہت بڑی ہیں یا نامعلوم قسم کی ہیں: {count}",
+  "More notices that are not shown: {count}": "مزید اطلاعات جو نہیں دکھائی گئیں: {count}",
   "Always show the ribbon": "ربن ہمیشہ دکھائیں"
 }

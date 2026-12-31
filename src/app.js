@@ -2626,11 +2626,12 @@ async function openFile(choose = () => window.brightdesk.openFile()) {
       ? data.warnings.filter(item => typeof item === 'string' && item.trim()).slice(0, 20)
       : [];
     if (warnings.length) {
+      const { say } = window.BrightdeskWindowWords;
       const remaining = data.warnings.length > warnings.length
-        ? '\n\n' + (data.warnings.length - warnings.length) + ' additional notice(s) were not shown.'
+        ? '\n\n' + say(`More notices that are not shown: ${data.warnings.length - warnings.length}`)
         : '';
       setStatus('File opened with import notices');
-      window.alert(window.BrightdeskWindowWords.say('The file opened, but some information was not imported:') + '\n\n' + warnings.join('\n') + remaining);
+      window.alert(say('The file opened, but some information was not imported:') + '\n\n' + warnings.map(text => say(text)).join('\n') + remaining);
     } else {
       setStatus('File opened');
     }

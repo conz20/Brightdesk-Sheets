@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "ਸੈੱਲ ਸ਼ੀਟ ਤੋਂ ਬਾਹਰ ਹੈ।",
   "A filled formula reference would move outside the supported spreadsheet range.": "ਸੈੱਲ ਸ਼ੀਟ ਤੋਂ ਬਾਹਰ ਹੈ।",
   "The table range must be inside the worksheet.": "ਸੈੱਲ ਸ਼ੀਟ ਤੋਂ ਬਾਹਰ ਹੈ।",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "ਇਸ ਕਿਸਮ ਦੀ ਫਾਈਲ ਨਹੀਂ ਖੋਲ੍ਹੀ ਜਾ ਸਕਦੀ। XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK ਜਾਂ BDESK ਫਾਈਲ ਚੁਣੋ।",
+  "This file has more than 256 sheets.": "ਇਸ ਫਾਈਲ ਵਿੱਚ 256 ਤੋਂ ਵੱਧ ਸ਼ੀਟਾਂ ਹਨ।",
+  "Charts and pictures in this file were left out.": "ਇਸ ਫਾਈਲ ਦੇ ਚਾਰਟ ਅਤੇ ਤਸਵੀਰਾਂ ਛੱਡ ਦਿੱਤੀਆਂ ਗਈਆਂ।",
+  "The column widths are not imported.": "ਕਾਲਮਾਂ ਦੀ ਚੌੜਾਈ ਇੰਪੋਰਟ ਨਹੀਂ ਹੁੰਦੀ।",
+  "Cells outside the sheet were left out: {count}": "ਸ਼ੀਟ ਤੋਂ ਬਾਹਰਲੇ ਸੈੱਲ ਛੱਡ ਦਿੱਤੇ ਗਏ: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "ਇਹ ਸੈੱਲਾਂ ਵਾਲੀ ਸ਼ੀਟ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਛੱਡ ਦਿੱਤੀ ਗਈ: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "ਕੁਝ ਫ਼ਾਰਮੂਲੇ ਪੜ੍ਹੇ ਨਹੀਂ ਜਾ ਸਕੇ, ਇਸ ਲਈ ਉਨ੍ਹਾਂ ਦੀ ਥਾਂ ਨਤੀਜੇ ਦਿਖਾਏ ਗਏ ਹਨ: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "ਤਸਵੀਰਾਂ ਛੱਡ ਦਿੱਤੀਆਂ ਗਈਆਂ, ਕਿਉਂਕਿ ਉਹ ਬਹੁਤ ਵੱਡੀਆਂ ਜਾਂ ਅਣਜਾਣ ਕਿਸਮ ਦੀਆਂ ਹਨ: {count}",
+  "More notices that are not shown: {count}": "ਹੋਰ ਸੂਚਨਾਵਾਂ ਜੋ ਨਹੀਂ ਦਿਖਾਈਆਂ ਗਈਆਂ: {count}",
   "Always show the ribbon": "ਰਿਬਨ ਹਮੇਸ਼ਾ ਦਿਖਾਓ"
 }

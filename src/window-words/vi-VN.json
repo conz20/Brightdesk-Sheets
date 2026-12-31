@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "Ô nằm ngoài trang tính.",
   "A filled formula reference would move outside the supported spreadsheet range.": "Ô nằm ngoài trang tính.",
   "The table range must be inside the worksheet.": "Ô nằm ngoài trang tính.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "Không thể mở loại tệp này. Hãy chọn tệp XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK hoặc BDESK.",
+  "This file has more than 256 sheets.": "Tệp này có hơn 256 trang tính.",
+  "Charts and pictures in this file were left out.": "Biểu đồ và hình ảnh trong tệp này đã bị bỏ qua.",
+  "The column widths are not imported.": "Độ rộng cột không được nhập.",
+  "Cells outside the sheet were left out: {count}": "Các ô nằm ngoài trang tính đã bị bỏ qua: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Đây không phải là trang tính có ô nên đã bị bỏ qua: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "Không thể đọc một số công thức nên kết quả được hiển thị thay thế: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "Hình ảnh đã bị bỏ qua vì quá lớn hoặc thuộc loại không xác định: {count}",
+  "More notices that are not shown: {count}": "Các thông báo khác không được hiển thị: {count}",
   "Always show the ribbon": "Luôn hiện dải băng"
 }

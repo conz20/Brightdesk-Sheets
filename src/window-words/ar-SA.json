@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "الخلية خارج الورقة.",
   "A filled formula reference would move outside the supported spreadsheet range.": "الخلية خارج الورقة.",
   "The table range must be inside the worksheet.": "الخلية خارج الورقة.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "لا يمكن فتح هذا النوع من الملفات. اختر ملف XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK أو BDESK.",
+  "This file has more than 256 sheets.": "يحتوي هذا الملف على أكثر من 256 ورقة.",
+  "Charts and pictures in this file were left out.": "تم استبعاد المخططات والصور الموجودة في هذا الملف.",
+  "The column widths are not imported.": "لا يتم استيراد عرض الأعمدة.",
+  "Cells outside the sheet were left out: {count}": "تم استبعاد الخلايا الواقعة خارج الورقة: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "هذه ليست ورقة خلايا، لذلك تم استبعادها: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "تعذرت قراءة بعض الصيغ، لذلك تظهر نتائجها بدلاً منها: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "تم استبعاد صور لأنها كبيرة جدًا أو من نوع غير معروف: {count}",
+  "More notices that are not shown: {count}": "ملاحظات أخرى غير معروضة: {count}",
   "Always show the ribbon": "إظهار الشريط دائماً"
 }

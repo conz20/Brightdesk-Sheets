@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "Sel berada di luar helaian.",
   "A filled formula reference would move outside the supported spreadsheet range.": "Sel berada di luar helaian.",
   "The table range must be inside the worksheet.": "Sel berada di luar helaian.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "Jenis fail ini tidak dapat dibuka. Pilih fail XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK atau BDESK.",
+  "This file has more than 256 sheets.": "Fail ini mempunyai lebih daripada 256 helaian.",
+  "Charts and pictures in this file were left out.": "Carta dan gambar dalam fail ini tidak disertakan.",
+  "The column widths are not imported.": "Lebar lajur tidak diimport.",
+  "Cells outside the sheet were left out: {count}": "Sel di luar helaian tidak disertakan: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Ini bukan helaian sel, jadi ia tidak disertakan: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "Sesetengah formula tidak dapat dibaca, jadi hasilnya dipaparkan: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "Gambar tidak disertakan kerana terlalu besar atau jenisnya tidak dikenali: {count}",
+  "More notices that are not shown: {count}": "Makluman lain yang tidak dipaparkan: {count}",
   "Always show the ribbon": "Sentiasa tunjukkan reben"
 }

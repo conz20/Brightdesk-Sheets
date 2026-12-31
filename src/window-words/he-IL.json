@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "התא נמצא מחוץ לגיליון.",
   "A filled formula reference would move outside the supported spreadsheet range.": "התא נמצא מחוץ לגיליון.",
   "The table range must be inside the worksheet.": "התא נמצא מחוץ לגיליון.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "אי אפשר לפתוח קובץ מסוג זה. יש לבחור קובץ XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK או BDESK.",
+  "This file has more than 256 sheets.": "בקובץ זה יש יותר מ-256 גיליונות.",
+  "Charts and pictures in this file were left out.": "התרשימים והתמונות שבקובץ זה הושמטו.",
+  "The column widths are not imported.": "רוחב העמודות אינו מיובא.",
+  "Cells outside the sheet were left out: {count}": "תאים מחוץ לגיליון הושמטו: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "זה אינו גיליון של תאים, ולכן הושמט: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "לא ניתן היה לקרוא חלק מהנוסחאות, ולכן התוצאות שלהן מוצגות במקומן: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "תמונות הושמטו כי הן גדולות מדי או מסוג לא מוכר: {count}",
+  "More notices that are not shown: {count}": "הודעות נוספות שאינן מוצגות: {count}",
   "Always show the ribbon": "הצג תמיד את רצועת הכלים"
 }

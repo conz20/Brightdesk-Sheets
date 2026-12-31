@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "সেলটি শিটের বাইরে।",
   "A filled formula reference would move outside the supported spreadsheet range.": "সেলটি শিটের বাইরে।",
   "The table range must be inside the worksheet.": "সেলটি শিটের বাইরে।",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "এই ধরনের ফাইল খোলা যায় না। একটি XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK বা BDESK ফাইল বেছে নিন।",
+  "This file has more than 256 sheets.": "এই ফাইলে 256টির বেশি শিট আছে।",
+  "Charts and pictures in this file were left out.": "এই ফাইলের চার্ট ও ছবি বাদ দেওয়া হয়েছে।",
+  "The column widths are not imported.": "কলামের প্রস্থ ইমপোর্ট করা হয় না।",
+  "Cells outside the sheet were left out: {count}": "শিটের বাইরের সেল বাদ দেওয়া হয়েছে: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "এটি সেলের শিট নয়, তাই বাদ দেওয়া হয়েছে: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "কিছু সূত্র পড়া যায়নি, তাই তার বদলে সেগুলোর ফল দেখানো হয়েছে: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "ছবি বাদ দেওয়া হয়েছে, কারণ সেগুলো খুব বড় বা অজানা ধরনের: {count}",
+  "More notices that are not shown: {count}": "আরও বিজ্ঞপ্তি যা দেখানো হয়নি: {count}",
   "Always show the ribbon": "সর্বদা রিবন দেখান"
 }

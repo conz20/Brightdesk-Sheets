@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "Sẹ́ẹ̀lì náà wà níta abala náà.",
   "A filled formula reference would move outside the supported spreadsheet range.": "Sẹ́ẹ̀lì náà wà níta abala náà.",
   "The table range must be inside the worksheet.": "Sẹ́ẹ̀lì náà wà níta abala náà.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "A kò lè ṣí irú fáìlì yìí. Yan fáìlì XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK tàbí BDESK.",
+  "This file has more than 256 sheets.": "Fáìlì yìí ní ju ìwé 256 lọ.",
+  "Charts and pictures in this file were left out.": "A fi àwọn ṣáàtì àti àwòrán inú fáìlì yìí sílẹ̀.",
+  "The column widths are not imported.": "A kì í kó fífẹ̀ àwọn ọwọ̀n wọlé.",
+  "Cells outside the sheet were left out: {count}": "A fi àwọn sẹ́ẹ̀lì tó wà lẹ́yìn òde ìwé sílẹ̀: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Èyí kì í ṣe ìwé tó ní sẹ́ẹ̀lì, nítorí náà a fi í sílẹ̀: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "A kò lè ka àwọn ìṣirò kan, nítorí náà a fi ìdáhùn wọn hàn: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "A fi àwọn àwòrán sílẹ̀ nítorí pé wọ́n tóbi jù tàbí a kò mọ irú wọn: {count}",
+  "More notices that are not shown: {count}": "Àwọn ìkìlọ̀ mìíràn tí a kò fi hàn: {count}",
   "Always show the ribbon": "Máa fi ribbon hàn nígbà gbogbo"
 }

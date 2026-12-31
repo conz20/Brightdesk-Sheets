@@ -67,7 +67,7 @@ The window of Sheets, with its menus and File area, can be shown in 52 languages
 - The messages that appear while a tool is used, the explanations of error checking and accessibility, the Shortcuts page and the data analysis tools are translated too.
 - The filter menu of a column, the menu of a sheet tab with its windows, and the question about changes that are not saved are translated too. The values listed in the filter menu stay as they are in the cells.
 - The answers of the Data Analysis tools are written on their new sheet in the chosen language, with the names of the columns as they were typed. An answer keeps the language it was made in.
-- The question before the window closes, the list of keyboard shortcuts, dictation, the reason a paste or a new row was refused, and what a screen reader says about charts, pictures, slicers, timelines and page breaks are in the chosen language too.
+- The question before the window closes, the list of keyboard shortcuts, dictation, the reason a paste or a new row was refused, and what a screen reader says about charts, pictures, slicers, timelines and page breaks are in the chosen language too. When a file cannot be opened, or a part of it is left out, a plain reason is shown in that language.
 - Not translated yet: some short messages with a name or an amount in them, and some descriptions for screen readers.
 - **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
 - **Clearer wording:** the label Colour now names a colour to choose in the eight languages where it meant “in colour”, and the start page calls New by its own name in Greek, Tamil and Urdu.

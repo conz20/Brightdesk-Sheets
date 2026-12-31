@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "సెల్ షీట్ వెలుపల ఉంది.",
   "A filled formula reference would move outside the supported spreadsheet range.": "సెల్ షీట్ వెలుపల ఉంది.",
   "The table range must be inside the worksheet.": "సెల్ షీట్ వెలుపల ఉంది.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "ఈ రకమైన ఫైల్‌ను తెరవలేరు. XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK లేదా BDESK ఫైల్‌ను ఎంచుకోండి.",
+  "This file has more than 256 sheets.": "ఈ ఫైల్‌లో 256 కంటే ఎక్కువ షీట్‌లు ఉన్నాయి.",
+  "Charts and pictures in this file were left out.": "ఈ ఫైల్‌లోని చార్ట్‌లు, చిత్రాలు వదిలివేయబడ్డాయి.",
+  "The column widths are not imported.": "నిలువు వరుసల వెడల్పులు దిగుమతి కావు.",
+  "Cells outside the sheet were left out: {count}": "షీట్ వెలుపల ఉన్న సెల్‌లు వదిలివేయబడ్డాయి: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "ఇది సెల్‌ల షీట్ కాదు, కాబట్టి వదిలివేయబడింది: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "కొన్ని సూత్రాలను చదవడం సాధ్యం కాలేదు, కాబట్టి వాటి ఫలితాలు చూపబడుతున్నాయి: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "చిత్రాలు చాలా పెద్దవి లేదా తెలియని రకం కాబట్టి వదిలివేయబడ్డాయి: {count}",
+  "More notices that are not shown: {count}": "చూపని మరిన్ని నోటీసులు: {count}",
   "Always show the ribbon": "రిబ్బన్‌ను ఎల్లప్పుడూ చూపించండి"
 }

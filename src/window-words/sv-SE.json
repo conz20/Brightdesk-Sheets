@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "Cellen ligger utanför bladet.",
   "A filled formula reference would move outside the supported spreadsheet range.": "Cellen ligger utanför bladet.",
   "The table range must be inside the worksheet.": "Cellen ligger utanför bladet.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "Den här typen av fil kan inte öppnas. Välj en XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK- eller BDESK-fil.",
+  "This file has more than 256 sheets.": "Filen har fler än 256 blad.",
+  "Charts and pictures in this file were left out.": "Diagram och bilder i filen utelämnades.",
+  "The column widths are not imported.": "Kolumnbredderna importeras inte.",
+  "Cells outside the sheet were left out: {count}": "Celler utanför bladet utelämnades: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Det här är inte ett blad med celler, så det utelämnades: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "Vissa formler kunde inte läsas, så deras resultat visas i stället: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "Bilder utelämnades eftersom de är för stora eller av en okänd typ: {count}",
+  "More notices that are not shown: {count}": "Fler meddelanden som inte visas: {count}",
   "Always show the ribbon": "Visa alltid menyfliksområdet"
 }

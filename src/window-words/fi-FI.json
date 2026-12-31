@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "Solu on taulukon ulkopuolella.",
   "A filled formula reference would move outside the supported spreadsheet range.": "Solu on taulukon ulkopuolella.",
   "The table range must be inside the worksheet.": "Solu on taulukon ulkopuolella.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "Tällaista tiedostoa ei voi avata. Valitse XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK- tai BDESK-tiedosto.",
+  "This file has more than 256 sheets.": "Tässä tiedostossa on yli 256 taulukkoa.",
+  "Charts and pictures in this file were left out.": "Tämän tiedoston kaaviot ja kuvat jätettiin pois.",
+  "The column widths are not imported.": "Sarakkeiden leveyksiä ei tuoda.",
+  "Cells outside the sheet were left out: {count}": "Taulukon ulkopuolisia soluja jätettiin pois: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Tämä ei ole solutaulukko, joten se jätettiin pois: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "Joitakin kaavoja ei voitu lukea, joten niiden tulokset näytetään: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "Kuvia jätettiin pois, koska ne ovat liian suuria tai tuntematonta tyyppiä: {count}",
+  "More notices that are not shown: {count}": "Muita ilmoituksia, joita ei näytetä: {count}",
   "Always show the ribbon": "Näytä valintanauha aina"
 }

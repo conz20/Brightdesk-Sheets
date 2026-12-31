@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "सेल पानाभन्दा बाहिर छ।",
   "A filled formula reference would move outside the supported spreadsheet range.": "सेल पानाभन्दा बाहिर छ।",
   "The table range must be inside the worksheet.": "सेल पानाभन्दा बाहिर छ।",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "यस प्रकारको फाइल खोल्न सकिँदैन। XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK वा BDESK फाइल छान्नुहोस्।",
+  "This file has more than 256 sheets.": "यो फाइलमा 256 भन्दा बढी पाना छन्।",
+  "Charts and pictures in this file were left out.": "यस फाइलका चार्ट र तस्बिरहरू छोडिए।",
+  "The column widths are not imported.": "स्तम्भको चौडाइ आयात हुँदैन।",
+  "Cells outside the sheet were left out: {count}": "पानाबाहिरका सेलहरू छोडिए: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "यो सेलको पाना होइन, त्यसैले छोडियो: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "केही सूत्र पढ्न सकिएन, त्यसैले तिनको सट्टा नतिजा देखाइएको छ: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "तस्बिरहरू छोडिए, किनभने ती धेरै ठूला वा अज्ञात प्रकारका छन्: {count}",
+  "More notices that are not shown: {count}": "नदेखाइएका थप सूचनाहरू: {count}",
   "Always show the ribbon": "रिबन सधैँ देखाउनुहोस्"
 }

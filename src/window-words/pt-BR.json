@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "A célula está fora da planilha.",
   "A filled formula reference would move outside the supported spreadsheet range.": "A célula está fora da planilha.",
   "The table range must be inside the worksheet.": "A célula está fora da planilha.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "Este tipo de arquivo não pode ser aberto. Escolha um arquivo XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK ou BDESK.",
+  "This file has more than 256 sheets.": "Este arquivo tem mais de 256 planilhas.",
+  "Charts and pictures in this file were left out.": "Os gráficos e as imagens deste arquivo foram omitidos.",
+  "The column widths are not imported.": "As larguras das colunas não são importadas.",
+  "Cells outside the sheet were left out: {count}": "Células fora da planilha foram omitidas: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Esta não é uma planilha de células, por isso foi omitida: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "Algumas fórmulas não puderam ser lidas, por isso os resultados são mostrados no lugar delas: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "Imagens foram omitidas porque são grandes demais ou de um tipo desconhecido: {count}",
+  "More notices that are not shown: {count}": "Outros avisos que não são mostrados: {count}",
   "Always show the ribbon": "Sempre mostrar a faixa de opções"
 }

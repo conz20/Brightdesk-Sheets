@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "ဆဲလ်သည် စာရွက်၏ ပြင်ပတွင် ရှိသည်။",
   "A filled formula reference would move outside the supported spreadsheet range.": "ဆဲလ်သည် စာရွက်၏ ပြင်ပတွင် ရှိသည်။",
   "The table range must be inside the worksheet.": "ဆဲလ်သည် စာရွက်၏ ပြင်ပတွင် ရှိသည်။",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "ဤဖိုင်အမျိုးအစားကို ဖွင့်၍မရပါ။ XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK သို့မဟုတ် BDESK ဖိုင်ကို ရွေးပါ။",
+  "This file has more than 256 sheets.": "ဤဖိုင်တွင် စာရွက် 256 ခုထက် ပိုများနေသည်။",
+  "Charts and pictures in this file were left out.": "ဤဖိုင်ရှိ ဂရပ်များနှင့် ပုံများကို ချန်ထားခဲ့သည်။",
+  "The column widths are not imported.": "ကော်လံအကျယ်များကို တင်သွင်းမည်မဟုတ်ပါ။",
+  "Cells outside the sheet were left out: {count}": "စာရွက်ပြင်ပရှိ ဆဲလ်များကို ချန်ထားခဲ့သည်: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "၎င်းသည် ဆဲလ်စာရွက်မဟုတ်သောကြောင့် ချန်ထားခဲ့သည်: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "ဖော်မြူလာအချို့ကို ဖတ်၍မရသောကြောင့် ၎င်းတို့၏ရလဒ်များကို ပြထားသည်: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "ပုံများသည် ကြီးလွန်းသောကြောင့် သို့မဟုတ် မသိသောအမျိုးအစားဖြစ်သောကြောင့် ချန်ထားခဲ့သည်: {count}",
+  "More notices that are not shown: {count}": "မပြထားသော အခြားအသိပေးချက်များ: {count}",
   "Always show the ribbon": "ဖဲကြိုးကို အမြဲပြရန်"
 }

@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "Το κελί βρίσκεται έξω από το φύλλο.",
   "A filled formula reference would move outside the supported spreadsheet range.": "Το κελί βρίσκεται έξω από το φύλλο.",
   "The table range must be inside the worksheet.": "Το κελί βρίσκεται έξω από το φύλλο.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "Αυτό το είδος αρχείου δεν μπορεί να ανοίξει. Επιλέξτε ένα αρχείο XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK ή BDESK.",
+  "This file has more than 256 sheets.": "Αυτό το αρχείο έχει περισσότερα από 256 φύλλα.",
+  "Charts and pictures in this file were left out.": "Τα γραφήματα και οι εικόνες αυτού του αρχείου παραλείφθηκαν.",
+  "The column widths are not imported.": "Τα πλάτη των στηλών δεν εισάγονται.",
+  "Cells outside the sheet were left out: {count}": "Κελιά εκτός του φύλλου παραλείφθηκαν: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Αυτό δεν είναι φύλλο με κελιά, γι’ αυτό παραλείφθηκε: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "Ορισμένοι τύποι δεν ήταν δυνατό να διαβαστούν, γι’ αυτό εμφανίζονται τα αποτελέσματά τους: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "Εικόνες παραλείφθηκαν, επειδή είναι πολύ μεγάλες ή άγνωστου είδους: {count}",
+  "More notices that are not shown: {count}": "Περισσότερες ειδοποιήσεις που δεν εμφανίζονται: {count}",
   "Always show the ribbon": "Να εμφανίζεται πάντα η κορδέλα"
 }

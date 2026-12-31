@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "කොටුව පත්‍රිකාවෙන් පිටත ඇත.",
   "A filled formula reference would move outside the supported spreadsheet range.": "කොටුව පත්‍රිකාවෙන් පිටත ඇත.",
   "The table range must be inside the worksheet.": "කොටුව පත්‍රිකාවෙන් පිටත ඇත.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "මෙවැනි ගොනුවක් විවෘත කළ නොහැක. XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK හෝ BDESK ගොනුවක් තෝරන්න.",
+  "This file has more than 256 sheets.": "මෙම ගොනුවේ පත්‍ර 256කට වඩා ඇත.",
+  "Charts and pictures in this file were left out.": "මෙම ගොනුවේ ප්‍රස්ථාර සහ පින්තූර අත්හරින ලදී.",
+  "The column widths are not imported.": "තීරු පළල ආයාත නොවේ.",
+  "Cells outside the sheet were left out: {count}": "පත්‍රයෙන් පිටත කොටු අත්හරින ලදී: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "මෙය කොටු සහිත පත්‍රයක් නොවන බැවින් අත්හරින ලදී: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "සමහර සූත්‍ර කියවිය නොහැකි වූ බැවින් ඒ වෙනුවට ප්‍රතිඵල පෙන්වයි: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "පින්තූර ඉතා විශාල හෝ නොදන්නා වර්ගයක බැවින් අත්හරින ලදී: {count}",
+  "More notices that are not shown: {count}": "නොපෙන්වන තවත් දැනුම්දීම්: {count}",
   "Always show the ribbon": "රිබනය සැමවිටම පෙන්වන්න"
 }

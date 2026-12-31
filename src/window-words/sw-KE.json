@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "Kisanduku kiko nje ya laha.",
   "A filled formula reference would move outside the supported spreadsheet range.": "Kisanduku kiko nje ya laha.",
   "The table range must be inside the worksheet.": "Kisanduku kiko nje ya laha.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "Aina hii ya faili haiwezi kufunguliwa. Chagua faili ya XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK au BDESK.",
+  "This file has more than 256 sheets.": "Faili hii ina laha zaidi ya 256.",
+  "Charts and pictures in this file were left out.": "Chati na picha katika faili hii ziliachwa.",
+  "The column widths are not imported.": "Upana wa safu wima hauingizwi.",
+  "Cells outside the sheet were left out: {count}": "Visanduku vilivyo nje ya laha viliachwa: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Hii si laha ya visanduku, kwa hivyo iliachwa: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "Baadhi ya fomula hazikuweza kusomwa, kwa hivyo majibu yake yanaonyeshwa badala yake: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "Picha ziliachwa kwa sababu ni kubwa mno au za aina isiyojulikana: {count}",
+  "More notices that are not shown: {count}": "Arifa zaidi ambazo hazionyeshwi: {count}",
   "Always show the ribbon": "Onyesha utepe kila wakati"
 }

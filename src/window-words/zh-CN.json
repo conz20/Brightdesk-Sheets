@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "该单元格在工作表之外。",
   "A filled formula reference would move outside the supported spreadsheet range.": "该单元格在工作表之外。",
   "The table range must be inside the worksheet.": "该单元格在工作表之外。",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "无法打开这种文件。请选择 XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK 或 BDESK 文件。",
+  "This file has more than 256 sheets.": "此文件的工作表超过 256 个。",
+  "Charts and pictures in this file were left out.": "此文件中的图表和图片已被略过。",
+  "The column widths are not imported.": "不会导入列宽。",
+  "Cells outside the sheet were left out: {count}": "工作表之外被略过的单元格：{count}",
+  "This is not a sheet of cells, so it was left out: {name}": "这不是由单元格组成的工作表，因此已被略过：{name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "有些公式无法读取，因此改为显示其结果：{name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "因过大或类型未知而被略过的图片：{count}",
+  "More notices that are not shown: {count}": "未显示的其他通知：{count}",
   "Always show the ribbon": "始终显示功能区"
 }

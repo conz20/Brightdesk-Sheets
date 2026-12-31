@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "Celula se află în afara foii.",
   "A filled formula reference would move outside the supported spreadsheet range.": "Celula se află în afara foii.",
   "The table range must be inside the worksheet.": "Celula se află în afara foii.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "Acest tip de fișier nu poate fi deschis. Alegeți un fișier XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK sau BDESK.",
+  "This file has more than 256 sheets.": "Acest fișier are mai mult de 256 de foi.",
+  "Charts and pictures in this file were left out.": "Diagramele și imaginile din acest fișier au fost omise.",
+  "The column widths are not imported.": "Lățimile coloanelor nu sunt importate.",
+  "Cells outside the sheet were left out: {count}": "Celulele din afara foii au fost omise: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Aceasta nu este o foaie cu celule, așa că a fost omisă: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "Unele formule nu au putut fi citite, așa că sunt afișate rezultatele lor: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "Imagini omise, deoarece sunt prea mari sau de un tip necunoscut: {count}",
+  "More notices that are not shown: {count}": "Alte notificări care nu sunt afișate: {count}",
   "Always show the ribbon": "Afișați întotdeauna panglica"
 }

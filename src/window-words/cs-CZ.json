@@ -2058,5 +2058,14 @@
   "Enter a valid cell reference within the supported spreadsheet range.": "Buňka je mimo list.",
   "A filled formula reference would move outside the supported spreadsheet range.": "Buňka je mimo list.",
   "The table range must be inside the worksheet.": "Buňka je mimo list.",
+  "This kind of file cannot be opened. Choose an XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK or BDESK file.": "Tento druh souboru nelze otevřít. Vyberte soubor XLSX, XLSM, XLSB, ODS, CSV, TSV, SYLK nebo BDESK.",
+  "This file has more than 256 sheets.": "Tento soubor má více než 256 listů.",
+  "Charts and pictures in this file were left out.": "Grafy a obrázky v tomto souboru byly vynechány.",
+  "The column widths are not imported.": "Šířky sloupců se neimportují.",
+  "Cells outside the sheet were left out: {count}": "Buňky mimo list byly vynechány: {count}",
+  "This is not a sheet of cells, so it was left out: {name}": "Toto není list s buňkami, proto byl vynechán: {name}",
+  "Some formulas could not be read, so their answers are shown instead: {name}": "Některé vzorce nebylo možné přečíst, proto se místo nich zobrazují jejich výsledky: {name}",
+  "Pictures were left out, because they are too large or of an unknown kind: {count}": "Obrázky byly vynechány, protože jsou příliš velké nebo neznámého druhu: {count}",
+  "More notices that are not shown: {count}": "Další upozornění, která nejsou zobrazena: {count}",
   "Always show the ribbon": "Vždy zobrazovat pás karet"
 }
