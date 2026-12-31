@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Některé vzorce nebylo možné přečíst, proto se místo nich zobrazují jejich výsledky: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Obrázky byly vynechány, protože jsou příliš velké nebo neznámého druhu: {count}",
   "More notices that are not shown: {count}": "Další upozornění, která nejsou zobrazena: {count}",
-  "Always show the ribbon": "Vždy zobrazovat pás karet"
+  "Always show the ribbon": "Vždy zobrazovat pás karet",
+  "Formatting for the selected text": "Formátování vybraného textu",
+  "Clear contents": "Vymazat obsah"
 }

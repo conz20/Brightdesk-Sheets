@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Некоторые формулы не удалось прочитать, поэтому вместо них показаны результаты: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Рисунки пропущены, так как они слишком большие или неизвестного типа: {count}",
   "More notices that are not shown: {count}": "Другие уведомления, которые не показаны: {count}",
-  "Always show the ribbon": "Всегда показывать ленту"
+  "Always show the ribbon": "Всегда показывать ленту",
+  "Formatting for the selected text": "Форматирование выделенного текста",
+  "Clear contents": "Очистить содержимое"
 }
