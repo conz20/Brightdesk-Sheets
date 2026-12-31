@@ -13,10 +13,44 @@ const SHEET_STUDY = (() => {
   const make = (...given) => frame().make(...given);
   const note = text => make('p', { className: 'bd-note', text });
   const isBlank = value => value === '' || value === null || value === undefined;
+  const say = text => window.BrightdeskWindowWords.say(text);
+  // The name of a column is the person's own word, so it stays as it was typed, even when it is 'Mean' or 'Count'.
+  const own = text => ({ own: text, toString: () => text });
+  // These words mean something else in other parts of the window, so here they are looked up by a clearer name.
+  const CLEARER = {
+    Range: 'Largest minus smallest',
+    Column: 'Column name',
+    Row: 'Row number',
+    Group: 'Group name',
+    Rows: 'Between rows',
+    Columns: 'Between columns',
+    Together: 'Rows and columns together',
+    Within: 'Within groups',
+    Error: 'Left over',
+    Start: 'Starting value',
+    More: 'More than that',
+    Wave: 'Wave number'
+  };
+  // What is written in a cell of the answer. English keeps its own word.
+  function inLanguage(value) {
+    if (value?.own !== undefined) return value.own;
+    if (typeof value !== 'string') return value;
+    const clearer = CLEARER[value];
+    if (!clearer) return say(value);
+    const shown = say(clearer);
+    return shown === clearer ? value : shown;
+  }
+  // The sheet is called after the tool, without the explanation behind the colon.
+  const sheetNameOf = title =>
+    say(title)
+      .replace(/\s*(?:[:\uFF1A\u1366\u17D6]|- ).*$/, '')
+      .replace(/[\\/?*[\]:]/g, ' ')
+      .trim()
+      .slice(0, 31);
   const tidy = value => (typeof value === 'number' ? Number(value.toPrecision(10)) : value);
   const numberIn = ({ input }, what) => {
     const value = engine.textToNumber(input.value.trim()) ?? Number(input.value);
-    if (!input.value.trim() || !Number.isFinite(value)) throw new Error(`Write a number for “${what}”.`);
+    if (!input.value.trim() || !Number.isFinite(value)) throw new Error(`Write a number for “${say(what)}”.`);
     return value;
   };
   const chosenSheet = () => activeDoc().worksheets.find(sheet => sheet.id === activeDoc().activeWorksheetId);
@@ -38,7 +72,7 @@ const SHEET_STUDY = (() => {
       });
       if (!values.length) throw new Error(`There are no numbers in column ${letters}.`);
       return {
-        name: isBlank(names[at]) ? `Column ${letters}` : String(names[at]),
+        name: isBlank(names[at]) ? `Column ${letters}` : own(String(names[at])),
         values
       };
     });
@@ -66,7 +100,7 @@ const SHEET_STUDY = (() => {
     {
       id: 'chart-1',
       type: 'line',
-      title,
+      title: say(title),
       range: { top: 0, left: 0, bottom, right: 1 },
       place: { x: 340, y: 46, width: 560, height: 320 }
     }
@@ -111,7 +145,7 @@ const SHEET_STUDY = (() => {
         {
           id: 'chart-1',
           type: 'column',
-          title: 'Histogram',
+          title: say('Histogram'),
           range: { top: 0, left: 0, bottom: rows.length - 1, right: 1 },
           place: { x: 400, y: 46, width: 560, height: 320 }
         }
@@ -333,11 +367,11 @@ const SHEET_STUDY = (() => {
         });
         const width = Math.max(...rows.map(row => row.length));
         rows[0] = [...rows[0], ...Array(width - rows[0].length).fill('')];
-        makeSheet(title.replace(/[:].*$/, '').slice(0, 31), rows, {
+        makeSheet(sheetNameOf(title), rows.map(row => row.map(inLanguage)), {
           styles,
           more: charts ? { charts: charts(rows) } : {}
         });
-        setStatus(`${title}: the answer is on a new sheet`);
+        setStatus(`${say(title)}: the answer is on a new sheet`);
         return undefined;
       })
     });
