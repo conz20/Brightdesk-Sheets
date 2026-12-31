@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "சில சூத்திரங்களைப் படிக்க முடியவில்லை, எனவே அவற்றின் விடைகள் காட்டப்படுகின்றன: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "படங்கள் மிகப் பெரியவை அல்லது அறியாத வகை என்பதால் விடப்பட்டன: {count}",
   "More notices that are not shown: {count}": "காட்டப்படாத மேலும் அறிவிப்புகள்: {count}",
-  "Always show the ribbon": "ரிப்பனை எப்போதும் காட்டு"
+  "Always show the ribbon": "ரிப்பனை எப்போதும் காட்டு",
+  "Formatting for the selected text": "தேர்ந்தெடுத்த உரைக்கான வடிவமைப்பு",
+  "Clear contents": "உள்ளடக்கத்தை அழி"
 }

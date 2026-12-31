@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "ဖော်မြူလာအချို့ကို ဖတ်၍မရသောကြောင့် ၎င်းတို့၏ရလဒ်များကို ပြထားသည်: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "ပုံများသည် ကြီးလွန်းသောကြောင့် သို့မဟုတ် မသိသောအမျိုးအစားဖြစ်သောကြောင့် ချန်ထားခဲ့သည်: {count}",
   "More notices that are not shown: {count}": "မပြထားသော အခြားအသိပေးချက်များ: {count}",
-  "Always show the ribbon": "ဖဲကြိုးကို အမြဲပြရန်"
+  "Always show the ribbon": "ဖဲကြိုးကို အမြဲပြရန်",
+  "Formatting for the selected text": "ရွေးထားသော စာသားအတွက် ပုံစံချခြင်း",
+  "Clear contents": "အကြောင်းအရာများ ရှင်းလင်းရန်"
 }
