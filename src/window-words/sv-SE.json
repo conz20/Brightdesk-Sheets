@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Bilder utelämnades eftersom de är för stora eller av en okänd typ: {count}",
   "More notices that are not shown: {count}": "Fler meddelanden som inte visas: {count}",
   "Always show the ribbon": "Visa alltid menyfliksområdet",
+  "Formatting for the selected text": "Formatering för den markerade texten",
+  "Clear contents": "Rensa innehåll",
   "{name} stopped and needs to restart": "{name} slutade fungera och måste startas om",
   "{name} keeps stopping": "{name} slutar fungera gång på gång",
   "Work you have saved is safe.": "Det arbete du har sparat är säkert.",

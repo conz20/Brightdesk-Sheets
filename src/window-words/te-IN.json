@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "చిత్రాలు చాలా పెద్దవి లేదా తెలియని రకం కాబట్టి వదిలివేయబడ్డాయి: {count}",
   "More notices that are not shown: {count}": "చూపని మరిన్ని నోటీసులు: {count}",
   "Always show the ribbon": "రిబ్బన్‌ను ఎల్లప్పుడూ చూపించండి",
+  "Formatting for the selected text": "ఎంచుకున్న వచనానికి ఫార్మాటింగ్",
+  "Clear contents": "కంటెంట్‌ను క్లియర్ చేయి",
   "{name} stopped and needs to restart": "{name} ఆగిపోయింది, దాన్ని మళ్లీ ప్రారంభించాలి",
   "{name} keeps stopping": "{name} పదేపదే ఆగిపోతోంది",
   "Work you have saved is safe.": "మీరు సేవ్ చేసిన పని సురక్షితంగా ఉంది.",

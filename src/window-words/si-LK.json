@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "පින්තූර ඉතා විශාල හෝ නොදන්නා වර්ගයක බැවින් අත්හරින ලදී: {count}",
   "More notices that are not shown: {count}": "නොපෙන්වන තවත් දැනුම්දීම්: {count}",
   "Always show the ribbon": "රිබනය සැමවිටම පෙන්වන්න",
+  "Formatting for the selected text": "තෝරාගත් පෙළ සඳහා හැඩසවි ගැන්වීම",
+  "Clear contents": "අන්තර්ගතය හිස් කරන්න",
   "{name} stopped and needs to restart": "{name} නැවතී ඇති අතර යළි ආරම්භ කළ යුතුය",
   "{name} keeps stopping": "{name} නැවත නැවතත් නවතී",
   "Work you have saved is safe.": "ඔබ සුරැකි වැඩ ආරක්ෂිතයි.",

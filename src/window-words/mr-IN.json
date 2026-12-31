@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "चित्रे वगळली गेली, कारण ती खूप मोठी किंवा अनोळखी प्रकारची आहेत: {count}",
   "More notices that are not shown: {count}": "न दाखवलेल्या आणखी सूचना: {count}",
   "Always show the ribbon": "रिबन नेहमी दाखवा",
+  "Formatting for the selected text": "निवडलेल्या मजकुरासाठी स्वरूपण",
+  "Clear contents": "मजकूर साफ करा",
   "{name} stopped and needs to restart": "{name} बंद पडले आहे आणि पुन्हा सुरू करणे आवश्यक आहे",
   "{name} keeps stopping": "{name} वारंवार बंद पडत आहे",
   "Work you have saved is safe.": "तुम्ही जतन केलेले काम सुरक्षित आहे.",

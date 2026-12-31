@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Bilder wurden ausgelassen, weil sie zu groß oder von unbekannter Art sind: {count}",
   "More notices that are not shown: {count}": "Weitere Hinweise, die nicht angezeigt werden: {count}",
   "Always show the ribbon": "Menüband immer anzeigen",
+  "Formatting for the selected text": "Formatierung für den markierten Text",
+  "Clear contents": "Inhalte löschen",
   "{name} stopped and needs to restart": "{name} funktioniert nicht mehr und muss neu gestartet werden",
   "{name} keeps stopping": "{name} wird wiederholt beendet",
   "Work you have saved is safe.": "Ihre gespeicherte Arbeit ist sicher.",

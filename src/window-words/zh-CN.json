@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "因过大或类型未知而被略过的图片：{count}",
   "More notices that are not shown: {count}": "未显示的其他通知：{count}",
   "Always show the ribbon": "始终显示功能区",
+  "Formatting for the selected text": "所选文本的格式",
+  "Clear contents": "清除内容",
   "{name} stopped and needs to restart": "{name} 已停止运行，需要重新启动",
   "{name} keeps stopping": "{name} 屡次停止运行",
   "Work you have saved is safe.": "您已保存的工作是安全的。",

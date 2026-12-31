@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "படங்கள் மிகப் பெரியவை அல்லது அறியாத வகை என்பதால் விடப்பட்டன: {count}",
   "More notices that are not shown: {count}": "காட்டப்படாத மேலும் அறிவிப்புகள்: {count}",
   "Always show the ribbon": "ரிப்பனை எப்போதும் காட்டு",
+  "Formatting for the selected text": "தேர்ந்தெடுத்த உரைக்கான வடிவமைப்பு",
+  "Clear contents": "உள்ளடக்கத்தை அழி",
   "{name} stopped and needs to restart": "{name} நின்றுவிட்டது, மீண்டும் தொடங்க வேண்டும்",
   "{name} keeps stopping": "{name} திரும்பத் திரும்ப நின்றுவிடுகிறது",
   "Work you have saved is safe.": "நீங்கள் சேமித்த வேலை பாதுகாப்பாக உள்ளது.",

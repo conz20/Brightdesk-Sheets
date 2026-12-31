@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Ahapụrụ foto n’ihi na ha buru oke ibu ma ọ bụ amaghị ụdị ha: {count}",
   "More notices that are not shown: {count}": "Ọkwa ndị ọzọ a na-egosighị: {count}",
   "Always show the ribbon": "Na-egosi ribbon mgbe niile",
+  "Formatting for the selected text": "Nhazi maka ederede a họpụtara",
+  "Clear contents": "Kpochapụ ihe dị n'ime",
   "{name} stopped and needs to restart": "{name} akwụsịla ma kwesị ịmalitegharị",
   "{name} keeps stopping": "{name} na-akwụsị ugboro ugboro",
   "Work you have saved is safe.": "Ọrụ ị chekwara dị nchebe.",

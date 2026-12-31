@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Obrázky byly vynechány, protože jsou příliš velké nebo neznámého druhu: {count}",
   "More notices that are not shown: {count}": "Další upozornění, která nejsou zobrazena: {count}",
   "Always show the ribbon": "Vždy zobrazovat pás karet",
+  "Formatting for the selected text": "Formátování vybraného textu",
+  "Clear contents": "Vymazat obsah",
   "{name} stopped and needs to restart": "{name} přestal fungovat a je třeba ho restartovat",
   "{name} keeps stopping": "{name} opakovaně přestává fungovat",
   "Work you have saved is safe.": "Uložená práce je v bezpečí.",

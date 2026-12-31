@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "תמונות הושמטו כי הן גדולות מדי או מסוג לא מוכר: {count}",
   "More notices that are not shown: {count}": "הודעות נוספות שאינן מוצגות: {count}",
   "Always show the ribbon": "הצג תמיד את רצועת הכלים",
+  "Formatting for the selected text": "עיצוב הטקסט שנבחר",
+  "Clear contents": "ניקוי תוכן",
   "{name} stopped and needs to restart": "{name} הפסיק לפעול ויש להפעיל אותו מחדש",
   "{name} keeps stopping": "{name} מפסיק לפעול שוב ושוב",
   "Work you have saved is safe.": "העבודה ששמרת בטוחה.",

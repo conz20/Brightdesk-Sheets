@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Billeder blev udeladt, fordi de er for store eller af en ukendt type: {count}",
   "More notices that are not shown: {count}": "Flere meddelelser, der ikke vises: {count}",
   "Always show the ribbon": "Vis altid båndet",
+  "Formatting for the selected text": "Formatering af den markerede tekst",
+  "Clear contents": "Ryd indhold",
   "{name} stopped and needs to restart": "{name} holdt op med at fungere og skal genstartes",
   "{name} keeps stopping": "{name} holder gentagne gange op med at fungere",
   "Work you have saved is safe.": "Det arbejde, du har gemt, er i sikkerhed.",

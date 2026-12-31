@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Gambar tidak disertakan kerana terlalu besar atau jenisnya tidak dikenali: {count}",
   "More notices that are not shown: {count}": "Makluman lain yang tidak dipaparkan: {count}",
   "Always show the ribbon": "Sentiasa tunjukkan reben",
+  "Formatting for the selected text": "Pemformatan untuk teks yang dipilih",
+  "Clear contents": "Kosongkan kandungan",
   "{name} stopped and needs to restart": "{name} terhenti dan perlu dimulakan semula",
   "{name} keeps stopping": "{name} kerap terhenti",
   "Work you have saved is safe.": "Kerja yang telah anda simpan adalah selamat.",

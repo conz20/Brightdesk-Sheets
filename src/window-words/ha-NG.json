@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "An bar hotuna saboda sun yi girma sosai ko ba a san irinsu ba: {count}",
   "More notices that are not shown: {count}": "Ƙarin sanarwa da ba a nuna ba: {count}",
   "Always show the ribbon": "Koyaushe nuna ribbon",
+  "Formatting for the selected text": "Tsarin rubutun da aka zaɓa",
+  "Clear contents": "Share abubuwan ciki",
   "{name} stopped and needs to restart": "{name} ya tsaya kuma yana buƙatar sake farawa",
   "{name} keeps stopping": "{name} yana ta tsayawa",
   "Work you have saved is safe.": "Aikin da ka ajiye yana nan lafiya.",

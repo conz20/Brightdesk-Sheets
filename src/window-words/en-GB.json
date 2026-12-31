@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Pictures were left out, because they are too large or of an unknown kind: {count}",
   "More notices that are not shown: {count}": "More notices that are not shown: {count}",
   "Always show the ribbon": "Always show the ribbon",
+  "Formatting for the selected text": "Formatting for the selected text",
+  "Clear contents": "Clear contents",
   "{name} stopped and needs to restart": "{name} stopped and needs to restart",
   "{name} keeps stopping": "{name} keeps stopping",
   "Work you have saved is safe.": "Work you have saved is safe.",

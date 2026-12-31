@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Εικόνες παραλείφθηκαν, επειδή είναι πολύ μεγάλες ή άγνωστου είδους: {count}",
   "More notices that are not shown: {count}": "Περισσότερες ειδοποιήσεις που δεν εμφανίζονται: {count}",
   "Always show the ribbon": "Να εμφανίζεται πάντα η κορδέλα",
+  "Formatting for the selected text": "Μορφοποίηση για το επιλεγμένο κείμενο",
+  "Clear contents": "Απαλοιφή περιεχομένων",
   "{name} stopped and needs to restart": "Το {name} σταμάτησε και πρέπει να επανεκκινηθεί",
   "{name} keeps stopping": "Το {name} σταματά επανειλημμένα",
   "Work you have saved is safe.": "Η εργασία που έχετε αποθηκεύσει είναι ασφαλής.",

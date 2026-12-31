@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "تصویریں چھوڑ دی گئیں کیونکہ وہ بہت بڑی ہیں یا نامعلوم قسم کی ہیں: {count}",
   "More notices that are not shown: {count}": "مزید اطلاعات جو نہیں دکھائی گئیں: {count}",
   "Always show the ribbon": "ربن ہمیشہ دکھائیں",
+  "Formatting for the selected text": "منتخب متن کی فارمیٹنگ",
+  "Clear contents": "مواد صاف کریں",
   "{name} stopped and needs to restart": "{name} رک گیا ہے اور اسے دوبارہ شروع کرنے کی ضرورت ہے",
   "{name} keeps stopping": "{name} بار بار رک رہا ہے",
   "Work you have saved is safe.": "آپ کا محفوظ کردہ کام محفوظ ہے۔",

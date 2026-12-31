@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "A fi àwọn àwòrán sílẹ̀ nítorí pé wọ́n tóbi jù tàbí a kò mọ irú wọn: {count}",
   "More notices that are not shown: {count}": "Àwọn ìkìlọ̀ mìíràn tí a kò fi hàn: {count}",
   "Always show the ribbon": "Máa fi ribbon hàn nígbà gbogbo",
+  "Formatting for the selected text": "Ìṣètò fún ọ̀rọ̀ tí a yàn",
+  "Clear contents": "Mú àkóónú kúrò",
   "{name} stopped and needs to restart": "{name} ti dúró, ó sì nílò láti tún bẹ̀rẹ̀",
   "{name} keeps stopping": "{name} ń dúró léraléra",
   "Work you have saved is safe.": "Iṣẹ́ tí o ti fi pamọ́ wà ní ààbò.",

@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Hình ảnh đã bị bỏ qua vì quá lớn hoặc thuộc loại không xác định: {count}",
   "More notices that are not shown: {count}": "Các thông báo khác không được hiển thị: {count}",
   "Always show the ribbon": "Luôn hiện dải băng",
+  "Formatting for the selected text": "Định dạng cho văn bản đã chọn",
+  "Clear contents": "Xóa nội dung",
   "{name} stopped and needs to restart": "{name} đã dừng và cần khởi động lại",
   "{name} keeps stopping": "{name} liên tục bị dừng",
   "Work you have saved is safe.": "Công việc bạn đã lưu vẫn an toàn.",

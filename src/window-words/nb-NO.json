@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Bilder ble utelatt fordi de er for store eller av en ukjent type: {count}",
   "More notices that are not shown: {count}": "Flere merknader som ikke vises: {count}",
   "Always show the ribbon": "Vis alltid båndet",
+  "Formatting for the selected text": "Formatering for den merkede teksten",
+  "Clear contents": "Fjern innhold",
   "{name} stopped and needs to restart": "{name} sluttet å virke og må startes på nytt",
   "{name} keeps stopping": "{name} slutter å virke gjentatte ganger",
   "Work you have saved is safe.": "Arbeidet du har lagret, er trygt.",

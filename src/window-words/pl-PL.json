@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Pominięto obrazy, ponieważ są za duże lub nieznanego rodzaju: {count}",
   "More notices that are not shown: {count}": "Inne powiadomienia, których nie pokazano: {count}",
   "Always show the ribbon": "Zawsze pokazuj wstążkę",
+  "Formatting for the selected text": "Formatowanie zaznaczonego tekstu",
+  "Clear contents": "Wyczyść zawartość",
   "{name} stopped and needs to restart": "{name} przestał działać i wymaga ponownego uruchomienia",
   "{name} keeps stopping": "{name} ciągle przestaje działać",
   "Work you have saved is safe.": "Zapisana praca jest bezpieczna.",

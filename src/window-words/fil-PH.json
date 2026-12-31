@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Mga larawang hindi isinama dahil masyadong malaki o hindi kilala ang uri: {count}",
   "More notices that are not shown: {count}": "Iba pang paunawang hindi ipinapakita: {count}",
   "Always show the ribbon": "Palaging ipakita ang ribbon",
+  "Formatting for the selected text": "Pag-format para sa napiling teksto",
+  "Clear contents": "I-clear ang mga nilalaman",
   "{name} stopped and needs to restart": "Huminto ang {name} at kailangang i-restart",
   "{name} keeps stopping": "Paulit-ulit na humihinto ang {name}",
   "Work you have saved is safe.": "Ligtas ang gawang na-save mo.",

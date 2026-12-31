@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Зображення пропущено, бо вони завеликі або невідомого типу: {count}",
   "More notices that are not shown: {count}": "Інші сповіщення, які не показано: {count}",
   "Always show the ribbon": "Завжди показувати стрічку",
+  "Formatting for the selected text": "Форматування виділеного тексту",
+  "Clear contents": "Очистити вміст",
   "{name} stopped and needs to restart": "Програма {name} зупинилася, і її потрібно перезапустити",
   "{name} keeps stopping": "Програма {name} постійно зупиняється",
   "Work you have saved is safe.": "Збережена робота в безпеці.",

@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Resimler çok büyük veya bilinmeyen türde olduğu için atlandı: {count}",
   "More notices that are not shown: {count}": "Gösterilmeyen diğer bildirimler: {count}",
   "Always show the ribbon": "Şeridi her zaman göster",
+  "Formatting for the selected text": "Seçili metin için biçimlendirme",
+  "Clear contents": "İçeriği temizle",
   "{name} stopped and needs to restart": "{name} durdu ve yeniden başlatılması gerekiyor",
   "{name} keeps stopping": "{name} sürekli duruyor",
   "Work you have saved is safe.": "Kaydettiğiniz çalışmalar güvende.",

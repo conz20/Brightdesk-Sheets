@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Izithombe zishiyiwe ngoba zinkulu kakhulu noma ziwuhlobo olungaziwa: {count}",
   "More notices that are not shown: {count}": "Ezinye izaziso ezingabonisiwe: {count}",
   "Always show the ribbon": "Bonisa iribhoni njalo",
+  "Formatting for the selected text": "Ukufometha kombhalo okhethiwe",
+  "Clear contents": "Sula okuqukethwe",
   "{name} stopped and needs to restart": "I-{name} imile futhi idinga ukuqalwa kabusha",
   "{name} keeps stopping": "I-{name} iyaqhubeka nokuma",
   "Work you have saved is safe.": "Umsebenzi owulondolozile uphephile.",

@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Imagini omise, deoarece sunt prea mari sau de un tip necunoscut: {count}",
   "More notices that are not shown: {count}": "Alte notificări care nu sunt afișate: {count}",
   "Always show the ribbon": "Afișați întotdeauna panglica",
+  "Formatting for the selected text": "Formatarea textului selectat",
+  "Clear contents": "Golire conținut",
   "{name} stopped and needs to restart": "{name} s-a oprit și trebuie repornit",
   "{name} keeps stopping": "{name} se oprește în mod repetat",
   "Work you have saved is safe.": "Lucrările salvate sunt în siguranță.",

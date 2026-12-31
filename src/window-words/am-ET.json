@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "ሥዕሎች በጣም ትልቅ ወይም ያልታወቀ ዓይነት ስለሆኑ ተትተዋል: {count}",
   "More notices that are not shown: {count}": "ያልታዩ ተጨማሪ ማሳሰቢያዎች: {count}",
   "Always show the ribbon": "ሪባኑን ሁልጊዜ አሳይ",
+  "Formatting for the selected text": "ለተመረጠው ጽሑፍ ቅርጸት",
+  "Clear contents": "ይዘቶችን አጽዳ",
   "{name} stopped and needs to restart": "{name} ቆሟል እና እንደገና መጀመር አለበት",
   "{name} keeps stopping": "{name} በተደጋጋሚ ይቆማል",
   "Work you have saved is safe.": "ያስቀመጡት ሥራ ደህንነቱ የተጠበቀ ነው።",

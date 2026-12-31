@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "ಚಿತ್ರಗಳು ತುಂಬಾ ದೊಡ್ಡದಾಗಿರುವುದರಿಂದ ಅಥವಾ ಅಪರಿಚಿತ ರೀತಿಯವಾಗಿರುವುದರಿಂದ ಬಿಡಲಾಗಿದೆ: {count}",
   "More notices that are not shown: {count}": "ತೋರಿಸದ ಇನ್ನಷ್ಟು ಸೂಚನೆಗಳು: {count}",
   "Always show the ribbon": "ರಿಬ್ಬನ್ ಅನ್ನು ಯಾವಾಗಲೂ ತೋರಿಸಿ",
+  "Formatting for the selected text": "ಆಯ್ಕೆ ಮಾಡಿದ ಪಠ್ಯಕ್ಕೆ ಫಾರ್ಮ್ಯಾಟಿಂಗ್",
+  "Clear contents": "ವಿಷಯಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ",
   "{name} stopped and needs to restart": "{name} ನಿಂತುಹೋಗಿದೆ ಮತ್ತು ಮರುಪ್ರಾರಂಭಿಸಬೇಕಾಗಿದೆ",
   "{name} keeps stopping": "{name} ಪದೇ ಪದೇ ನಿಲ್ಲುತ್ತಿದೆ",
   "Work you have saved is safe.": "ನೀವು ಉಳಿಸಿದ ಕೆಲಸ ಸುರಕ್ಷಿತವಾಗಿದೆ.",

@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Afbeeldingen zijn weggelaten omdat ze te groot zijn of van een onbekend type: {count}",
   "More notices that are not shown: {count}": "Meer meldingen die niet worden getoond: {count}",
   "Always show the ribbon": "Lint altijd weergeven",
+  "Formatting for the selected text": "Opmaak voor de geselecteerde tekst",
+  "Clear contents": "Inhoud wissen",
   "{name} stopped and needs to restart": "{name} is gestopt en moet opnieuw worden gestart",
   "{name} keeps stopping": "{name} stopt steeds opnieuw",
   "Work you have saved is safe.": "Het werk dat u hebt opgeslagen, is veilig.",

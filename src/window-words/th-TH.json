@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "รูปภาพถูกละไว้ เพราะใหญ่เกินไปหรือเป็นชนิดที่ไม่รู้จัก: {count}",
   "More notices that are not shown: {count}": "ข้อความแจ้งอื่นที่ไม่ได้แสดง: {count}",
   "Always show the ribbon": "แสดง Ribbon เสมอ",
+  "Formatting for the selected text": "การจัดรูปแบบสำหรับข้อความที่เลือก",
+  "Clear contents": "ล้างเนื้อหา",
   "{name} stopped and needs to restart": "{name} หยุดทำงานและต้องเริ่มใหม่",
   "{name} keeps stopping": "{name} หยุดทำงานซ้ำๆ",
   "Work you have saved is safe.": "งานที่คุณบันทึกไว้ปลอดภัย",

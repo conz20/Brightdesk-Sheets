@@ -2076,6 +2076,8 @@
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Képek maradtak ki, mert túl nagyok vagy ismeretlen típusúak: {count}",
   "More notices that are not shown: {count}": "További, meg nem jelenített értesítések: {count}",
   "Always show the ribbon": "Menüszalag megjelenítése mindig",
+  "Formatting for the selected text": "A kijelölt szöveg formázása",
+  "Clear contents": "Tartalom törlése",
   "{name} stopped and needs to restart": "A(z) {name} leállt, és újra kell indítani",
   "{name} keeps stopping": "A(z) {name} ismételten leáll",
   "Work you have saved is safe.": "Az elmentett munkája biztonságban van.",
