@@ -257,6 +257,7 @@ const SHEET_VIEWS = (() => {
   let pageCount = 0;
   const firstAfter = (rows, pages, page) => rows[pages.indexOf(page + 1)]?.row;
   // A line that can be dragged, or moved with the arrow keys.
+  const say = text => window.BrightdeskWindowWords.say(text);
   function breakLine(kind, line, { left = 0, width, at }, isOwn) {
     const bar = make('button', {
       type: 'button',
@@ -265,8 +266,8 @@ const SHEET_VIEWS = (() => {
     bar.setAttribute(
       'aria-label',
       kind === 'row'
-        ? `Page break above row ${line + 1}. Arrow keys move it${isOwn ? ', Delete takes it away' : ''}.`
-        : `Page break left of column ${letter(line)}. Delete takes it away.`
+        ? `${say(`Page break above row ${line + 1}`)}. ${say(isOwn ? 'Arrow keys move it, Delete removes it.' : 'Arrow keys move it.')}`
+        : `${say(`Page break left of column ${letter(line)}`)}. ${say('Delete removes it.')}`
     );
     const table = sheetWrap.querySelector('.sheet');
     Object.assign(
@@ -491,7 +492,7 @@ const SHEET_VIEWS = (() => {
       copy.setAttribute('aria-hidden', 'true');
       const bar = make('div', { className: 'sheet-split-bar', tabIndex: 0 });
       bar.setAttribute('role', 'separator');
-      bar.setAttribute('aria-label', 'Size of the two parts. Arrow keys move it.');
+      bar.setAttribute('aria-label', say('Size of the two parts. Arrow keys move it.'));
       const place = [sheetWrap.scrollTop, sheetWrap.scrollLeft];
       sheetWrap.replaceWith(pane);
       pane.append(sheetWrap, bar, copy);

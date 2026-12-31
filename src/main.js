@@ -48,7 +48,7 @@ if (standaloneAppId && !supportedStandaloneApps.has(standaloneAppId)) {
 }
 
 function sendUpdateState(state) { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('updates:state', state); }
-const desktopFrame = standaloneAppId === 'sheets' ? createDesktopFrame({ electron, productName: 'Brightdesk Sheets', accent: '#12703f' }) : null;
+const desktopFrame = standaloneAppId === 'sheets' ? createDesktopFrame({ electron, productName: 'Brightdesk Sheets', accent: '#12703f', readWords: code => readWindowWords(code) }) : null;
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1440, height: 920, minWidth: 980, minHeight: 680,
