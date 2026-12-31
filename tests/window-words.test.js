@@ -422,3 +422,38 @@ test('messages that count or name cells are translated for one and for more', ()
     }
   }
 });
+
+test('the filter menu, the sheet tab menu and the save question are shown in every language', () => {
+  const places = {
+    'app.js': ['Search values', 'Clear selection', '(Blanks)', 'Clear filter', 'Apply', 'No matching values'],
+    'sheet-tab-menu.js': ['Rename', 'Move or copy…', 'Move or copy', 'Before sheet', '(move to end)', 'Create a copy', 'Tab colour', 'Teal', 'Hide', 'Unhide…', 'Unhide', 'Unhide sheet', 'Sheet name'],
+    'frame/frame-window.js': ['Save your changes first?', 'This document has changes that are not saved yet.', 'Save and go on', 'Not saved'],
+    'sheet-navigation.js': ['Enter a valid cell reference, such as A1 or AA20.'],
+    'sheet-range.js': ['Choose a valid cell range.']
+  };
+  for (const [file, phrases] of Object.entries(places)) {
+    const code = read(file);
+    for (const phrase of phrases) {
+      assert.ok(code.includes(`'${phrase}'`), `${file} no longer says: ${phrase}`);
+      for (const { code: language } of translated) assert.ok(Object.hasOwn(wordsOf(language), phrase), `${language}: ${phrase}`);
+    }
+  }
+  const together = ['Filter column AB', 'Edit active filter for column B', 'Filter options for column A', 'Search values in column A', '3 selected · 4 values', 'Showing 200 of 1250 matches. Search to narrow the list.', 'Worksheet names cannot contain: \\ / ? * [ or ].'];
+  for (const { code } of translated) for (const text of together) assert.notEqual(translatorFor(code)(text), text, `${code}: ${text}`);
+  const say = translatorFor('de-DE');
+  assert.equal(say('Filter column AB'), 'Spalte AB filtern');
+  assert.equal(say('3 selected · 4 values'), '3 ausgewählt · 4 Werte');
+});
+
+test('the filter menu is translated, and the values from the cells stay as they were typed', () => {
+  const code = read('app.js');
+  const start = code.indexOf('function renderSheetFilterMenu(');
+  const menu = code.slice(start, code.indexOf('\nfunction ', start + 1));
+  assert.match(menu, /renderOptions\(\);\s+\/\/[^\n]+\s+window\.BrightdeskWindowWords\.show\(menu\);/);
+  assert.match(menu, /if \(value !== ''\) label\.dataset\.ownWords = '';/);
+  assert.match(read('window-words.js'), /\[data-own-words\]/);
+  // Arabic is read from right to left, also in a menu inside the grid, and long words stay inside the menu.
+  assert.match(menu, /menu\.dir = document\.documentElement\.dir \|\| 'ltr';/);
+  assert.match(read('styles.css'), /\.sheet-filter-footer\{\s+display:flex;\s+flex-wrap:wrap;/);
+  assert.match(code, /filterButton\.title = window\.BrightdeskWindowWords\.say\(/);
+});

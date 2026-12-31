@@ -84,3 +84,138 @@ test('a workbook in the earlier one-sheet format, as the installed check stores 
   assert.equal(workbook.cells[0][0], 'Legacy words BDStestmarker-legacy');
   assert.equal(String(calculateCell(workbook.cells, 0, 3)), '20');
 });
+// The check answers the system's Save and Open windows inside the program's main process. The helpers are sent
+// there as text, so they must work on their own in a fresh context; what they make is compared as plain values.
+const vm = require("node:vm");
+const {
+  answerFileWindows,
+  restoreFileWindows,
+} = require("../scripts/verify-installed-acceptance.js");
+
+const plain = (value) => JSON.parse(JSON.stringify(value));
+function freshMainWithFileWindows() {
+  const calls = [];
+  const save = async (...given) => {
+    calls.push(["save", given]);
+    return { canceled: true, filePath: undefined };
+  };
+  const open = async (...given) => {
+    calls.push(["open", given]);
+    return { canceled: true, filePaths: [] };
+  };
+  const electron = { dialog: { showSaveDialog: save, showOpenDialog: open } };
+  const context = vm.createContext({});
+  const run = (helper, value) =>
+    vm.runInContext(`(${helper})`, context)(electron, value);
+  return {
+    electron,
+    save,
+    open,
+    calls,
+    run,
+    asked: () =>
+      plain(vm.runInContext("globalThis.brightdeskTestFiles.asked", context)),
+  };
+}
+
+test("the Save window is answered with the chosen file, and what Sheets asked for is noted", async () => {
+  const main = freshMainWithFileWindows();
+  assert.equal(
+    main.run(answerFileWindows, { save: ["/work/Book.xlsx"] }),
+    true,
+  );
+  const answer = await main.electron.dialog.showSaveDialog(
+    { id: 1 },
+    {
+      defaultPath: "Budget",
+      filters: [
+        { name: "XLSX workbook", extensions: ["xlsx"] },
+        { name: "CSV", extensions: ["csv"] },
+      ],
+    },
+  );
+  assert.deepEqual(plain(answer), {
+    canceled: false,
+    filePath: "/work/Book.xlsx",
+  });
+  assert.deepEqual(main.asked(), [
+    {
+      kind: "save",
+      title: "",
+      suggested: "Budget",
+      extensions: ["xlsx", "csv"],
+      answered: "/work/Book.xlsx",
+    },
+  ]);
+  assert.equal(main.calls.length, 0, "the real Save window never opened");
+});
+
+test("the Open window is answered from its own list, and a window nobody expected is cancelled", async () => {
+  const main = freshMainWithFileWindows();
+  main.run(answerFileWindows, { open: ["/work/Template.xlsx"] });
+  const opened = await main.electron.dialog.showOpenDialog(
+    { id: 1 },
+    {
+      title: "Import a template",
+      filters: [{ name: "Templates", extensions: ["xlsx", "xltx"] }],
+    },
+  );
+  const saved = await main.electron.dialog.showSaveDialog({
+    defaultPath: "Unexpected",
+  });
+  const again = await main.electron.dialog.showOpenDialog({ title: "Second" });
+  assert.deepEqual(plain(opened), {
+    canceled: false,
+    filePaths: ["/work/Template.xlsx"],
+  });
+  assert.equal(
+    plain(saved).canceled,
+    true,
+    "a Save window is not answered with a file chosen for opening",
+  );
+  assert.deepEqual(plain(again), { canceled: true, filePaths: [] });
+  assert.deepEqual(
+    main.asked().map((item) => [item.kind, item.answered]),
+    [
+      ["open", "/work/Template.xlsx"],
+      ["save", null],
+      ["open", null],
+    ],
+  );
+});
+
+test("the program's own windows come back afterwards, and putting them back without answering changes nothing", () => {
+  const main = freshMainWithFileWindows();
+  assert.equal(main.run(restoreFileWindows), false);
+  main.run(answerFileWindows, {});
+  main.run(answerFileWindows, {});
+  assert.notEqual(main.electron.dialog.showSaveDialog, main.save);
+  assert.equal(main.run(restoreFileWindows), true);
+  assert.equal(
+    main.electron.dialog.showSaveDialog,
+    main.save,
+    "answering twice still restores the real Save window",
+  );
+  assert.equal(
+    main.electron.dialog.showOpenDialog,
+    main.open,
+    "answering twice still restores the real Open window",
+  );
+});
+
+test("the installed check writes the export file and imports a whole template, and no longer lists either as not run", () => {
+  const check = require("node:fs").readFileSync(
+    require("node:path").join(
+      __dirname,
+      "..",
+      "scripts",
+      "verify-installed-acceptance.js",
+    ),
+    "utf8",
+  );
+  assert.match(check, /cases\.check\('OF-004 export file'/);
+  assert.match(check, /cases\.check\('OF-005 complete template'/);
+  assert.match(check, /--inspect=127\.0\.0\.1:\$\{mainPort\}/);
+  assert.doesNotMatch(check, /id: 'OF-004 export file'/);
+  assert.doesNotMatch(check, /id: 'OF-005 complete template'/);
+});
