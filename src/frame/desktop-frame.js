@@ -12,13 +12,14 @@ const { canGrantSpeechMediaPermission, canCheckSpeechMediaPermission } = require
 const HEIGHT = 40;
 const DARK = { color: '#1f1f22', symbolColor: '#f1f1f4' };
 
-function createDesktopFrame({ electron, productName, accent }) {
+function createDesktopFrame({ electron, productName, accent, readWords = async () => ({}) }) {
   const { app, dialog, ipcMain, shell, systemPreferences, utilityProcess } = electron;
   const light = { color: accent, symbolColor: '#ffffff' };
   let window = null;
   let guard = null;
   let closeReady = null;
   let quitting = false;
+  let words = {};
   let microphoneUntil = 0;
   let lastPdfPath = null;
 
@@ -50,6 +51,10 @@ function createDesktopFrame({ electron, productName, accent }) {
     });
 
   handle('window:unsaved', unsaved => guard.setUnsaved(unsaved === true));
+  // Only the code of a language comes from the window. Its words are read from the program's own files.
+  handle('window:language', async code => {
+    words = await readWords(code);
+  });
   handle('window:close-ready', ready => closeReady?.(ready === true));
   handle('window:title-bar-dark', dark => {
     if (process.platform !== 'darwin')
@@ -142,6 +147,7 @@ function createDesktopFrame({ electron, productName, accent }) {
       guard = guardUnsavedClose({
         window,
         productName,
+        say: text => (Object.hasOwn(words, text) ? words[text] : text),
         showMessageBox: options => dialog.showMessageBox(window, options),
         finish,
         onCancelled: () => {

@@ -55,5 +55,5 @@ test('SYLK reports cell records outside the supported grid without crashing', ()
   const imported = parseSylk(Buffer.from('ID;P\nC;Y0;X1;Kbad\nC;Y1;X1;Kgood\nE'));
   assert.deepEqual(imported.cells, [['good']]);
   assert.equal(imported.skipped, 1);
-  assert.match(imported.warnings[0], /1 SYLK cell record/);
+  assert.match(imported.warnings[0], /^Cells outside the sheet were left out: 1$/);
 });
