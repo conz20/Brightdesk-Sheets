@@ -29,9 +29,6 @@ test('a macro is recorded and does the same work again, offline', { skip: !enabl
       env: {
         ...process.env,
         HOME: profile,
-        LANG: 'en_AU.UTF-8',
-        LANGUAGE: 'en_AU',
-        LC_ALL: 'en_AU.UTF-8',
         BRIGHTDESK_MACROS_PROFILE: profile,
         BRIGHTDESK_MACROS_RESULT: resultFile
       }

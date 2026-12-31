@@ -14,6 +14,11 @@ const resultFile = process.env.BRIGHTDESK_MACROS_RESULT;
 const pictures = process.env.BRIGHTDESK_MACROS_PICTURES;
 app.setPath('userData', profile);
 app.setAppPath(root);
+// The names of the buttons are Australian English on every computer that runs this.
+app.getPreferredSystemLanguages = () => ['en-AU'];
+app.getSystemLocale = () => 'en-AU';
+app.getLocale = () => 'en-AU';
+app.getLocaleCountryCode = () => 'AU';
 const terms = fs.readFileSync(path.join(root, 'TERMS_AND_CONDITIONS.txt'), 'utf8');
 fs.writeFileSync(
   path.join(profile, 'terms-acceptance.json'),
