@@ -140,3 +140,16 @@ Branch `fix/rust-failure-fallback-2026-12-30`, made from main at `8370c2ceac2515
   - `npm run rust:check` — passed (format, Clippy, Cargo tests and native build).
   - `BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1 npm test` — 893 tests: 884 passed, 0 failed, 9 skipped.
 - **Windows and macOS:** outstanding until the installer checks on the pull request have run there.
+
+## Files opened from the computer, 1 January 2027
+
+Branch `feat/open-from-computer-2027-01-01`, made from main at `3ee814f8394185f7d4bf061252367e7854689890`. Tested at `221c282c3151bae66a836ea580a572ccdb58fd65`.
+
+- **What it does:** a workbook can be opened by double-clicking it or with "Open with", also while Sheets is open. The work that was open is put aside first and stays in Recent. Nothing is requested online for this.
+- **Commands and results (Linux, Ubuntu 24.04.5 container, x86_64, Node.js 26.15.1, Electron 45.8.2):**
+  - `npm test` with a virtual screen — 947 tests: 935 passed, 0 failed, 12 skipped.
+  - `node scripts/verify-open-file.js <installed program>` — passed with the installed `.deb` and with the AppImage: one file, a second one while Sheets runs, and a damaged one. Sheets and Decks were installed side by side.
+  - `appstreamcli validate --no-net` — the details for Linux software centres are valid.
+  - After `apt-get remove`, no menu entry, file type or program folder was left.
+- **Limits of this test:** these installers were made without the voice engine, to try only the installer and the opening of files.
+- **Windows and macOS:** outstanding until the installer checks on the pull request have run there. The look of the macOS install window also needs a real Mac.
