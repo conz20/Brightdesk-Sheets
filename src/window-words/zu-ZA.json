@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Amanye amafomula akakwazanga ukufundwa, ngakho kuboniswa izimpendulo zawo: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Izithombe zishiyiwe ngoba zinkulu kakhulu noma ziwuhlobo olungaziwa: {count}",
   "More notices that are not shown: {count}": "Ezinye izaziso ezingabonisiwe: {count}",
-  "Always show the ribbon": "Bonisa iribhoni njalo"
+  "Always show the ribbon": "Bonisa iribhoni njalo",
+  "Formatting for the selected text": "Ukufometha kombhalo okhethiwe",
+  "Clear contents": "Sula okuqukethwe"
 }

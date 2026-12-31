@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "មិនអាចអានរូបមន្តខ្លះបានទេ ដូច្នេះលទ្ធផលត្រូវបានបង្ហាញជំនួស៖ {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "រូបភាពត្រូវបានទុកចោល ព្រោះធំពេក ឬមិនស្គាល់ប្រភេទ៖ {count}",
   "More notices that are not shown: {count}": "ការជូនដំណឹងផ្សេងទៀតដែលមិនបានបង្ហាញ៖ {count}",
-  "Always show the ribbon": "បង្ហាញខ្សែបូជានិច្ច"
+  "Always show the ribbon": "បង្ហាញខ្សែបូជានិច្ច",
+  "Formatting for the selected text": "ទម្រង់សម្រាប់អត្ថបទដែលបានជ្រើស",
+  "Clear contents": "សម្អាតខ្លឹមសារ"
 }
