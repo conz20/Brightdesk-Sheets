@@ -129,3 +129,14 @@ Branch `feat/computer-language-2026-12-27`, made from main at `0e415d1ec6da3b657
 | macOS arm64 and Intel | disk image, package | Outstanding: the jobs had not started when this was written | Not run on macOS (its own checker) |
 
 Not run, by design or because an unattended test cannot do it: writing an export file and importing a complete template (system Save and Open windows), an online language-resource download (Sheets offers none), stopping the storage-format move half way (it is written only by the next save), and speech recognition with real speech (no microphone; generated sound gave no words, as expected). The update check is not yet configured in these builds, so a real update feed failing is not tested. Overall state stays **In progress**.
+
+## Rust failure while in use, 30 December 2026
+
+Branch `fix/rust-failure-fallback-2026-12-30`, made from main at `8370c2ceac25157b7c7889ce0ae8022de91fbee2`.
+
+- **What it does:** If the Rust parser loads but fails while reading a file, the JavaScript parser reads that same file instead. The customer sees nothing unless the file itself cannot be read; the reason is written only to the local program log.
+- **Commands and results (Linux x86_64 container, Node.js 26.14.0):**
+  - `node --test tests/rust-csv-failure.test.js` — 4 of 4 passed. Without the change, every one of them fails.
+  - `npm run rust:check` — passed (format, Clippy, Cargo tests and native build).
+  - `BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1 npm test` — 893 tests: 884 passed, 0 failed, 9 skipped.
+- **Windows and macOS:** outstanding until the installer checks on the pull request have run there.

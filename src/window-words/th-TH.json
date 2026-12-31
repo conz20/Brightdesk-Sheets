@@ -1863,5 +1863,7 @@
   "Clear selection": "ล้างการเลือก",
   "Teal": "สีเขียวหัวเป็ด",
   "Move or copy…": "ย้ายหรือคัดลอก…",
-  "Unhide…": "ยกเลิกการซ่อน…"
+  "Unhide…": "ยกเลิกการซ่อน…",
+  "Collapse the ribbon": "ยุบ Ribbon",
+  "Always show the ribbon": "แสดง Ribbon เสมอ"
 }

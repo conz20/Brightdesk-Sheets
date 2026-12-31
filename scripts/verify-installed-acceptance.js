@@ -8,8 +8,10 @@
 // Cases (see docs/architecture/OFFLINE_FIRST_TEST_EXECUTION_MATRIX.md in Brightdesk-suite):
 //   OF-003 a workbook typed into the grid: formulas calculate, cells are formatted, a column is sorted, a table
 //          and a chart are made from the cells, a column is filtered, the work is saved and found by Find
-//   OF-004 a CSV file is brought in through the product's own "From a file" field and worked on locally
-//   OF-005 a change made just before a sudden stop is kept; a template import stopped half way is not offered
+//   OF-004 a CSV file is brought in through the product's own "From a file" field and worked on locally; the
+//          workbook is exported through Export and the system's Save window and read back from disk
+//   OF-005 a change made just before a sudden stop is kept; a template import stopped half way is not offered,
+//          and a whole template imported through File > New and the system's Open window is
 //   OF-007 the update check and an optional font download fail cleanly while work carries on and saves
 //   OF-008 after reconnecting, the optional action works again and nothing is repeated by itself
 //   OF-010 unique marker words in cells, names, a file name and folders never appear in any request
@@ -95,10 +97,57 @@ function hearEvents(page) {
   };
 }
 
+// Answers the system's Save and Open windows inside the program's main process with the files this check chose,
+// in order; any other window is cancelled. Every window asked for is noted, so the check sees which ones Sheets opened.
+function answerFileWindows(electron, chosen) {
+  const { dialog } = electron;
+  const store = (globalThis.brightdeskTestFiles ||= { save: dialog.showSaveDialog, open: dialog.showOpenDialog });
+  store.asked = [];
+  const queues = { save: [...(chosen?.save || [])], open: [...(chosen?.open || [])] };
+  const note = (kind, given) => {
+    const options = given.length > 1 ? given[given.length - 1] || {} : given[0] || {};
+    const file = queues[kind].shift() || null;
+    store.asked.push({ kind, title: String(options.title || ''), suggested: String(options.defaultPath || ''), extensions: (options.filters || []).flatMap(filter => filter.extensions || []), answered: file });
+    return file;
+  };
+  dialog.showSaveDialog = async (...given) => {
+    const file = note('save', given);
+    return file ? { canceled: false, filePath: file } : { canceled: true, filePath: undefined };
+  };
+  dialog.showOpenDialog = async (...given) => {
+    const file = note('open', given);
+    return file ? { canceled: false, filePaths: [file] } : { canceled: true, filePaths: [] };
+  };
+  return true;
+}
+
+// Puts the program's own Save and Open windows back.
+function restoreFileWindows(electron) {
+  const store = globalThis.brightdeskTestFiles;
+  if (!store) return false;
+  electron.dialog.showSaveDialog = store.save;
+  electron.dialog.showOpenDialog = store.open;
+  return true;
+}
+
+// Runs one of the helpers above in the program's main process, with Electron as the main process sees it.
+const inMain = action => `value => (${action})(process.mainModule.require('electron'), value)`;
+
+// Opens the main process of the program, started with --inspect, or answers why it could not.
+async function openMain(page) {
+  try {
+    return { main: await Page.open(page.mainPort, /./, 'node') };
+  } catch (error) {
+    return { notRun: `The program's main process could not be reached with --inspect (${error.message}), so the system's file windows could not be answered.` };
+  }
+}
+
 // Accepts the Terms when the program asks for them (Linux packages do on first launch) and opens the work window.
+// The main process is opened for inspection too, so the check can answer the system's Save and Open windows there.
 async function openProduct(program, profile, internet) {
   const port = await freePort();
-  const child = start(program, profile, port, internet.port);
+  const mainPort = await freePort();
+  const child = start(program, profile, port, internet.port, [`--inspect=127.0.0.1:${mainPort}`]);
   const first = await Page.open(port, /(terms|index)\.html/i);
   if (/terms\.html/i.test(first.url)) {
     first.close();
@@ -113,6 +162,7 @@ async function openProduct(program, profile, internet) {
   );
   await pause(1500);
   await leaveHome(page);
+  page.mainPort = mainPort;
   return { child, page };
 }
 
@@ -283,20 +333,42 @@ async function main() {
       await pressRibbon(page, 'Bold');
       const family = await page.run(`async () => {
         const library = (await window.brightdeskFonts.call('getLibrary')).value;
-        const ready = new Set(library.families.filter(item => item.distribution === 'bundled' && item.status === 'ready').map(item => item.family));
-        const select = document.querySelector('#toolbar select[aria-label="Font"]');
-        const pick = [...select.options].map(option => option.value).find(name => ready.has(name) && name !== select.value);
-        if (!pick) return null;
-        select.value = pick;
-        select.dispatchEvent(new Event('change', { bubbles: true }));
-        return pick;
+        const root = document.querySelector('#toolbar .bd-font-menu[data-kind="font"]');
+        const input = root?.querySelector('input.bd-input[role="combobox"]');
+        const source = document.querySelector('#toolbar select[aria-label="Font"]');
+        if (!root || !input || !source) return null;
+        const ready = library.families.find(item =>
+          item.distribution === 'bundled' &&
+          item.status === 'ready' &&
+          item.family !== source.value
+        );
+        if (!ready) return null;
+        // Use the same visible picker a customer uses. Its activation path updates
+        // the hidden native select and dispatches both input and change events.
+        input.focus();
+        input.value = ready.family;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        const option = [...root.querySelectorAll('.bd-list-row')].find(row => row.dataset.id === ready.id);
+        if (!option) return null;
+        option.click();
+        return ready.family;
       }`);
-      if (!family) throw new Error('No bundled font other than the current one is offered in the Font box.');
-      await page.run(`() => {
-        const select = document.querySelector('#toolbar select[aria-label="Font size"]');
-        select.value = '14';
-        select.dispatchEvent(new Event('change', { bubbles: true }));
+      if (!family) throw new Error('No different bundled font could be selected through the visible Font picker.');
+      await until('the font picker to select the chosen bundled family', () =>
+        page.run(`name => document.querySelector('#toolbar select[aria-label="Font"]')?.value === name`, family), 10);
+      const selectedSize = await page.run(`() => {
+        const root = document.querySelector('#toolbar .bd-font-menu[data-kind="size"]');
+        const input = root?.querySelector('input.bd-input[role="combobox"]');
+        if (!root || !input) return null;
+        input.click();
+        const option = [...root.querySelectorAll('.bd-size-row')].find(row => row.textContent.trim() === '14');
+        if (!option) return null;
+        option.click();
+        return root.querySelector('input.bd-input')?.value;
       }`);
+      if (selectedSize !== '14') throw new Error('Font size 14 could not be selected through the visible size picker.');
+      await until('the hidden font-size value to update', () =>
+        page.run(`() => document.querySelector('#toolbar select[aria-label="Font size"]')?.value === '14'`), 10);
       const look = await until('the heading cell to be formatted', async () => {
         const style = (await workbook(page)).styles?.A1;
         return style?.bold === true && style.fontFamily === family && Number(style.fontSize) === 14 ? style : false;
@@ -391,7 +463,39 @@ async function main() {
       const total = await until('the total of the imported prices', async () => ((await shown(page, 0, 3)) === '12' ? '12' : false), 10);
       const found = await find(page, words.imported);
       await page.send('Page.setInterceptFileChooserDialog', { enabled: false });
-      return `the file became the sheet "${sheet}" with both rows, a formula over its prices shows ${total}, and Find found it in ${found} cells. Writing an export file opens the system's Save window, which an unattended test cannot answer, so the export file itself was not written.`;
+      return `the file became the sheet "${sheet}" with both rows, a formula over its prices shows ${total}, and Find found it in ${found} cells. Writing the exported workbook is checked next, in "OF-004 export file".`;
+    });
+
+    await cases.check('OF-004 export file', 'Export the workbook through Export and the system\u2019s Save window, and read the file back from disk', async () => {
+      const { main, notRun } = await openMain(page);
+      if (notRun) return { notRun };
+      const file = path.join(work, `Exported ${M}`, `Workbook ${M}.xlsx`);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      const asked = internet.asked.length;
+      try {
+        await main.run(inMain(answerFileWindows), { save: [file] });
+        // Export is the button the File page's Export entry uses.
+        await page.run("() => document.getElementById('export-button').click()");
+        const windows = await until("the system's Save window", async () => {
+          const list = await main.run('() => globalThis.brightdeskTestFiles.asked');
+          return list.length && list;
+        }, 20);
+        await until('the workbook on disk', () => fs.existsSync(file) && fs.statSync(file).size > 0, 30);
+        await pause(1000);
+        const ExcelJS = require('exceljs');
+        const book = new ExcelJS.Workbook();
+        await book.xlsx.readFile(file);
+        const values = [];
+        book.eachSheet(sheet => sheet.eachRow(row => row.eachCell(cell => values.push(String(cell.text ?? cell.value ?? '')))));
+        const imported = values.filter(value => value.includes(words.imported)).length;
+        if (windows.length !== 1 || windows[0].kind !== 'save' || !windows[0].extensions.includes('xlsx')) throw new Error(`Sheets asked for these windows: ${JSON.stringify(windows)}`);
+        if (imported < 2) throw new Error(`The exported workbook held ${imported} cells with the imported words, of ${values.length} cells: ${JSON.stringify(values.slice(0, 12))}`);
+        if (internet.asked.length !== asked) throw new Error(`Exporting asked the internet for: ${JSON.stringify(internet.asked.slice(asked))}`);
+        return `in the installed program, Export opened the system's Save window (suggested "${windows[0].suggested}", file types: ${windows[0].extensions.join(', ')}); the test answered it with "${path.basename(file)}", and the workbook Sheets wrote opens with an Excel reader: ${book.worksheets.length} sheets, ${values.length} cells, both imported rows among them, with nothing asked of the internet. The window was answered inside the program's main process, reached with --inspect, because an unattended test cannot click it.`;
+      } finally {
+        await main.run(inMain(restoreFileWindows)).catch(() => {});
+        main.close();
+      }
     });
 
     // A change made, shown as saved, and then the power goes. Sheets asks for saved work to be written every second.
@@ -445,7 +549,45 @@ async function main() {
       const listed = await page.run('() => window.brightdesk.templates.list()');
       if (listed.some(item => item.id === halfId)) throw new Error('The half-imported template was offered.');
       if (!(await kept(page)).includes(words.table)) throw new Error('The workbook changed.');
-      return `the change typed 2.5 seconds before the program was ended without warning was there after reopening, with the rest of the workbook; the template list (${listed.length} templates) did not offer the half-moved template, and a cut-short description did not stop the list from opening. Sheets keeps workbooks in Chromium's local storage, whose own journal cannot be stopped at a chosen byte from outside. A complete template could not be imported first, because importing one opens the system's Open window.`;
+      return `the change typed 2.5 seconds before the program was ended without warning was there after reopening, with the rest of the workbook; the template list (${listed.length} templates) did not offer the half-moved template, and a cut-short description did not stop the list from opening. Sheets keeps workbooks in Chromium's local storage, whose own journal cannot be stopped at a chosen byte from outside. A whole template is imported next, in "OF-005 complete template".`;
+    });
+
+    await cases.check('OF-005 complete template', 'Import a whole Excel template through File > New > Import a template and the system\u2019s Open window', async () => {
+      const { main, notRun } = await openMain(page);
+      if (notRun) return { notRun };
+      // An Excel template made here, the kind a customer downloads from a template website.
+      const ExcelJS = require('exceljs');
+      const file = path.join(work, `Whole template ${M}.xlsx`);
+      const book = new ExcelJS.Workbook();
+      book.addWorksheet(`Plan ${M}`).addRows([['Item', 'Cost'], [`Template row ${M}`, 7]]);
+      await book.xlsx.writeFile(file);
+      const before = await page.run('() => window.brightdesk.templates.list()');
+      try {
+        await main.run(inMain(answerFileWindows), { open: [file] });
+        await page.click('File');
+        await until('the New page', () => page.run(`() => {
+          const button = document.querySelector('button[data-page="new"]');
+          if (!button) return false;
+          button.click();
+          return button.getAttribute('aria-current') === 'page';
+        }`), 15);
+        await page.click('Import a template\u2026');
+        const windows = await until("the system's Open window", async () => {
+          const list = await main.run('() => globalThis.brightdeskTestFiles.asked');
+          return list.length && list;
+        }, 20);
+        const added = await until('the imported template', async () => (await page.run('() => window.brightdesk.templates.list()')).find(item => !before.some(old => old.id === item.id)), 30);
+        const status = await until('the import message', () => page.run("() => document.querySelector('.bd-tpl-own [role=\"status\"]')?.textContent || ''"), 10);
+        const listed = await page.run('() => window.brightdesk.templates.list()');
+        if (!/Template imported/.test(status)) throw new Error(`The File page said "${status}".`);
+        if (windows.length !== 1 || windows[0].kind !== 'open' || !windows[0].extensions.some(type => /^xl/.test(type))) throw new Error(`Sheets asked for these windows: ${JSON.stringify(windows)}`);
+        if (listed.some(item => item.id === halfId)) throw new Error('The half-imported template was offered after a whole one was imported.');
+        return `in the installed program, File > New > Import a template\u2026 opened the system's Open window ("${windows[0].title}", file types: ${windows[0].extensions.join(', ')}); the test answered it with "${path.basename(file)}", made here with an Excel writer, and Sheets kept it as "${added.name}" and said "${status}", while the half-imported template was still not offered (${listed.length} templates listed). The window was answered inside the program's main process, reached with --inspect, because an unattended test cannot click it.`;
+      } finally {
+        await main.run(inMain(restoreFileWindows)).catch(() => {});
+        main.close();
+        await page.press('Escape').catch(() => {});
+      }
     });
 
     await cases.check('OF-011', 'Bundled fonts and language packs work offline; a language that is not provided only affects itself', async () => {
@@ -581,8 +723,6 @@ async function main() {
     });
 
     report.notRun = [
-      { id: 'OF-004 export file', reason: 'Writing an exported workbook or CSV file needs the system Save window.' },
-      { id: 'OF-005 complete template', reason: 'Importing a template needs the system Open window, so only the half-imported one is checked.' },
       { id: 'OF-007 language-resource download', reason: 'Brightdesk Sheets offers no online language-resource download; its language packs are bundled.' },
       { id: 'OF-012 interrupted migration', reason: 'The move to the current format is done in memory and written by the next save; there is no separate migration write to interrupt.' },
       { id: 'Dictation with real speech', reason: 'The test computers have no microphone and generated sound has no words in it, so speech recognition itself was not verified.' }
@@ -610,7 +750,7 @@ async function main() {
   console.log(`No offline acceptance case failed on ${label} (${report.platform}).${open.length ? ` Not passed and recorded as such: ${open.join(', ')}.` : ''}`);
 }
 
-module.exports = { findWords, workbookPlan, openProduct };
+module.exports = { findWords, workbookPlan, openProduct, answerFileWindows, restoreFileWindows };
 
 if (require.main === module)
   main().then(

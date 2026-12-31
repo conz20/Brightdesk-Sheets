@@ -1863,5 +1863,7 @@
   "Clear selection": "選択を解除",
   "Teal": "青緑",
   "Move or copy…": "移動またはコピー…",
-  "Unhide…": "再表示…"
+  "Unhide…": "再表示…",
+  "Collapse the ribbon": "リボンを折りたたむ",
+  "Always show the ribbon": "常にリボンを表示する"
 }

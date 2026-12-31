@@ -1863,5 +1863,7 @@
   "Clear selection": "Borrar selección",
   "Teal": "Verde azulado",
   "Move or copy…": "Mover o copiar…",
-  "Unhide…": "Mostrar…"
+  "Unhide…": "Mostrar…",
+  "Collapse the ribbon": "Contraer la cinta de opciones",
+  "Always show the ribbon": "Mostrar siempre la cinta de opciones"
 }
