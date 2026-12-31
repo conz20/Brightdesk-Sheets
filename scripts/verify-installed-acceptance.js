@@ -369,10 +369,25 @@ async function main() {
       if (selectedSize !== '14') throw new Error('Font size 14 could not be selected through the visible size picker.');
       await until('the hidden font-size value to update', () =>
         page.run(`() => document.querySelector('#toolbar select[aria-label="Font size"]')?.value === '14'`), 10);
+      // When the heading never takes the look, say what it holds instead, so a failure on one system can be read.
+      let headingSeen = null;
       const look = await until('the heading cell to be formatted', async () => {
         const style = (await workbook(page)).styles?.A1;
-        return style?.bold === true && style.fontFamily === family && Number(style.fontSize) === 14 ? style : false;
-      }, 10);
+        if (style?.bold === true && style.fontFamily === family && Number(style.fontSize) === 14) return style;
+        headingSeen = {
+          wanted: { bold: true, fontFamily: family, fontSize: 14 },
+          style: style || null,
+          ...(await page.run(`() => ({
+            status: document.getElementById('sheet-status-message')?.textContent || '',
+            focus: [document.activeElement?.tagName, document.activeElement?.id, document.activeElement?.className].filter(Boolean).join(' '),
+            waiting: typeof waitingLook === 'undefined' ? 'unknown' : waitingLook,
+            kept: typeof keptWords === 'undefined' ? 'unknown' : keptWords
+          })`))
+        };
+        return false;
+      }, 10).catch(error => {
+        throw new Error(`${error.message} Seen: ${JSON.stringify(headingSeen)}`);
+      });
       // Sort column A from A to Z, through Sort & filter on the Home ribbon.
       await clickCell(page, 1, 0);
       await pressRibbon(page, 'Sort & filter');
