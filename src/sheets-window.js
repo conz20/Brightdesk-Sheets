@@ -156,6 +156,8 @@ function startSheetsWindow() {
       restore: text => showWorkbook(JSON.parse(text)),
       open: openFile
     },
+    // Like Excel: the chosen cell is ready, so typing can start straight away.
+    toWork: () => sheetWrap.querySelector(`input.grid-cell[data-row="${state.selectedCell.row}"][data-col="${state.selectedCell.col}"]`)?.focus({ preventScroll: true }),
     undo: () => applySheetHistory('undo'),
     redo: () => applySheetHistory('redo'),
     emailText: sheetsAsText,
