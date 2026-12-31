@@ -1863,5 +1863,7 @@
   "Clear selection": "Avmarkera",
   "Teal": "Blågrön",
   "Move or copy…": "Flytta eller kopiera…",
-  "Unhide…": "Ta fram…"
+  "Unhide…": "Ta fram…",
+  "Collapse the ribbon": "Dölj menyfliksområdet",
+  "Always show the ribbon": "Visa alltid menyfliksområdet"
 }
