@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "ਮਿਆਰੀ ਵਿਚਲਨ 0 ਤੋਂ ਵੱਧ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।",
   "A chance is a number from 0 to 1.": "ਸੰਭਾਵਨਾ 0 ਤੋਂ 1 ਤੱਕ ਦਾ ਨੰਬਰ ਹੈ।",
   "The mean must be more than 0, and at most 500.": "ਔਸਤ 0 ਤੋਂ ਵੱਧ ਅਤੇ ਵੱਧ ਤੋਂ ਵੱਧ 500 ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।",
-  "Write a number for “{name}”.": "“{name}” ਲਈ ਨੰਬਰ ਲਿਖੋ।"
+  "Write a number for “{name}”.": "“{name}” ਲਈ ਨੰਬਰ ਲਿਖੋ।",
+  "Collapse the ribbon": "ਰਿਬਨ ਸਮੇਟੋ",
+  "Always show the ribbon": "ਰਿਬਨ ਹਮੇਸ਼ਾ ਦਿਖਾਓ"
 }

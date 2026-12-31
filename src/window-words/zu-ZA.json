@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Ukuchezuka okujwayelekile kumele kube ngaphezu kuka-0.",
   "A chance is a number from 0 to 1.": "Ithuba liyinombolo esuka ku-0 iye ku-1.",
   "The mean must be more than 0, and at most 500.": "Isilinganiso kumele sibe ngaphezu kuka-0, singadluli ku-500.",
-  "Write a number for “{name}”.": "Bhala inombolo ye-“{name}”."
+  "Write a number for “{name}”.": "Bhala inombolo ye-“{name}”.",
+  "Collapse the ribbon": "Goqa iribhoni",
+  "Always show the ribbon": "Bonisa iribhoni njalo"
 }

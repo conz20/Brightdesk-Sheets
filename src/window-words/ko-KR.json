@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "표준 편차는 0보다 커야 합니다.",
   "A chance is a number from 0 to 1.": "확률은 0에서 1까지의 숫자입니다.",
   "The mean must be more than 0, and at most 500.": "평균은 0보다 크고 500 이하여야 합니다.",
-  "Write a number for “{name}”.": "“{name}”에 숫자를 입력하세요."
+  "Write a number for “{name}”.": "“{name}”에 숫자를 입력하세요.",
+  "Collapse the ribbon": "리본 축소",
+  "Always show the ribbon": "항상 리본 표시"
 }

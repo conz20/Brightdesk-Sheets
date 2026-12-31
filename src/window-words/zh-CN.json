@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "标准差必须大于 0。",
   "A chance is a number from 0 to 1.": "概率是 0 到 1 之间的数字。",
   "The mean must be more than 0, and at most 500.": "平均值必须大于 0，且不超过 500。",
-  "Write a number for “{name}”.": "请为“{name}”填写一个数字。"
+  "Write a number for “{name}”.": "请为“{name}”填写一个数字。",
+  "Collapse the ribbon": "折叠功能区",
+  "Always show the ribbon": "始终显示功能区"
 }

@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Dole karkacewar ma'auni ta fi 0.",
   "A chance is a number from 0 to 1.": "Yiwuwa lamba ce daga 0 zuwa 1.",
   "The mean must be more than 0, and at most 500.": "Dole matsakaici ya fi 0, kuma kada ya wuce 500.",
-  "Write a number for “{name}”.": "Rubuta lamba don “{name}”."
+  "Write a number for “{name}”.": "Rubuta lamba don “{name}”.",
+  "Collapse the ribbon": "Naɗe ribbon",
+  "Always show the ribbon": "Koyaushe nuna ribbon"
 }

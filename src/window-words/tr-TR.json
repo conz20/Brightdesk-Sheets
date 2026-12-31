@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Standart sapma 0’dan büyük olmalıdır.",
   "A chance is a number from 0 to 1.": "Olasılık 0 ile 1 arasında bir sayıdır.",
   "The mean must be more than 0, and at most 500.": "Ortalama 0’dan büyük ve en çok 500 olmalıdır.",
-  "Write a number for “{name}”.": "“{name}” için bir sayı yazın."
+  "Write a number for “{name}”.": "“{name}” için bir sayı yazın.",
+  "Collapse the ribbon": "Şeridi daralt",
+  "Always show the ribbon": "Şeridi her zaman göster"
 }

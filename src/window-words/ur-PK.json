@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "معیاری انحراف 0 سے زیادہ ہونا چاہیے۔",
   "A chance is a number from 0 to 1.": "امکان 0 سے 1 تک کا عدد ہے۔",
   "The mean must be more than 0, and at most 500.": "اوسط 0 سے زیادہ اور زیادہ سے زیادہ 500 ہونا چاہیے۔",
-  "Write a number for “{name}”.": "”{name}“ کے لیے عدد لکھیں۔"
+  "Write a number for “{name}”.": "”{name}“ کے لیے عدد لکھیں۔",
+  "Collapse the ribbon": "ربن سمیٹیں",
+  "Always show the ribbon": "ربن ہمیشہ دکھائیں"
 }

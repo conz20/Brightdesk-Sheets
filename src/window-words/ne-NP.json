@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "मानक विचलन 0 भन्दा बढी हुनुपर्छ।",
   "A chance is a number from 0 to 1.": "सम्भावना 0 देखि 1 सम्मको सङ्ख्या हो।",
   "The mean must be more than 0, and at most 500.": "औसत 0 भन्दा बढी र बढीमा 500 हुनुपर्छ।",
-  "Write a number for “{name}”.": "“{name}” का लागि सङ्ख्या लेख्नुहोस्।"
+  "Write a number for “{name}”.": "“{name}” का लागि सङ्ख्या लेख्नुहोस्।",
+  "Collapse the ribbon": "रिबन खुम्च्याउनुहोस्",
+  "Always show the ribbon": "रिबन सधैँ देखाउनुहोस्"
 }

@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "標準偏差は 0 より大きくしてください。",
   "A chance is a number from 0 to 1.": "確率は 0 から 1 までの数値です。",
   "The mean must be more than 0, and at most 500.": "平均は 0 より大きく、500 以下にしてください。",
-  "Write a number for “{name}”.": "「{name}」に数値を入力してください。"
+  "Write a number for “{name}”.": "「{name}」に数値を入力してください。",
+  "Collapse the ribbon": "リボンを折りたたむ",
+  "Always show the ribbon": "常にリボンを表示する"
 }

@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "நியம விலக்கம் 0 ஐ விட அதிகமாக இருக்க வேண்டும்.",
   "A chance is a number from 0 to 1.": "நிகழ்தகவு என்பது 0 முதல் 1 வரையான எண்.",
   "The mean must be more than 0, and at most 500.": "சராசரி 0 ஐ விட அதிகமாகவும் அதிகபட்சம் 500 ஆகவும் இருக்க வேண்டும்.",
-  "Write a number for “{name}”.": "“{name}” க்கு ஒரு எண்ணை எழுதுங்கள்."
+  "Write a number for “{name}”.": "“{name}” க்கு ஒரு எண்ணை எழுதுங்கள்.",
+  "Collapse the ribbon": "ரிப்பனைச் சுருக்கு",
+  "Always show the ribbon": "ரிப்பனை எப்போதும் காட்டு"
 }

@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "ప్రామాణిక విచలనం 0 కంటే ఎక్కువగా ఉండాలి.",
   "A chance is a number from 0 to 1.": "సంభావ్యత అనేది 0 నుండి 1 వరకు ఉన్న సంఖ్య.",
   "The mean must be more than 0, and at most 500.": "సగటు 0 కంటే ఎక్కువగా, గరిష్ఠంగా 500 ఉండాలి.",
-  "Write a number for “{name}”.": "“{name}” కోసం సంఖ్యను రాయండి."
+  "Write a number for “{name}”.": "“{name}” కోసం సంఖ్యను రాయండి.",
+  "Collapse the ribbon": "రిబ్బన్‌ను కుదించండి",
+  "Always show the ribbon": "రిబ్బన్‌ను ఎల్లప్పుడూ చూపించండి"
 }

@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "De standaarddeviatie moet groter zijn dan 0.",
   "A chance is a number from 0 to 1.": "Een kans is een getal van 0 tot en met 1.",
   "The mean must be more than 0, and at most 500.": "Het gemiddelde moet groter zijn dan 0 en hoogstens 500.",
-  "Write a number for “{name}”.": "Schrijf een getal voor “{name}”."
+  "Write a number for “{name}”.": "Schrijf een getal voor “{name}”.",
+  "Collapse the ribbon": "Lint samenvouwen",
+  "Always show the ribbon": "Lint altijd weergeven"
 }

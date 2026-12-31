@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "គម្លាតស្តង់ដារត្រូវធំជាង 0។",
   "A chance is a number from 0 to 1.": "ប្រូបាបគឺជាលេខពី 0 ដល់ 1។",
   "The mean must be more than 0, and at most 500.": "មធ្យមភាគត្រូវធំជាង 0 ហើយយ៉ាងច្រើន 500។",
-  "Write a number for “{name}”.": "សរសេរលេខសម្រាប់ “{name}”។"
+  "Write a number for “{name}”.": "សរសេរលេខសម្រាប់ “{name}”។",
+  "Collapse the ribbon": "បង្រួមខ្សែបូ",
+  "Always show the ribbon": "បង្ហាញខ្សែបូជានិច្ច"
 }

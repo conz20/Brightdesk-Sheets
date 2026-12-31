@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "আদর্শ বিচ্যুতি 0-এর বেশি হতে হবে।",
   "A chance is a number from 0 to 1.": "সম্ভাবনা হলো 0 থেকে 1 পর্যন্ত একটি সংখ্যা।",
   "The mean must be more than 0, and at most 500.": "গড় 0-এর বেশি এবং সর্বোচ্চ 500 হতে হবে।",
-  "Write a number for “{name}”.": "“{name}”-এর জন্য একটি সংখ্যা লিখুন।"
+  "Write a number for “{name}”.": "“{name}”-এর জন্য একটি সংখ্যা লিখুন।",
+  "Collapse the ribbon": "রিবন সংকুচিত করুন",
+  "Always show the ribbon": "সর্বদা রিবন দেখান"
 }

@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "စံသွေဖည်မှုသည် 0 ထက် ကြီးရမည်။",
   "A chance is a number from 0 to 1.": "ဖြစ်နိုင်ခြေသည် 0 မှ 1 အထိ ဂဏန်းဖြစ်သည်။",
   "The mean must be more than 0, and at most 500.": "ပျမ်းမျှသည် 0 ထက်ကြီးပြီး အများဆုံး 500 ဖြစ်ရမည်။",
-  "Write a number for “{name}”.": "“{name}” အတွက် ဂဏန်းတစ်ခု ရေးပါ။"
+  "Write a number for “{name}”.": "“{name}” အတွက် ဂဏန်းတစ်ခု ရေးပါ။",
+  "Collapse the ribbon": "ဖဲကြိုးကို ခေါက်သိမ်းရန်",
+  "Always show the ribbon": "ဖဲကြိုးကို အမြဲပြရန်"
 }

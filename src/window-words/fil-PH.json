@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Dapat mas malaki sa 0 ang standard deviation.",
   "A chance is a number from 0 to 1.": "Ang tsansa ay numero mula 0 hanggang 1.",
   "The mean must be more than 0, and at most 500.": "Dapat mas malaki sa 0 ang mean, at hindi hihigit sa 500.",
-  "Write a number for “{name}”.": "Magsulat ng numero para sa “{name}”."
+  "Write a number for “{name}”.": "Magsulat ng numero para sa “{name}”.",
+  "Collapse the ribbon": "I-collapse ang ribbon",
+  "Always show the ribbon": "Palaging ipakita ang ribbon"
 }

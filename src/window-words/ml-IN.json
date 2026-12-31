@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "സ്റ്റാൻഡേർഡ് വ്യതിയാനം 0 നേക്കാൾ കൂടുതലായിരിക്കണം.",
   "A chance is a number from 0 to 1.": "സാധ്യത 0 മുതൽ 1 വരെയുള്ള സംഖ്യയാണ്.",
   "The mean must be more than 0, and at most 500.": "ശരാശരി 0 നേക്കാൾ കൂടുതലും പരമാവധി 500 ഉം ആയിരിക്കണം.",
-  "Write a number for “{name}”.": "“{name}” നായി ഒരു സംഖ്യ എഴുതുക."
+  "Write a number for “{name}”.": "“{name}” നായി ഒരു സംഖ്യ എഴുതുക.",
+  "Collapse the ribbon": "റിബൺ ചുരുക്കുക",
+  "Always show the ribbon": "റിബൺ എപ്പോഴും കാണിക്കുക"
 }

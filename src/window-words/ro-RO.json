@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Abaterea standard trebuie să fie mai mare decât 0.",
   "A chance is a number from 0 to 1.": "O probabilitate este un număr de la 0 la 1.",
   "The mean must be more than 0, and at most 500.": "Media trebuie să fie mai mare decât 0 și cel mult 500.",
-  "Write a number for “{name}”.": "Scrieți un număr pentru „{name}”."
+  "Write a number for “{name}”.": "Scrieți un număr pentru „{name}”.",
+  "Collapse the ribbon": "Restrângeți panglica",
+  "Always show the ribbon": "Afișați întotdeauna panglica"
 }

@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Standardavvikelsen måste vara större än 0.",
   "A chance is a number from 0 to 1.": "En sannolikhet är ett tal från 0 till 1.",
   "The mean must be more than 0, and at most 500.": "Medelvärdet måste vara större än 0 och högst 500.",
-  "Write a number for “{name}”.": "Skriv ett tal för ”{name}”."
+  "Write a number for “{name}”.": "Skriv ett tal för ”{name}”.",
+  "Collapse the ribbon": "Dölj menyfliksområdet",
+  "Always show the ribbon": "Visa alltid menyfliksområdet"
 }

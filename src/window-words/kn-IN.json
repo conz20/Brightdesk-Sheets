@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "ಪ್ರಮಾಣಿತ ವಿಚಲನೆ 0 ಗಿಂತ ಹೆಚ್ಚಿರಬೇಕು.",
   "A chance is a number from 0 to 1.": "ಸಂಭವನೀಯತೆ 0 ರಿಂದ 1 ರವರೆಗಿನ ಸಂಖ್ಯೆ.",
   "The mean must be more than 0, and at most 500.": "ಸರಾಸರಿ 0 ಗಿಂತ ಹೆಚ್ಚು ಮತ್ತು ಗರಿಷ್ಠ 500 ಇರಬೇಕು.",
-  "Write a number for “{name}”.": "“{name}” ಗಾಗಿ ಸಂಖ್ಯೆಯನ್ನು ಬರೆಯಿರಿ."
+  "Write a number for “{name}”.": "“{name}” ಗಾಗಿ ಸಂಖ್ಯೆಯನ್ನು ಬರೆಯಿರಿ.",
+  "Collapse the ribbon": "ರಿಬ್ಬನ್ ಮಡಚಿ",
+  "Always show the ribbon": "ರಿಬ್ಬನ್ ಅನ್ನು ಯಾವಾಗಲೂ ತೋರಿಸಿ"
 }

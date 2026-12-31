@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "L’écart type doit être supérieur à 0.",
   "A chance is a number from 0 to 1.": "Une probabilité est un nombre de 0 à 1.",
   "The mean must be more than 0, and at most 500.": "La moyenne doit être supérieure à 0 et ne pas dépasser 500.",
-  "Write a number for “{name}”.": "Écrivez un nombre pour « {name} »."
+  "Write a number for “{name}”.": "Écrivez un nombre pour « {name} ».",
+  "Collapse the ribbon": "Réduire le ruban",
+  "Always show the ribbon": "Toujours afficher le ruban"
 }

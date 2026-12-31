@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Keskihajonnan on oltava suurempi kuin 0.",
   "A chance is a number from 0 to 1.": "Todennäköisyys on luku väliltä 0–1.",
   "The mean must be more than 0, and at most 500.": "Keskiarvon on oltava suurempi kuin 0 ja enintään 500.",
-  "Write a number for “{name}”.": "Kirjoita luku kohtaan ”{name}”."
+  "Write a number for “{name}”.": "Kirjoita luku kohtaan ”{name}”.",
+  "Collapse the ribbon": "Kutista valintanauha",
+  "Always show the ribbon": "Näytä valintanauha aina"
 }

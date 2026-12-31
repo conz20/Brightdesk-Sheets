@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Směrodatná odchylka musí být větší než 0.",
   "A chance is a number from 0 to 1.": "Pravděpodobnost je číslo od 0 do 1.",
   "The mean must be more than 0, and at most 500.": "Průměr musí být větší než 0 a nejvýše 500.",
-  "Write a number for “{name}”.": "Napište číslo pro „{name}“."
+  "Write a number for “{name}”.": "Napište číslo pro „{name}“.",
+  "Collapse the ribbon": "Sbalit pás karet",
+  "Always show the ribbon": "Vždy zobrazovat pás karet"
 }

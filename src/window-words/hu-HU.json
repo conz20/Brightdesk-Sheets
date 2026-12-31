@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "A szórásnak nagyobbnak kell lennie 0-nál.",
   "A chance is a number from 0 to 1.": "A valószínűség 0 és 1 közötti szám.",
   "The mean must be more than 0, and at most 500.": "Az átlagnak 0-nál nagyobbnak és legfeljebb 500-nak kell lennie.",
-  "Write a number for “{name}”.": "Írjon be egy számot ehhez: „{name}”."
+  "Write a number for “{name}”.": "Írjon be egy számot ehhez: „{name}”.",
+  "Collapse the ribbon": "Menüszalag összecsukása",
+  "Always show the ribbon": "Menüszalag megjelenítése mindig"
 }

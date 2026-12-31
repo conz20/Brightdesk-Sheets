@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "O desvio padrão deve ser maior que 0.",
   "A chance is a number from 0 to 1.": "Uma probabilidade é um número de 0 a 1.",
   "The mean must be more than 0, and at most 500.": "A média deve ser maior que 0 e no máximo 500.",
-  "Write a number for “{name}”.": "Escreva um número para “{name}”."
+  "Write a number for “{name}”.": "Escreva um número para “{name}”.",
+  "Collapse the ribbon": "Recolher a faixa de opções",
+  "Always show the ribbon": "Sempre mostrar a faixa de opções"
 }

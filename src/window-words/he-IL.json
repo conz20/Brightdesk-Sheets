@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "סטיית התקן חייבת להיות גדולה מ-0.",
   "A chance is a number from 0 to 1.": "הסתברות היא מספר מ-0 עד 1.",
   "The mean must be more than 0, and at most 500.": "הממוצע חייב להיות גדול מ-0 ולכל היותר 500.",
-  "Write a number for “{name}”.": "כתבו מספר עבור “{name}”."
+  "Write a number for “{name}”.": "כתבו מספר עבור “{name}”.",
+  "Collapse the ribbon": "כווץ את רצועת הכלים",
+  "Always show the ribbon": "הצג תמיד את רצועת הכלים"
 }

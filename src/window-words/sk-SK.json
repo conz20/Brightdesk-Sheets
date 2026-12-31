@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Smerodajná odchýlka musí byť väčšia ako 0.",
   "A chance is a number from 0 to 1.": "Pravdepodobnosť je číslo od 0 do 1.",
   "The mean must be more than 0, and at most 500.": "Priemer musí byť väčší ako 0 a najviac 500.",
-  "Write a number for “{name}”.": "Napíšte číslo pre „{name}“."
+  "Write a number for “{name}”.": "Napíšte číslo pre „{name}“.",
+  "Collapse the ribbon": "Zbaliť pás s nástrojmi",
+  "Always show the ribbon": "Vždy zobrazovať pás s nástrojmi"
 }

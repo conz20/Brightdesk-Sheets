@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Simpangan baku harus lebih dari 0.",
   "A chance is a number from 0 to 1.": "Peluang adalah angka dari 0 sampai 1.",
   "The mean must be more than 0, and at most 500.": "Rata-rata harus lebih dari 0 dan paling banyak 500.",
-  "Write a number for “{name}”.": "Tulis angka untuk “{name}”."
+  "Write a number for “{name}”.": "Tulis angka untuk “{name}”.",
+  "Collapse the ribbon": "Ciutkan pita",
+  "Always show the ribbon": "Selalu tampilkan pita"
 }

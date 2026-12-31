@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Odchylenie standardowe musi być większe niż 0.",
   "A chance is a number from 0 to 1.": "Prawdopodobieństwo to liczba od 0 do 1.",
   "The mean must be more than 0, and at most 500.": "Średnia musi być większa niż 0 i nie większa niż 500.",
-  "Write a number for “{name}”.": "Wpisz liczbę dla „{name}”."
+  "Write a number for “{name}”.": "Wpisz liczbę dla „{name}”.",
+  "Collapse the ribbon": "Zwiń wstążkę",
+  "Always show the ribbon": "Zawsze pokazuj wstążkę"
 }

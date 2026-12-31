@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Ìyapa òdiwọ̀n gbọ́dọ̀ ju 0 lọ.",
   "A chance is a number from 0 to 1.": "Ìṣeéṣe jẹ́ nọ́ńbà láti 0 dé 1.",
   "The mean must be more than 0, and at most 500.": "Ìpíndọ́gba gbọ́dọ̀ ju 0 lọ, kò sì gbọdọ̀ ju 500 lọ.",
-  "Write a number for “{name}”.": "Kọ nọ́ńbà fún “{name}”."
+  "Write a number for “{name}”.": "Kọ nọ́ńbà fún “{name}”.",
+  "Collapse the ribbon": "Ká ribbon pọ̀",
+  "Always show the ribbon": "Máa fi ribbon hàn nígbà gbogbo"
 }

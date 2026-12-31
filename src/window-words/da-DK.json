@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Standardafvigelsen skal være større end 0.",
   "A chance is a number from 0 to 1.": "En sandsynlighed er et tal fra 0 til 1.",
   "The mean must be more than 0, and at most 500.": "Middelværdien skal være større end 0 og højst 500.",
-  "Write a number for “{name}”.": "Skriv et tal for “{name}”."
+  "Write a number for “{name}”.": "Skriv et tal for “{name}”.",
+  "Collapse the ribbon": "Skjul båndet",
+  "Always show the ribbon": "Vis altid båndet"
 }

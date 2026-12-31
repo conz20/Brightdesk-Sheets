@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "ส่วนเบี่ยงเบนมาตรฐานต้องมากกว่า 0",
   "A chance is a number from 0 to 1.": "ความน่าจะเป็นคือตัวเลขตั้งแต่ 0 ถึง 1",
   "The mean must be more than 0, and at most 500.": "ค่าเฉลี่ยต้องมากกว่า 0 และไม่เกิน 500",
-  "Write a number for “{name}”.": "เขียนตัวเลขสำหรับ “{name}”"
+  "Write a number for “{name}”.": "เขียนตัวเลขสำหรับ “{name}”",
+  "Collapse the ribbon": "ยุบ Ribbon",
+  "Always show the ribbon": "แสดง Ribbon เสมอ"
 }

@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Стандартне відхилення має бути більшим за 0.",
   "A chance is a number from 0 to 1.": "Імовірність — це число від 0 до 1.",
   "The mean must be more than 0, and at most 500.": "Середнє має бути більшим за 0 і не більшим за 500.",
-  "Write a number for “{name}”.": "Введіть число для «{name}»."
+  "Write a number for “{name}”.": "Введіть число для «{name}».",
+  "Collapse the ribbon": "Згорнути стрічку",
+  "Always show the ribbon": "Завжди показувати стрічку"
 }

@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Ndịiche ọkọlọtọ ga-akarịrị 0.",
   "A chance is a number from 0 to 1.": "Ohere bụ nọmba site na 0 ruo 1.",
   "The mean must be more than 0, and at most 500.": "Nkezi ga-akarịrị 0, ma ọ gaghị akarị 500.",
-  "Write a number for “{name}”.": "Dee nọmba maka “{name}”."
+  "Write a number for “{name}”.": "Dee nọmba maka “{name}”.",
+  "Collapse the ribbon": "Kpachie ribbon",
+  "Always show the ribbon": "Na-egosi ribbon mgbe niile"
 }

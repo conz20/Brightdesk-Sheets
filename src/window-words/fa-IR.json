@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "انحراف معیار باید بیشتر از 0 باشد.",
   "A chance is a number from 0 to 1.": "احتمال عددی از 0 تا 1 است.",
   "The mean must be more than 0, and at most 500.": "میانگین باید بیشتر از 0 و حداکثر 500 باشد.",
-  "Write a number for “{name}”.": "برای «{name}» یک عدد بنویسید."
+  "Write a number for “{name}”.": "برای «{name}» یک عدد بنویسید.",
+  "Collapse the ribbon": "جمع کردن نوار ابزار",
+  "Always show the ribbon": "همیشه نوار ابزار نمایش داده شود"
 }

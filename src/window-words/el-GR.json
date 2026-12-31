@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Η τυπική απόκλιση πρέπει να είναι μεγαλύτερη από 0.",
   "A chance is a number from 0 to 1.": "Η πιθανότητα είναι αριθμός από 0 έως 1.",
   "The mean must be more than 0, and at most 500.": "Ο μέσος όρος πρέπει να είναι μεγαλύτερος από 0 και έως 500.",
-  "Write a number for “{name}”.": "Γράψτε έναν αριθμό για το “{name}”."
+  "Write a number for “{name}”.": "Γράψτε έναν αριθμό για το “{name}”.",
+  "Collapse the ribbon": "Σύμπτυξη της κορδέλας",
+  "Always show the ribbon": "Να εμφανίζεται πάντα η κορδέλα"
 }

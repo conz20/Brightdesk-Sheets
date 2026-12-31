@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Стандартное отклонение должно быть больше 0.",
   "A chance is a number from 0 to 1.": "Вероятность — это число от 0 до 1.",
   "The mean must be more than 0, and at most 500.": "Среднее должно быть больше 0 и не больше 500.",
-  "Write a number for “{name}”.": "Введите число для «{name}»."
+  "Write a number for “{name}”.": "Введите число для «{name}».",
+  "Collapse the ribbon": "Свернуть ленту",
+  "Always show the ribbon": "Всегда показывать ленту"
 }

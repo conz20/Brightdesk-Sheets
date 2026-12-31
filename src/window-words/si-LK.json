@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "සම්මත අපගමනය 0ට වඩා වැඩි විය යුතුය.",
   "A chance is a number from 0 to 1.": "සම්භාවිතාව 0 සිට 1 දක්වා සංඛ්‍යාවකි.",
   "The mean must be more than 0, and at most 500.": "මධ්‍යන්‍යය 0ට වඩා වැඩි සහ උපරිම 500 විය යුතුය.",
-  "Write a number for “{name}”.": "“{name}” සඳහා සංඛ්‍යාවක් ලියන්න."
+  "Write a number for “{name}”.": "“{name}” සඳහා සංඛ්‍යාවක් ලියන්න.",
+  "Collapse the ribbon": "රිබනය හකුළන්න",
+  "Always show the ribbon": "රිබනය සැමවිටම පෙන්වන්න"
 }

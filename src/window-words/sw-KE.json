@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Mkengeuko sanifu lazima uwe zaidi ya 0.",
   "A chance is a number from 0 to 1.": "Uwezekano ni namba kutoka 0 hadi 1.",
   "The mean must be more than 0, and at most 500.": "Wastani lazima uwe zaidi ya 0, na usizidi 500.",
-  "Write a number for “{name}”.": "Andika namba ya “{name}”."
+  "Write a number for “{name}”.": "Andika namba ya “{name}”.",
+  "Collapse the ribbon": "Kunja utepe",
+  "Always show the ribbon": "Onyesha utepe kila wakati"
 }

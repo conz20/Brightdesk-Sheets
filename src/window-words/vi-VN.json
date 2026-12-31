@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "Độ lệch chuẩn phải lớn hơn 0.",
   "A chance is a number from 0 to 1.": "Xác suất là số từ 0 đến 1.",
   "The mean must be more than 0, and at most 500.": "Trung bình phải lớn hơn 0 và tối đa 500.",
-  "Write a number for “{name}”.": "Hãy ghi một số cho “{name}”."
+  "Write a number for “{name}”.": "Hãy ghi một số cho “{name}”.",
+  "Collapse the ribbon": "Thu gọn dải băng",
+  "Always show the ribbon": "Luôn hiện dải băng"
 }

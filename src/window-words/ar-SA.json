@@ -1940,5 +1940,7 @@
   "The standard deviation must be more than 0.": "يجب أن يكون الانحراف المعياري أكبر من 0.",
   "A chance is a number from 0 to 1.": "الاحتمال رقم من 0 إلى 1.",
   "The mean must be more than 0, and at most 500.": "يجب أن يكون المتوسط أكبر من 0، و500 على الأكثر.",
-  "Write a number for “{name}”.": "اكتب رقمًا لـ«{name}»."
+  "Write a number for “{name}”.": "اكتب رقمًا لـ«{name}».",
+  "Collapse the ribbon": "طي الشريط",
+  "Always show the ribbon": "إظهار الشريط دائماً"
 }
