@@ -23,7 +23,7 @@ The Sheets offline-first requirement is that workbook editing, formula calculati
 
 This implementation branch adds a Rust N-API parser for large local CSV and TSV imports (64 KiB and above) in the trusted main process. Smaller inputs and environments where the native module cannot load continue through the existing JavaScript parser. The Rust parser performs no file or network access, keeps the existing 50 MB file and 250,000-cell limits, and follows the same strict quoted-field handling.
 
-The native module is built with the repository-pinned Rust 1.100.1 toolchain and included unpacked in the Sheets desktop package. Rust/JavaScript parity, measured performance and packaged Windows, macOS and Linux verification must pass before this native path is considered release-verified.
+The native module is built with the repository-pinned Rust 1.100.1 toolchain and included unpacked in the Sheets desktop package. Rust/JavaScript parity, measured performance and packaged Windows, macOS and Linux verification must pass before this native path is considered release-verified. If the Rust parser loads but fails while reading a file, the JavaScript parser reads that same file instead. The customer sees nothing unless the file itself cannot be read; the reason is written only to the local program log.
 
 
 ## Shared Brightdesk design standard
@@ -51,6 +51,7 @@ The window of Sheets, with its menus and File area, can be shown in 52 languages
 - The typing font is chosen only from fonts already on this computer, such as Noto Sans Thai, Noto Sans Arabic or Noto Sans JP. A free font that needs a download is only suggested by name; it is downloaded from the Brightdesk-Fonts catalogue only if the person chooses it.
 - `src/language-catalogue.json` lists 102 languages: the ones offered by [Microsoft 365 Apps](https://learn.microsoft.com/en-us/microsoft-365-apps/deploy/overview-deploying-languages-microsoft-365-apps) (all 95) and by [Google](https://support.google.com/accounts/answer/32047?hl=en) ([Docs](https://support.google.com/docs/answer/187189?hl=en)), plus Burmese and Khmer, which Brightdesk already had, with the writing systems a font needs for each. Menus are shown in 59 of them so far (56 translated, such as Portuguese (Portugal) using the Brazilian wording, and 3 kinds of English); the other 43 show English menus until their translations are added. The catalogue marks each translated menu as machine-made and not yet checked by a native speaker. `src/language-detection.js` makes the choices and is tested in `tests/language-detection.test.js` and, in the real window, `tests/language-detection.e2e.test.js`.
 - The ribbon always fits the window: when it is narrow, small buttons keep only their icons (their names stay as tips), then whole groups fold into one button that opens them.
+- The ribbon can be collapsed to its tabs and shown again, with the button at the end of the tab row, Ctrl+F1, or by double-clicking a tab. While collapsed, clicking a tab opens its commands over the page until one is used. The choice is remembered.
 - The button that leaves the language page says "Back to products" in every language, as it does in English.
 - Cells, headings, sheet names and file names stay as you typed them. A heading such as "Date" also stays the same when a menu or pop-up window lists it.
 - Formulas keep their English function names, and numbers and dates keep the format of the cell.
@@ -64,6 +65,7 @@ The window of Sheets, with its menus and File area, can be shown in 52 languages
 - The windows of the Insert, Formulas, Data, Review and Page Layout tabs are translated too, such as recommended charts, controls, links, the watch window, Goal Seek, joining tables and data analysis.
 - The descriptions of the functions are shown in the chosen language. A function is found by its name, by that description and by the English one. Names of functions, such as SUM, are the same in every language.
 - The messages that appear while a tool is used, the explanations of error checking and accessibility, the Shortcuts page and the data analysis tools are translated too.
+- The filter menu of a column, the menu of a sheet tab with its windows, and the question about changes that are not saved are translated too. The values listed in the filter menu stay as they are in the cells.
 - Not translated yet: some short messages with a name or an amount in them, and some descriptions for screen readers.
 - **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
 - **Clearer wording:** the label Colour now names a colour to choose in the eight languages where it meant “in colour”, and the start page calls New by its own name in Greek, Tamil and Urdu.
@@ -204,7 +206,7 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 ## Run from source
 
-Use Node.js **26.14.0**.
+Use Node.js **26.15.1**.
 
 The desktop shell uses Electron **45.8.2**. Run `npm ci` to install the exact dependency versions recorded in the lockfile. The lockfile also pins ExcelJS's nested `unzipper` dependency to the patched **0.12.5** release.
 
@@ -252,7 +254,7 @@ The [GridCraft source integration plan](docs/GRIDCRAFT_BRIGHTDESK_INTEGRATION_PL
 
 ## Documentation freshness
 
-The root README is maintained alongside the product, not as an end-of-project task. Every pull request that changes application code, tests, UI, design assets, screenshots, icons, configuration, dependencies, packaging, or build/release workflows must also update this README in the same pull request. Keep feature status, screenshots and visual references, application icons, setup/build instructions, platform compatibility, and repository links aligned with the latest verified implementation. Describe planned or untested functionality as planned, never as completed. The **README freshness** GitHub Actions check requires a root `README.md` update whenever a pull request or direct push to `main` changes a non-Markdown file; a passing check confirms inclusion, while reviewers remain responsible for checking factual accuracy and current visuals.
+The root README is maintained alongside the product, not as an end-of-project task. Every pull request that changes application code, tests, UI, design assets, screenshots, icons, configuration, dependencies, packaging, or build/release workflows must also update this README in the same pull request. Keep feature status, screenshots and visual references, application icons, setup/build instructions, platform compatibility, and repository links aligned with the latest verified implementation. Describe planned or untested functionality as planned, never as completed. The **README freshness** GitHub Actions check requires a root `README.md` update whenever a pull request or direct push to `main` changes a non-Markdown file; a passing check confirms inclusion, while reviewers remain responsible for checking factual accuracy and current visuals. Dependabot pull requests that only change dependency and workflow files (`package.json`, `package-lock.json`, `Cargo.toml`, `Cargo.lock` and `.github/workflows`) are let through, because Dependabot cannot edit this README; anything else added to them still needs a README update.
 
 
 ## Customer network policy
@@ -289,9 +291,9 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 
 ## Current development runtime
 
-The Brightdesk Sheets development and release-check runtime is **Node.js 26.14.0 LTS**, aligned across the package, lockfile, runtime setup and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
+The Brightdesk Sheets development and release-check runtime is **Node.js 26.15.1 LTS**, aligned across the package, lockfile, runtime setup and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
 
-The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Electron bundles Node.js **24.24.0** internally; that embedded runtime is separate from the Node.js 26.14.0 development runtime. Customers do not need Node.js installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
+The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Electron bundles Node.js **24.24.0** internally; that embedded runtime is separate from the Node.js 26.15.1 development runtime. Customers do not need Node.js installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
 
 ## Imported Microsoft source code
 
@@ -309,7 +311,7 @@ The standalone installer uses the native identifiers expected by Brightdesk Suit
 
 `scripts/build-app.js` starts electron-builder's own CLI with the running Node.js binary rather than `npx` through a shell, so installer builds on Windows also work from folders whose paths contain spaces or shell characters. `tests/build-app-invocation.test.js` covers this.
 
-The installer builder uses `tar` 8.1.6, the first version with fixes for the high-severity `tar` notices of December 2026. `tar` is a build tool only and is not part of the installed app.
+The installer builder uses `tar` 8.2.3, which fixes the high-severity `tar` notices of December 2026, including those published late in the month. `tar` is a build tool only and is not part of the installed app.
 
 ## Offline acceptance
 
@@ -332,8 +334,8 @@ The test runs Sheets from its source code.
 
 - OF-003: a workbook is typed into the grid. `SUM` and `AVERAGE` formulas show their answers; the heading cell is made bold, given a bundled font and a larger size from the Home ribbon; column A is sorted A to Z with **Sort & filter** and the `SUM` stays the same; **Format as table** makes a named table; the Insert ribbon draws a chart from the cells; column C is filtered to one value with the grid's own filter button; the sheet is renamed; Ctrl+S saves; Find finds the marker. Dictation is started with the bundled speech model on one second of generated sound: it ran and stopped without any network request and gave no words, as expected for a tone. Speech recognition itself is **not verified**, because the test computers have no microphone;
 - OF-002 and OF-003 after a sudden stop: the program is ended without warning and opened again, and the name, sheet name, sorted rows, formatting, table, chart, filter and formulas are all still there;
-- OF-004: a CSV file is brought in with **Data > From a file**. The test answers the file field in place of the system's Open window, and the product's own "Get data" window puts the rows on a new sheet; a formula over them calculates and Find finds them. Writing an export file opens the system's Save window, which an unattended test cannot answer, so that part is **not run**;
-- OF-005: a change typed 2.5 seconds before the program is ended without warning is still there (Sheets asks for saved work to be written every second), and a template import stopped half way (a `.staging` folder, and a template folder whose description is cut short) is not offered. Sheets keeps workbooks in Chromium's local storage, whose own journal cannot be stopped at a chosen byte from outside. A complete template is **not** imported first, because that needs the system's Open window;
+- OF-004: a CSV file is brought in with **Data > From a file**. The test answers the file field in place of the system's Open window, and the product's own "Get data" window puts the rows on a new sheet; a formula over them calculates and Find finds them. "OF-004 export file" then presses Export in the installed program, answers the system's Save window inside the program's main process (reached with `--inspect`, nothing in Sheets changed for the test) and reads the `.xlsx` back from disk with an Excel reader; if the main process cannot be reached, that case is recorded as **not run**;
+- OF-005: a change typed 2.5 seconds before the program is ended without warning is still there (Sheets asks for saved work to be written every second), and a template import stopped half way (a `.staging` folder, and a template folder whose description is cut short) is not offered. Sheets keeps workbooks in Chromium's local storage, whose own journal cannot be stopped at a chosen byte from outside. "OF-005 complete template" then imports a whole Excel template through File > New > Import a template, answering the system's Open window the same way, and checks that it is kept while the half-imported one is still not offered;
 - OF-005 saving to a file: every Sheets save and export to a file (Brightdesk, Excel, CSV, Word, PowerPoint, web page, text and PDF from File) writes a new file beside the old one, flushes it to the disk and only then gives it the old file's name. `tests/interrupted-save.test.js` stops a save when the file is opened, half way through writing, at the flush and at the rename, and checks each time that the last saved file is unchanged and no unfinished copy is left. Before this, every one of these saves wrote straight over the old file. The PDF made from the Print page still writes directly; it comes from the shared print code of all ten products and will change there;
 - OF-007 and OF-008: an optional font download and the update check fail cleanly offline while typing in a cell still saves; after reconnecting, nothing is repeated by itself and asking for new fonts works again without a restart;
 - OF-010: the marker words in cells, names, the CSV file name and the customer folders appear in no request, and only the update and Brightdesk-Fonts addresses are asked for;
@@ -410,3 +412,11 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 ## When the Mac checks run
 
 Windows and Linux checks run on every change to Brightdesk Sheets. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
+
+### macOS installed-app acceptance
+
+The installed-app acceptance check uses the visible Brightdesk font and size pickers, just as a customer does. It verifies the resulting workbook formatting and sheet rename before proceeding to save and sudden-stop/reopen checks. The named `fix/macos-font-picker-acceptance-2026-12-31` pull request temporarily includes the macOS installer runner so this interaction can be verified on the actual installed macOS build; ordinary pull requests keep the normal Windows/Linux matrix, and scheduled or manually started runs keep all three supported desktop platforms.
+
+### Dependency security note
+
+The build-time `js-yaml` dependency is locked to patched version `4.3.3` to address GHSA-2xrw-5p2q-h55j. Electron Builder remains pinned at `26.18.1`. This is a dependency and lockfile security update only; it does not change the product UI, customer data formats or application workflows.
