@@ -3,6 +3,7 @@
 /* exported SHEET_DRAW */
 
 const SHEET_DRAW = (() => {
+  const say = text => window.BrightdeskWindowWords.say(text);
   const library = window.BrightdeskShapeLibrary;
   const shapes = window.BrightdeskSheetShapes;
   const controls = window.BrightdeskSheetControls;
@@ -330,7 +331,7 @@ const SHEET_DRAW = (() => {
     ]);
     const words = isDiagram ? item.words.replace(/\s+/g, ' ') : item.text;
     const holder = floating('shapes', item, {
-      label: `${name}${words ? `: ${words.slice(0, 120)}` : ''}`,
+      label: `${say(name)}${words ? `: ${words.slice(0, 120)}` : ''}`,
       ratio: false,
       least: [8, 8],
       deleted: `${name} deleted`,
@@ -435,7 +436,7 @@ const SHEET_DRAW = (() => {
     const { kind, caption, link } = item;
     const put = value => link && write([[link, String(value)]]);
     const named = element => {
-      element.setAttribute('aria-label', caption || `Control for ${link}`);
+      element.setAttribute('aria-label', caption || say(`Cell ${link}`));
       return element;
     };
     const label = caption && kind !== 'button' && kind !== 'tick' ? [make('span', { className: 'sheet-control-name', text: caption })] : [];
@@ -545,7 +546,7 @@ const SHEET_DRAW = (() => {
     });
     updates.push(update);
     const holder = floating('controls', item, {
-      label: `${controls.KINDS.find(([id]) => id === item.kind)[1]} ${item.caption}${item.link ? `, changes ${item.link}` : ', has no cell'}`,
+      label: `${say(controls.KINDS.find(([id]) => id === item.kind)[1])} ${item.caption}: ${item.link ? say(`Cell ${item.link}`) : say('No cell is chosen')}`,
       ratio: false,
       least: [40, 26],
       deleted: 'The control is gone. The cell stays.',
@@ -703,7 +704,7 @@ const SHEET_DRAW = (() => {
       );
     const list = make('div', { className: 'sheet-timeline-list' });
     list.setAttribute('role', 'group');
-    list.setAttribute('aria-label', `Times in ${name}`);
+    list.setAttribute('aria-label', `${say('Timeline')}: ${name}`);
     let periods = [];
     try {
       periods = source
@@ -738,17 +739,18 @@ const SHEET_DRAW = (() => {
       last = under;
       list.append(one);
     });
-    const level = help.picker('', timeline.LEVELS, item.level);
-    level.input.setAttribute('aria-label', `Show ${name} in`);
+    const levels = timeline.LEVELS.map(([id, caption]) => [id, say(caption)]);
+    const level = help.picker('', levels, item.level);
+    level.input.setAttribute('aria-label', `${levels.map(([, caption]) => caption).join(', ')}: ${name}`);
     level.input.addEventListener('change', () => change('timelines', item.id, { level: level.input.value }, 'Timeline changed'));
     const small = (icon, caption, act, disabled = false) => {
       const one = make('button', {
         type: 'button',
         className: 'sheet-slicer-clear',
-        title: caption,
+        title: say(caption),
         disabled
       });
-      one.setAttribute('aria-label', `${caption}: ${name}`);
+      one.setAttribute('aria-label', `${say(caption)}: ${name}`);
       one.append(window.BrightdeskFrameIcons.createIcon(icon, 14));
       one.addEventListener('click', act);
       return one;
@@ -758,7 +760,7 @@ const SHEET_DRAW = (() => {
       make('strong', { text: name }),
       make('span', {
         className: 'sheet-timeline-now',
-        text: hasTime ? `${showDay(item.from)} – ${showDay(item.to)}` : 'All dates'
+        text: hasTime ? `${showDay(item.from)} – ${showDay(item.to)}` : say('All dates')
       }),
       level.input,
       small('clearFilter', 'Show all dates again', () => update({ from: undefined, to: undefined }, 'All dates are shown again'), !hasTime),
@@ -776,7 +778,7 @@ const SHEET_DRAW = (() => {
       )
     ]);
     return floating('timelines', item, {
-      label: `Timeline ${name}`,
+      label: `${say('Timeline')}: ${name}`,
       ratio: false,
       least: [260, 110],
       deleted: gone,
