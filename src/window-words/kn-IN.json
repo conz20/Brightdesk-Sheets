@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "ಕೆಲವು ಸೂತ್ರಗಳನ್ನು ಓದಲು ಆಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಅವುಗಳ ಫಲಿತಾಂಶಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "ಚಿತ್ರಗಳು ತುಂಬಾ ದೊಡ್ಡದಾಗಿರುವುದರಿಂದ ಅಥವಾ ಅಪರಿಚಿತ ರೀತಿಯವಾಗಿರುವುದರಿಂದ ಬಿಡಲಾಗಿದೆ: {count}",
   "More notices that are not shown: {count}": "ತೋರಿಸದ ಇನ್ನಷ್ಟು ಸೂಚನೆಗಳು: {count}",
-  "Always show the ribbon": "ರಿಬ್ಬನ್ ಅನ್ನು ಯಾವಾಗಲೂ ತೋರಿಸಿ"
+  "Always show the ribbon": "ರಿಬ್ಬನ್ ಅನ್ನು ಯಾವಾಗಲೂ ತೋರಿಸಿ",
+  "Formatting for the selected text": "ಆಯ್ಕೆ ಮಾಡಿದ ಪಠ್ಯಕ್ಕೆ ಫಾರ್ಮ್ಯಾಟಿಂಗ್",
+  "Clear contents": "ವಿಷಯಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ"
 }

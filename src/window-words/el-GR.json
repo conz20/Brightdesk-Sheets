@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Ορισμένοι τύποι δεν ήταν δυνατό να διαβαστούν, γι’ αυτό εμφανίζονται τα αποτελέσματά τους: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Εικόνες παραλείφθηκαν, επειδή είναι πολύ μεγάλες ή άγνωστου είδους: {count}",
   "More notices that are not shown: {count}": "Περισσότερες ειδοποιήσεις που δεν εμφανίζονται: {count}",
-  "Always show the ribbon": "Να εμφανίζεται πάντα η κορδέλα"
+  "Always show the ribbon": "Να εμφανίζεται πάντα η κορδέλα",
+  "Formatting for the selected text": "Μορφοποίηση για το επιλεγμένο κείμενο",
+  "Clear contents": "Απαλοιφή περιεχομένων"
 }

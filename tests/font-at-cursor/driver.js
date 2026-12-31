@@ -135,6 +135,11 @@ async function drive(window) {
 
   // The new workbook settles first: its grid is drawn once more as it opens.
   await wait(1500);
+  // The font box joins the ribbon once the fonts of this computer are read, which takes longer the first time.
+  for (let tries = 0; tries < 120; tries += 1) {
+    if (await centre(".bd-font-menu[data-kind=font] [role=combobox]")) break;
+    await wait(250);
+  }
   // A. Writing in A1: the font picked with the cursor between words waits for the characters typed next.
   await click(cell(0, 0));
   await typeWords("Hello world");  await cursorTo(0, 0, 5);

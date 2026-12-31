@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "อ่านสูตรบางสูตรไม่ได้ จึงแสดงผลลัพธ์แทน: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "รูปภาพถูกละไว้ เพราะใหญ่เกินไปหรือเป็นชนิดที่ไม่รู้จัก: {count}",
   "More notices that are not shown: {count}": "ข้อความแจ้งอื่นที่ไม่ได้แสดง: {count}",
-  "Always show the ribbon": "แสดง Ribbon เสมอ"
+  "Always show the ribbon": "แสดง Ribbon เสมอ",
+  "Formatting for the selected text": "การจัดรูปแบบสำหรับข้อความที่เลือก",
+  "Clear contents": "ล้างเนื้อหา"
 }
