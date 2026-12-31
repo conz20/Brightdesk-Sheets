@@ -1865,5 +1865,11 @@
   "Move or copy…": "Matsar ko kwafa…",
   "Unhide…": "Nuna…",
   "Collapse the ribbon": "Naɗe ribbon",
-  "Always show the ribbon": "Koyaushe nuna ribbon"
+  "Always show the ribbon": "Koyaushe nuna ribbon",
+  "{name} stopped and needs to restart": "{name} ya tsaya kuma yana buƙatar sake farawa",
+  "{name} keeps stopping": "{name} yana ta tsayawa",
+  "Work you have saved is safe.": "Aikin da ka ajiye yana nan lafiya.",
+  "Changes you had not saved may be lost.": "Canje-canjen da ba ka ajiye ba za su iya ɓacewa.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Idan ya sake tsayawa, rufe {name}, sake kunna kwamfutarka sannan ka sake buɗe shi.",
+  "Restart": "Sake farawa"
 }

@@ -1865,5 +1865,11 @@
   "Move or copy…": "Taşı veya kopyala…",
   "Unhide…": "Göster…",
   "Collapse the ribbon": "Şeridi daralt",
-  "Always show the ribbon": "Şeridi her zaman göster"
+  "Always show the ribbon": "Şeridi her zaman göster",
+  "{name} stopped and needs to restart": "{name} durdu ve yeniden başlatılması gerekiyor",
+  "{name} keeps stopping": "{name} sürekli duruyor",
+  "Work you have saved is safe.": "Kaydettiğiniz çalışmalar güvende.",
+  "Changes you had not saved may be lost.": "Kaydetmediğiniz değişiklikler kaybolabilir.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Yeniden durursa {name} uygulamasını kapatın, bilgisayarınızı yeniden başlatın ve tekrar açın.",
+  "Restart": "Yeniden başlat"
 }

@@ -1865,5 +1865,11 @@
   "Move or copy…": "Переместить или скопировать…",
   "Unhide…": "Показать…",
   "Collapse the ribbon": "Свернуть ленту",
-  "Always show the ribbon": "Всегда показывать ленту"
+  "Always show the ribbon": "Всегда показывать ленту",
+  "{name} stopped and needs to restart": "Программа {name} остановилась, и её нужно перезапустить",
+  "{name} keeps stopping": "Программа {name} постоянно останавливается",
+  "Work you have saved is safe.": "Сохранённая работа в безопасности.",
+  "Changes you had not saved may be lost.": "Несохранённые изменения могут быть потеряны.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Если это повторится, закройте {name}, перезагрузите компьютер и откройте программу снова.",
+  "Restart": "Перезапустить"
 }

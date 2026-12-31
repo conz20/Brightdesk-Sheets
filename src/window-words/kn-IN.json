@@ -1865,5 +1865,11 @@
   "Move or copy…": "ಸರಿಸಿ ಅಥವಾ ನಕಲಿಸಿ…",
   "Unhide…": "ತೋರಿಸಿ…",
   "Collapse the ribbon": "ರಿಬ್ಬನ್ ಮಡಚಿ",
-  "Always show the ribbon": "ರಿಬ್ಬನ್ ಅನ್ನು ಯಾವಾಗಲೂ ತೋರಿಸಿ"
+  "Always show the ribbon": "ರಿಬ್ಬನ್ ಅನ್ನು ಯಾವಾಗಲೂ ತೋರಿಸಿ",
+  "{name} stopped and needs to restart": "{name} ನಿಂತುಹೋಗಿದೆ ಮತ್ತು ಮರುಪ್ರಾರಂಭಿಸಬೇಕಾಗಿದೆ",
+  "{name} keeps stopping": "{name} ಪದೇ ಪದೇ ನಿಲ್ಲುತ್ತಿದೆ",
+  "Work you have saved is safe.": "ನೀವು ಉಳಿಸಿದ ಕೆಲಸ ಸುರಕ್ಷಿತವಾಗಿದೆ.",
+  "Changes you had not saved may be lost.": "ನೀವು ಉಳಿಸದ ಬದಲಾವಣೆಗಳು ಕಳೆದುಹೋಗಬಹುದು.",
+  "If it stops again, close {name}, restart your computer and open it again.": "ಅದು ಮತ್ತೆ ನಿಂತರೆ, {name} ಅನ್ನು ಮುಚ್ಚಿ, ನಿಮ್ಮ ಕಂಪ್ಯೂಟರ್ ಅನ್ನು ಮರುಪ್ರಾರಂಭಿಸಿ ಮತ್ತು ಅದನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ.",
+  "Restart": "ಮರುಪ್ರಾರಂಭಿಸಿ"
 }

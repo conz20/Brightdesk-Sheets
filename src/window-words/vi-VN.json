@@ -1865,5 +1865,11 @@
   "Move or copy…": "Di chuyển hoặc sao chép…",
   "Unhide…": "Bỏ ẩn…",
   "Collapse the ribbon": "Thu gọn dải băng",
-  "Always show the ribbon": "Luôn hiện dải băng"
+  "Always show the ribbon": "Luôn hiện dải băng",
+  "{name} stopped and needs to restart": "{name} đã dừng và cần khởi động lại",
+  "{name} keeps stopping": "{name} liên tục bị dừng",
+  "Work you have saved is safe.": "Công việc bạn đã lưu vẫn an toàn.",
+  "Changes you had not saved may be lost.": "Những thay đổi bạn chưa lưu có thể bị mất.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Nếu lại bị dừng, hãy đóng {name}, khởi động lại máy tính rồi mở lại.",
+  "Restart": "Khởi động lại"
 }

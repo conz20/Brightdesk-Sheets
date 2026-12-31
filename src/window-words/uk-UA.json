@@ -1865,5 +1865,11 @@
   "Move or copy…": "Перемістити або копіювати…",
   "Unhide…": "Показати…",
   "Collapse the ribbon": "Згорнути стрічку",
-  "Always show the ribbon": "Завжди показувати стрічку"
+  "Always show the ribbon": "Завжди показувати стрічку",
+  "{name} stopped and needs to restart": "Програма {name} зупинилася, і її потрібно перезапустити",
+  "{name} keeps stopping": "Програма {name} постійно зупиняється",
+  "Work you have saved is safe.": "Збережена робота в безпеці.",
+  "Changes you had not saved may be lost.": "Незбережені зміни можуть бути втрачені.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Якщо це повториться, закрийте {name}, перезавантажте комп’ютер і відкрийте програму знову.",
+  "Restart": "Перезапустити"
 }

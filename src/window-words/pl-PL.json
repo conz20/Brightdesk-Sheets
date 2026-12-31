@@ -1865,5 +1865,11 @@
   "Move or copy…": "Przenieś lub kopiuj…",
   "Unhide…": "Odkryj…",
   "Collapse the ribbon": "Zwiń wstążkę",
-  "Always show the ribbon": "Zawsze pokazuj wstążkę"
+  "Always show the ribbon": "Zawsze pokazuj wstążkę",
+  "{name} stopped and needs to restart": "{name} przestał działać i wymaga ponownego uruchomienia",
+  "{name} keeps stopping": "{name} ciągle przestaje działać",
+  "Work you have saved is safe.": "Zapisana praca jest bezpieczna.",
+  "Changes you had not saved may be lost.": "Niezapisane zmiany mogą zostać utracone.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Jeśli to się powtórzy, zamknij {name}, uruchom ponownie komputer i otwórz go jeszcze raz.",
+  "Restart": "Uruchom ponownie"
 }

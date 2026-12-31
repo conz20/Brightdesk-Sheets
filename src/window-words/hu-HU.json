@@ -1865,5 +1865,11 @@
   "Move or copy…": "Áthelyezés vagy másolás…",
   "Unhide…": "Felfedés…",
   "Collapse the ribbon": "Menüszalag összecsukása",
-  "Always show the ribbon": "Menüszalag megjelenítése mindig"
+  "Always show the ribbon": "Menüszalag megjelenítése mindig",
+  "{name} stopped and needs to restart": "A(z) {name} leállt, és újra kell indítani",
+  "{name} keeps stopping": "A(z) {name} ismételten leáll",
+  "Work you have saved is safe.": "Az elmentett munkája biztonságban van.",
+  "Changes you had not saved may be lost.": "A nem mentett módosítások elveszhetnek.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Ha újra leáll, zárja be a következőt: {name}, indítsa újra a számítógépet, majd nyissa meg ismét.",
+  "Restart": "Újraindítás"
 }

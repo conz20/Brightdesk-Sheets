@@ -1865,5 +1865,11 @@
   "Move or copy…": "Presunúť alebo kopírovať…",
   "Unhide…": "Odkryť…",
   "Collapse the ribbon": "Zbaliť pás s nástrojmi",
-  "Always show the ribbon": "Vždy zobrazovať pás s nástrojmi"
+  "Always show the ribbon": "Vždy zobrazovať pás s nástrojmi",
+  "{name} stopped and needs to restart": "{name} prestal fungovať a je potrebné ho reštartovať",
+  "{name} keeps stopping": "{name} opakovane prestáva fungovať",
+  "Work you have saved is safe.": "Uložená práca je v bezpečí.",
+  "Changes you had not saved may be lost.": "Neuložené zmeny sa môžu stratiť.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Ak sa to stane znova, zatvorte {name}, reštartujte počítač a otvorte ho znova.",
+  "Restart": "Reštartovať"
 }

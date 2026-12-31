@@ -1865,5 +1865,11 @@
   "Move or copy…": "ရွှေ့ရန် သို့မဟုတ် ကူးယူရန်…",
   "Unhide…": "ပြန်ပြရန်…",
   "Collapse the ribbon": "ဖဲကြိုးကို ခေါက်သိမ်းရန်",
-  "Always show the ribbon": "ဖဲကြိုးကို အမြဲပြရန်"
+  "Always show the ribbon": "ဖဲကြိုးကို အမြဲပြရန်",
+  "{name} stopped and needs to restart": "{name} ရပ်သွားသဖြင့် ပြန်လည်စတင်ရန် လိုအပ်သည်",
+  "{name} keeps stopping": "{name} ထပ်ခါထပ်ခါ ရပ်နေသည်",
+  "Work you have saved is safe.": "သင်သိမ်းဆည်းထားသော အလုပ်များ လုံခြုံပါသည်။",
+  "Changes you had not saved may be lost.": "မသိမ်းဆည်းရသေးသော ပြောင်းလဲမှုများ ပျောက်ဆုံးနိုင်သည်။",
+  "If it stops again, close {name}, restart your computer and open it again.": "ထပ်မံရပ်သွားပါက {name} ကို ပိတ်ပါ၊ သင့်ကွန်ပျူတာကို ပြန်လည်စတင်ပြီး ၎င်းကို ပြန်ဖွင့်ပါ။",
+  "Restart": "ပြန်လည်စတင်ရန်"
 }

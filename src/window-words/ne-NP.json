@@ -1865,5 +1865,11 @@
   "Move or copy…": "सार्नुहोस् वा प्रतिलिपि गर्नुहोस्…",
   "Unhide…": "देखाउनुहोस्…",
   "Collapse the ribbon": "रिबन खुम्च्याउनुहोस्",
-  "Always show the ribbon": "रिबन सधैँ देखाउनुहोस्"
+  "Always show the ribbon": "रिबन सधैँ देखाउनुहोस्",
+  "{name} stopped and needs to restart": "{name} बन्द भयो र यसलाई पुनः सुरु गर्नुपर्छ",
+  "{name} keeps stopping": "{name} बारम्बार बन्द भइरहेको छ",
+  "Work you have saved is safe.": "तपाईंले सुरक्षित गर्नुभएको काम सुरक्षित छ।",
+  "Changes you had not saved may be lost.": "तपाईंले सुरक्षित नगर्नुभएका परिवर्तनहरू हराउन सक्छन्।",
+  "If it stops again, close {name}, restart your computer and open it again.": "यो फेरि बन्द भएमा, {name} बन्द गर्नुहोस्, आफ्नो कम्प्युटर पुनः सुरु गर्नुहोस् र यसलाई फेरि खोल्नुहोस्।",
+  "Restart": "पुनः सुरु गर्नुहोस्"
 }

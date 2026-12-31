@@ -1865,5 +1865,11 @@
   "Move or copy…": "Flytta eller kopiera…",
   "Unhide…": "Ta fram…",
   "Collapse the ribbon": "Dölj menyfliksområdet",
-  "Always show the ribbon": "Visa alltid menyfliksområdet"
+  "Always show the ribbon": "Visa alltid menyfliksområdet",
+  "{name} stopped and needs to restart": "{name} slutade fungera och måste startas om",
+  "{name} keeps stopping": "{name} slutar fungera gång på gång",
+  "Work you have saved is safe.": "Det arbete du har sparat är säkert.",
+  "Changes you had not saved may be lost.": "Ändringar som du inte hade sparat kan gå förlorade.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Om det händer igen stänger du {name}, startar om datorn och öppnar det igen.",
+  "Restart": "Starta om"
 }

@@ -1865,5 +1865,11 @@
   "Move or copy…": "Flyt eller kopiér…",
   "Unhide…": "Vis…",
   "Collapse the ribbon": "Skjul båndet",
-  "Always show the ribbon": "Vis altid båndet"
+  "Always show the ribbon": "Vis altid båndet",
+  "{name} stopped and needs to restart": "{name} holdt op med at fungere og skal genstartes",
+  "{name} keeps stopping": "{name} holder gentagne gange op med at fungere",
+  "Work you have saved is safe.": "Det arbejde, du har gemt, er i sikkerhed.",
+  "Changes you had not saved may be lost.": "Ændringer, du ikke havde gemt, kan gå tabt.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Hvis det sker igen, skal du lukke {name}, genstarte computeren og åbne det igen.",
+  "Restart": "Genstart"
 }

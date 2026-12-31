@@ -1865,5 +1865,11 @@
   "Move or copy…": "Siirrä tai kopioi…",
   "Unhide…": "Näytä…",
   "Collapse the ribbon": "Kutista valintanauha",
-  "Always show the ribbon": "Näytä valintanauha aina"
+  "Always show the ribbon": "Näytä valintanauha aina",
+  "{name} stopped and needs to restart": "{name} lakkasi toimimasta ja se on käynnistettävä uudelleen",
+  "{name} keeps stopping": "{name} lakkaa toimimasta toistuvasti",
+  "Work you have saved is safe.": "Tallentamasi työ on turvassa.",
+  "Changes you had not saved may be lost.": "Tallentamattomat muutokset voivat kadota.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Jos näin käy uudelleen, sulje {name}, käynnistä tietokone uudelleen ja avaa se sitten taas.",
+  "Restart": "Käynnistä uudelleen"
 }

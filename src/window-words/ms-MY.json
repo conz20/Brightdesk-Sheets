@@ -1865,5 +1865,11 @@
   "Move or copy…": "Alih atau salin…",
   "Unhide…": "Nyahsembunyi…",
   "Collapse the ribbon": "Runtuhkan reben",
-  "Always show the ribbon": "Sentiasa tunjukkan reben"
+  "Always show the ribbon": "Sentiasa tunjukkan reben",
+  "{name} stopped and needs to restart": "{name} terhenti dan perlu dimulakan semula",
+  "{name} keeps stopping": "{name} kerap terhenti",
+  "Work you have saved is safe.": "Kerja yang telah anda simpan adalah selamat.",
+  "Changes you had not saved may be lost.": "Perubahan yang belum anda simpan mungkin hilang.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Jika ia terhenti lagi, tutup {name}, mulakan semula komputer anda dan buka semula.",
+  "Restart": "Mulakan semula"
 }

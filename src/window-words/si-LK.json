@@ -1865,5 +1865,11 @@
   "Move or copy…": "ගෙන යන්න හෝ පිටපත් කරන්න…",
   "Unhide…": "පෙන්වන්න…",
   "Collapse the ribbon": "රිබනය හකුළන්න",
-  "Always show the ribbon": "රිබනය සැමවිටම පෙන්වන්න"
+  "Always show the ribbon": "රිබනය සැමවිටම පෙන්වන්න",
+  "{name} stopped and needs to restart": "{name} නැවතී ඇති අතර යළි ආරම්භ කළ යුතුය",
+  "{name} keeps stopping": "{name} නැවත නැවතත් නවතී",
+  "Work you have saved is safe.": "ඔබ සුරැකි වැඩ ආරක්ෂිතයි.",
+  "Changes you had not saved may be lost.": "ඔබ නොසුරැකි වෙනස්කම් අහිමි විය හැකිය.",
+  "If it stops again, close {name}, restart your computer and open it again.": "එය නැවත නැවතුණහොත්, {name} වසා, ඔබේ පරිගණකය යළි ආරම්භ කර එය නැවත විවෘත කරන්න.",
+  "Restart": "යළි අරඹන්න"
 }

@@ -1865,5 +1865,11 @@
   "Move or copy…": "Hamisha au nakili…",
   "Unhide…": "Fichua…",
   "Collapse the ribbon": "Kunja utepe",
-  "Always show the ribbon": "Onyesha utepe kila wakati"
+  "Always show the ribbon": "Onyesha utepe kila wakati",
+  "{name} stopped and needs to restart": "{name} imesimama na inahitaji kuanzishwa upya",
+  "{name} keeps stopping": "{name} inaendelea kusimama",
+  "Work you have saved is safe.": "Kazi uliyohifadhi iko salama.",
+  "Changes you had not saved may be lost.": "Mabadiliko ambayo hukuhifadhi yanaweza kupotea.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Ikisimama tena, funga {name}, uwashe upya kompyuta yako kisha uifungue tena.",
+  "Restart": "Anzisha upya"
 }

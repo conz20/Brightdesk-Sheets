@@ -1865,5 +1865,11 @@
   "Move or copy…": "हलवा किंवा कॉपी करा…",
   "Unhide…": "दाखवा…",
   "Collapse the ribbon": "रिबन संकुचित करा",
-  "Always show the ribbon": "रिबन नेहमी दाखवा"
+  "Always show the ribbon": "रिबन नेहमी दाखवा",
+  "{name} stopped and needs to restart": "{name} बंद पडले आहे आणि पुन्हा सुरू करणे आवश्यक आहे",
+  "{name} keeps stopping": "{name} वारंवार बंद पडत आहे",
+  "Work you have saved is safe.": "तुम्ही जतन केलेले काम सुरक्षित आहे.",
+  "Changes you had not saved may be lost.": "तुम्ही जतन न केलेले बदल गमावले जाऊ शकतात.",
+  "If it stops again, close {name}, restart your computer and open it again.": "ते पुन्हा बंद पडल्यास, {name} बंद करा, तुमचा संगणक पुन्हा सुरू करा आणि ते पुन्हा उघडा.",
+  "Restart": "पुन्हा सुरू करा"
 }

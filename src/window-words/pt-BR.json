@@ -1865,5 +1865,11 @@
   "Move or copy…": "Mover ou copiar…",
   "Unhide…": "Reexibir…",
   "Collapse the ribbon": "Recolher a faixa de opções",
-  "Always show the ribbon": "Sempre mostrar a faixa de opções"
+  "Always show the ribbon": "Sempre mostrar a faixa de opções",
+  "{name} stopped and needs to restart": "O {name} parou e precisa ser reiniciado",
+  "{name} keeps stopping": "O {name} para repetidamente",
+  "Work you have saved is safe.": "O trabalho que você salvou está seguro.",
+  "Changes you had not saved may be lost.": "As alterações que você não salvou podem ser perdidas.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Se ele parar de novo, feche o {name}, reinicie o computador e abra-o novamente.",
+  "Restart": "Reiniciar"
 }

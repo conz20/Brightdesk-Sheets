@@ -1865,5 +1865,11 @@
   "Move or copy…": "Verplaatsen of kopiëren…",
   "Unhide…": "Zichtbaar maken…",
   "Collapse the ribbon": "Lint samenvouwen",
-  "Always show the ribbon": "Lint altijd weergeven"
+  "Always show the ribbon": "Lint altijd weergeven",
+  "{name} stopped and needs to restart": "{name} is gestopt en moet opnieuw worden gestart",
+  "{name} keeps stopping": "{name} stopt steeds opnieuw",
+  "Work you have saved is safe.": "Het werk dat u hebt opgeslagen, is veilig.",
+  "Changes you had not saved may be lost.": "Wijzigingen die u niet had opgeslagen, kunnen verloren gaan.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Als het opnieuw stopt, sluit u {name}, start u de computer opnieuw op en opent u het weer.",
+  "Restart": "Opnieuw starten"
 }
