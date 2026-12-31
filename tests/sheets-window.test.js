@@ -40,6 +40,36 @@ test('AutoSave on stores every change; off waits for Save', () => {
   assert.deepEqual(seen.at(-1), [false, false]);
 });
 
+test('the question before closing is asked in the chosen language, and in English without one', async () => {
+  const german = JSON.parse(read('window-words/de-DE.json'));
+  for (const [say, expected] of [
+    [undefined, ['Save', "Don't save", 'Cancel', 'Do you want to save your changes?']],
+    [text => german[text] ?? text, ['Speichern', 'Nicht speichern', 'Abbrechen', 'Möchten Sie Ihre Änderungen speichern?']]
+  ]) {
+    const window = Object.assign(new EventEmitter(), { isDestroyed: () => false, close: () => window.emit('close', { preventDefault() {} }) });
+    let asked = null;
+    const guard = guardUnsavedClose({
+      window,
+      productName: 'Brightdesk Sheets',
+      ...(say && { say }),
+      showMessageBox: async options => {
+        asked = options;
+        return { response: 2 };
+      },
+      finish: async () => true
+    });
+    guard.setUnsaved(true);
+    window.close();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual([...asked.buttons, asked.message], expected);
+    assert.equal(asked.detail === "AutoSave is off. If you don't save, your latest changes will be lost.", !say);
+  }
+  // The window sends the code of a language and never the words themselves.
+  assert.match(read('preload.js'), /setWindowLanguage: code => ipcRenderer\.invoke\('window:language', String\(code\)\)/);
+  assert.match(read('frame/desktop-frame.js'), /handle\('window:language', async code => \{\s+words = await readWords\(code\);/);
+  assert.match(read('main.js'), /readWords: code => readWindowWords\(code\)/);
+});
+
 test('closing with unsaved work asks, and Cancel or a failed save keeps the window open', async () => {
   for (const [response, saved, closes] of [
     [0, true, true],

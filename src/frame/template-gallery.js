@@ -137,7 +137,7 @@
     const picture = (item, number) =>
       make('img', {
         src: FOLDER + pictureName(item, { number }),
-        alt: `Picture of the ${item.name} template${(item.pictures || 1) > 1 ? `, part ${number}` : ''}`,
+        alt: `Preview: ${item.name}`,
         draggable: false
       });
 
@@ -155,7 +155,7 @@
         const item = list[at];
         box.setAttribute('aria-label', `${item.name} template`);
         const large = picture(item, 1);
-        const before = iconButton('before', 'Template before', 'bd-tpl-step');
+        const before = iconButton('before', 'Previous template', 'bd-tpl-step');
         const after = iconButton('after', 'Next template', 'bd-tpl-step');
         before.addEventListener('click', () => step(-1));
         after.addEventListener('click', () => step(1));
@@ -247,7 +247,7 @@
       const stage = make('div', { className: 'bd-tpl-stage' }, [make('p', { text: 'Getting the preview ready…' })]);
       const differences = make('div');
       previewOf(item).then(({ html, warnings }) => {
-        stage.replaceChildren(quietFrame(html, `Preview of ${item.name}`));
+        stage.replaceChildren(quietFrame(html, `Preview: ${item.name}`));
         if (warnings.length) differences.replaceChildren(make('h3', { text: 'What may look different' }), make('ul', {}, warnings.map(text => make('li', { text }))));
       });
       const close = iconButton('close', 'Close', 'bd-tpl-close');
@@ -289,7 +289,7 @@
     }
     const ownCard = (item, refresh) => {
       const page = make('span', { className: 'bd-tpl-page' }, [make('i', { text: FAMILY_MARK[item.family] || '' })]);
-      previewOf(item).then(({ html }) => page.prepend(quietFrame(html, `Picture of ${item.name}`)));
+      previewOf(item).then(({ html }) => page.prepend(quietFrame(html, `Preview: ${item.name}`)));
       const button = make('button', { type: 'button', className: 'bd-tpl-card', title: item.name }, [
         make('span', { className: 'bd-tpl-frame' }, [page]),
         make('span', {}, [make('b', { text: item.name }), make('small', { text: 'Your template' })])
@@ -349,7 +349,7 @@
     const startCard = start => {
       const button = make('button', { type: 'button', className: 'bd-tpl-card bd-tpl-blank' }, [
         make('span', { className: 'bd-tpl-frame' }, [
-          make('img', { src: FOLDER + pictureName(start), alt: `Picture of ${start.caption}`, draggable: false })
+          make('img', { src: FOLDER + pictureName(start), alt: `Preview: ${start.caption}`, draggable: false })
         ]),
         make('span', {}, [make('b', { text: start.caption }), make('small', { text: start.about || 'Start from nothing' })])
       ]);
