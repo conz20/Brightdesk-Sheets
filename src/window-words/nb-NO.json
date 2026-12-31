@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Noen formler kunne ikke leses, så resultatene vises i stedet: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Bilder ble utelatt fordi de er for store eller av en ukjent type: {count}",
   "More notices that are not shown: {count}": "Flere merknader som ikke vises: {count}",
-  "Always show the ribbon": "Vis alltid båndet"
+  "Always show the ribbon": "Vis alltid båndet",
+  "Formatting for the selected text": "Formatering for den merkede teksten",
+  "Clear contents": "Fjern innhold"
 }

@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Bazı formüller okunamadı, bu yüzden yerlerine sonuçları gösteriliyor: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Resimler çok büyük veya bilinmeyen türde olduğu için atlandı: {count}",
   "More notices that are not shown: {count}": "Gösterilmeyen diğer bildirimler: {count}",
-  "Always show the ribbon": "Şeridi her zaman göster"
+  "Always show the ribbon": "Şeridi her zaman göster",
+  "Formatting for the selected text": "Seçili metin için biçimlendirme",
+  "Clear contents": "İçeriği temizle"
 }

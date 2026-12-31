@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Hindi mabasa ang ilang formula, kaya ang mga sagot ang ipinapakita: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Mga larawang hindi isinama dahil masyadong malaki o hindi kilala ang uri: {count}",
   "More notices that are not shown: {count}": "Iba pang paunawang hindi ipinapakita: {count}",
-  "Always show the ribbon": "Palaging ipakita ang ribbon"
+  "Always show the ribbon": "Palaging ipakita ang ribbon",
+  "Formatting for the selected text": "Pag-format para sa napiling teksto",
+  "Clear contents": "I-clear ang mga nilalaman"
 }

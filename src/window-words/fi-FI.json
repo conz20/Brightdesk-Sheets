@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Joitakin kaavoja ei voitu lukea, joten niiden tulokset näytetään: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Kuvia jätettiin pois, koska ne ovat liian suuria tai tuntematonta tyyppiä: {count}",
   "More notices that are not shown: {count}": "Muita ilmoituksia, joita ei näytetä: {count}",
-  "Always show the ribbon": "Näytä valintanauha aina"
+  "Always show the ribbon": "Näytä valintanauha aina",
+  "Formatting for the selected text": "Valitun tekstin muotoilu",
+  "Clear contents": "Tyhjennä sisältö"
 }
