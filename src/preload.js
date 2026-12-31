@@ -1,4 +1,17 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer: bridge } = require('electron');
+
+// Electron puts "Error invoking remote method 'file:open': Error:" before every reason. People see only the reason.
+const ipcRenderer = {
+  async invoke(...request) {
+    try {
+      return await bridge.invoke(...request);
+    } catch (error) {
+      throw new Error(String(error?.message ?? error).replace(/^Error invoking remote method '[^']*': (?:\w*Error: )?/, ''));
+    }
+  },
+  on: (channel, listener) => bridge.on(channel, listener),
+  removeListener: (channel, listener) => bridge.removeListener(channel, listener)
+};
 
 const launchArgument = process.argv.find(argument => argument.startsWith('--brightdesk-app='));
 const launchAppId = launchArgument ? launchArgument.slice('--brightdesk-app='.length) : null;
@@ -11,6 +24,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
   getVersion: () => ipcRenderer.invoke('app:version'),
   openVoiceConversion: () => ipcRenderer.invoke('brightdesk:voice-conversion:open-manager'),
   setUnsavedChanges: unsaved => ipcRenderer.invoke('window:unsaved', unsaved === true),
+  setWindowLanguage: code => ipcRenderer.invoke('window:language', String(code)),
   setTitleBarDark: dark => ipcRenderer.invoke('window:title-bar-dark', dark === true),
   onFinishClose: finish => ipcRenderer.on('window:finish-close', async (_event, choice) => {
     let ready = false;

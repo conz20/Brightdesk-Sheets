@@ -10,7 +10,7 @@ const { BUILTIN_LANGUAGES, SHEETS_TRANSLATION_KEYS, validateWindowWords } = requ
 const src = path.join(__dirname, '..', 'src');
 const read = (...parts) => fs.readFileSync(path.join(src, ...parts), 'utf8');
 const wordsOf = code => validateWindowWords(JSON.parse(read('window-words', `${code}.json`)));
-const translated = BUILTIN_LANGUAGES.filter(language => language.code !== 'en-AU');
+const translated = BUILTIN_LANGUAGES.filter(language => !language.code.startsWith('en-'));
 const blanks = text => [...text.matchAll(/\{\w+\}/g)].map(match => match[0]).sort();
 
 function translatorFor(code) {
@@ -27,7 +27,7 @@ test('every language has every word of the window, with the same blanks', () => 
     assert.deepEqual(Object.keys(words).sort(), expected, code);
     for (const [english, shown] of Object.entries(words)) assert.deepEqual(blanks(shown), blanks(english), `${code}: ${english}`);
   }
-  assert.deepEqual(fs.readdirSync(path.join(src, 'window-words')).sort(), translated.map(language => language.file).sort());
+  assert.deepEqual(fs.readdirSync(path.join(src, 'window-words')).filter(file => !file.startsWith('en-')).sort(), translated.map(language => language.file).sort());
 });
 
 test('the newer languages have every word of the language page', () => {
@@ -509,4 +509,62 @@ test('every message of the Data Analysis tools is shown in every language', () =
     const say = translatorFor(code);
     for (const message of messages) assert.notEqual(say(message), message, `${code}: ${message}`);
   }
+});
+
+test('spoken descriptions, rare messages and the question before closing are shown in every language', () => {
+  const samples = [
+    "Don't save", 'Do you want to save your changes?', "AutoSave is off. If you don't save, your latest changes will be lost.",
+    'Arrow keys move it, Delete removes it.', 'Page break above row 5', 'Page break left of column B', 'Begin a new page above row 5',
+    'Take away the break left of column B', 'Repeat columns A to C', 'Open rows 2 to 5', 'Fold away columns B to D', 'Show rows up to level 2',
+    'Grouped 3 rows. Fold them away with the − beside them.', 'Inserted 1 row', 'Inserted 3 columns', 'Deleted 12 rows', 'Deleted 1 column',
+    'Formatted 3 rows × 2 columns', 'Formatting cleared from A1', 'Range A1:B2 · 4 cells', 'Next, the marked part becomes 5.',
+    'PivotChart of A1:B5', 'Only what is in A1 is kept. The other 3 filled cells will be emptied.',
+    'Dictation could not start.', 'Move to the next part of the window', 'No shortcut has those words', 'Previous template', 'Part 2',
+    'This file could not be imported.', 'The row is outside the supported spreadsheet range.', 'Adding a row would exceed the 250,000-cell limit.'
+  ];
+  for (const { code } of translated) {
+    const translate = translatorFor(code);
+    // Filipino uses some of the English words, but no whole phrase stays the same.
+    assert.deepEqual(samples.filter(text => translate(text) === text), [], code);
+    for (const [text, kept] of [
+      ['There is no sheet called My “plan”.', 'My “plan”'],
+      ['Only Town: Perth', 'Perth'],
+      ['Next, A1*2 becomes 10.', 'A1*2'],
+      ['Fold away columns B to AD', 'AD'],
+      ['Range A1:B2 · 4 cells', 'A1:B2']
+    ])
+      assert.ok(translate(text).includes(kept), `${code}: ${translate(text)}`);
+  }
+});
+
+test('the reason of a failure is translated too, and a name that somebody typed is not', () => {
+  const german = translatorFor('de-DE');
+  assert.equal(
+    german('Could not add row: The worksheet has reached the 1,048,576-row limit.'),
+    'Zeile konnte nicht hinzugefügt werden: Das Blatt hat die Grenze von 1.048.576 Zeilen erreicht.'
+  );
+  assert.equal(german('There is no sheet called Total.'), 'Es gibt kein Blatt namens Total.');
+});
+
+test('charts, pictures, slicers, timelines and page breaks say what they are in the chosen language', () => {
+  // They lie on the cells, which the translator never touches, so each of them asks for its own words.
+  for (const [file, texts] of [
+    ['sheets-objects.js', ["say('Picture')", "say('Slicer')", "say('(empty)')", "say('Arrow keys move it, Delete removes it.')", "'aria-label', say(label)"]],
+    ['sheets-draw-window.js', ["say('Timeline')", 'say(caption)', "say('No cell is chosen')"]],
+    ['sheets-tools.js', ["say('Chart')"]],
+    ['sheets-views-window.js', ['say(`Page break above row ${line + 1}`)', 'say(`Page break left of column ${letter(line)}`)']]
+  ])
+    for (const text of texts) assert.ok(read(file).includes(text), `${file}: ${text}`);
+  const words = read('window-words.js');
+  assert.match(words, /OPENED = '[^']*dialog\.bd-keys, #bd-dictation/);
+  assert.match(words, /ATTRIBUTES = \[[^\]]*'aria-description'[^\]]*'alt'\]/);
+});
+
+test('every shortcut that all products share has a word in every language', () => {
+  const shared = read('frame', 'shortcuts.js');
+  const start = shared.indexOf('const COMMON');
+  const does = [...shared.slice(start, shared.indexOf('];', start)).matchAll(/does: '([^']+)'/g)].map(match => match[1]);
+  assert.ok(does.length > 12, `only ${does.length} were found`);
+  for (const { code } of translated) assert.deepEqual(does.filter(text => !wordsOf(code)[text]), [], code);
+  assert.match(shared, /part\.dataset\.ownWords = '';\s+part\.dir = 'ltr';/, 'keys are not translated');
 });

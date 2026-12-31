@@ -2166,6 +2166,8 @@ function showDisplayLanguage() {
   const english = installedPack('en-AU')?.translations || {};
   // Labels such as Bold come from the language pack itself, so their English names are read from there.
   const names = Object.entries(pack?.translations || {}).filter(([key]) => /^(?:common|ribbon)\./.test(key) && english[key]);
+  // The question before closing is asked by the computer, so the desktop side needs the language too.
+  void window.brightdesk.setWindowLanguage?.(state.displayLanguage)?.catch(error => console.warn('The question before closing stays in English.', error));
   window.BrightdeskWindowWords.setWords(pack?.windowWords, Object.fromEntries(names.map(([key, shown]) => [shown, english[key]])), wordsInWorkbook);
 }
 // The language of this computer sets the menus, spelling, dictation and typing font the first time
@@ -2624,11 +2626,12 @@ async function openFile(choose = () => window.brightdesk.openFile()) {
       ? data.warnings.filter(item => typeof item === 'string' && item.trim()).slice(0, 20)
       : [];
     if (warnings.length) {
+      const { say } = window.BrightdeskWindowWords;
       const remaining = data.warnings.length > warnings.length
-        ? '\n\n' + (data.warnings.length - warnings.length) + ' additional notice(s) were not shown.'
+        ? '\n\n' + say(`More notices that are not shown: ${data.warnings.length - warnings.length}`)
         : '';
       setStatus('File opened with import notices');
-      window.alert('The file opened, but some information was not imported:\n\n' + warnings.join('\n') + remaining);
+      window.alert(say('The file opened, but some information was not imported:') + '\n\n' + warnings.map(text => say(text)).join('\n') + remaining);
     } else {
       setStatus('File opened');
     }
