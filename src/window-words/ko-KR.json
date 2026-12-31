@@ -1865,5 +1865,7 @@
   "Move or copy…": "이동 또는 복사…",
   "Unhide…": "숨기기 취소…",
   "Collapse the ribbon": "리본 축소",
-  "Always show the ribbon": "항상 리본 표시"
+  "Always show the ribbon": "항상 리본 표시",
+  "Formatting for the selected text": "선택한 텍스트 서식",
+  "Clear contents": "내용 지우기"
 }

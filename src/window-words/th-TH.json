@@ -1865,5 +1865,7 @@
   "Move or copy…": "ย้ายหรือคัดลอก…",
   "Unhide…": "ยกเลิกการซ่อน…",
   "Collapse the ribbon": "ยุบ Ribbon",
-  "Always show the ribbon": "แสดง Ribbon เสมอ"
+  "Always show the ribbon": "แสดง Ribbon เสมอ",
+  "Formatting for the selected text": "การจัดรูปแบบสำหรับข้อความที่เลือก",
+  "Clear contents": "ล้างเนื้อหา"
 }
