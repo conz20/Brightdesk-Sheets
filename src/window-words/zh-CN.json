@@ -1863,5 +1863,7 @@
   "Clear selection": "清除选择",
   "Teal": "蓝绿色",
   "Move or copy…": "移动或复制…",
-  "Unhide…": "取消隐藏…"
+  "Unhide…": "取消隐藏…",
+  "Collapse the ribbon": "折叠功能区",
+  "Always show the ribbon": "始终显示功能区"
 }
