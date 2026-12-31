@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "تعذرت قراءة بعض الصيغ، لذلك تظهر نتائجها بدلاً منها: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "تم استبعاد صور لأنها كبيرة جدًا أو من نوع غير معروف: {count}",
   "More notices that are not shown: {count}": "ملاحظات أخرى غير معروضة: {count}",
-  "Always show the ribbon": "إظهار الشريط دائماً"
+  "Always show the ribbon": "إظهار الشريط دائماً",
+  "Formatting for the selected text": "تنسيق النص المحدد",
+  "Clear contents": "مسح المحتويات"
 }

@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Néhány képletet nem sikerült beolvasni, ezért helyettük az eredményük látható: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Képek maradtak ki, mert túl nagyok vagy ismeretlen típusúak: {count}",
   "More notices that are not shown: {count}": "További, meg nem jelenített értesítések: {count}",
-  "Always show the ribbon": "Menüszalag megjelenítése mindig"
+  "Always show the ribbon": "Menüszalag megjelenítése mindig",
+  "Formatting for the selected text": "A kijelölt szöveg formázása",
+  "Clear contents": "Tartalom törlése"
 }

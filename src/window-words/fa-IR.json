@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "برخی فرمول‌ها خوانده نشدند، پس به‌جای آن‌ها نتیجه‌شان نشان داده می‌شود: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "تصویرهایی کنار گذاشته شدند، چون خیلی بزرگ یا از نوعی ناشناخته‌اند: {count}",
   "More notices that are not shown: {count}": "اعلان‌های دیگری که نشان داده نشده‌اند: {count}",
-  "Always show the ribbon": "همیشه نوار ابزار نمایش داده شود"
+  "Always show the ribbon": "همیشه نوار ابزار نمایش داده شود",
+  "Formatting for the selected text": "قالب‌بندی متن انتخاب‌شده",
+  "Clear contents": "پاک کردن محتوا"
 }

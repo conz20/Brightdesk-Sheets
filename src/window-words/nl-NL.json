@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Sommige formules konden niet worden gelezen, daarom worden de uitkomsten getoond: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Afbeeldingen zijn weggelaten omdat ze te groot zijn of van een onbekend type: {count}",
   "More notices that are not shown: {count}": "Meer meldingen die niet worden getoond: {count}",
-  "Always show the ribbon": "Lint altijd weergeven"
+  "Always show the ribbon": "Lint altijd weergeven",
+  "Formatting for the selected text": "Opmaak voor de geselecteerde tekst",
+  "Clear contents": "Inhoud wissen"
 }

@@ -2490,6 +2490,18 @@ async function changeProofingLanguage(code, byPerson = true) {
   } catch (error) { $('proofing-status').textContent = error.message; }
 }
 
+// Draws the window again without losing the words of a person who is already typing while Sheets is still starting.
+function drawKeepingWords(draw) {
+  const surface = wordsSurface(document.activeElement);
+  if (!surface) return draw();
+  noteChosenWords(surface);
+  const words = keptWords;
+  const isEdited = surface.dataset.edited === 'true';
+  draw();
+  returnToWords(words);
+  const now = wordsSurface(document.activeElement);
+  if (now && isEdited) now.dataset.edited = 'true';
+}
 function render() {
   window.BrightdeskI18n.localizeStaticElements();
   document.querySelectorAll('.nav[data-app]').forEach(btn => {
@@ -2820,5 +2832,5 @@ loadLocal();if(launchAppId==='sheets')startSheetsWindow();$('platform').textCont
   state.fontFamilies = await readFontFamilies();
   applyTypingFont();
   try { await followComputerLanguage(); } catch (error) { console.warn('The language of this computer could not be used.', error); }
-  render();
+  drawKeepingWords(render);
 })();

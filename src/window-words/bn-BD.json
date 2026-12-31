@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "কিছু সূত্র পড়া যায়নি, তাই তার বদলে সেগুলোর ফল দেখানো হয়েছে: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "ছবি বাদ দেওয়া হয়েছে, কারণ সেগুলো খুব বড় বা অজানা ধরনের: {count}",
   "More notices that are not shown: {count}": "আরও বিজ্ঞপ্তি যা দেখানো হয়নি: {count}",
-  "Always show the ribbon": "সর্বদা রিবন দেখান"
+  "Always show the ribbon": "সর্বদা রিবন দেখান",
+  "Formatting for the selected text": "নির্বাচিত লেখার বিন্যাস",
+  "Clear contents": "বিষয়বস্তু সাফ করুন"
 }

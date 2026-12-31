@@ -2075,5 +2075,7 @@
   "Some formulas could not be read, so their answers are shown instead: {name}": "Baadhi ya fomula hazikuweza kusomwa, kwa hivyo majibu yake yanaonyeshwa badala yake: {name}",
   "Pictures were left out, because they are too large or of an unknown kind: {count}": "Picha ziliachwa kwa sababu ni kubwa mno au za aina isiyojulikana: {count}",
   "More notices that are not shown: {count}": "Arifa zaidi ambazo hazionyeshwi: {count}",
-  "Always show the ribbon": "Onyesha utepe kila wakati"
+  "Always show the ribbon": "Onyesha utepe kila wakati",
+  "Formatting for the selected text": "Uumbizaji wa maandishi yaliyochaguliwa",
+  "Clear contents": "Futa maudhui"
 }
