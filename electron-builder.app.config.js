@@ -40,6 +40,10 @@ const appFiles = appId === 'sheets'
   ? ['src/**/*', 'native/brightdesk_engine.node', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt']
   : ['src/**/*', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'];
 
+// The macOS install window and the details for Linux software centres belong to Sheets only.
+const macWindow = appId === 'sheets' ? require('./installer/mac-window/layout') : null;
+const storeDetails = `org.brightdesk.${appId}.metainfo.xml`;
+
 module.exports = {
   appId: `org.brightdesk.${appId}`,
   productName: 'Brightdesk ' + appName,
@@ -91,7 +95,15 @@ module.exports = {
     artifactName: 'Brightdesk-' + appSlug + '-${version}-${arch}.${ext}'
   },
   dmg: {
-    license: 'TERMS_AND_CONDITIONS.txt'
+    license: 'TERMS_AND_CONDITIONS.txt',
+    ...(macWindow
+      ? {
+          // The sharper background@2x.png beside it is found by itself.
+          background: 'installer/mac-window/background.png',
+          iconSize: macWindow.iconSize,
+          contents: [{ ...macWindow.program }, { ...macWindow.applications, type: 'link', path: '/Applications' }]
+        }
+      : {})
   },
   pkg: {
     license: 'TERMS_AND_CONDITIONS.txt',
@@ -100,6 +112,9 @@ module.exports = {
     installLocation: '/Applications',
     // Otherwise macOS may put it over a copy it finds elsewhere, such as in Downloads, and leave Applications empty.
     isRelocatable: false
+  },
+  deb: {
+    ...(macWindow ? { fpm: [`${path.join(__dirname, 'installer/linux', storeDetails)}=/usr/share/metainfo/${storeDetails}`] } : {})
   },
   linux: {
     ...(fileTypes ? { fileAssociations: fileTypes } : {}),
