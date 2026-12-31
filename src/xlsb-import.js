@@ -492,7 +492,7 @@ async function parseXlsb(buffer) {
   for (const { name, part, hidden } of book.sheets) {
     const page = part && /worksheets\//.test(part) ? await read(part) : null;
     if (!page) {
-      warnings.push(`The sheet ${name} is not a sheet of cells, so it was left out.`);
+      warnings.push(`This is not a sheet of cells, so it was left out: ${name}`);
       continue;
     }
     const { cells, styles, merges, groups, missed } = readSheet(page, {
@@ -501,7 +501,7 @@ async function parseXlsb(buffer) {
       looks,
       count
     });
-    if (missed) warnings.push(`${missed} formula${missed === 1 ? '' : 's'} on ${name} could not be read. The answer is there instead.`);
+    if (missed) warnings.push(`Some formulas could not be read, so their answers are shown instead: ${name} (${missed})`);
     const extras = {
       ...(merges.length ? { merges } : {}),
       ...(groups.length ? { groups } : {})
