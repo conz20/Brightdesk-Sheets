@@ -17,16 +17,10 @@ const profile = process.env.BRIGHTDESK_CURSOR_PROFILE;
 const resultFile = process.env.BRIGHTDESK_CURSOR_RESULT;
 app.setPath("userData", profile);
 app.setAppPath(root);
-const terms = fs.readFileSync(
-  path.join(root, "TERMS_AND_CONDITIONS.txt"),
-  "utf8",
-);
+const terms = fs.readFileSync(path.join(root, "TERMS_AND_CONDITIONS.txt"), "utf8");
 fs.writeFileSync(
   path.join(profile, "terms-acceptance.json"),
-  JSON.stringify({
-    accepted: true,
-    termsSha256: crypto.createHash("sha256").update(terms).digest("hex"),
-  }),
+  JSON.stringify({ accepted: true, termsSha256: crypto.createHash("sha256").update(terms).digest("hex") }),
 );
 // Nothing in this check should ask a question; answer "no" if anything does.
 dialog.showMessageBox = async () => ({ response: 1 });
@@ -61,18 +55,11 @@ async function drive(window) {
   window.focus();
   contents.focus();
   contents.debugger.attach("1.3");
-  const send = (method, params) =>
-    contents.debugger.sendCommand(method, params);
+  const send = (method, params) => contents.debugger.sendCommand(method, params);
 
   async function clickAt(x, y) {
     for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) {
-      await send("Input.dispatchMouseEvent", {
-        type,
-        x,
-        y,
-        button: "left",
-        clickCount: 1,
-      });
+      await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
     }
     await wait(200);
   }
@@ -86,32 +73,19 @@ async function drive(window) {
     })()`);
   async function click(selector, match) {
     const box = await centre(selector, match);
-    if (!box)
-      throw new Error(`Nothing to click for ${selector} ${match || ""}`);
+    if (!box) throw new Error(`Nothing to click for ${selector} ${match || ""}`);
     await clickAt(box.x, box.y);
   }
   const typeWords = async (words) => {
-    for (const letter of words)
-      await send("Input.insertText", { text: letter });
+    for (const letter of words) await send("Input.insertText", { text: letter });
     await wait(300);
   };
   async function press(key, keyCode) {
-    await send("Input.dispatchKeyEvent", {
-      type: "rawKeyDown",
-      key,
-      code: key,
-      windowsVirtualKeyCode: keyCode,
-    });
-    await send("Input.dispatchKeyEvent", {
-      type: "keyUp",
-      key,
-      code: key,
-      windowsVirtualKeyCode: keyCode,
-    });
+    await send("Input.dispatchKeyEvent", { type: "rawKeyDown", key, code: key, windowsVirtualKeyCode: keyCode });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode: keyCode });
     await wait(200);
   }
-  const cell = (row, col) =>
-    `input.grid-cell[data-row="${row}"][data-col="${col}"]`;
+  const cell = (row, col) => `input.grid-cell[data-row="${row}"][data-col="${col}"]`;
   // Moves the cursor in the cell being written in, as the arrow keys do.
   const cursorTo = async (row, col, at) => {
     await page(`(() => {
@@ -168,8 +142,7 @@ async function drive(window) {
   }
   // A. Writing in A1: the font picked with the cursor between words waits for the characters typed next.
   await click(cell(0, 0));
-  await typeWords("Hello world");
-  await cursorTo(0, 0, 5);
+  await typeWords("Hello world");  await cursorTo(0, 0, 5);
   await pickFont("IBM Plex Sans");
   await record("A1 font picked at the cursor", "A1");
   await typeWords(" big");
