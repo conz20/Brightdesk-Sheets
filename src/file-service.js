@@ -774,7 +774,7 @@ async function openOfficeFile(filePath, { password } = {}) {
       ...(drawings.left
         ? {
             warnings: [
-              `${drawings.left} picture${drawings.left === 1 ? ' was' : 's were'} left out, because ${drawings.left === 1 ? 'it is' : 'they are'} too large or not a PNG, JPEG, GIF or WebP picture.`
+              `Pictures were left out, because they are too large or of an unknown kind: ${drawings.left}`
             ]
           }
         : {})

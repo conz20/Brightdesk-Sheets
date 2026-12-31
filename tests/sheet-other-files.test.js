@@ -257,7 +257,7 @@ test('formulas in an XLSB file are turned back into words', async () => {
   assert.equal(third[6], '=(F2%)');
   assert.equal(fourth[6], '=(F3%)');
   assert.deepEqual(opened.formulaDefinitions.namedRanges, [{ name: 'Rate', reference: "'My sheet'!$A$1" }]);
-  assert.match(opened.warnings[0], /1 formula on Costs/);
+  assert.match(opened.warnings[0], /answers are shown instead: Costs \(1\)$/);
 });
 test('a damaged XLSB file is refused in plain words', async () => {
   await assert.rejects(open('x.xlsb', Buffer.from('no')), /cannot be opened/);
