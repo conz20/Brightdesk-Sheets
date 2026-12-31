@@ -283,20 +283,42 @@ async function main() {
       await pressRibbon(page, 'Bold');
       const family = await page.run(`async () => {
         const library = (await window.brightdeskFonts.call('getLibrary')).value;
-        const ready = new Set(library.families.filter(item => item.distribution === 'bundled' && item.status === 'ready').map(item => item.family));
-        const select = document.querySelector('#toolbar select[aria-label="Font"]');
-        const pick = [...select.options].map(option => option.value).find(name => ready.has(name) && name !== select.value);
-        if (!pick) return null;
-        select.value = pick;
-        select.dispatchEvent(new Event('change', { bubbles: true }));
-        return pick;
+        const root = document.querySelector('#toolbar .bd-font-menu[data-kind="font"]');
+        const input = root?.querySelector('input.bd-input[role="combobox"]');
+        const source = document.querySelector('#toolbar select[aria-label="Font"]');
+        if (!root || !input || !source) return null;
+        const ready = library.families.find(item =>
+          item.distribution === 'bundled' &&
+          item.status === 'ready' &&
+          item.family !== source.value
+        );
+        if (!ready) return null;
+        // Use the same visible picker a customer uses. Its activation path updates
+        // the hidden native select and dispatches both input and change events.
+        input.focus();
+        input.value = ready.family;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        const option = [...root.querySelectorAll('.bd-list-row')].find(row => row.dataset.id === ready.id);
+        if (!option) return null;
+        option.click();
+        return ready.family;
       }`);
-      if (!family) throw new Error('No bundled font other than the current one is offered in the Font box.');
-      await page.run(`() => {
-        const select = document.querySelector('#toolbar select[aria-label="Font size"]');
-        select.value = '14';
-        select.dispatchEvent(new Event('change', { bubbles: true }));
+      if (!family) throw new Error('No different bundled font could be selected through the visible Font picker.');
+      await until('the font picker to select the chosen bundled family', () =>
+        page.run(`name => document.querySelector('#toolbar select[aria-label="Font"]')?.value === name`, family), 10);
+      const selectedSize = await page.run(`() => {
+        const root = document.querySelector('#toolbar .bd-font-menu[data-kind="size"]');
+        const input = root?.querySelector('input.bd-input[role="combobox"]');
+        if (!root || !input) return null;
+        input.click();
+        const option = [...root.querySelectorAll('.bd-size-row')].find(row => row.textContent.trim() === '14');
+        if (!option) return null;
+        option.click();
+        return root.querySelector('input.bd-input')?.value;
       }`);
+      if (selectedSize !== '14') throw new Error('Font size 14 could not be selected through the visible size picker.');
+      await until('the hidden font-size value to update', () =>
+        page.run(`() => document.querySelector('#toolbar select[aria-label="Font size"]')?.value === '14'`), 10);
       const look = await until('the heading cell to be formatted', async () => {
         const style = (await workbook(page)).styles?.A1;
         return style?.bold === true && style.fontFamily === family && Number(style.fontSize) === 14 ? style : false;
