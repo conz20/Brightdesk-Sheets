@@ -299,7 +299,7 @@
     sameLength([y, ...xs]);
     const [n, k] = [y.values.length, xs.length];
     const free = n - k - 1;
-    if (free < 1) throw new Error(`There are too few rows. ${k} column${k === 1 ? '' : 's'} need at least ${k + 2}.`);
+    if (free < 1) throw new Error(`There are too few rows. At least ${k + 2} are needed.`);
     const middles = xs.map(({ values }) => mean(values));
     const sizes = xs.map(({ values }) => Math.sqrt(spread(values)) || 1);
     const tidy = xs.map(({ values }, at) => values.map(value => (value - middles[at]) / sizes[at]));
