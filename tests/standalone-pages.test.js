@@ -20,7 +20,9 @@ test('Brightdesk Pages product seed is locked to Pages', () => {
   const root = path.resolve(__dirname, '..');
   const output = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-pages-'));
   try {
-    const result = createProductRepositorySeeds({ rootDir: root, outputDir: output });
+    const result = createProductRepositorySeeds({ rootDir: root, outputDir: output, appIds: ['pages'] });
+    assert.deepEqual(result.repositories.map(item => item.appId), ['pages']);
+    assert.deepEqual(fs.readdirSync(output).sort(), ['Brightdesk-Pages', 'README-START-HERE.md']);
     const pages = result.repositories.find(item => item.appId === 'pages');
     assert.ok(pages);
     const destination = pages.path;
@@ -33,6 +35,18 @@ test('Brightdesk Pages product seed is locked to Pages', () => {
     assert.ok(fs.statSync(path.join(destination, 'assets', 'brightdesk-product.svg')).size > 0);
     assert.ok(fs.statSync(path.join(destination, 'assets', 'social-preview.svg')).size > 0);
     assert.ok(fs.existsSync(path.join(destination, '.github', 'workflows', 'product-installers.yml')));
+  } finally {
+    fs.rmSync(output, { recursive: true, force: true });
+  }
+});
+
+test('a product folder can only be made for one of the ten products', () => {
+  const root = path.resolve(__dirname, '..');
+  const output = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-pages-'));
+  try {
+    assert.throws(() => createProductRepositorySeeds({ rootDir: root, outputDir: output, appIds: ['outlook'] }), /outlook is not one of them/);
+    assert.throws(() => createProductRepositorySeeds({ rootDir: root, outputDir: output, appIds: [] }), /Choose one or more/);
+    assert.deepEqual(fs.readdirSync(output), [], 'nothing is written when the choice is refused');
   } finally {
     fs.rmSync(output, { recursive: true, force: true });
   }

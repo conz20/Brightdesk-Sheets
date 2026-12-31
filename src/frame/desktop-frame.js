@@ -6,6 +6,7 @@ const { guardUnsavedClose } = require('./unsaved-close-guard');
 const { buildEmailLink } = require('./email-link');
 const { createPrintService } = require('../vendor/brightdesk-printing/desktop/print-service');
 const { createSpeechService } = require('./speech-service');
+const { registerBackupDictation } = require('@brightdesk/voice/electron/dictation-backup');
 const { canGrantSpeechMediaPermission, canCheckSpeechMediaPermission } = require('./speech-permissions');
 
 const HEIGHT = 40;
@@ -29,8 +30,17 @@ function createDesktopFrame({ electron, productName, accent }) {
     folders: [path.join(process.resourcesPath, 'speech-model'), path.join(__dirname, '..', '..', 'release', 'speech-model')]
   });
 
+  // Brightdesk Voice, the backup when the speech service above cannot start. Its host and
+  // dictation pack are in resources/native-host; a copy without them registers nothing.
+  const backup = registerBackupDictation({
+    ipcMain,
+    resourcesPath: process.resourcesPath || path.join(__dirname, '..', '..'),
+    isTrustedSender: event => Boolean(window) && event.sender === window.webContents && event.senderFrame === window.webContents.mainFrame
+  });
+
   app.on('before-quit', () => {
     quitting = true;
+    void backup.dispose();
   });
 
   const handle = (channel, action) =>
@@ -74,6 +84,7 @@ function createDesktopFrame({ electron, productName, accent }) {
   handle('speech:start', language => speech.start(language));
   handle('speech:recognise', samples => speech.recognise(samples));
   handle('speech:stop', () => speech.stop());
+  handle('speech:backup-available', () => backup.available);
   handle('speech:arm-microphone', async () => {
     if (process.platform === 'darwin') await systemPreferences.askForMediaAccess('microphone');
     microphoneUntil = Date.now() + 10_000;
@@ -127,6 +138,7 @@ function createDesktopFrame({ electron, productName, accent }) {
           },
     attach(opened) {
       window = opened;
+      const ownerId = opened.webContents.id;
       guard = guardUnsavedClose({
         window,
         productName,
@@ -143,6 +155,7 @@ function createDesktopFrame({ electron, productName, accent }) {
       window.on('closed', () => {
         microphoneUntil = 0;
         speech.stop();
+        void backup.ownerDestroyed(ownerId);
         window = null;
       });
       guardMicrophone();

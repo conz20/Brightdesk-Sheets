@@ -24,6 +24,7 @@ jobs:
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -euo pipefail
@@ -55,6 +56,25 @@ jobs:
 
           printf 'Changed files:\n'
           printf '  %s\n' "$changed_files"
+
+          # Dependabot cannot edit README.md. Its pull requests that only change dependency and
+          # workflow files are let through; anything else added to them still needs a README update.
+          if [[ "$EVENT_NAME" == "pull_request" && "$PR_AUTHOR" == "dependabot[bot]" ]]; then
+            only_dependencies=true
+            while IFS= read -r file; do
+              case "$file" in
+                package.json|package-lock.json|npm-shrinkwrap.json|*/package.json|*/package-lock.json|Cargo.toml|Cargo.lock|*/Cargo.toml|*/Cargo.lock|.github/workflows/*|.github/actions/*|.github/dependabot.yml)
+                  ;;
+                *)
+                  only_dependencies=false
+                  ;;
+              esac
+            done < <(git diff --name-only "$DIFF_RANGE")
+            if [[ "$only_dependencies" == "true" ]]; then
+              echo "This Dependabot pull request only changes dependency and workflow files, so no README update is required."
+              exit 0
+            fi
+          fi
 
           readme_changed=false
           non_markdown_changed=false

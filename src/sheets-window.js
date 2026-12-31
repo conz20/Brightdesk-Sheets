@@ -104,8 +104,8 @@ function startSheetsWindow() {
     ],
     read: readSheetsForSaving,
     write: storeDocuments,
-    scopes: [
-      { id: 'sheet', caption: 'Print active sheet', note: 'Only the sheet that is open' },
+    scopes: () => [
+      { id: 'sheet', caption: 'Print active sheet', note: activeDoc().extras?.area ? 'Print area' : 'Only the sheet that is open' },
       { id: 'workbook', caption: 'Print entire workbook', note: 'Every sheet that is not hidden' },
       { id: 'selection', caption: 'Print selection', note: 'Only the chosen cells' }
     ],
@@ -349,7 +349,10 @@ function preparePrintedSheet() {
     return cellRaw(row, col) !== '' || Boolean(style.fill || style.border);
   };
   const lastColumn = cells.map((line, row) => line.findLastIndex((value, col) => filled(row, col)));
-  const chosen = sheetsPrintArea === 'selection' ? currentSheetRange() : null;
+  // The print area is kept with the sheet. Chosen cells go before it, as in Excel.
+  const area = activeDoc().extras?.area;
+  const isSelection = sheetsPrintArea === 'selection';
+  const chosen = isSelection ? currentSheetRange() : area;
   const top = chosen ? chosen.top : 0;
   const left = chosen ? chosen.left : 0;
   const bottom = chosen ? chosen.bottom : lastColumn.findLastIndex(col => col >= 0);
@@ -430,7 +433,11 @@ function preparePrintedSheet() {
       cell.style.outline = '';
     }
   }
-  if (!chosen) paper.append(...SHEET_TOOLS.chartsForPaper(), ...SHEET_OBJECTS.picturesForPaper(), ...SHEET_DRAW.shapesForPaper());
+  // With a print area, only what lies on it is printed.
+  const shownRows = new Set(visible);
+  const heightOf = row => rowHeights.get(row) ?? 22;
+  const isPrinted = place => !area || window.BrightdeskSheetPaper.isOnArea(place, area, { widthOf, heightOf, isShownRow: row => row >= cells.length || shownRows.has(row), isShownColumn });
+  if (!isSelection) paper.append(...SHEET_TOOLS.chartsForPaper(isPrinted), ...SHEET_OBJECTS.picturesForPaper(isPrinted), ...SHEET_DRAW.shapesForPaper(isPrinted));
   document.body.append(paper);
   if (sheetsPrintScaling) shrinkPrintedSheet(paper, sheetsPrintScaling);
 }
@@ -713,7 +720,8 @@ function findInSheet() {
 /* ---------- ribbon ---------- */
 function addSheetsHomeRibbon(toolbar) {
   const { tool, group, stack, choice, menu } = window.BrightdeskFrame;
-  const style = selectedCellStyle();
+  // The chosen characters' look, or the look waiting at the cursor, over the cell's own.
+  const style = { ...selectedCellStyle(), ...(chosenWordsLook() || {}) };
   const clipboard = group(toolbar, 'Clipboard');
   tool(clipboard, {
     icon: 'paste',

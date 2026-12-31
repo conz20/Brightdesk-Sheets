@@ -879,8 +879,8 @@ const SHEET_DRAW = (() => {
     if (updates.length) withSheetCalculator(() => updates.forEach(update => update()));
     return made;
   }
-  const shapesForPaper = () =>
-    (extras().shapes || []).map(item => {
+  const shapesForPaper = (isPrinted = () => true) =>
+    (extras().shapes || []).filter(item => isPrinted(item.place)).map(item => {
       const holder = make('figure', { className: 'sheet-paper-shape' }, figureOf(item));
       Object.assign(holder.style, {
         width: `${item.place.width}px`,
