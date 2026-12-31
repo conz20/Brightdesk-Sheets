@@ -457,3 +457,56 @@ test('the filter menu is translated, and the values from the cells stay as they 
   assert.match(read('styles.css'), /\.sheet-filter-footer\{\s+display:flex;\s+flex-wrap:wrap;/);
   assert.match(code, /filterButton\.title = window\.BrightdeskWindowWords\.say\(/);
 });
+
+test('every word in the answers of the Data Analysis tools is shown in every language', () => {
+  const stats = require('../src/sheet-statistics.js');
+  const study = read('sheets-study-window.js');
+  const typed = 'Mean';
+  const a = { name: typed, values: [12, 15, 11, 19, 14, 18, 16, 13] };
+  const b = { name: typed, values: [14, 18, 15, 17, 20, 21, 16, 19] };
+  const sure = 0.95;
+  const grid = [[4, 6], [5, 8], [7, 5], [9, 6]];
+  const answers = [
+    stats.describe([a, b, { name: typed, values: [1, 2] }], sure),
+    stats.correlation([a, b]),
+    ...['paired', 'equal', 'unequal'].map(kind => stats.tTest(a, b, { kind, sure })),
+    stats.zTest(a, b, { varianceA: 7, varianceB: 6, sure }),
+    stats.fTest(a, b, { sure }),
+    stats.anova([a, b], { sure }),
+    stats.anovaTwo(grid, { sure }),
+    stats.anovaRepeated(grid, 2, { sure }),
+    stats.regression(a, [b], { sure }),
+    stats.rank(a),
+    stats.histogram(a.values)
+  ];
+  const clearer = vm.runInNewContext(`(${/const CLEARER = (\{[\s\S]*?\});/.exec(study)[1]})`);
+  const words = new Set(answers.flat(2).filter(value => typeof value === 'string' && value.length > 1));
+  for (const word of ['Average of 3', 'Smoothed', 'Wave', 'Real part', 'Imaginary part', 'Strength', 'Number']) words.add(word);
+  assert.ok(words.size > 50, `only ${words.size} words found`);
+  for (const { code } of translated) {
+    const say = translatorFor(code);
+    const known = wordsOf(code);
+    assert.ok(Object.hasOwn(known, 'Column {name}'), `${code}: Column`);
+    for (const word of words) {
+      const lookedUp = clearer[word] || word;
+      assert.ok(Object.hasOwn(known, lookedUp) || say(lookedUp) !== lookedUp, `${code}: ${word}`);
+    }
+  }
+  const say = translatorFor('de-DE');
+  assert.equal(say('Certainty of the mean (95%)'), 'Sicherheit des Mittelwerts (95 %)');
+  assert.equal(say('t needed, both sides'), 'Nötiges t, beidseitig');
+  assert.equal(say('“Mean” needs at least 2 numbers.'), '„Mean“ braucht mindestens 2 Zahlen.');
+  // The name of a column is what somebody typed, so it is marked before it goes into an answer.
+  assert.match(study, /name: isBlank\(names\[at\]\) \? `Column \$\{letters\}` : own\(String\(names\[at\]\)\),/);
+  assert.match(study, /if \(value\?\.own !== undefined\) return value\.own;/);
+});
+
+test('every message of the Data Analysis tools is shown in every language', () => {
+  const messages = [...read('sheet-statistics.js').matchAll(/new Error\((['`])(.+?)\1\)/g)].map(match => match[2]
+    .replace(/\$\{(?:\w+\.)?name\}/, 'Mean').replace(/\$\{[^}]+\}/g, '4'));
+  assert.ok(messages.length > 20, `only ${messages.length} messages found`);
+  for (const { code } of translated) {
+    const say = translatorFor(code);
+    for (const message of messages) assert.notEqual(say(message), message, `${code}: ${message}`);
+  }
+});
