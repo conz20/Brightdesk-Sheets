@@ -151,3 +151,11 @@ Branch `feat/macros`, made from main at `b50d31772f515f6a5746665f29401c4acf1b794
   - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a node --test tests/macros.e2e.test.js`: 1 of 1 passed. A real window with the network off records a macro with real typing and clicks and runs it again. No request was attempted.
   - `npm test`: 943 tests: 928 passed, 0 failed, 15 skipped.
 - **Windows and macOS:** outstanding until the checks have run there.
+## Typing before the fonts are listed, 1 January 2027
+
+Branch `fix/typing-before-fonts-2027-01-01`.
+
+- **What went wrong:** the start-up waited for the list of fonts before it drew the work, so on a computer that is slow to list them there was nothing to type in.
+- **What changed:** the language is set first, then the work is drawn, then the fonts are read. Every drawing during the start-up, including the one for the menu language, keeps the words being typed. Without that, `tests/start-typing.e2e.test.js` failed on main on a US English computer once the English variants had been added.
+- **Test:** `tests/slow-start.e2e.test.js` holds the list of fonts back and types meanwhile. It fails without the change and passes with it (Linux x86_64 container, Node.js 26.15.1).
+- **Windows and macOS:** outstanding until the offline checks have run there with this change.
