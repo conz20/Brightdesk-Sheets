@@ -37,7 +37,7 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   assert.equal(manifest.engines.node, '26.14.0');
   assert.equal(manifest.devDependencies.electron, '45.8.2');
   assert.equal(manifest.devDependencies['electron-builder'], '26.18.1');
-  assert.equal(manifest.dependencies['fast-xml-parser'], '5.12.1');
+  assert.equal(manifest.dependencies['fast-xml-parser'], '5.12.2');
   assert.equal(manifest.dependencies.mammoth, '1.13.1');
   assert.equal(manifest.overrides['cross-spawn'], '7.1.2');
   assert.equal(manifest.overrides.exceljs.uuid, '11.1.1');
@@ -53,7 +53,7 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   assert.equal(packages['node_modules/electron'].version, '45.8.2');
   assert.equal(packages['node_modules/electron-builder'].version, '26.18.1');
   assert.equal(packages['node_modules/cross-spawn'].version, '7.1.2');
-  assert.equal(packages['node_modules/fast-xml-parser'].version, '5.12.1');
+  assert.equal(packages['node_modules/fast-xml-parser'].version, '5.12.2');
   assert.equal(packages['node_modules/minimatch'].version, '11.0.10');
   assert.equal(packages['node_modules/uuid'].version, '11.1.1');
   assert.equal(packages['node_modules/tar'].version, '8.0.4');
