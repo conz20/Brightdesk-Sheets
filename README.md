@@ -402,7 +402,7 @@ The Windows, macOS and Linux installers use the icon files in `installer/icons/`
 
 `src/open-from-computer.js` lists the kinds of file Brightdesk Sheets offers to open, and keeps the file that was asked for until the window is ready. Windows and Linux name the file when the program starts; macOS sends it to the program. While Brightdesk Sheets is open, a second file goes to the open window. The window is told only that a file is waiting, so it cannot ask for a file by name.
 
-The installers offer Brightdesk Sheets under Open with and never take a kind of file away from another program: `installer/file-types.nsh` does this on Windows, and `electron-builder.app.config.js` on macOS and Linux. This was tried on Linux with the program started from source. The finished installers still need to be tried on Windows, macOS and Linux.
+The installers offer Brightdesk Sheets under Open with and never take a kind of file away from another program: `installer/file-types.nsh` does this on Windows, and `electron-builder.app.config.js` on macOS and Linux. This was tried with the installed program on Linux, from the `.deb` and the AppImage. `scripts/verify-open-file.js` tries it again in the installer checks on Windows, macOS and Linux.
 
 ### Recent work
 
