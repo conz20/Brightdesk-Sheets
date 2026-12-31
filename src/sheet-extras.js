@@ -32,7 +32,7 @@
   const PAPER_MARGINS = ['normal', 'narrow', 'moderate', 'wide', 'none'];
   const ADDRESS = /^([A-Z]{1,3})([1-9]\d{0,6})$/;
   const MAX_RUN_CELLS = 250_000;
-  const VIEW_PARTS = ['frozen', 'groups', 'hiddenRows', 'paper', 'breaks', 'marks', 'titles'];
+  const VIEW_PARTS = ['frozen', 'groups', 'hiddenRows', 'paper', 'breaks', 'marks', 'titles', 'area'];
 
   const whole = (value, low, high) => Number.isInteger(value) && value >= low && value <= high;
   const words = (value, most = 2000) => typeof value === 'string' && value.length <= most;
@@ -182,6 +182,8 @@
       const [rows, columns] = [value?.rows, value?.columns].map(count => (whole(count, 0, 100) ? count : 0));
       return rows || columns ? { rows, columns } : null;
     },
+    // The cells that are printed, when only a part of the sheet belongs on paper.
+    area: value => (isRange(value) ? copyRange(value) : null),
     paper: value =>
       value && PAPERS.includes(value.paper) && PAPER_MARGINS.includes(value.margins) && typeof value.landscape === 'boolean'
         ? {
@@ -553,6 +555,7 @@
         [kind === 'row' ? 'rows' : 'columns']: value.breaks[kind === 'row' ? 'rows' : 'columns'].filter(line => !isGone(line)).map(moved)
       },
       titles: value.titles && { ...value.titles, [kind === 'row' ? 'rows' : 'columns']: titleLines(value.titles[kind === 'row' ? 'rows' : 'columns']) },
+      area: value.area && moveRange(value.area),
       hiddenRows: kind === 'row' ? (value.hiddenRows || []).filter(row => !isGone(row)).map(moved) : value.hiddenRows
     });
   }

@@ -315,6 +315,16 @@
     return hit?.before ? 0 : length;
   }
 
+  // How many characters were typed at one place in the words, and nothing else changed. 0 when the words changed
+  // in any other way.
+  function typedAt(before, after, at) {
+    const old = String(before ?? '');
+    const now = String(after ?? '');
+    const count = now.length - old.length;
+    if (count <= 0 || !Number.isInteger(at) || at < 0 || at > old.length) return 0;
+    return now.slice(0, at) === old.slice(0, at) && now.slice(at + count) === old.slice(at) ? count : 0;
+  }
+
   // The word around a place in the words, as a double-click chooses it.
   function wordAt(text, offset) {
     const isWord = character => /[\p{L}\p{N}_]/u.test(character ?? '');
@@ -345,5 +355,5 @@
     });
   }
 
-  return Object.freeze({ MOST_RUNS, LOOK_KEYS, cleanLook, cleanRuns, tidy, fit, fitAll, fromExcel, toExcel, afterEdit, afterCellLook, afterFill, pieces, canHoldRuns, lookOfRange, applyToRange, editPieces, offsetAt, wordAt });
+  return Object.freeze({ MOST_RUNS, LOOK_KEYS, cleanLook, cleanRuns, tidy, fit, fitAll, fromExcel, toExcel, afterEdit, afterCellLook, afterFill, pieces, canHoldRuns, lookOfRange, applyToRange, editPieces, offsetAt, wordAt, typedAt });
 });

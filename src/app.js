@@ -44,7 +44,8 @@ const state = {
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
   displayLanguage: 'en-AU', proofingLanguage: 'en-AU',
-  installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || ''
+  installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || '',
+  languageCatalogue: [], computerLanguages: null, computerLanguage: null, fontFamilies: [], typingFont: localStorage.getItem('brightdesk-typing-font') || ''
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
 const pageLayout = window.BrightdeskPageLayout;
@@ -295,7 +296,9 @@ function noteChosenWords(surface) {
     col: bar ? state.selectedCell.col : Number(surface.dataset.col),
     text: surface.value,
     start: Math.min(surface.selectionStart ?? 0, surface.selectionEnd ?? 0),
-    end: Math.max(surface.selectionStart ?? 0, surface.selectionEnd ?? 0)
+    end: Math.max(surface.selectionStart ?? 0, surface.selectionEnd ?? 0),
+    // Writing in the cell, as in Excel's Edit mode: in the formula bar, or after typing in the cell.
+    writing: bar || surface.dataset?.edited === 'true'
   };
 }
 // The chosen characters now, or null when no characters are chosen in words that can have their own looks.
@@ -318,7 +321,9 @@ function runsOfWords(words) {
 // What the chosen characters look like, or null when the ribbon works on the whole cell.
 function chosenWordsLook() {
   const words = chosenWords();
-  return words ? sheetRichText.lookOfRange(runsOfWords(words), selectedCellStyle(), words.start, words.end) : null;
+  if (words) return sheetRichText.lookOfRange(runsOfWords(words), selectedCellStyle(), words.start, words.end);
+  const spot = cursorInWords();
+  return spot && sameSpot(waitingLook?.spot, spot) ? lookAtCursor(spot) : null;
 }
 // Gives the chosen characters a new look. False when the change is for the whole cell instead.
 function styleChosenWords(changes) {
@@ -353,6 +358,86 @@ function styleChosenWords(changes) {
   renderToolbar();
   setStatus(`Formatted the chosen words in ${address}`);
   return true;
+}
+/* ---------- a look waiting at the cursor ---------- */
+// While words are written, a font, size, bold, italic, underline or colour picked with no characters chosen waits at
+// the cursor, as in Excel: the characters typed there next take it. Moving the cursor or writing anywhere else first
+// lets it go. A cell only chosen, not being written in, still takes the look as a whole.
+let waitingLook = null;
+const sameSpot = (a, b) => Boolean(a && b) && a.bar === b.bar && a.row === b.row && a.col === b.col && a.start === b.start && a.text === b.text;
+// The cursor in the words being written, with no characters chosen, or null.
+function cursorInWords() {
+  const surface = wordsSurface(document.activeElement);
+  if (surface) noteChosenWords(surface);
+  const words = keptWords;
+  if (!words || words.start !== words.end || !sheetRichText.canHoldRuns(words.text)) return null;
+  // A look already waiting here means the person is still writing, even after the cell took the words so far.
+  if (!words.writing && !sameSpot(waitingLook?.spot, words)) return null;
+  const range = currentSheetRange();
+  if (range.top !== words.row || range.bottom !== words.row || range.left !== words.col || range.right !== words.col) return null;
+  return words;
+}
+// How the words look at the cursor: the character before it, or the cell's own look at the start, with what waits there.
+function lookAtCursor(words) {
+  const runs = runsOfWords(words);
+  const look = sheetRichText.lookOfRange(runs, selectedCellStyle(), Math.max(0, words.start - 1), words.start);
+  return sameSpot(waitingLook?.spot, words) ? { ...look, ...waitingLook.look } : look;
+}
+// Keeps a look at the cursor for the characters typed next. False when the look is for the whole cell instead.
+function lookWaitsAtCursor(changes) {
+  const keys = Object.keys(changes || {});
+  if (!keys.length || !keys.every(key => sheetRichText.LOOK_KEYS.includes(key))) return false;
+  const words = cursorInWords();
+  if (!words) return false;
+  const now = lookAtCursor(words);
+  const look = sameSpot(waitingLook?.spot, words) ? { ...waitingLook.look } : {};
+  // The ribbon's bold, italic and underline buttons turn the look on or off from how the words at the cursor look.
+  for (const key of keys) look[key] = ['bold', 'italic', 'underline'].includes(key) ? !now[key] : changes[key];
+  waitingLook = { spot: { ...words }, look };
+  returnToWords(words);
+  renderToolbar();
+  setStatus('The characters you type next take this look');
+  return true;
+}
+// After a change in the words: characters typed where a look waits take it; anything else lets the look go.
+function typeIntoWaitingLook(surface) {
+  const waiting = waitingLook;
+  if (!waiting) return;
+  const { spot } = waiting;
+  const bar = surface.id === 'formula-input';
+  const here = bar === spot.bar && (bar || (Number(surface.dataset.row) === spot.row && Number(surface.dataset.col) === spot.col));
+  const text = surface.value;
+  if (here && text === spot.text) {
+    // Only the cursor moved, or nothing did. The look goes once the cursor leaves its place.
+    if (surface.selectionStart !== spot.start || surface.selectionEnd !== spot.start) waitingLook = null;
+    return;
+  }
+  waitingLook = null;
+  const count = here ? sheetRichText.typedAt(spot.text, text, spot.start) : 0;
+  if (!count || !sheetRichText.canHoldRuns(text)) return;
+  const { row, col } = spot;
+  const address = sheetNavigation.formatCellAddress(row, col);
+  const caret = surface.selectionStart ?? spot.start + count;
+  const runs = sheetRichText.afterEdit(activeDoc().extras?.runs?.[address], cellRaw(row, col), text) || [{ text }];
+  noteCellEntry(row, col);
+  // The words written so far are entered first, as when chosen words take a look.
+  setCell(row, col, text);
+  if (cellRaw(row, col) !== text) return;
+  const next = sheetRichText.applyToRange(runs, selectedCellStyle(), spot.start, spot.start + count, waiting.look);
+  const extras = activeDoc().extras || {};
+  if (JSON.stringify(next) !== JSON.stringify(extras.runs?.[address] ?? null)) {
+    recordSheetHistory();
+    const all = { ...(extras.runs || {}) };
+    if (next) all[address] = next;
+    else delete all[address];
+    const rest = { ...extras };
+    delete rest.runs;
+    activeDoc().extras = Object.keys(all).length ? { ...rest, runs: all } : rest;
+    persist();
+  }
+  renderSheet();
+  returnToWords({ ...spot, text, start: caret, end: caret, writing: true });
+  renderToolbar();
 }
 // Back to the words, with the same characters chosen, so writing goes on.
 function returnToWords(words) {
@@ -471,20 +556,25 @@ function chooseWordsWithPointer(input, layer, event) {
 // The chosen characters are kept while a ribbon control or its menu is used, and chosen again on the way back to the
 // words. Using anything else forgets them.
 function followChosenWords() {
-  const note = () => {
+  const note = event => {
     const surface = wordsSurface(document.activeElement);
     if (!surface) return;
+    if (!event?.isComposing) typeIntoWaitingLook(surface);
+    if (wordsSurface(document.activeElement) !== surface) return;
     noteChosenWords(surface);
     if (surface.classList.contains('grid-cell')) paintWordsBeingWritten(surface);
   };
-  ['selectionchange', 'select', 'keyup', 'mouseup', 'input'].forEach(name => document.addEventListener(name, note, true));
+  ['selectionchange', 'select', 'keyup', 'mouseup', 'input', 'compositionend'].forEach(name => document.addEventListener(name, note, true));
   document.addEventListener('focusout', event => {
     if (wordsSurface(event.target) && keptWords) keptWords.away = true;
   });
   document.addEventListener('focusin', event => {
     const surface = wordsSurface(event.target);
     if (!surface) {
-      if (!event.target.closest?.('#toolbar, .bd-menu')) keptWords = null;
+      if (!event.target.closest?.('#toolbar, .bd-menu')) {
+        keptWords = null;
+        waitingLook = null;
+      }
       return;
     }
     const kept = keptWords;
@@ -506,7 +596,7 @@ function runsAfterCellLook(range, keys, styles) {
   return runs ? { ...rest, runs } : rest;
 }
 function applySelectedCellStyle(changes) {
-  if (launchAppId === 'sheets' && styleChosenWords(changes)) return;
+  if (launchAppId === 'sheets' && (styleChosenWords(changes) || lookWaitsAtCursor(changes))) return;
   const range = currentSheetRange();
   const currentStyles = activeDoc().styles || {};
   const nextStyles = cellFormatting.updateCellStylesInRange(currentStyles, range, changes);
@@ -1103,6 +1193,8 @@ function renderSheetFilterMenu(cell, column) {
   if (state.sheetFilterMenuColumn !== column) return;
   const menu = document.createElement('div');
   menu.className = 'sheet-filter-menu';
+  // The grid always runs from left to right. The menu runs the way its language is read.
+  menu.dir = document.documentElement.dir || 'ltr';
   menu.setAttribute('role', 'group');
   menu.setAttribute('aria-label', 'Filter options for column ' + letter(column));
   menu.addEventListener('click', event => event.stopPropagation());
@@ -1115,7 +1207,7 @@ function renderSheetFilterMenu(cell, column) {
 
   const heading = document.createElement('div');
   heading.className = 'sheet-filter-heading';
-  heading.textContent = 'Filter ' + letter(column);
+  heading.textContent = 'Filter column ' + letter(column);
   const search = document.createElement('input');
   search.className = 'sheet-filter-search';
   search.type = 'search';
@@ -1163,11 +1255,13 @@ function renderSheetFilterMenu(cell, column) {
     options.replaceChildren();
     const query = search.value.trim().toLocaleLowerCase();
     const matches = state.sheetFilterValues.filter(value =>
-      (value === '' ? '(Blanks)' : value).toLocaleLowerCase().includes(query)
+      (value === '' ? window.BrightdeskWindowWords.say('(Blanks)') : value).toLocaleLowerCase().includes(query)
     );
     matches.slice(0, 200).forEach(value => {
       const label = document.createElement('label');
       label.className = 'sheet-filter-option';
+      // What is in the cells is never translated. Only the name for empty cells is.
+      if (value !== '') label.dataset.ownWords = '';
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
       checkbox.checked = state.sheetPendingFilterValues.has(value);
@@ -1178,6 +1272,7 @@ function renderSheetFilterMenu(cell, column) {
         updateStatus(matches.length);
       });
       const optionLabel = document.createElement('span');
+      optionLabel.dir = 'auto';
       optionLabel.textContent = value === '' ? '(Blanks)' : value;
       label.append(checkbox, optionLabel);
       options.append(label);
@@ -1215,6 +1310,8 @@ function renderSheetFilterMenu(cell, column) {
   menu.append(heading, search, actions, status, options, footer);
   cell.append(menu);
   renderOptions();
+  // The menu is inside the grid, which is not translated, so it asks for its own words.
+  window.BrightdeskWindowWords.show(menu);
 }
 function allOtherWorksheetTables(doc, activeWorksheetId = doc.activeWorksheetId) {
   return (doc.worksheets || [])
@@ -1689,9 +1786,9 @@ function drawSheet() {
         const activeColumnFilter = Object.prototype.hasOwnProperty.call(autoFilter.filters, String(c));
         filterButton.classList.toggle('has-filter', activeColumnFilter);
         filterButton.textContent = '▾';
-        filterButton.title = 'Filter column ' + letter(c);
+        filterButton.title = window.BrightdeskWindowWords.say('Filter column ' + letter(c));
         filterButton.dataset.column = String(c);
-        filterButton.setAttribute('aria-label', (activeColumnFilter ? 'Edit active filter for column ' : 'Filter column ') + letter(c));
+        filterButton.setAttribute('aria-label', window.BrightdeskWindowWords.say((activeColumnFilter ? 'Edit active filter for column ' : 'Filter column ') + letter(c)));
         filterButton.setAttribute('aria-expanded', String(state.sheetFilterMenuColumn === c));
         filterButton.addEventListener('click', event => {
           event.preventDefault();
@@ -2071,12 +2168,120 @@ function showDisplayLanguage() {
   const names = Object.entries(pack?.translations || {}).filter(([key]) => /^(?:common|ribbon)\./.test(key) && english[key]);
   window.BrightdeskWindowWords.setWords(pack?.windowWords, Object.fromEntries(names.map(([key, shown]) => [shown, english[key]])), wordsInWorkbook);
 }
-async function followComputerLanguage() {
-  if (launchAppId !== 'sheets' || !firstLanguageChoice) return;
-  const code = window.BrightdeskI18n.pickLanguage(navigator.languages || [navigator.language], state.languageCatalog);
-  if (!code || code === state.displayLanguage) return;
-  await changeDisplayLanguage(code);
-  await changeProofingLanguage(code);
+// The language of this computer sets the menus, spelling, dictation and typing font the first time
+// Sheets opens. Only this computer's own settings are read, and nothing is sent anywhere. A setting the
+// person changes themselves is remembered and never changed by this again.
+const DICTATION_LANGUAGE_KEY = 'brightdesk-dictation-language';
+const TYPING_FONT_KEY = 'brightdesk-typing-font';
+const languageDetection = () => window.BrightdeskLanguageDetection;
+function dictationLanguageCodes() {
+  // The list of dictation languages is there only in a copy whose Dictate offers more than English.
+  const listed = window['BrightdeskDictationLanguages']?.LANGUAGES;
+  return Array.isArray(listed) && listed.length ? listed.map(language => language.code) : ['en'];
+}
+function spellingLanguageCodes() {
+  // macOS checks spelling itself in the language of the text. Elsewhere only the dictionaries on this computer count.
+  if (state.usesNativeMacSpellChecker) return state.languageCatalog.map(pack => pack.code);
+  return state.installedDictionaries.map(item => item.locale);
+}
+async function readFontFamilies() {
+  if (!window.brightdeskFonts) return [];
+  try {
+    // The font list on this computer. Reading it never uses the network.
+    const { value } = await window.brightdeskFonts.call('getLibrary', {});
+    return Array.isArray(value?.families) ? value.families : [];
+  } catch { return []; }
+}
+function languageName(tag) {
+  if (!tag) return '';
+  // The language and its way of writing, without the place: "Welsh", not "Welsh (United Kingdom)".
+  try { const locale = new Intl.Locale(tag); tag = locale.script ? `${locale.language}-${locale.script}` : locale.language; } catch { /* Keep the tag as it is. */ }
+  try { return new Intl.DisplayNames([state.displayLanguage, 'en'], { type: 'language' }).of(tag) || tag; }
+  catch { return state.languageCatalogue?.find(item => item.tag === tag)?.name || tag; }
+}
+function applyTypingFont() {
+  document.getElementById('bd-typing-font-style')?.remove();
+  document.body.classList.remove('bd-typing-font');
+  // Only a font that is already on this computer. A font that needs a download is never loaded by this.
+  if (!state.typingFont || !state.fontFamilies.some(item => item.family === state.typingFont && item.status === 'ready')) return;
+  const usual = getComputedStyle(document.body).fontFamily;
+  const style = document.createElement('style'); style.id = 'bd-typing-font-style';
+  // Text the person types. Text that already has its own font keeps it.
+  style.textContent = `.bd-typing-font :is([contenteditable="true"], textarea, input[type="text"], input:not([type])) { font-family: "${state.typingFont.replace(/["\\<>{};]/g, '')}", ${usual}; }`;
+  document.head.append(style);
+  document.body.classList.add('bd-typing-font');
+}
+function changeTypingFont(family, byPerson = true) {
+  const ready = !family || state.fontFamilies.some(item => item.family === family && item.status === 'ready');
+  if (!ready) return;
+  state.typingFont = family || '';
+  if (state.typingFont) localStorage.setItem(TYPING_FONT_KEY, state.typingFont); else localStorage.removeItem(TYPING_FONT_KEY);
+  if (byPerson) languageDetection().markChosen(localStorage, 'font');
+  applyTypingFont();
+  renderLanguageManager();
+}
+async function useSpellingLanguage(code) {
+  const pack = languageDetection().matchTag([code], state.languageCatalog.map(item => item.code));
+  if (pack) {
+    if (!installedPack(pack)) await window.brightdesk.installLanguagePack(pack);
+    await refreshLanguageData();
+    await changeProofingLanguage(pack, false);
+  }
+  // The exact dictionary, such as British rather than American English, when it is on this computer.
+  if (state.installedDictionaries.some(item => item.locale === code)) {
+    state.selectedDictionary = code;
+    localStorage.setItem('brightdesk-selected-dictionary', code);
+  }
+}
+async function followComputerLanguage({ again = false } = {}) {
+  if (launchAppId !== 'sheets') return;
+  const detection = languageDetection();
+  if (again) { detection.followComputerAgain(localStorage); localStorage.removeItem(DICTATION_LANGUAGE_KEY); localStorage.removeItem(TYPING_FONT_KEY); state.typingFont = ''; }
+  if (!detection.needsDetection(localStorage)) return;
+  // Somebody who used Sheets before this change already has the languages they want. Keep them.
+  if (!firstLanguageChoice && !again) {
+    for (const setting of detection.SETTINGS) detection.markChosen(localStorage, setting);
+  }
+  const chosen = detection.readChosen(localStorage);
+  if (localStorage.getItem(DICTATION_LANGUAGE_KEY)) chosen.dictation = true;
+  const computer = state.computerLanguages || { languages: [...(navigator.languages || [navigator.language])], region: '' };
+  const result = detection.detectLanguageChoices({
+    systemLanguages: computer.languages, region: computer.region, catalogue: state.languageCatalogue,
+    menuLanguages: state.languageCatalog.map(pack => pack.code), spellingLanguages: spellingLanguageCodes(),
+    dictationLanguages: dictationLanguageCodes(), fontFamilies: state.fontFamilies
+  });
+  state.computerLanguage = result;
+  const changes = detection.applyDetected(result, chosen);
+  if (changes.menu && changes.menu !== state.displayLanguage) await changeDisplayLanguage(changes.menu, false);
+  // Without a dictionary here, the text is still marked as written in the computer's language, as before.
+  const textLanguage = changes.spelling || (!chosen.spelling && !result.menu.fallback ? result.menu.code : null);
+  if (textLanguage) await useSpellingLanguage(textLanguage);
+  if (changes.dictation) localStorage.setItem(DICTATION_LANGUAGE_KEY, changes.dictation);
+  if (changes.font) changeTypingFont(changes.font, false);
+  detection.markDetected(localStorage, result);
+}
+function renderComputerLanguageStatus() {
+  const result = state.computerLanguage;
+  const notes = [];
+  if (result) {
+    const name = languageName(result.language || result.detected);
+    if (result.menu.fallback) notes.push(t('language.menuFallback').replace('{name}', name));
+    if (!result.dictation.available) notes.push(t('language.dictationUnavailable').replace('{name}', name));
+  }
+  $('computer-language-status').textContent = notes.join(' ');
+}
+function renderTypingFontSetting() {
+  const select = $('typing-font'); if (!select) return;
+  select.innerHTML = '';
+  select.append(new Option(t('language.typingFontUsual'), ''));
+  const language = languageDetection().matchTag([state.proofingLanguage, state.displayLanguage], (state.languageCatalogue || []).map(item => item.tag));
+  const writingSystems = state.languageCatalogue?.find(item => item.tag === language)?.writingSystems || ['Latin'];
+  const suits = family => family.status === 'ready' && Array.isArray(family.scripts) && writingSystems.every(system => family.scripts.includes(system));
+  const families = state.fontFamilies.filter(family => suits(family) || family.family === state.typingFont);
+  for (const family of families) select.append(new Option(family.family, family.family));
+  select.value = state.typingFont || '';
+  const { suggestion } = languageDetection().fontFor(writingSystems, state.fontFamilies, language);
+  $('typing-font-status').textContent = suggestion ? t('language.fontSuggestion').replace('{name}', languageName(language)).replace('{name2}', suggestion) : '';
 }
 async function refreshLanguageData() {
   const data = await window.brightdesk.listLanguagePacks();
@@ -2084,6 +2289,8 @@ async function refreshLanguageData() {
   state.installedLanguagePacks = data.installed || [];
   state.spellCheckerLanguages = data.spellCheckerLanguages || [];
   state.usesNativeMacSpellChecker = data.usesNativeMacSpellChecker === true;
+  state.languageCatalogue = Array.isArray(data.catalogue) ? data.catalogue : [];
+  if (data.computer) state.computerLanguages = data.computer;
   if (!installedPack(state.displayLanguage)) state.displayLanguage = 'en-AU';
   if (!installedPack(state.proofingLanguage)) state.proofingLanguage = state.displayLanguage;
   showDisplayLanguage();
@@ -2134,6 +2341,8 @@ function renderLanguageManager() {
     const empty = document.createElement('p'); empty.className = 'language-empty'; empty.textContent = t('language.allInstalled'); availableGrid.append(empty);
   }
   $('proofing-status').textContent = state.usesNativeMacSpellChecker ? t('language.proofingNative') : (state.spellCheckerLanguages.includes(proofingPack()?.proofingCode || state.proofingLanguage) ? t('language.proofingSupported') : t('language.proofingUnavailable'));
+  renderTypingFontSetting();
+  renderComputerLanguageStatus();
   window.BrightdeskI18n.localizeStaticElements($('language-manager'));
   renderDictionaryManager();
 }
@@ -2251,8 +2460,9 @@ async function installLanguagePack(code) {
     await refreshLanguageData(); render(); $('language-status').textContent = t('language.packInstalled');
   } catch (error) { $('language-status').textContent = error.message; }
 }
-async function changeDisplayLanguage(code) {
+async function changeDisplayLanguage(code, byPerson = true) {
   if (!state.languageCatalog.some(pack => pack.code === code)) return;
+  if (byPerson) window.BrightdeskLanguageDetection.markChosen(localStorage, 'menu');
   if (!installedPack(code)) {
     try { await window.brightdesk.installLanguagePack(code); }
     catch (error) { renderLanguageManager(); $('language-status').textContent = error.message; return; }
@@ -2261,8 +2471,9 @@ async function changeDisplayLanguage(code) {
   await refreshLanguageData();
   render();
 }
-async function changeProofingLanguage(code) {
+async function changeProofingLanguage(code, byPerson = true) {
   if (!installedPack(code)) return;
+  if (byPerson) window.BrightdeskLanguageDetection.markChosen(localStorage, 'spelling');
   state.proofingLanguage = code; localStorage.setItem('brightdesk-proofing-language', code); updateDocumentLanguage();
   const languageBase = code.split('-')[0].toLowerCase();
   const matchingDictionary = state.installedDictionaries.find(item => item.locale.toLowerCase() === code.toLowerCase()) ||
@@ -2442,6 +2653,11 @@ $('manage-voice-conversion').addEventListener('click', async () => {
 });
 $('display-language').addEventListener('change',event=>changeDisplayLanguage(event.target.value));
 $('proofing-language').addEventListener('change',event=>changeProofingLanguage(event.target.value));
+$('typing-font').addEventListener('change',event=>changeTypingFont(event.target.value));
+$('follow-computer-language').addEventListener('click',async()=>{
+  try { await followComputerLanguage({ again: true }); } catch (error) { console.warn('The language of this computer could not be used.', error); }
+  render();
+});
 $('dictionary-search').addEventListener('input',renderAvailableDictionaryCatalogue);
 $('proofing-dictionary').addEventListener('change',event=>{state.selectedDictionary=event.target.value;localStorage.setItem('brightdesk-selected-dictionary',state.selectedDictionary);renderToolbar();});
 $('check-current-document').addEventListener('click',checkCurrentDocumentSpelling);
@@ -2597,7 +2813,9 @@ loadLocal();if(launchAppId==='sheets')startSheetsWindow();$('platform').textCont
     if (version) { $('version-label').textContent = `Version ${version}`; $('footer-version').textContent = `Brightdesk ${version}`; }
   } catch (error) { console.warn('The desktop version could not be read.', error); }
   try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
-  try { await followComputerLanguage(); } catch (error) { console.warn('The language of this computer could not be used.', error); }
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
+  state.fontFamilies = await readFontFamilies();
+  applyTypingFont();
+  try { await followComputerLanguage(); } catch (error) { console.warn('The language of this computer could not be used.', error); }
   render();
 })();
