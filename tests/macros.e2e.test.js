@@ -53,6 +53,15 @@ test('a macro is recorded and does the same work again, offline', { skip: !enabl
     ]);
     assert.equal(steps.tabsOff.includes('Developer'), false);
     assert.equal(steps.listWhileHidden, 'Macros', 'Alt+F8 opens the list while the tab is hidden');
+    assert.equal(steps.isRelative, true, 'a new macro starts from the chosen cell');
+    assert.deepEqual(steps.controls, [
+      ['button', 'Button'],
+      ['spinner', 'Spinner (up and down)'],
+      ['slider', 'Slider'],
+      ['tick', 'Tick box'],
+      ['choices', 'Choose one'],
+      ['list', 'Drop-down list']
+    ]);
     assert.deepEqual(
       steps.paused.steps.map(step => [step.do, step.col, step.value]),
       [

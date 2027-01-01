@@ -159,6 +159,8 @@ async function drive(window) {
   const switchDeveloperTab = async now => {
     await click('button', 'File');
     await click('.bd-file-rail button[data-page="options"]');
+    await picture('settings');
+    await click('.bd-settings-tile', 'Ribbon');
     await click('.bd-file-row', `Show the Developer tab${now}`);
     await picture(`options-${now}`);
     await click('.bd-file-rail .is-back');
@@ -185,6 +187,21 @@ async function drive(window) {
   result.steps.developerTools = await page(
     `[...document.querySelectorAll('#toolbar button')].filter(part => part.checkVisibility()).map(part => [(part.getAttribute('aria-label') || part.textContent).trim(), part.disabled || part.getAttribute('aria-disabled') === 'true'])`
   );
+
+  // Relative references are ticked for the next macro, and each control has a button of its own.
+  await tool('Use relative references');
+  await tool('Record macro');
+  result.steps.isRelative = await page(`document.querySelector('dialog.bd-macros input[type=checkbox]').checked`);
+  await page(`document.querySelector('dialog[open]').close()`);
+  await tool('Use relative references');
+  result.steps.controls = [];
+  for (const name of ['Button', 'Spinner (up and down)', 'Slider', 'Tick box', 'Choose one', 'Drop-down list']) {
+    await tool(name);
+    result.steps.controls.push(
+      await page(`(() => { const list = document.querySelector('dialog[open] select'); return [list.value, list.selectedOptions[0].textContent]; })()`)
+    );
+    await page(`document.querySelector('dialog[open]').close()`);
+  }
 
   // 1. A heading and a formula in fixed cells, made bold and coloured from a menu.
   await click(cell(4, 3));
