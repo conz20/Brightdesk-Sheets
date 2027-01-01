@@ -2,7 +2,7 @@
 // inserting and deleting rows and columns, clearing, sorting, filtering, a comment and a link, with the small
 // formatting bar just above the menu. Every choice is a command the ribbon already has, so both do the same.
 /* global SHEET_TOOLS, SHEET_CARE, sheetNavigation, SHEETS_SIZES, SHEETS_FILLS, SHEETS_COLOURS, sheetRange, sheetWrap, state, activeDoc,
-   changeSheetLines, sortSheetColumn, toggleSheetAutoFilter, applySelectedCellStyle, selectedCellStyle,
+   chooseSheetsRange, changeSheetLines, sortSheetColumn, toggleSheetAutoFilter, applySelectedCellStyle, selectedCellStyle,
    clearSelectedCellStyle, currentSheetRange, recordSheetHistory, persist, refreshSheetAfterFilterableEdit,
    renderToolbar, updateSheetFormulaBar, setStatus, selectedRangeStatus */
 (function attachSheetsCellMenu(root, factory) {
@@ -81,6 +81,16 @@
       };
     }
 
+    // As in Excel, a right click outside the chosen cells chooses the clicked cell, so the menu never works on
+    // cells somewhere else. Inside them, all of them stay chosen.
+    function chooseClicked(cell) {
+      const row = Number(cell.dataset.row);
+      const col = Number(cell.dataset.col);
+      const { top, left, bottom, right } = currentSheetRange();
+      if (row >= top && row <= bottom && col >= left && col <= right) return;
+      chooseSheetsRange({ top: row, left: col, bottom: row, right: col });
+    }
+
     /**
      * The choices the right-click menu adds for a cell of the grid, or none when the click was elsewhere.
      * Each is { caption, run } or { divider: true }.
@@ -89,6 +99,7 @@
       if (typeof document === "undefined" || !target?.closest?.(".grid-cell"))
         return [];
       if (!target.closest("#sheet-wrap")) return [];
+      chooseClicked(target.closest(".grid-cell"));
       startBar();
       return choices(cellState()).map((entry) =>
         entry

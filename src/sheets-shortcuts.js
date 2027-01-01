@@ -195,7 +195,8 @@
         { keys: 'Shift+Space', does: 'Choose the row', run: () => chooseLine('row'), when: notTyping },
         { keys: 'Mod+A', does: 'Choose everything in use', run: () => chooseAll(), when: notTyping },
         { keys: ['Mod+G', 'F5'], does: 'Go to a cell', run: () => $('sheet-name-box').select() },
-        { keys: ['Mod+F', 'Mod+H'], does: 'Find and replace', press: 'Find' }
+        { keys: ['Mod+F', 'Mod+H'], does: 'Find and replace', press: 'Find' },
+        { keys: 'Alt+F8', does: 'Macros', press: 'Macros' }
       ]
     },
     {
