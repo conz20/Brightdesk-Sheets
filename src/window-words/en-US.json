@@ -2096,5 +2096,15 @@
   "{name} was stopped": "{name} was stopped",
   "Done": "Done",
   "Formatting for the selected text": "Formatting for the selected text",
-  "Clear contents": "Clear contents"
+  "Clear contents": "Clear contents",
+  "{name} stopped and needs to restart": "{name} stopped and needs to restart",
+  "{name} keeps stopping": "{name} keeps stopping",
+  "Work you have saved is safe.": "Work you have saved is safe.",
+  "Changes you had not saved may be lost.": "Changes you had not saved may be lost.",
+  "If it stops again, close {name}, restart your computer and open it again.": "If it stops again, close {name}, restart your computer and open it again.",
+  "Restart": "Restart",
+  "Some saved work in {name} was damaged": "Some saved work in {name} was damaged",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.",
+  "Save the damaged copy as a file": "Save the damaged copy as a file",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost."
 }
