@@ -39,6 +39,8 @@ const appFiles = appId === 'sheets'
   : ['src/**/*', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'];
 
 module.exports = {
+  // Shows the Mac installer's end screen in the person's own language (see the script).
+  artifactBuildCompleted: require('./scripts/mac-installer-languages.js').artifactBuildCompleted,
   appId: `org.brightdesk.${appId}`,
   productName: 'Brightdesk ' + appName,
   extraMetadata: { brightdeskAppId: appId, productName: 'Brightdesk ' + appName, desktopName: `org.brightdesk.${appId}.desktop` },
