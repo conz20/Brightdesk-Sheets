@@ -4,7 +4,8 @@
 // window (tests/font-at-cursor/driver.js does the typing and clicking), as Excel does it:
 //   - the font waits at the cursor and the characters typed next take it;
 //   - moving the cursor before typing lets it go;
-//   - a cell only chosen, not being written in, still takes the font as a whole.
+//   - a cell only chosen, not being written in, still takes the font as a whole;
+//   - the window being drawn again during the start-up closes no font list and forgets no picked font.
 //
 // It needs a display, so it only runs when asked, with the offline acceptance:
 //   BRIGHTDESK_OFFLINE_E2E=1 npm run test:offline        (Windows, macOS)
@@ -64,6 +65,12 @@ test("a font picked at the cursor in a cell goes where Excel puts it", { skip: !
     assert.equal(whole.text, "Whole");
     assert.equal(whole.style?.fontFamily, "Open Sans");
     assert.equal(whole.runs, null);
+
+    // The start-up drew the window again meanwhile: the list stayed open, and the picked font still waits.
+    assert.equal(step("A4 drawn again around the pick").ribbonFont, "Lora");
+    const redrawn = step("A4 typed and entered");
+    assert.equal(redrawn.text, "Slow big start");
+    assert.deepEqual(redrawn.runs, [{ text: "Slow" }, { text: " big", fontFamily: "Lora" }, { text: " start" }]);
   } finally {
     fs.rmSync(folder, { recursive: true, force: true });
   }

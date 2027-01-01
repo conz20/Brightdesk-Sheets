@@ -1,5 +1,5 @@
 // Solver, scenarios, data tables, forecasts, advanced filter, subtotals, consolidate, the watch window and formulas step by step.
-/* global SHEET_CARE, BrightdeskSheetStructure, SHEET_DATA, SHEET_TOOLS, state, activeDoc, cellRaw, cellNumeric, chooseSheetsRange, formattedCellValue, letter, persist, readWorkbookToPutAside, recordSheetHistory, renderSheet, renderToolbar, resetSheetSelection, setStatus, sheetFormulaContext, sheetNavigation, sheetWrap, sortSheetColumn, workbookModel */
+/* global bringSheetLines, SHEET_CARE, BrightdeskSheetStructure, SHEET_DATA, SHEET_TOOLS, state, activeDoc, cellRaw, cellNumeric, chooseSheetsRange, formattedCellValue, letter, persist, readWorkbookToPutAside, recordSheetHistory, renderSheet, renderToolbar, resetSheetSelection, setStatus, sheetFormulaContext, sheetNavigation, sheetWrap, sortSheetColumn, workbookModel */
 /* exported SHEET_ANALYSIS */
 
 const SHEET_ANALYSIS = (() => {
@@ -1046,6 +1046,7 @@ const SHEET_ANALYSIS = (() => {
           resetSheetSelection(row, col);
           renderSheet();
           chooseSheetsRange({ top: row, left: col, bottom: row, right: col });
+          bringSheetLines([row]);
           sheetWrap.querySelector(`input[data-row="${row}"][data-col="${col}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         });
         const remove = button('×', () => changeWatches(sheet.id, list => list.filter(item => item !== address)), `Remove: ${sheet.name} ${address}`);

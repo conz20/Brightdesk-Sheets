@@ -428,8 +428,35 @@
     );
   }
 
+  // A file opened from the computer, such as by double-clicking it. The open workbook is put with the recent ones first.
+  let openingWaitingFile = false;
+  async function openWaitingFile() {
+    const question = document.querySelector('dialog[open]');
+    if (question && !openingWaitingFile) {
+      question.addEventListener('close', () => void openWaitingFile(), { once: true });
+      return;
+    }
+    if (openingWaitingFile) return;
+    openingWaitingFile = true;
+    try {
+      // Another file can be asked for while one is being opened.
+      while (await window.brightdesk.isFileWaiting()) {
+        let taken = false;
+        await fileArea.openWith(() => {
+          taken = true;
+          fileArea.close();
+          return window.brightdesk.openWaitingFile();
+        });
+        if (!taken) await window.brightdesk.forgetWaitingFile();
+      }
+    } finally {
+      openingWaitingFile = false;
+    }
+  }
+
   window.BrightdeskFrame = Object.freeze({
     start,
+    openWaitingFile,
     make,
     icon,
     tool,
