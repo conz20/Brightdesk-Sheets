@@ -1,0 +1,48 @@
+name: Mac edit keys proof
+
+# Temporary: runs only on this branch, which is deleted after the check.
+on:
+  push:
+    branches: [scratch/mac-edit-keys-proof]
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    name: Mac ${{ matrix.part }}
+    runs-on: macos-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: one
+            apps: sheets pages decks notes database
+          - part: two
+            apps: forms lists planner to-do workspace
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 26.15.1
+      - name: Press the keys in each product
+        env:
+          APPS: ${{ matrix.apps }}
+          BRIGHTDESK_OFFLINE_E2E: '1'
+        run: |
+          failed=0
+          for app in $APPS; do
+            git clone -q --depth 1 --branch fix/mac-edit-menu-2027-01-01 "https://github.com/conz20/brightdesk-$app" "$app"
+            cd "$app"
+            npm ci --no-audit --no-fund > ../npm.log 2>&1 || { tail -20 ../npm.log; failed=1; cd ..; continue; }
+            if [ "$app" = sheets ]; then
+              sed -i.bak -E "s/Menu\.setApplicationMenu\(process\.platform === 'darwin' \? [^;]*\);/Menu.setApplicationMenu(null);/" src/main.js
+              echo "RESULT before $app (no menu: $(grep -c 'setApplicationMenu(null)' src/main.js))"
+              node --test tests/edit-keys.e2e.test.js || true
+              mv src/main.js.bak src/main.js
+            fi
+            echo "RESULT after $app"
+            node --test tests/edit-keys.e2e.test.js || failed=1
+            cd ..
+          done
+          exit $failed
