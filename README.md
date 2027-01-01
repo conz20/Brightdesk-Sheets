@@ -509,6 +509,10 @@ The word lists are the files Electron publishes with version 45.8.2 (`src/spelli
 
 `src/storage-durability.js` writes saved work to disk every second. Before this, work shown as saved could be lost if the program was forced to stop within a few seconds. Changes from the last second or so can still be lost.
 
+### Long sheets
+
+A sheet of more than 400 rows has every row in its place, but only the rows near the screen have their cells, so it opens and scrolls quickly. Shorter sheets, the page view and the split window draw every cell. `npm run test:offline` checks this in the real window with 10,000 rows.
+
 ### A window that stops
 
 If the Sheets window stops working, `src/frame/window-recovery.js` says so and offers **Restart** and **Close**. Before this, the window stayed blank without a word. Restart opens the window again with the saved work. Changes that had not been saved, with AutoSave off, may be lost, and the message says so. After three stops within two minutes, it also says what else to try. The message is in the language chosen for the menus, and in English if those words cannot be read. Nothing is sent anywhere.

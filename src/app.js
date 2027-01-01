@@ -714,6 +714,8 @@ function pasteIntoSelectedSheetCell(event) {
     persist();
     renderSheet();
     renderToolbar();
+    // The first row of a tall selection may be far from the screen.
+    bringSheetLines([row]);
     const targetInput = sheetWrap.querySelector(`input.grid-cell[data-row="${row}"][data-col="${col}"]`);
     targetInput?.focus({ preventScroll: true });
     const columns = clipboardGrid.reduce((maximum, line) => Math.max(maximum, line.length), 0);
@@ -1693,6 +1695,81 @@ function forgetSheetPlaces() {
   sheetPlaces.clear();
   drawnSheetId = null;
 }
+// A long sheet has every row in its place, at its height, but only the rows near the screen have their cells.
+// Drawing the cells of ten thousand rows takes many seconds and a lot of memory. Shorter sheets are drawn whole.
+const LONG_SHEET_ROWS = 400;
+const MOST_DRAWN_ROWS = 500;
+const USUAL_ROW_HEIGHT = 22;
+const sheetLines = new Map();
+const sheetLinesNear = new Set();
+let sheetLineWatch = null;
+const isDrawnLine = ({ line }) => line.cells.length > 1;
+function isLongSheet(count) {
+  if (launchAppId !== 'sheets' || count <= LONG_SHEET_ROWS || SHEET_VIEWS.needsEveryRow()) return false;
+  // Merged cells are drawn whole, so one that is very tall needs the whole sheet.
+  return !(activeDoc().extras?.merges || []).some(({ top, bottom }) => bottom - top > LONG_SHEET_ROWS / 2);
+}
+// Frozen rows, the row being worked in and a screen or two from where the sheet was left.
+function firstSheetLines(visible) {
+  const id = activeDoc().activeWorksheetId;
+  const top = id === drawnSheetId ? sheetWrap.scrollTop : (sheetPlaces.get(id)?.[0] ?? 0);
+  const from = Math.max(0, Math.floor(top / USUAL_ROW_HEIGHT) - 20);
+  const frozen = activeDoc().extras?.frozen?.rows || 0;
+  return [0, state.selectedCell.row, ...visible.filter(row => row < frozen), ...visible.slice(from, from + 100)];
+}
+// Draws the cells of these rows and returns the rows that did not have them yet.
+function drawSheetLines(wanted) {
+  const rows = new Set(wanted);
+  const merges = activeDoc().extras?.merges || [];
+  for (let before = -1; before !== rows.size; ) {
+    before = rows.size;
+    for (const { top, bottom } of merges) {
+      const all = Array.from({ length: bottom - top + 1 }, (_, index) => top + index);
+      if (all.some(row => rows.has(row))) all.forEach(row => rows.add(row));
+    }
+  }
+  const fresh = [...rows].map(row => sheetLines.get(row)).filter(entry => entry && !isDrawnLine(entry));
+  fresh.forEach(entry => entry.drawCells());
+  return fresh.map(({ line }) => line);
+}
+// Call this before looking for a cell that may be far from the screen.
+function bringSheetLines(rows) {
+  withSheetCalculator(() => {
+    const fresh = drawSheetLines(rows);
+    if (!fresh.length) return;
+    SHEET_TOOLS.dressCells();
+    fresh.forEach(showChosenSheetLine);
+  });
+}
+const bringEverySheetLine = () => bringSheetLines(sheetLines.keys());
+// Rows far from the screen give their cells back. A merged cell stays whole, and so does the row being written in.
+function clearFarSheetLines() {
+  const drawn = [...sheetLines].filter(([, entry]) => isDrawnLine(entry));
+  if (drawn.length <= MOST_DRAWN_ROWS) return;
+  const frozen = activeDoc().extras?.frozen?.rows || 0;
+  const merges = activeDoc().extras?.merges || [];
+  for (const [row, { line }] of drawn) {
+    if (row === 0 || row < frozen || row === state.selectedCell.row || sheetLinesNear.has(line) || line.contains(document.activeElement)) continue;
+    if (merges.some(({ top, bottom }) => row >= top && row <= bottom)) continue;
+    line.replaceChildren(line.cells[0]);
+  }
+}
+function watchSheetLines(isLong) {
+  sheetLineWatch?.disconnect();
+  sheetLineWatch = null;
+  sheetLinesNear.clear();
+  if (!isLong) return;
+  sheetLineWatch = new IntersectionObserver(
+    entries => {
+      for (const { target, isIntersecting } of entries) sheetLinesNear[isIntersecting ? 'add' : 'delete'](target);
+      if (SHEET_VIEWS.needsEveryRow()) return;
+      bringSheetLines([...sheetLinesNear].map(line => Number(line.dataset.row)));
+      clearFarSheetLines();
+    },
+    { root: sheetWrap, rootMargin: '900px 0px' }
+  );
+  for (const { line } of sheetLines.values()) sheetLineWatch.observe(line);
+}
 function drawSheet() {
   const rows = activeDoc().cells || (activeDoc().cells = clone(defaults.sheets.cells));
   const maxCols = rows.reduce((maximum, row) => Math.max(maximum, row.length), launchAppId === 'sheets' ? SHEETS_WINDOW_COLUMNS : 12);
@@ -1711,6 +1788,8 @@ function drawSheet() {
   }
   thead.append(head); table.append(thead);
   const tbody = document.createElement('tbody');
+  const isLong = isLongSheet(visibleRowIndexes.length);
+  sheetLines.clear();
   visibleRowIndexes.forEach(rowIndex => {
     const row = rows[rowIndex];
     const tr = document.createElement('tr');
@@ -1719,92 +1798,97 @@ function drawSheet() {
     rowHeader.textContent = String(rowIndex + 1);
     rowHeader.setAttribute('scope', 'row');
     tr.append(rowHeader);
-    for (let c = 0; c < maxCols; c += 1) {
-      const td = document.createElement('td');
-      const input = document.createElement('input');
-      input.className = 'grid-cell';
-      input.value = formattedCellValue(rowIndex, c);
-      input.dataset.row = rowIndex;
-      input.dataset.col = c;
-      input.setAttribute('aria-label', letter(c) + (rowIndex + 1));
-      input.lang = state.proofingLanguage;
-      applyCellVisualStyle(input, rowIndex, c);
-      input.addEventListener('mousedown', event => {
-        state.pendingMouseSelection = true;
-        state.extendSelectionOnClick = Boolean(event.shiftKey && state.selectionAnchor);
-        if (!state.extendSelectionOnClick) state.selectionAnchor = { row: rowIndex, col: c };
-      });
-      input.addEventListener('focus', () => {
-        if (state.cellEntry && (state.cellEntry.row !== rowIndex || state.cellEntry.col !== c)) state.cellEntry = null;
-        state.selectedCell = { row: rowIndex, col: c };
-        if (!state.pendingMouseSelection) {
-          state.selectionAnchor = { row: rowIndex, col: c };
-          state.selectedRange = sheetRange.rangeFromCells(state.selectionAnchor, state.selectedCell);
-        }
-        input.value = cellRaw(rowIndex, c);
-        applySheetRangeHighlight();
-        renderToolbar();
-        updateSheetFormulaBar();
-      });
-      input.addEventListener('click', () => {
-        const focus = { row: rowIndex, col: c };
-        if (!state.extendSelectionOnClick) state.selectionAnchor = focus;
-        state.selectedCell = focus;
-        state.selectedRange = sheetRange.rangeFromCells(state.selectionAnchor, focus);
-        state.pendingMouseSelection = false;
-        state.extendSelectionOnClick = false;
-        applySheetRangeHighlight();
-        renderToolbar();
-        updateSheetFormulaBar();
-      });
-      input.addEventListener('blur', () => {
-        if (input.dataset.edited !== 'true') input.value = formattedCellValue(rowIndex, c);
-      });
-      input.addEventListener('input', () => { input.dataset.edited = 'true'; });
-      // Words with their own looks are drawn in their looks while they are written.
-      if (launchAppId === 'sheets') {
-        input.addEventListener('focus', () => paintWordsBeingWritten(input));
-        input.addEventListener('blur', () => paintWordsBeingWritten(input));
-      }
-      input.addEventListener('change', () => {
-        const changed = input.dataset.edited === 'true';
-        if (changed) setCell(rowIndex, c, input.value);
-        input.dataset.edited = 'false';
-        if (changed) refreshSheetAfterFilterableEdit();
-        else refreshSheetValues();
-      });
-      input.addEventListener('keydown', event => navigateSheetCell(input, event));
-      td.append(input);
-      // Runs are drawn in the cell, so only once the cell holds the input.
-      if (launchAppId === 'sheets') paintCellRuns(input, rowIndex, c, cellFormatting.normalizeCellStyle(activeDoc().styles?.[sheetNavigation.formatCellAddress(rowIndex, c)]));
-      if (rowIndex === 0 && autoFilter.enabled) {
-        td.classList.add('sheet-filter-cell');
-        input.classList.add('has-filter-button');
-        const filterButton = document.createElement('button');
-        filterButton.type = 'button';
-        filterButton.className = 'sheet-filter-trigger';
-        const activeColumnFilter = Object.prototype.hasOwnProperty.call(autoFilter.filters, String(c));
-        filterButton.classList.toggle('has-filter', activeColumnFilter);
-        filterButton.textContent = '▾';
-        filterButton.title = window.BrightdeskWindowWords.say('Filter column ' + letter(c));
-        filterButton.dataset.column = String(c);
-        filterButton.setAttribute('aria-label', window.BrightdeskWindowWords.say((activeColumnFilter ? 'Edit active filter for column ' : 'Filter column ') + letter(c)));
-        filterButton.setAttribute('aria-expanded', String(state.sheetFilterMenuColumn === c));
-        filterButton.addEventListener('click', event => {
-          event.preventDefault();
-          event.stopPropagation();
-          if (state.sheetFilterMenuColumn === c) closeSheetFilterMenu();
-          else openSheetFilterMenu(c);
+    const drawCells = () => {
+      for (let c = 0; c < maxCols; c += 1) {
+        const td = document.createElement('td');
+        const input = document.createElement('input');
+        input.className = 'grid-cell';
+        input.value = formattedCellValue(rowIndex, c);
+        input.dataset.row = rowIndex;
+        input.dataset.col = c;
+        input.setAttribute('aria-label', letter(c) + (rowIndex + 1));
+        input.lang = state.proofingLanguage;
+        applyCellVisualStyle(input, rowIndex, c);
+        input.addEventListener('mousedown', event => {
+          state.pendingMouseSelection = true;
+          state.extendSelectionOnClick = Boolean(event.shiftKey && state.selectionAnchor);
+          if (!state.extendSelectionOnClick) state.selectionAnchor = { row: rowIndex, col: c };
         });
-        td.append(filterButton);
-        renderSheetFilterMenu(td, c);
+        input.addEventListener('focus', () => {
+          if (state.cellEntry && (state.cellEntry.row !== rowIndex || state.cellEntry.col !== c)) state.cellEntry = null;
+          state.selectedCell = { row: rowIndex, col: c };
+          if (!state.pendingMouseSelection) {
+            state.selectionAnchor = { row: rowIndex, col: c };
+            state.selectedRange = sheetRange.rangeFromCells(state.selectionAnchor, state.selectedCell);
+          }
+          input.value = cellRaw(rowIndex, c);
+          applySheetRangeHighlight();
+          renderToolbar();
+          updateSheetFormulaBar();
+        });
+        input.addEventListener('click', () => {
+          const focus = { row: rowIndex, col: c };
+          if (!state.extendSelectionOnClick) state.selectionAnchor = focus;
+          state.selectedCell = focus;
+          state.selectedRange = sheetRange.rangeFromCells(state.selectionAnchor, focus);
+          state.pendingMouseSelection = false;
+          state.extendSelectionOnClick = false;
+          applySheetRangeHighlight();
+          renderToolbar();
+          updateSheetFormulaBar();
+        });
+        input.addEventListener('blur', () => {
+          if (input.dataset.edited !== 'true') input.value = formattedCellValue(rowIndex, c);
+        });
+        input.addEventListener('input', () => { input.dataset.edited = 'true'; });
+        // Words with their own looks are drawn in their looks while they are written.
+        if (launchAppId === 'sheets') {
+          input.addEventListener('focus', () => paintWordsBeingWritten(input));
+          input.addEventListener('blur', () => paintWordsBeingWritten(input));
+        }
+        input.addEventListener('change', () => {
+          const changed = input.dataset.edited === 'true';
+          if (changed) setCell(rowIndex, c, input.value);
+          input.dataset.edited = 'false';
+          if (changed) refreshSheetAfterFilterableEdit();
+          else refreshSheetValues();
+        });
+        input.addEventListener('keydown', event => navigateSheetCell(input, event));
+        td.append(input);
+        // Runs are drawn in the cell, so only once the cell holds the input.
+        if (launchAppId === 'sheets') paintCellRuns(input, rowIndex, c, cellFormatting.normalizeCellStyle(activeDoc().styles?.[sheetNavigation.formatCellAddress(rowIndex, c)]));
+        if (rowIndex === 0 && autoFilter.enabled) {
+          td.classList.add('sheet-filter-cell');
+          input.classList.add('has-filter-button');
+          const filterButton = document.createElement('button');
+          filterButton.type = 'button';
+          filterButton.className = 'sheet-filter-trigger';
+          const activeColumnFilter = Object.prototype.hasOwnProperty.call(autoFilter.filters, String(c));
+          filterButton.classList.toggle('has-filter', activeColumnFilter);
+          filterButton.textContent = '▾';
+          filterButton.title = window.BrightdeskWindowWords.say('Filter column ' + letter(c));
+          filterButton.dataset.column = String(c);
+          filterButton.setAttribute('aria-label', window.BrightdeskWindowWords.say((activeColumnFilter ? 'Edit active filter for column ' : 'Filter column ') + letter(c)));
+          filterButton.setAttribute('aria-expanded', String(state.sheetFilterMenuColumn === c));
+          filterButton.addEventListener('click', event => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (state.sheetFilterMenuColumn === c) closeSheetFilterMenu();
+            else openSheetFilterMenu(c);
+          });
+          td.append(filterButton);
+          renderSheetFilterMenu(td, c);
+        }
+        tr.append(td);
       }
-      tr.append(td);
-    }
+    };
+    sheetLines.set(rowIndex, { line: tr, drawCells });
+    if (!isLong) drawCells();
     tbody.append(tr);
   });
   table.append(tbody);
   const place = [sheetWrap.scrollTop, sheetWrap.scrollLeft];
+  if (isLong) drawSheetLines(firstSheetLines(visibleRowIndexes));
   sheetWrap.replaceChildren(table);
   [sheetWrap.scrollTop, sheetWrap.scrollLeft] = place;
   paintSheetRowHeights();
@@ -1813,6 +1897,7 @@ function drawSheet() {
   applySheetRangeHighlight();
   renderSheetTabs();
   updateSheetFormulaBar();
+  watchSheetLines(isLong);
 }
 
 function renderSlides() {
