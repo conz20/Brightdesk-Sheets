@@ -1,9 +1,13 @@
 // Macros in Brightdesk Sheets: what the shared macro window has to know about cells, sheets and Undo.
 // Loaded after the shortcuts and before app.js, whose helpers it uses once the window has started.
-/* global $, state, activeDoc, ribbonTabs, renderToolbar, renderSheet, setCell, cellRaw, currentSheetRange, chooseSheetsRange, resetSheetSelection, persist, updateSheetFormulaBar, sheetNavigation, sheetWrap, sheetHistory, workbookHistory, workbookModel, clone */
+/* global bringSheetLines, $, state, activeDoc, ribbonTabs, renderToolbar, renderSheet, setCell, cellRaw, currentSheetRange, chooseSheetsRange, resetSheetSelection, persist, updateSheetFormulaBar, sheetNavigation, sheetWrap, sheetHistory, workbookHistory, workbookModel, clone */
 /* exported startSheetsMacros, addSheetsMacroTools */
 
-const sheetsMacroCell = () => sheetWrap.querySelector(`input.grid-cell[data-row="${state.selectedCell.row}"][data-col="${state.selectedCell.col}"]`);
+// In a long sheet the chosen cell may be far from the screen, so its row is drawn first.
+const sheetsMacroCell = () => {
+  bringSheetLines([state.selectedCell.row]);
+  return sheetWrap.querySelector(`input.grid-cell[data-row="${state.selectedCell.row}"][data-col="${state.selectedCell.col}"]`);
+};
 
 // The cell that is being written in, with words that are not in the workbook yet.
 function sheetsCellBeingWritten() {

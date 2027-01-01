@@ -79,7 +79,7 @@ The window of Sheets, with its menus and File area, can be shown in 60 languages
 - Cells, headings, sheet names and file names stay as you typed them. A heading such as "Date" also stays the same when a menu or pop-up window lists it.
 - Formulas keep their English function names, and numbers and dates keep the format of the cell.
 - Command search finds a command by its name in the chosen language and by its English name. Keyboard shortcuts are the same in every language.
-- **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
+- **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome. On 1 January 2027 the wording in 26 languages was run through spelling word lists. That found one Slovak and one Hebrew misspelling, now corrected. A word list finds misspelled words, not wrong meanings.
 - Messages are translated too: the notes at the bottom of the window, update messages and the questions Sheets asks in a small window, such as "Delete the worksheet?". A name inside a message, such as a sheet, a cell or an error from the computer, stays as it was written.
 - Hover tips are translated too, including the longer button tips, the AutoSum choices (the function name, such as SUM, stays as it is), the analysis tools and the version line under Help. A keyboard shortcut in a tip stays as it is, such as (Ctrl+Shift+E).
 - The start page is translated too: every template's name, group, description and list of what is inside, the formula bar, the status bar and the tips on the sheet tabs. The name of a sheet on its tab, and the words inside a workbook made from a template, stay as they are.
@@ -509,6 +509,10 @@ The word lists are the files Electron publishes with version 45.8.2 (`src/spelli
 
 `src/storage-durability.js` writes saved work to disk every second. Before this, work shown as saved could be lost if the program was forced to stop within a few seconds. Changes from the last second or so can still be lost.
 
+### Long sheets
+
+A sheet of more than 400 rows has every row in its place, but only the rows near the screen have their cells, so it opens and scrolls quickly. Shorter sheets, the page view and the split window draw every cell. `npm run test:offline` checks this in the real window with 10,000 rows.
+
 ### A window that stops
 
 If the Sheets window stops working, `src/frame/window-recovery.js` says so and offers **Restart** and **Close**. Before this, the window stayed blank without a word. Restart opens the window again with the saved work. Changes that had not been saved, with AutoSave off, may be lost, and the message says so. After three stops within two minutes, it also says what else to try. The message is in the language chosen for the menus, and in English if those words cannot be read. Nothing is sent anywhere.
@@ -569,6 +573,10 @@ Brightdesk Sheets opens the shared Brightdesk Voice conversion manager from its 
 The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOOL runtime and packages them as native resources. No model weights or voice samples are bundled. Imported model assets have their own licences and consent requirements.
 
 **Rollout status:** part of the current source, not yet in a released installer. Automated checks build the installers with the Voice engine inside on Windows x64, macOS universal and Linux x64. Converting a real voice with a licensed model, microphone and speakers has not been tested yet.
+
+## The former Suite
+
+Brightdesk Sheets is a product of its own. The former Suite's welcome page, product list and product centre have been removed. If saved settings cannot be read, Sheets still opens.
 
 ## While the window opens
 

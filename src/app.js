@@ -40,7 +40,7 @@ const state = {
   pendingMouseSelection: false, extendSelectionOnClick: false, cellEntry: null,
   sheetFilterMenuColumn: null, sheetFilterValues: [], sheetPendingFilterValues: new Set(), sheetFilterSearch: '',
   update: null, ribbonTab: 'home',
-  installedApps: [], setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
+  installedApps: [], setupComplete: false,
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
   displayLanguage: 'en-AU', proofingLanguage: 'en-AU',
@@ -134,12 +134,11 @@ function loadLocal() {
       if (!launchAppId) saveAppSetup();
     }
     if (launchAppId) { state.app = launchAppId; state.view = 'workspace'; }
-    else if (!state.setupComplete) state.view = 'manager';
     else if (!installedApp(state.app)) state.app = state.installedApps[0] || 'pages';
     firstLanguageChoice = !localStorage.getItem('brightdesk-display-language');
     state.displayLanguage = localStorage.getItem('brightdesk-display-language') || 'en-AU';
     state.proofingLanguage = localStorage.getItem('brightdesk-proofing-language') || state.displayLanguage;
-  } catch (error) { console.warn('Local project or app settings could not be read.', error); state.view = 'manager'; }
+  } catch (error) { console.warn('Local project or app settings could not be read.', error); state.installedApps = [launchAppId]; state.setupComplete = true; state.app = launchAppId; state.view = 'workspace'; }
 }
 function saveAppSetup() {
   commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-app-setup-v1', { installedApps: state.installedApps, setupComplete: state.setupComplete });
@@ -715,6 +714,8 @@ function pasteIntoSelectedSheetCell(event) {
     persist();
     renderSheet();
     renderToolbar();
+    // The first row of a tall selection may be far from the screen.
+    bringSheetLines([row]);
     const targetInput = sheetWrap.querySelector(`input.grid-cell[data-row="${row}"][data-col="${col}"]`);
     targetInput?.focus({ preventScroll: true });
     const columns = clipboardGrid.reduce((maximum, line) => Math.max(maximum, line.length), 0);
@@ -1694,6 +1695,81 @@ function forgetSheetPlaces() {
   sheetPlaces.clear();
   drawnSheetId = null;
 }
+// A long sheet has every row in its place, at its height, but only the rows near the screen have their cells.
+// Drawing the cells of ten thousand rows takes many seconds and a lot of memory. Shorter sheets are drawn whole.
+const LONG_SHEET_ROWS = 400;
+const MOST_DRAWN_ROWS = 500;
+const USUAL_ROW_HEIGHT = 22;
+const sheetLines = new Map();
+const sheetLinesNear = new Set();
+let sheetLineWatch = null;
+const isDrawnLine = ({ line }) => line.cells.length > 1;
+function isLongSheet(count) {
+  if (launchAppId !== 'sheets' || count <= LONG_SHEET_ROWS || SHEET_VIEWS.needsEveryRow()) return false;
+  // Merged cells are drawn whole, so one that is very tall needs the whole sheet.
+  return !(activeDoc().extras?.merges || []).some(({ top, bottom }) => bottom - top > LONG_SHEET_ROWS / 2);
+}
+// Frozen rows, the row being worked in and a screen or two from where the sheet was left.
+function firstSheetLines(visible) {
+  const id = activeDoc().activeWorksheetId;
+  const top = id === drawnSheetId ? sheetWrap.scrollTop : (sheetPlaces.get(id)?.[0] ?? 0);
+  const from = Math.max(0, Math.floor(top / USUAL_ROW_HEIGHT) - 20);
+  const frozen = activeDoc().extras?.frozen?.rows || 0;
+  return [0, state.selectedCell.row, ...visible.filter(row => row < frozen), ...visible.slice(from, from + 100)];
+}
+// Draws the cells of these rows and returns the rows that did not have them yet.
+function drawSheetLines(wanted) {
+  const rows = new Set(wanted);
+  const merges = activeDoc().extras?.merges || [];
+  for (let before = -1; before !== rows.size; ) {
+    before = rows.size;
+    for (const { top, bottom } of merges) {
+      const all = Array.from({ length: bottom - top + 1 }, (_, index) => top + index);
+      if (all.some(row => rows.has(row))) all.forEach(row => rows.add(row));
+    }
+  }
+  const fresh = [...rows].map(row => sheetLines.get(row)).filter(entry => entry && !isDrawnLine(entry));
+  fresh.forEach(entry => entry.drawCells());
+  return fresh.map(({ line }) => line);
+}
+// Call this before looking for a cell that may be far from the screen.
+function bringSheetLines(rows) {
+  withSheetCalculator(() => {
+    const fresh = drawSheetLines(rows);
+    if (!fresh.length) return;
+    SHEET_TOOLS.dressCells();
+    fresh.forEach(showChosenSheetLine);
+  });
+}
+const bringEverySheetLine = () => bringSheetLines(sheetLines.keys());
+// Rows far from the screen give their cells back. A merged cell stays whole, and so does the row being written in.
+function clearFarSheetLines() {
+  const drawn = [...sheetLines].filter(([, entry]) => isDrawnLine(entry));
+  if (drawn.length <= MOST_DRAWN_ROWS) return;
+  const frozen = activeDoc().extras?.frozen?.rows || 0;
+  const merges = activeDoc().extras?.merges || [];
+  for (const [row, { line }] of drawn) {
+    if (row === 0 || row < frozen || row === state.selectedCell.row || sheetLinesNear.has(line) || line.contains(document.activeElement)) continue;
+    if (merges.some(({ top, bottom }) => row >= top && row <= bottom)) continue;
+    line.replaceChildren(line.cells[0]);
+  }
+}
+function watchSheetLines(isLong) {
+  sheetLineWatch?.disconnect();
+  sheetLineWatch = null;
+  sheetLinesNear.clear();
+  if (!isLong) return;
+  sheetLineWatch = new IntersectionObserver(
+    entries => {
+      for (const { target, isIntersecting } of entries) sheetLinesNear[isIntersecting ? 'add' : 'delete'](target);
+      if (SHEET_VIEWS.needsEveryRow()) return;
+      bringSheetLines([...sheetLinesNear].map(line => Number(line.dataset.row)));
+      clearFarSheetLines();
+    },
+    { root: sheetWrap, rootMargin: '900px 0px' }
+  );
+  for (const { line } of sheetLines.values()) sheetLineWatch.observe(line);
+}
 function drawSheet() {
   const rows = activeDoc().cells || (activeDoc().cells = clone(defaults.sheets.cells));
   const maxCols = rows.reduce((maximum, row) => Math.max(maximum, row.length), launchAppId === 'sheets' ? SHEETS_WINDOW_COLUMNS : 12);
@@ -1712,6 +1788,8 @@ function drawSheet() {
   }
   thead.append(head); table.append(thead);
   const tbody = document.createElement('tbody');
+  const isLong = isLongSheet(visibleRowIndexes.length);
+  sheetLines.clear();
   visibleRowIndexes.forEach(rowIndex => {
     const row = rows[rowIndex];
     const tr = document.createElement('tr');
@@ -1720,92 +1798,97 @@ function drawSheet() {
     rowHeader.textContent = String(rowIndex + 1);
     rowHeader.setAttribute('scope', 'row');
     tr.append(rowHeader);
-    for (let c = 0; c < maxCols; c += 1) {
-      const td = document.createElement('td');
-      const input = document.createElement('input');
-      input.className = 'grid-cell';
-      input.value = formattedCellValue(rowIndex, c);
-      input.dataset.row = rowIndex;
-      input.dataset.col = c;
-      input.setAttribute('aria-label', letter(c) + (rowIndex + 1));
-      input.lang = state.proofingLanguage;
-      applyCellVisualStyle(input, rowIndex, c);
-      input.addEventListener('mousedown', event => {
-        state.pendingMouseSelection = true;
-        state.extendSelectionOnClick = Boolean(event.shiftKey && state.selectionAnchor);
-        if (!state.extendSelectionOnClick) state.selectionAnchor = { row: rowIndex, col: c };
-      });
-      input.addEventListener('focus', () => {
-        if (state.cellEntry && (state.cellEntry.row !== rowIndex || state.cellEntry.col !== c)) state.cellEntry = null;
-        state.selectedCell = { row: rowIndex, col: c };
-        if (!state.pendingMouseSelection) {
-          state.selectionAnchor = { row: rowIndex, col: c };
-          state.selectedRange = sheetRange.rangeFromCells(state.selectionAnchor, state.selectedCell);
-        }
-        input.value = cellRaw(rowIndex, c);
-        applySheetRangeHighlight();
-        renderToolbar();
-        updateSheetFormulaBar();
-      });
-      input.addEventListener('click', () => {
-        const focus = { row: rowIndex, col: c };
-        if (!state.extendSelectionOnClick) state.selectionAnchor = focus;
-        state.selectedCell = focus;
-        state.selectedRange = sheetRange.rangeFromCells(state.selectionAnchor, focus);
-        state.pendingMouseSelection = false;
-        state.extendSelectionOnClick = false;
-        applySheetRangeHighlight();
-        renderToolbar();
-        updateSheetFormulaBar();
-      });
-      input.addEventListener('blur', () => {
-        if (input.dataset.edited !== 'true') input.value = formattedCellValue(rowIndex, c);
-      });
-      input.addEventListener('input', () => { input.dataset.edited = 'true'; });
-      // Words with their own looks are drawn in their looks while they are written.
-      if (launchAppId === 'sheets') {
-        input.addEventListener('focus', () => paintWordsBeingWritten(input));
-        input.addEventListener('blur', () => paintWordsBeingWritten(input));
-      }
-      input.addEventListener('change', () => {
-        const changed = input.dataset.edited === 'true';
-        if (changed) setCell(rowIndex, c, input.value);
-        input.dataset.edited = 'false';
-        if (changed) refreshSheetAfterFilterableEdit();
-        else refreshSheetValues();
-      });
-      input.addEventListener('keydown', event => navigateSheetCell(input, event));
-      td.append(input);
-      // Runs are drawn in the cell, so only once the cell holds the input.
-      if (launchAppId === 'sheets') paintCellRuns(input, rowIndex, c, cellFormatting.normalizeCellStyle(activeDoc().styles?.[sheetNavigation.formatCellAddress(rowIndex, c)]));
-      if (rowIndex === 0 && autoFilter.enabled) {
-        td.classList.add('sheet-filter-cell');
-        input.classList.add('has-filter-button');
-        const filterButton = document.createElement('button');
-        filterButton.type = 'button';
-        filterButton.className = 'sheet-filter-trigger';
-        const activeColumnFilter = Object.prototype.hasOwnProperty.call(autoFilter.filters, String(c));
-        filterButton.classList.toggle('has-filter', activeColumnFilter);
-        filterButton.textContent = '▾';
-        filterButton.title = window.BrightdeskWindowWords.say('Filter column ' + letter(c));
-        filterButton.dataset.column = String(c);
-        filterButton.setAttribute('aria-label', window.BrightdeskWindowWords.say((activeColumnFilter ? 'Edit active filter for column ' : 'Filter column ') + letter(c)));
-        filterButton.setAttribute('aria-expanded', String(state.sheetFilterMenuColumn === c));
-        filterButton.addEventListener('click', event => {
-          event.preventDefault();
-          event.stopPropagation();
-          if (state.sheetFilterMenuColumn === c) closeSheetFilterMenu();
-          else openSheetFilterMenu(c);
+    const drawCells = () => {
+      for (let c = 0; c < maxCols; c += 1) {
+        const td = document.createElement('td');
+        const input = document.createElement('input');
+        input.className = 'grid-cell';
+        input.value = formattedCellValue(rowIndex, c);
+        input.dataset.row = rowIndex;
+        input.dataset.col = c;
+        input.setAttribute('aria-label', letter(c) + (rowIndex + 1));
+        input.lang = state.proofingLanguage;
+        applyCellVisualStyle(input, rowIndex, c);
+        input.addEventListener('mousedown', event => {
+          state.pendingMouseSelection = true;
+          state.extendSelectionOnClick = Boolean(event.shiftKey && state.selectionAnchor);
+          if (!state.extendSelectionOnClick) state.selectionAnchor = { row: rowIndex, col: c };
         });
-        td.append(filterButton);
-        renderSheetFilterMenu(td, c);
+        input.addEventListener('focus', () => {
+          if (state.cellEntry && (state.cellEntry.row !== rowIndex || state.cellEntry.col !== c)) state.cellEntry = null;
+          state.selectedCell = { row: rowIndex, col: c };
+          if (!state.pendingMouseSelection) {
+            state.selectionAnchor = { row: rowIndex, col: c };
+            state.selectedRange = sheetRange.rangeFromCells(state.selectionAnchor, state.selectedCell);
+          }
+          input.value = cellRaw(rowIndex, c);
+          applySheetRangeHighlight();
+          renderToolbar();
+          updateSheetFormulaBar();
+        });
+        input.addEventListener('click', () => {
+          const focus = { row: rowIndex, col: c };
+          if (!state.extendSelectionOnClick) state.selectionAnchor = focus;
+          state.selectedCell = focus;
+          state.selectedRange = sheetRange.rangeFromCells(state.selectionAnchor, focus);
+          state.pendingMouseSelection = false;
+          state.extendSelectionOnClick = false;
+          applySheetRangeHighlight();
+          renderToolbar();
+          updateSheetFormulaBar();
+        });
+        input.addEventListener('blur', () => {
+          if (input.dataset.edited !== 'true') input.value = formattedCellValue(rowIndex, c);
+        });
+        input.addEventListener('input', () => { input.dataset.edited = 'true'; });
+        // Words with their own looks are drawn in their looks while they are written.
+        if (launchAppId === 'sheets') {
+          input.addEventListener('focus', () => paintWordsBeingWritten(input));
+          input.addEventListener('blur', () => paintWordsBeingWritten(input));
+        }
+        input.addEventListener('change', () => {
+          const changed = input.dataset.edited === 'true';
+          if (changed) setCell(rowIndex, c, input.value);
+          input.dataset.edited = 'false';
+          if (changed) refreshSheetAfterFilterableEdit();
+          else refreshSheetValues();
+        });
+        input.addEventListener('keydown', event => navigateSheetCell(input, event));
+        td.append(input);
+        // Runs are drawn in the cell, so only once the cell holds the input.
+        if (launchAppId === 'sheets') paintCellRuns(input, rowIndex, c, cellFormatting.normalizeCellStyle(activeDoc().styles?.[sheetNavigation.formatCellAddress(rowIndex, c)]));
+        if (rowIndex === 0 && autoFilter.enabled) {
+          td.classList.add('sheet-filter-cell');
+          input.classList.add('has-filter-button');
+          const filterButton = document.createElement('button');
+          filterButton.type = 'button';
+          filterButton.className = 'sheet-filter-trigger';
+          const activeColumnFilter = Object.prototype.hasOwnProperty.call(autoFilter.filters, String(c));
+          filterButton.classList.toggle('has-filter', activeColumnFilter);
+          filterButton.textContent = '▾';
+          filterButton.title = window.BrightdeskWindowWords.say('Filter column ' + letter(c));
+          filterButton.dataset.column = String(c);
+          filterButton.setAttribute('aria-label', window.BrightdeskWindowWords.say((activeColumnFilter ? 'Edit active filter for column ' : 'Filter column ') + letter(c)));
+          filterButton.setAttribute('aria-expanded', String(state.sheetFilterMenuColumn === c));
+          filterButton.addEventListener('click', event => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (state.sheetFilterMenuColumn === c) closeSheetFilterMenu();
+            else openSheetFilterMenu(c);
+          });
+          td.append(filterButton);
+          renderSheetFilterMenu(td, c);
+        }
+        tr.append(td);
       }
-      tr.append(td);
-    }
+    };
+    sheetLines.set(rowIndex, { line: tr, drawCells });
+    if (!isLong) drawCells();
     tbody.append(tr);
   });
   table.append(tbody);
   const place = [sheetWrap.scrollTop, sheetWrap.scrollLeft];
+  if (isLong) drawSheetLines(firstSheetLines(visibleRowIndexes));
   sheetWrap.replaceChildren(table);
   [sheetWrap.scrollTop, sheetWrap.scrollLeft] = place;
   paintSheetRowHeights();
@@ -1814,6 +1897,7 @@ function drawSheet() {
   applySheetRangeHighlight();
   renderSheetTabs();
   updateSheetFormulaBar();
+  watchSheetLines(isLong);
 }
 
 function renderSlides() {
@@ -2055,82 +2139,6 @@ function renderGenericWorkspace() {
   editor.oninput = () => { doc.html = editor.innerHTML; persist(); };
 }
 
-function renderAppManager() {
-  const grid = $('app-manager-grid'); grid.innerHTML = '';
-  $('manager-title').textContent = state.setupComplete ? t('manager.manageTitle') : t('manager.chooseTitle');
-  $('manager-description').textContent = state.setupComplete
-    ? t('manager.manageDesc')
-    : t('manager.chooseDesc');
-  $('manager-note').textContent = t('manager.note');
-  $('finish-app-setup').textContent = state.setupComplete ? t('manager.done') : t('manager.installSelected');
-  catalog.forEach(item => {
-    const canInstall = item.availability === 'available';
-    const selected = state.firstRunSelection.has(item.id);
-    const isInstalled = installedApp(item.id);
-    const card = document.createElement('article'); card.className = 'app-card';
-    const preview = document.createElement('img'); preview.className = 'app-preview'; preview.src = `assets/apps/${item.id}.svg`; preview.alt = `${item.name} example screen`;
-    preview.addEventListener('error', () => {
-      const fallback = window.BrightdeskPlaceholder && window.BrightdeskPlaceholder.createPlaceholder({
-        kind: 'image', size: 'compact', decorative: true, className: 'app-preview'
-      });
-      if (fallback) preview.replaceWith(fallback);
-    }, { once: true });
-    const header = document.createElement('div'); header.className = 'app-card-header';
-    let icon;
-    if (item.id === 'sheets') {
-      icon = document.createElement('img');
-      icon.className = 'app-icon-image app-card-app-icon';
-      icon.src = 'assets/icons/sheets.svg';
-      icon.alt = `${item.name} icon`;
-      icon.width = 48; icon.height = 48;
-    } else {
-      icon = document.createElement('span');
-      icon.className = `app-icon ${item.className}`;
-      icon.textContent = item.icon;
-    }
-    const heading = document.createElement('div'); heading.className = 'app-card-heading';
-    const name = document.createElement('b'); name.textContent = item.name;
-    const subtitle = document.createElement('small'); subtitle.textContent = item.subtitle;
-    heading.append(name, subtitle); header.append(icon, heading);
-    const description = document.createElement('p'); description.textContent = item.description;
-    const footer = document.createElement('div'); footer.className = 'app-card-footer';
-    const version = document.createElement('span'); version.className = 'module-version'; version.textContent = `Module ${item.moduleVersion}`;
-    footer.append(version);
-    if (!canInstall) {
-      const comingSoon = document.createElement('span'); comingSoon.className = 'app-state'; comingSoon.textContent = 'In development'; footer.append(comingSoon);
-    } else if (!state.setupComplete) {
-      const label = document.createElement('label'); label.className = 'app-select-label';
-      const check = document.createElement('input'); check.type = 'checkbox'; check.checked = selected; check.addEventListener('change', () => {
-        if (check.checked) state.firstRunSelection.add(item.id); else state.firstRunSelection.delete(item.id);
-        renderAppManager();
-      });
-      label.append(check, document.createTextNode(` ${t('manager.includeApp')}`)); footer.append(label);
-    } else {
-      const action = document.createElement('button'); action.className = isInstalled ? 'secondary small-action' : 'primary small-action';
-      action.textContent = isInstalled ? t('manager.remove') : t('manager.install');
-      action.addEventListener('click', () => toggleAppInstall(item.id)); footer.append(action);
-      const stateTag = document.createElement('span'); stateTag.className = isInstalled ? 'app-state installed' : 'app-state'; stateTag.textContent = isInstalled ? t('manager.inWorkspace') : t('manager.notInstalled');
-      footer.append(stateTag);
-    }
-
-    card.append(preview, header, description, footer); grid.append(card);
-  });
-}
-function toggleAppInstall(id) {
-  if (!installableCatalog.some(item => item.id === id) || launchAppId) return;
-  if (installedApp(id)) {
-    if (state.installedApps.length === 1) { alert('Keep at least one product in your Brightdesk workspace.'); return; }
-    state.installedApps = state.installedApps.filter(appId => appId !== id);
-    if (state.app === id) { state.app = state.installedApps[0]; state.ribbonTab = 'home'; }
-  } else { state.installedApps.push(id); }
-  saveAppSetup(); render();
-}
-function completeAppSetup() {
-  const selected = [...state.firstRunSelection].filter(id => installableCatalog.some(item => item.id === id));
-  if (!selected.length) { alert('Choose at least one product.'); return; }
-  state.installedApps = selected; state.setupComplete = true; state.app = selected[0]; state.view = 'workspace';
-  saveAppSetup(); render();
-}
 
 function installedPack(code) { return state.installedLanguagePacks.find(pack => pack.code === code) || null; }
 function proofingPack() { return installedPack(state.proofingLanguage) || installedPack(state.displayLanguage) || installedPack('en-AU'); }
@@ -2139,17 +2147,6 @@ function updateDocumentLanguage() {
   editor.lang = lang; $('notes-editor').lang = lang;
   sheetWrap.querySelectorAll('input').forEach(input => { input.lang = lang; });
   slideWrap.querySelectorAll('textarea').forEach(input => { input.lang = lang; });
-}
-function syncAppNavigation() {
-  const host = $('dynamic-app-nav'); if (!host) return;
-  host.innerHTML = '';
-  catalog.filter(item => !['pages','sheets','slides','notes'].includes(item.id) && installedApp(item.id)).forEach(item => {
-    const button=document.createElement('button'); button.className='nav'; button.dataset.app=item.id;
-    const icon=document.createElement('span'); icon.className=`app-icon ${item.className}`; icon.textContent=item.icon;
-    const label=document.createElement('span'); const name=document.createElement('b'); name.textContent=item.name; const sub=document.createElement('small'); sub.textContent=item.subtitle;
-    label.append(name,sub); button.append(icon,label);
-    button.addEventListener('click',()=>setApp(item.id)); host.append(button);
-  });
 }
 
 // Every word somebody typed: cells, headings, and the names of sheets and tables.
@@ -2531,23 +2528,14 @@ function drawKeepingWords(draw) {
 }
 function render() {
   window.BrightdeskI18n.localizeStaticElements();
-  document.querySelectorAll('.nav[data-app]').forEach(btn => {
-    const appId = btn.dataset.app;
-    const name = btn.querySelector('b'); if (name) name.textContent = t(`apps.${appId}`);
-  });
-  const manager = state.view === 'manager';
   const languages = state.view === 'languages';
-  $('app-manager').hidden = !manager; $('language-manager').hidden = !languages;
-  $('workspace').hidden = manager || languages; $('welcome').hidden = manager || languages || ['todo','lists','forms','planner','database','loop'].includes(state.app);
-  $('app-title').textContent = manager ? t('sidebar.getApps') : (languages ? t('language.title') : (catalog.find(item => item.id === state.app)?.name || state.app));
-  $('top-actions').hidden = manager || languages;
-  if (manager) {
-    $('save-status').textContent = t('manager.manageTitle'); renderAppManager();
-  } else if (languages) {
+  $('language-manager').hidden = !languages;
+  $('workspace').hidden = languages;
+  $('top-actions').hidden = languages;
+  if (languages) {
     $('save-status').textContent = t('language.title'); renderLanguageManager();
   } else {
     const configKey = state.app;
-    const coreWelcome = ['pages','sheets','slides','notes'].includes(configKey); $('welcome-title').textContent = coreWelcome ? t(`welcome.${configKey}Heading`) : (genericConfigs[configKey]?.heading || configKey); $('welcome-desc').textContent = coreWelcome ? t(`welcome.${configKey}Desc`) : (genericConfigs[configKey]?.desc || '');
     editor.setAttribute('data-placeholder', t('common.startTyping'));
     const doc = activeDoc();
     $('doc-title').value = doc.title || defaults[state.app].title;
@@ -2580,12 +2568,6 @@ function render() {
     renderToolbar();
     $('workspace').classList.toggle('focus-mode', state.focusMode);
   }
-  syncAppNavigation();
-  document.querySelectorAll('.nav[data-app]').forEach(btn => {
-    const visible = launchAppId ? btn.dataset.app === launchAppId : installedApp(btn.dataset.app); btn.hidden = !visible; btn.classList.toggle('active', !manager && !languages && btn.dataset.app === state.app);
-  });
-  $('manage-apps').hidden = Boolean(launchAppId);
-  $('manage-apps').classList.toggle('active', manager);
   $('manage-languages').classList.toggle('active', languages);
 }
 function collectDocxBlocks() {
@@ -2681,8 +2663,6 @@ async function openFile(choose = () => window.brightdesk.openFile()) {
 async function saveProject(){try{persist();const result=await window.brightdesk.saveProject({title:$('doc-title').value,docs:state.docs});if(!result?.canceled)setStatus('Project saved');}catch(error){alert(`Could not save project: ${error.message}`);}}
 function setApp(app){if((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app))return;state.app=app;state.view='workspace';state.ribbonTab='home';render();persist();}
 
-document.querySelectorAll('.nav[data-app]').forEach(btn=>btn.addEventListener('click',()=>setApp(btn.dataset.app)));
-$('manage-apps').addEventListener('click',()=>{if (launchAppId) return; state.view='manager';render();});
 $('manage-languages').addEventListener('click',openLanguageManager);
 $('manage-voice-conversion').addEventListener('click', async () => {
   const button = $('manage-voice-conversion');
@@ -2703,8 +2683,7 @@ $('follow-computer-language').addEventListener('click',async()=>{
 $('dictionary-search').addEventListener('input',renderAvailableDictionaryCatalogue);
 $('proofing-dictionary').addEventListener('change',event=>{state.selectedDictionary=event.target.value;localStorage.setItem('brightdesk-selected-dictionary',state.selectedDictionary);renderToolbar();});
 $('check-current-document').addEventListener('click',checkCurrentDocumentSpelling);
-$('back-to-apps').addEventListener('click',()=>{state.view=state.setupComplete?'workspace':'manager';render();});
-$('finish-app-setup').addEventListener('click',()=>{if(state.setupComplete){state.view='workspace';render();}else completeAppSetup();});
+$('back-to-apps').addEventListener('click',()=>{state.view='workspace';render();});
 $('doc-title').addEventListener('change',()=>{activeDoc().title=$('doc-title').value;persist();});
 sheetWrap.addEventListener('copy', writeSelectedCellToClipboard);
 sheetWrap.addEventListener('cut', cutSelectedSheetCell);
@@ -2848,7 +2827,7 @@ window.brightdesk.onUpdateState?.(updateState => {
     );
   }
 });
-loadLocal();if(launchAppId==='sheets')startSheetsWindow();$('platform').textContent=`Brightdesk desktop · ${window.brightdesk.platform}`;
+loadLocal();if(launchAppId==='sheets')startSheetsWindow();
 (async()=>{
   try {
     const version = await window.brightdesk.getVersion();
