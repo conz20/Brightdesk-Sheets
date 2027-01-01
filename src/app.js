@@ -2495,16 +2495,39 @@ async function changeProofingLanguage(code, byPerson = true) {
 }
 
 // Draws the window again without losing the words of a person who is already typing while Sheets is still starting.
+// It waits while something is being chosen from the ribbon, because drawing would close the open list.
+let waitingDraw = null;
+const isChoosing = element => Boolean(element?.closest?.('.bd-menu') || (element?.closest?.('#toolbar') && element.matches('input, select, [role=combobox], [aria-expanded=true]')));
+function drawOnceChosen() {
+  // The next element has the focus only after this event.
+  setTimeout(() => {
+    if (!waitingDraw || isChoosing(document.activeElement)) return;
+    const draw = waitingDraw;
+    waitingDraw = null;
+    document.removeEventListener('focusout', drawOnceChosen);
+    drawKeepingWords(draw);
+  });
+}
 function drawKeepingWords(draw) {
+  if (isChoosing(document.activeElement)) {
+    waitingDraw = draw;
+    document.addEventListener('focusout', drawOnceChosen);
+    return;
+  }
   const surface = wordsSurface(document.activeElement);
   if (!surface) return draw();
   noteChosenWords(surface);
   const words = keptWords;
+  const look = waitingLook;
   const isEdited = surface.dataset.edited === 'true';
   draw();
   returnToWords(words);
   const now = wordsSurface(document.activeElement);
   if (now && isEdited) now.dataset.edited = 'true';
+  if (look) {
+    waitingLook = look;
+    renderToolbar();
+  }
 }
 function render() {
   window.BrightdeskI18n.localizeStaticElements();

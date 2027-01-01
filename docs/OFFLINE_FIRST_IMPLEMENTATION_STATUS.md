@@ -181,3 +181,13 @@ Branch `feat/open-from-computer-2027-01-01`, made from main at `3ee814f8394185f7
 - **What changed:** every computer now sends the same word. `tests/update-privacy.test.js` runs the real library and reads the headers it would send.
 - **Also:** the steps for getting past a macOS security warning are gone from the install window, the installer's last screen and the README (owner's decision, 1 January 2027).
 - **Checked on Linux x86_64, Node.js 26.15.1.** An installed copy, Windows and macOS: outstanding.
+
+## Choosing a font while Sheets starts, 1 January 2027
+
+Branch `fix/font-list-during-start-2027-01-01`.
+
+- **What went wrong:** the start-up draws the window again when the menu language or the fonts are ready. On a slow computer that could close a font list that was open, or forget a font picked at the cursor.
+- **Where it showed:** the same redraw, before it kept typed words, wiped them in the daily macOS check (run 53037345112, commit 2a6fbc3: `'' !== 'Hello world'`). That was repeated on Linux by slowing the language step.
+- **What changed:** the redraw waits while something is being chosen from the ribbon, and a look waiting at the cursor is kept.
+- **Test:** the last steps of `tests/font-at-cursor.e2e.test.js` draw the window again while the list is open and just after the pick. They fail without the change and pass with it (Linux x86_64 container, Node.js 26.15.1).
+- **Windows and macOS:** outstanding until the offline checks have run there with this change.
