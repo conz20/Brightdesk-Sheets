@@ -434,3 +434,7 @@ The installed-app acceptance check uses the visible Brightdesk font and size pic
 ### Dependency security note
 
 The build-time `js-yaml` dependency is locked to patched version `4.3.3` to address GHSA-2xrw-5p2q-h55j. Electron Builder remains pinned at `26.18.1`. This is a dependency and lockfile security update only; it does not change the product UI, customer data formats or application workflows.
+
+## Mac checks on every change
+
+Every pull request now runs the Mac checks too: the Mac installer is built, installed and used offline on Apple silicon and on an Intel Mac, alongside Windows and Linux. The daily check and runs started by hand are unchanged, and publishing a release still happens only when the owner starts it.

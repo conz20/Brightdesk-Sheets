@@ -5,45 +5,40 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+// The owner asked for every Mac check to run on every change, not only once a day.
 const read = name => fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', name), 'utf8');
-const files = ["font-checks.yml","offline-acceptance.yml","product-installers.yml","voice-conversion-validation.yml"];
-const MATRIX_FILE = "product-installers.yml";
-const MAC_REPAIR_BRANCH = "fix/macos-font-picker-acceptance-2026-12-31";
-const MAC_REPAIR_CONDITION = "||\n          (github.event_name == 'pull_request' && github.head_ref == '" + MAC_REPAIR_BRANCH + "')";
-const MATRIX_RE = /&& '(\[[^']+\])'\s+\|\|\s+'(\[[^']+\])'/g;
+const files = ["font-checks.yml", "offline-acceptance.yml", "product-installers.yml", "voice-conversion-validation.yml"];
+const INSTALLERS = "product-installers.yml";
+const runnersOf = list => JSON.parse(list).map(item => item.runner || item);
 
 for (const name of files) {
-  test(name + ' keeps Mac scheduled/manual except for the named repair branch', () => {
+  test(`${name} checks the Mac on every change, as well as once a day and by hand`, () => {
     const workflow = read(name);
-    assert.ok(workflow.includes('  schedule:'), 'daily checks remain enabled');
-    assert.ok(workflow.includes('  workflow_dispatch:'), 'manual checks remain enabled');
-    const namedRepair = name === MATRIX_FILE && workflow.includes(MAC_REPAIR_CONDITION);
-    if (name === MATRIX_FILE && false) {
-      assert.ok(namedRepair, 'the named Intel Mac repair branch is explicitly allowed');
-    }
-    if (name === MATRIX_FILE && !false) {
-      assert.ok(!workflow.includes("github.head_ref == '" + MAC_REPAIR_BRANCH + "'") || namedRepair,
-        'any extra Mac matrix is limited to the exact named repair branch');
-    }
-    const lists = [...workflow.matchAll(MATRIX_RE)];
-    assert.ok(lists.length > 0, 'the workflow exposes a two-way platform matrix');
-    for (const [, daily, changes] of lists) {
-      const systems = JSON.parse(daily).map(item => item.runner || item);
-      const everyChange = JSON.parse(changes).map(item => item.runner || item);
+    assert.ok(workflow.includes('  pull_request:'), 'changes are checked');
+    assert.ok(workflow.includes('  schedule:'), 'the daily check is kept');
+    assert.ok(workflow.includes('  workflow_dispatch:'), 'runs started by hand are kept');
+    assert.ok(!/&&\s*'\[[^']+\]'\s*\|\|\s*'\[[^']+\]'/.test(workflow), 'no list leaves the Mac out of ordinary changes');
+    const lists = [...workflow.matchAll(/fromJSON\('(\[[^']+\])'\)/g)].map(match => runnersOf(match[1]));
+    assert.ok(lists.length > 0, 'the workflow has a platform list');
+    for (const runners of lists) {
       for (const system of ['ubuntu', 'windows', 'macos']) {
-        assert.ok(systems.some(item => item.startsWith(system)), system + ' is tested daily');
+        assert.ok(runners.some(item => item.startsWith(system)), `${system} is in every list`);
       }
-      assert.deepEqual(
-        everyChange,
-        systems.filter(item => !item.startsWith('macos')),
-        'ordinary changes still leave the Mac runner out'
-      );
     }
   });
 }
 
-test('Intel Mac verification uses the approved trigger policy', () => {
-  const workflow = read('product-installers.yml');
-  const expected = "if: github.event_name != 'pull_request' || (github.event_name == 'pull_request' && github.head_ref == 'fix/macos-font-picker-acceptance-2026-12-31')";
-  assert.ok(workflow.includes(expected), 'Intel Mac verification is restricted to its approved triggers');
+test('the Intel Mac installer check runs on pull requests too', () => {
+  const workflow = read(INSTALLERS);
+  const job = workflow.split(/\n(?=  [A-Za-z0-9_-]+:\s*\n)/).find(part => part.includes('name: Check the mac desktop installer on an Intel Mac'));
+  assert.ok(job, 'the Intel Mac job exists');
+  assert.ok(job.includes('runs-on: macos-15-intel'), 'it runs on an Intel Mac');
+  assert.ok(!/if: github\.event_name != 'pull_request'/.test(job), 'pull requests are not left out');
+});
+
+test('publishing still happens only when the owner starts it by hand', () => {
+  const workflow = read(INSTALLERS);
+  const job = workflow.split(/\n(?=  [A-Za-z0-9_-]+:\s*\n)/).find(part => /name: Publish approved/.test(part));
+  assert.ok(job, 'the publish job exists');
+  assert.match(job, /if: [\s\S]*github\.event_name == 'workflow_dispatch'/, 'only a run started by hand can publish');
 });
