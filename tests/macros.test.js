@@ -84,6 +84,21 @@ test('Undo while recording takes back what was done, not where somebody went', (
   assert.equal(macros.takeBack(steps), null);
 });
 
+test('Undo and Redo keys while recording are the same as the sheet\'s own, with Ctrl or Cmd on every computer', () => {
+  const key = (key, more = {}) => macros.historyKey({ key, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, ...more });
+  // A Mac user may press Ctrl+Z: the sheet undoes it, so the macro must too.
+  assert.equal(key('z', { ctrlKey: true }), 'undo');
+  assert.equal(key('z', { metaKey: true }), 'undo');
+  assert.equal(key('Z', { ctrlKey: true, shiftKey: true }), 'redo');
+  assert.equal(key('y', { ctrlKey: true }), 'redo');
+  assert.equal(key('y', { metaKey: true }), 'redo');
+  assert.equal(key('z'), '');
+  assert.equal(key('z', { ctrlKey: true, altKey: true }), '');
+  assert.equal(key('x', { ctrlKey: true }), '');
+  // The sheet's own Undo uses the same keys.
+  assert.match(read('app.js'), /\(event\.ctrlKey \|\| event\.metaKey\) && \['z', 'y'\]\.includes\(event\.key\.toLowerCase\(\)\)/);
+});
+
 test('no macro shortcut is used for anything else, and Alt+F8 opens the list', () => {
   const shortcuts = require('../src/frame/shortcuts.js');
   const { groups } = require('../src/sheets-shortcuts.js');

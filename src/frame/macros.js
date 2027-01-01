@@ -117,6 +117,13 @@
     const at = steps.findLastIndex(step => !isPlace(step));
     return at < 0 ? null : steps.splice(at, 1)[0];
   }
+  // The same keys as the sheet's own Undo and Redo: Ctrl or Cmd with Z or Y, on every computer.
+  function historyKey(event) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return '';
+    const key = String(event.key || '').toLowerCase();
+    if (key === 'z') return event.shiftKey ? 'redo' : 'undo';
+    return key === 'y' ? 'redo' : '';
+  }
 
   /* ---------- the window ---------- */
   const OWN = ['Macros', 'Record macro', 'Stop recording'];
@@ -342,8 +349,9 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
     const { matches } = window.BrightdeskShortcuts;
     const isWork = Boolean(event.target.closest?.(own.work));
     if (isWork || event.target === document.body) {
-      if (matches(event, 'Mod+Z')) return undone();
-      if (matches(event, 'Mod+Y') || matches(event, 'Mod+Shift+Z')) return redone();
+      const history = historyKey(event);
+      if (history === 'undo') return undone();
+      if (history === 'redo') return redone();
     }
     if (!own.writes || !isWork || event.isComposing) return;
     if (matches(event, 'Mod+A'))
@@ -824,6 +832,7 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
     nameProblem,
     addStep,
     takeBack,
+    historyKey,
     start,
     addTools,
     note,
