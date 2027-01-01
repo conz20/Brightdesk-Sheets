@@ -93,7 +93,7 @@ The window of Sheets, with its menus and File area, can be shown in 60 languages
 - The question before the window closes, the list of keyboard shortcuts, dictation, the reason a paste or a new row was refused, and what a screen reader says about charts, pictures, slicers, timelines and page breaks are in the chosen language too. When a file cannot be opened, or a part of it is left out, a plain reason is shown in that language.
 - Not translated yet: some short messages with a name or an amount in them, and some descriptions for screen readers.
 - **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
-- **Clearer wording:** the label Colour now names a colour to choose in the eight languages where it meant “in colour”, and the start page calls New by its own name in Greek, Tamil and Urdu.
+- **Clearer wording:** the label Colour now names a colour to choose in the eight languages where it meant “in colour”, and the start page calls New by its own name in Greek, Tamil and Urdu. Refresh now says to get the newest data in the seven languages where it said to calculate again.
 - **Still in English:** a few messages of the older shared screens.
 - In Arabic the window runs from right to left. The cells keep their left-to-right layout, with column A on the left.
 
