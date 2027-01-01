@@ -94,8 +94,9 @@ async function drive(window) {
     })()`);
     await wait(250);
   };
-  async function pickFont(name) {
+  async function pickFont(name, whileOpen = async () => {}) {
     await click(".bd-font-menu[data-kind=font] [role=combobox]");
+    await whileOpen();
     await send("Input.insertText", { text: name });
     await wait(600);
     const row = await page(`(() => {
@@ -166,6 +167,18 @@ async function drive(window) {
   await click(cell(2, 0));
   await pickFont("Open Sans");
   await record("A3 chosen, font picked", "A3");
+
+  // D. The start-up can draw the window again while the font list is open, or between the pick and the next word.
+  await click(cell(3, 0));
+  await typeWords("Slow start");
+  await cursorTo(3, 0, 4);
+  await pickFont("Lora", () => page("drawKeepingWords(render)"));
+  await page("drawKeepingWords(render)");
+  await wait(300);
+  await record("A4 drawn again around the pick", "A4");
+  await typeWords(" big");
+  await press("Enter", 13);
+  await record("A4 typed and entered", "A4");
 }
 
 require(path.join(root, "src", "main.js"));

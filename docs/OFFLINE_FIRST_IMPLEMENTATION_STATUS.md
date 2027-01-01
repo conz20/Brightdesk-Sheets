@@ -149,3 +149,13 @@ Branch `fix/typing-before-fonts-2027-01-01`.
 - **What changed:** the language is set first, then the work is drawn, then the fonts are read. Every drawing during the start-up, including the one for the menu language, keeps the words being typed. Without that, `tests/start-typing.e2e.test.js` failed on main on a US English computer once the English variants had been added.
 - **Test:** `tests/slow-start.e2e.test.js` holds the list of fonts back and types meanwhile. It fails without the change and passes with it (Linux x86_64 container, Node.js 26.15.1).
 - **Windows and macOS:** outstanding until the offline checks have run there with this change.
+
+## Choosing a font while Sheets starts, 1 January 2027
+
+Branch `fix/font-list-during-start-2027-01-01`.
+
+- **What went wrong:** the start-up draws the window again when the menu language or the fonts are ready. On a slow computer that could close a font list that was open, or forget a font picked at the cursor.
+- **Where it showed:** the same redraw, before it kept typed words, wiped them in the daily macOS check (run 53037345112, commit 2a6fbc3: `'' !== 'Hello world'`). That was repeated on Linux by slowing the language step.
+- **What changed:** the redraw waits while something is being chosen from the ribbon, and a look waiting at the cursor is kept.
+- **Test:** the last steps of `tests/font-at-cursor.e2e.test.js` draw the window again while the list is open and just after the pick. They fail without the change and pass with it (Linux x86_64 container, Node.js 26.15.1).
+- **Windows and macOS:** outstanding until the offline checks have run there with this change.
