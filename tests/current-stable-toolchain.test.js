@@ -23,7 +23,7 @@ test('toolchain discovery ignores vendored upstream workspaces but still detects
   fs.writeFileSync(path.join(root, 'vendor', 'gridcraft', 'Cargo.toml'), '[workspace.package]\nrust-version = "1.95"\n');
   assert.equal(hasFirstPartyRustManifest(root), false, 'a vendored upstream workspace must not redefine Brightdesk toolchain policy');
   fs.mkdirSync(path.join(root, 'native'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'native', 'Cargo.toml'), '[package]\\nrust-version = "1.100.1"\\n');
+  fs.writeFileSync(path.join(root, 'native', 'Cargo.toml'), '[package]\\nrust-version = "1.101.0"\\n');
   assert.equal(hasFirstPartyRustManifest(root), true, 'Brightdesk-owned Rust code must still trigger the Rust toolchain check');
 });
 
@@ -35,7 +35,7 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   const packages = lock.packages || {};
 
   assert.equal(manifest.engines.node, '26.15.1');
-  assert.equal(manifest.devDependencies.electron, '45.8.2');
+  assert.equal(manifest.devDependencies.electron, '45.8.3');
   assert.equal(manifest.devDependencies['electron-builder'], '26.18.1');
   assert.equal(manifest.dependencies['fast-xml-parser'], '5.12.1');
   assert.equal(manifest.dependencies.mammoth, '1.13.1');
@@ -50,7 +50,7 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   assert.equal(lockedRoot.engines.node, manifest.engines.node);
   assert.equal(lockedRoot.devDependencies.electron, manifest.devDependencies.electron);
   assert.equal(lockedRoot.devDependencies['electron-builder'], manifest.devDependencies['electron-builder']);
-  assert.equal(packages['node_modules/electron'].version, '45.8.2');
+  assert.equal(packages['node_modules/electron'].version, '45.8.3');
   assert.equal(packages['node_modules/electron-builder'].version, '26.18.1');
   assert.equal(packages['node_modules/cross-spawn'].version, '7.1.2');
   assert.equal(packages['node_modules/fast-xml-parser'].version, '5.12.1');
@@ -68,6 +68,6 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   assert.ok(workflows.some(source => /node-version:\s*['"]?26\.15\.1/.test(source)), 'CI must use Node.js 26.15.1');
 
   if (hasFirstPartyRustManifest(root)) {
-    assert.ok(workflows.some(source => /toolchain:\s*1\.100\.1/.test(source)), 'Rust projects must use Rust 1.100.1');
+    assert.ok(workflows.some(source => /toolchain:\s*1\.101\.0/.test(source)), 'Rust projects must use Rust 1.101.0');
   }
 });

@@ -23,7 +23,7 @@ The Sheets offline-first requirement is that workbook editing, formula calculati
 
 This implementation branch adds a Rust N-API parser for large local CSV and TSV imports (64 KiB and above) in the trusted main process. Smaller inputs and environments where the native module cannot load continue through the existing JavaScript parser. The Rust parser performs no file or network access, keeps the existing 50 MB file and 250,000-cell limits, and follows the same strict quoted-field handling.
 
-The native module is built with the repository-pinned Rust 1.100.1 toolchain and included unpacked in the Sheets desktop package. Rust/JavaScript parity, measured performance and packaged Windows, macOS and Linux verification must pass before this native path is considered release-verified. If the Rust parser loads but fails while reading a file, the JavaScript parser reads that same file instead. The customer sees nothing unless the file itself cannot be read; the reason is written only to the local program log.
+The native module is built with the repository-pinned Rust 1.101.0 toolchain and included unpacked in the Sheets desktop package. Rust/JavaScript parity, measured performance and packaged Windows, macOS and Linux verification must pass before this native path is considered release-verified. If the Rust parser loads but fails while reading a file, the JavaScript parser reads that same file instead. The customer sees nothing unless the file itself cannot be read; the reason is written only to the local program log.
 
 
 ## Shared Brightdesk design standard
@@ -347,7 +347,7 @@ A check for updates sends nothing about you, your work or your computer: `tests/
 
 Use Node.js **26.15.1**.
 
-The desktop shell uses Electron **45.8.2**. Run `npm ci` to install the exact dependency versions recorded in the lockfile. The lockfile also pins ExcelJS's nested `unzipper` dependency to the patched **0.12.5** release.
+The desktop shell uses Electron **45.8.3**. Run `npm ci` to install the exact dependency versions recorded in the lockfile. The lockfile also pins ExcelJS's nested `unzipper` dependency to the patched **0.12.5** release.
 
     npm ci
     npm start
@@ -432,7 +432,7 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 
 The Brightdesk Sheets development and release-check runtime is **Node.js 26.15.1 LTS**, aligned across the package, lockfile, runtime setup and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
 
-The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Electron bundles Node.js **24.24.0** internally; that embedded runtime is separate from the Node.js 26.15.1 development runtime. Customers do not need Node.js installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
+The desktop application uses Electron **45.8.3** (stable) and electron-builder **26.18.1**. Electron bundles Node.js **24.24.0** internally; that embedded runtime is separate from the Node.js 26.15.1 development runtime. Customers do not need Node.js installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
 
 ## Imported Microsoft source code
 
@@ -503,7 +503,7 @@ On Windows and Linux, Electron's built-in spell checker used to download diction
 
 Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). There is no "add to dictionary" yet. Linux does not check other languages. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
 
-The word lists are the files Electron publishes with version 45.8.2 (`src/spelling/files.json` has their SHA-256). They are made from SCOWL. Their licences are beside them.
+The word lists are the files Electron publishes with version 45.8.3 (`src/spelling/files.json` has their SHA-256). They are made from SCOWL. Their licences are beside them.
 
 ### Saved work after a sudden stop
 

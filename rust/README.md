@@ -12,7 +12,7 @@ This crate is a small local native helper for large CSV/TSV imports. It is calle
 
 ## Build and checks
 
-Use the repository-pinned Rust 1.100.1 toolchain:
+Use the repository-pinned Rust 1.101.0 toolchain:
 
 - `npm run rust:fmt`
 - `npm run rust:clippy`
