@@ -138,6 +138,110 @@ These are configured build targets, not confirmation that a package has passed i
 
 **Updates and removal:** The approved product version and feature scope must remain aligned across all operating systems. Update packages must come from the same tested release. Native installation and removal controls can differ by operating system, but the expected outcome is consistent: remove the product without silently deleting local project data. Do not claim update, upgrade or uninstall verification for an operating system until its native workflow has passed. When official update delivery is configured, Brightdesk never downloads or installs updates in the background: customers choose **Download update** and then **Install update** themselves.
 
+## Keyboard shortcuts
+
+Press F1 (Fn+F1 on a Mac) to see this list while you work.
+
+| What it does | Mac | Windows | Linux |
+| --- | --- | --- | --- |
+| **Format cells** |  |  |  |
+| Bold | Cmd+B or Cmd+2 | Ctrl+B or Ctrl+2 | Ctrl+B or Ctrl+2 |
+| Italic | Cmd+I or Cmd+3 | Ctrl+I or Ctrl+3 | Ctrl+I or Ctrl+3 |
+| Underline | Cmd+U or Cmd+4 | Ctrl+U or Ctrl+4 | Ctrl+U or Ctrl+4 |
+| Strikethrough | Cmd+5 | Ctrl+5 | Ctrl+5 |
+| General number | Cmd+Shift+\` \* | Ctrl+Shift+\` | Ctrl+Shift+\` |
+| Number with commas | Cmd+Shift+1 | Ctrl+Shift+1 | Ctrl+Shift+1 |
+| Date | Cmd+Shift+3 \* | Ctrl+Shift+3 | Ctrl+Shift+3 |
+| Currency | Cmd+Shift+4 \* | Ctrl+Shift+4 | Ctrl+Shift+4 |
+| Percentage | Cmd+Shift+5 \* | Ctrl+Shift+5 | Ctrl+Shift+5 |
+| Borders | Cmd+Shift+7 | Ctrl+Shift+7 | Ctrl+Shift+7 |
+| **Type and fill** |  |  |  |
+| Change what is in a cell | Fn+F2 | F2 | F2 |
+| Today's date | Cmd+; | Ctrl+; | Ctrl+; |
+| The time now | Cmd+Shift+; | Ctrl+Shift+; | Ctrl+Shift+; |
+| Copy the cell above | Cmd+' | Ctrl+' | Ctrl+' |
+| Fill down | Cmd+D | Ctrl+D | Ctrl+D |
+| Fill right | Cmd+R | Ctrl+R | Ctrl+R |
+| Put the same thing in every chosen cell | Cmd+Return | Ctrl+Enter | Ctrl+Enter |
+| Clear the chosen cells | Fn+Delete | Delete | Delete |
+| Tick or untick the chosen boxes | Space | Space | Space |
+| **Rows and columns** |  |  |  |
+| Insert rows above | Cmd+Shift+= or Cmd++ | Ctrl+Shift+= or Ctrl++ | Ctrl+Shift+= or Ctrl++ |
+| Delete rows | Cmd+- | Ctrl+- | Ctrl+- |
+| Insert columns on the left | Cmd+Option+= | Ctrl+Alt+= | Ctrl+Alt+= |
+| Delete columns | Cmd+Option+- | Ctrl+Alt+- | Ctrl+Alt+- |
+| Group rows | Option+Shift+Right | Alt+Shift+Right | Alt+Shift+Right |
+| Ungroup rows | Option+Shift+Left | Alt+Shift+Left | Alt+Shift+Left |
+| Hide rows | Cmd+9 | Ctrl+9 | Ctrl+9 |
+| Show hidden rows | Cmd+Shift+9 | Ctrl+Shift+9 | Ctrl+Shift+9 |
+| **Formulas and data** |  |  |  |
+| AutoSum | Option+= or Cmd+Shift+T | Alt+= or Ctrl+Shift+T | Alt+= or Ctrl+Shift+T |
+| Show formulas or answers | Cmd+\` \* | Ctrl+\` | Ctrl+\` |
+| Make a table | Cmd+T or Cmd+L | Ctrl+T or Ctrl+L | Ctrl+T or Ctrl+L |
+| Filter | Cmd+Shift+L | Ctrl+Shift+L | Ctrl+Shift+L |
+| Spelling | Fn+F7 | F7 | F7 |
+| Insert a function | Shift+Fn+F3 | Shift+F3 | Shift+F3 |
+| Put $ signs on a reference, or take them off | Fn+F4 | F4 | F4 |
+| Column chart of these cells | Option+Fn+F1 | Alt+F1 | Alt+F1 |
+| Name manager | Cmd+Fn+F3 | Ctrl+F3 | Ctrl+F3 |
+| Arrows from the cells this formula uses | Cmd+\[ | Ctrl+\[ | Ctrl+\[ |
+| Arrows to the formulas that use this cell | Cmd+\] | Ctrl+\] | Ctrl+\] |
+| Flash Fill | Cmd+E | Ctrl+E | Ctrl+E |
+| Open the drop-down list | Option+Down | Alt+Down | Alt+Down |
+| Write a comment | Shift+Fn+F2 | Shift+F2 | Shift+F2 |
+| Add or change a link | Cmd+K | Ctrl+K | Ctrl+K |
+| Open the link in this cell | Cmd+Shift+K | Ctrl+Shift+K | Ctrl+Shift+K |
+| Email as text | Cmd+Shift+E | Ctrl+Shift+E | Ctrl+Shift+E |
+| **Move and choose** |  |  |  |
+| Choose to the top of this block | Cmd+Shift+Up | Ctrl+Shift+Up | Ctrl+Shift+Up |
+| Choose to the bottom of this block | Cmd+Shift+Down | Ctrl+Shift+Down | Ctrl+Shift+Down |
+| Choose to the left of this block | Cmd+Shift+Left | Ctrl+Shift+Left | Ctrl+Shift+Left |
+| Choose to the right of this block | Cmd+Shift+Right | Ctrl+Shift+Right | Ctrl+Shift+Right |
+| Next corner of the chosen cells | Cmd+. | Ctrl+. | Ctrl+. |
+| Next cell | Up or Down or Left or Right | Up or Down or Left or Right | Up or Down or Left or Right |
+| First cell | Cmd+Fn+Left | Ctrl+Home | Ctrl+Home |
+| Last cell in use | Cmd+Fn+Right | Ctrl+End | Ctrl+End |
+| Top of this block | Cmd+Up | Ctrl+Up | Ctrl+Up |
+| Bottom of this block | Cmd+Down | Ctrl+Down | Ctrl+Down |
+| Left of this block | Cmd+Left | Ctrl+Left | Ctrl+Left |
+| Right of this block | Cmd+Right | Ctrl+Right | Ctrl+Right |
+| Choose one more up | Shift+Up | Shift+Up | Shift+Up |
+| Choose one more down | Shift+Down | Shift+Down | Shift+Down |
+| Choose one more left | Shift+Left | Shift+Left | Shift+Left |
+| Choose one more right | Shift+Right | Shift+Right | Shift+Right |
+| Choose the column | Ctrl+Space \* | Ctrl+Space | Ctrl+Space |
+| Choose the row | Shift+Space | Shift+Space | Shift+Space |
+| Choose everything in use | Cmd+A | Ctrl+A | Ctrl+A |
+| Go to a cell | Cmd+G or Fn+F5 | Ctrl+G or F5 | Ctrl+G or F5 |
+| Find and replace | Cmd+F or Cmd+H | Ctrl+F or Ctrl+H | Ctrl+F or Ctrl+H |
+| Macros | Option+Fn+F8 | Alt+F8 | Alt+F8 |
+| **Sheets** |  |  |  |
+| Next worksheet | Cmd+Fn+Down | Ctrl+Page Down | Ctrl+Page Down |
+| Previous worksheet | Cmd+Fn+Up | Ctrl+Page Up | Ctrl+Page Up |
+| New sheet | Shift+Fn+F11 or Option+Shift+Fn+F1 | Shift+F11 or Alt+Shift+F1 | Shift+F11 or Alt+Shift+F1 |
+| **Everywhere** |  |  |  |
+| Save | Cmd+S | Ctrl+S | Ctrl+S |
+| Open a file | Cmd+O | Ctrl+O | Ctrl+O |
+| Print | Cmd+P | Ctrl+P | Ctrl+P |
+| Undo | Cmd+Z | Ctrl+Z | Ctrl+Z |
+| Redo | Cmd+Y | Ctrl+Y | Ctrl+Y |
+| Cut | Cmd+X | Ctrl+X | Ctrl+X |
+| Copy | Cmd+C | Ctrl+C | Ctrl+C |
+| Paste | Cmd+V | Ctrl+V | Ctrl+V |
+| Search for a command | Option+Q | Alt+Q | Alt+Q |
+| Show or hide the ribbon | Cmd+Fn+F1 | Ctrl+F1 | Ctrl+F1 |
+| Move to the next part of the window | Fn+F6 | F6 | F6 |
+| Move to the previous part of the window | Shift+Fn+F6 | Shift+F6 | Shift+F6 |
+| Save as, or export | Fn+F12 | F12 | F12 |
+| Close the window | Cmd+W | Ctrl+W | Ctrl+W |
+| Start or stop dictation | Option+\` | Alt+\` | Alt+\` |
+| Show this list | Fn+F1 | F1 | F1 |
+| Open a tab | No shortcut | Alt and the letter of the tab | Alt and the letter of the tab |
+
+\* macOS normally uses these keys itself. To use them here, turn off the macOS one in System Settings > Keyboard > Keyboard Shortcuts.
+
+Some Linux desktops also keep a few Alt and Ctrl+Alt keys for themselves. You can change those in the settings of the desktop.
+
 ## Current first-use workflows
 
 - Import legacy SYLK (`.slk`) spreadsheets as a single worksheet. Import is limited to 50 MB and 250,000 cells; supported values, formulas and basic number-format categories are retained, while column widths are reported as unsupported. Import formatting is preserved in the workbook, and the app displays a notice when unsupported content was skipped.
