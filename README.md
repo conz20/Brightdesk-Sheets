@@ -446,6 +446,10 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 
 **Rollout status:** part of the current source, not yet in a released installer. Automated checks build the installers with the Voice engine inside on Windows x64, macOS universal and Linux x64. Converting a real voice with a licensed model, microphone and speakers has not been tested yet.
 
+## The former Suite
+
+Brightdesk Sheets is a product of its own. The former Suite's welcome page, product list and product centre have been removed. If saved settings cannot be read, Sheets still opens.
+
 ## While the window opens
 
 Nothing is drawn until the Brightdesk Sheets window has started. Before this, the page the window is built from showed for a moment each time the window opened.
