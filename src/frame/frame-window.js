@@ -285,6 +285,7 @@
   function arrangeSearch() {
     const input = make('input', {
       id: 'bd-search',
+      className: 'bd-search',
       type: 'search',
       placeholder: 'Search commands',
       autocomplete: 'off'
