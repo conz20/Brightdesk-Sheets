@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What Linux software centres show about Brightdesk Sheets. Check changes with: appstreamcli validate -->
+<component type="desktop-application">
+  <id>org.brightdesk.sheets</id>
+  <name>Brightdesk Sheets</name>
+  <summary>Create and edit spreadsheets offline</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="org.brightdesk">
+    <name>Brightdesk</name>
+  </developer>
+  <description>
+    <p>Brightdesk Sheets creates and edits workbooks on your own computer. It works without the internet and without an account.</p>
+    <ul>
+      <li>Calculate with formulas</li>
+      <li>Sort, filter and work with tables and charts</li>
+      <li>Open and save Excel workbooks and CSV files</li>
+      <li>Dictate with speech recognition that stays on your computer</li>
+    </ul>
+    <p>Your files stay on your computer. There are no advertisements and nothing is recorded about how you use it.</p>
+  </description>
+  <launchable type="desktop-id">org.brightdesk.sheets.desktop</launchable>
+  <categories>
+    <category>Office</category>
+    <category>Spreadsheet</category>
+  </categories>
+  <url type="homepage">https://github.com/conz20/Brightdesk-Sheets</url>
+  <url type="bugtracker">https://github.com/conz20/Brightdesk-Sheets/issues</url>
+  <url type="vcs-browser">https://github.com/conz20/Brightdesk-Sheets</url>
+  <provides>
+    <mediatype>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</mediatype>
+    <mediatype>application/vnd.ms-excel.sheet.macroEnabled.12</mediatype>
+    <mediatype>application/vnd.ms-excel.sheet.binary.macroEnabled.12</mediatype>
+    <mediatype>application/vnd.oasis.opendocument.spreadsheet</mediatype>
+    <mediatype>text/csv</mediatype>
+    <mediatype>text/tab-separated-values</mediatype>
+    <mediatype>application/x-brightdesk-project</mediatype>
+  </provides>
+  <branding>
+    <color type="primary" scheme_preference="light">#58a977</color>
+    <color type="primary" scheme_preference="dark">#12703f</color>
+  </branding>
+  <content_rating type="oars-1.1"/>
+</component>

@@ -23,9 +23,10 @@ contextBridge.exposeInMainWorld('brightdesk', {
   version: process.env.npm_package_version || '0.1.0',
   getVersion: () => ipcRenderer.invoke('app:version'),
   openVoiceConversion: () => ipcRenderer.invoke('brightdesk:voice-conversion:open-manager'),
-  setUnsavedChanges: unsaved => ipcRenderer.invoke('window:unsaved', unsaved === true),
-  setWindowLanguage: code => ipcRenderer.invoke('window:language', String(code)),
+  setUnsavedChanges: (unsaved, failed) => ipcRenderer.invoke('window:unsaved', unsaved === true, failed === true),
   setTitleBarDark: dark => ipcRenderer.invoke('window:title-bar-dark', dark === true),
+  setWindowLanguage: code => ipcRenderer.invoke('window:language', String(code)),
+  tellDamagedWork: (texts, language) => ipcRenderer.invoke('work:damaged', texts, language),
   onFinishClose: finish => ipcRenderer.on('window:finish-close', async (_event, choice) => {
     let ready = false;
     try { ready = await finish(choice) === true; } catch (error) { console.error('The file could not be saved before closing.', error); }
@@ -58,6 +59,10 @@ contextBridge.exposeInMainWorld('brightdesk', {
     }
   },
   openFile: () => ipcRenderer.invoke('file:open'),
+  onFileWaiting: tell => ipcRenderer.on('file:waiting', () => tell()),
+  isFileWaiting: () => ipcRenderer.invoke('file:is-waiting'),
+  openWaitingFile: () => ipcRenderer.invoke('file:open-waiting'),
+  forgetWaitingFile: () => ipcRenderer.invoke('file:forget-waiting'),
   // Imported templates. The window refers to them only by id; it never sees where they are kept.
   templates: Object.freeze({
     list: () => ipcRenderer.invoke('templates:list'),

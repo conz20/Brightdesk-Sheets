@@ -60,7 +60,7 @@
     notSaved = unsaved;
     saveWord = failed ? 'Could not save locally' : unsaved ? 'Not saved' : 'Saved on this device';
     $('save-status').textContent = saveWord;
-    void window.brightdesk.setUnsavedChanges(unsaved).catch(error => console.warn('The close reminder could not be updated.', error));
+    void window.brightdesk.setUnsavedChanges(unsaved, failed).catch(error => console.warn('The close reminder could not be updated.', error));
   }
 
   // Short messages share the place of the save state, so the save state comes back after a moment.
@@ -427,8 +427,35 @@
     );
   }
 
+  // A file opened from the computer, such as by double-clicking it. The open workbook is put with the recent ones first.
+  let openingWaitingFile = false;
+  async function openWaitingFile() {
+    const question = document.querySelector('dialog[open]');
+    if (question && !openingWaitingFile) {
+      question.addEventListener('close', () => void openWaitingFile(), { once: true });
+      return;
+    }
+    if (openingWaitingFile) return;
+    openingWaitingFile = true;
+    try {
+      // Another file can be asked for while one is being opened.
+      while (await window.brightdesk.isFileWaiting()) {
+        let taken = false;
+        await fileArea.openWith(() => {
+          taken = true;
+          fileArea.close();
+          return window.brightdesk.openWaitingFile();
+        });
+        if (!taken) await window.brightdesk.forgetWaitingFile();
+      }
+    } finally {
+      openingWaitingFile = false;
+    }
+  }
+
   window.BrightdeskFrame = Object.freeze({
     start,
+    openWaitingFile,
     make,
     icon,
     tool,

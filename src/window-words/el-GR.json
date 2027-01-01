@@ -2096,5 +2096,15 @@
   "{name} was stopped": "Το {name} διακόπηκε",
   "Done": "Τέλος",
   "Formatting for the selected text": "Μορφοποίηση για το επιλεγμένο κείμενο",
-  "Clear contents": "Απαλοιφή περιεχομένων"
+  "Clear contents": "Απαλοιφή περιεχομένων",
+  "{name} stopped and needs to restart": "Το {name} σταμάτησε και πρέπει να επανεκκινηθεί",
+  "{name} keeps stopping": "Το {name} σταματά επανειλημμένα",
+  "Work you have saved is safe.": "Η εργασία που έχετε αποθηκεύσει είναι ασφαλής.",
+  "Changes you had not saved may be lost.": "Οι αλλαγές που δεν είχατε αποθηκεύσει μπορεί να χαθούν.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Αν σταματήσει ξανά, κλείστε το {name}, επανεκκινήστε τον υπολογιστή και ανοίξτε το ξανά.",
+  "Restart": "Επανεκκίνηση",
+  "Some saved work in {name} was damaged": "Κάποια αποθηκευμένη εργασία στο {name} ήταν κατεστραμμένη",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "Το {name} δεν μπόρεσε να την ανοίξει και ξεκίνησε χωρίς αυτήν. Ένα αντίγραφο της κατεστραμμένης εργασίας διατηρείται σε αυτόν τον υπολογιστή.",
+  "Save the damaged copy as a file": "Αποθήκευση του κατεστραμμένου αντιγράφου ως αρχείο",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "Το {name} δεν μπόρεσε να αποθηκεύσει τις τελευταίες αλλαγές σας. Επιλέξτε «Αποθήκευση» για να δοκιμάσετε ξανά. Αν δεν αποθηκεύσετε, θα χαθούν."
 }
