@@ -369,7 +369,10 @@ html.bd-keys-dark .bd-keys-none { color: #b9b9c3; }
             .find(button => nameOf(button) === entry.tab)
             ?.click();
         else if (entry.press) press(entry.press);
-        else void entry.run(event);
+        else {
+          window.BrightdeskMacros?.ran(entry.does);
+          void entry.run(event);
+        }
       },
       true
     );
