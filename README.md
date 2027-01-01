@@ -23,7 +23,7 @@ The Sheets offline-first requirement is that workbook editing, formula calculati
 
 This implementation branch adds a Rust N-API parser for large local CSV and TSV imports (64 KiB and above) in the trusted main process. Smaller inputs and environments where the native module cannot load continue through the existing JavaScript parser. The Rust parser performs no file or network access, keeps the existing 50 MB file and 250,000-cell limits, and follows the same strict quoted-field handling.
 
-The native module is built with the repository-pinned Rust 1.100.1 toolchain and included unpacked in the Sheets desktop package. Rust/JavaScript parity, measured performance and packaged Windows, macOS and Linux verification must pass before this native path is considered release-verified. If the Rust parser loads but fails while reading a file, the JavaScript parser reads that same file instead. The customer sees nothing unless the file itself cannot be read; the reason is written only to the local program log.
+The native module is built with the repository-pinned Rust 1.101.0 toolchain and included unpacked in the Sheets desktop package. Rust/JavaScript parity, measured performance and packaged Windows, macOS and Linux verification must pass before this native path is considered release-verified. If the Rust parser loads but fails while reading a file, the JavaScript parser reads that same file instead. The customer sees nothing unless the file itself cannot be read; the reason is written only to the local program log.
 
 
 ## Shared Brightdesk design standard
@@ -79,7 +79,7 @@ The window of Sheets, with its menus and File area, can be shown in 60 languages
 - Cells, headings, sheet names and file names stay as you typed them. A heading such as "Date" also stays the same when a menu or pop-up window lists it.
 - Formulas keep their English function names, and numbers and dates keep the format of the cell.
 - Command search finds a command by its name in the chosen language and by its English name. Keyboard shortcuts are the same in every language.
-- **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
+- **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome. On 1 January 2027 the wording in 26 languages was run through spelling word lists. That found one Slovak and one Hebrew misspelling, now corrected. A word list finds misspelled words, not wrong meanings.
 - Messages are translated too: the notes at the bottom of the window, update messages and the questions Sheets asks in a small window, such as "Delete the worksheet?". A name inside a message, such as a sheet, a cell or an error from the computer, stays as it was written.
 - Hover tips are translated too, including the longer button tips, the AutoSum choices (the function name, such as SUM, stays as it is), the analysis tools and the version line under Help. A keyboard shortcut in a tip stays as it is, such as (Ctrl+Shift+E).
 - The start page is translated too: every template's name, group, description and list of what is inside, the formula bar, the status bar and the tips on the sheet tabs. The name of a sheet on its tab, and the words inside a workbook made from a template, stay as they are.
@@ -138,6 +138,110 @@ These are configured build targets, not confirmation that a package has passed i
 
 **Updates and removal:** The approved product version and feature scope must remain aligned across all operating systems. Update packages must come from the same tested release. Native installation and removal controls can differ by operating system, but the expected outcome is consistent: remove the product without silently deleting local project data. Do not claim update, upgrade or uninstall verification for an operating system until its native workflow has passed. When official update delivery is configured, Brightdesk never downloads or installs updates in the background: customers choose **Download update** and then **Install update** themselves.
 
+## Keyboard shortcuts
+
+Press F1 (Fn+F1 on a Mac) to see this list while you work.
+
+| What it does | Mac | Windows | Linux |
+| --- | --- | --- | --- |
+| **Format cells** |  |  |  |
+| Bold | Cmd+B or Cmd+2 | Ctrl+B or Ctrl+2 | Ctrl+B or Ctrl+2 |
+| Italic | Cmd+I or Cmd+3 | Ctrl+I or Ctrl+3 | Ctrl+I or Ctrl+3 |
+| Underline | Cmd+U or Cmd+4 | Ctrl+U or Ctrl+4 | Ctrl+U or Ctrl+4 |
+| Strikethrough | Cmd+5 | Ctrl+5 | Ctrl+5 |
+| General number | Cmd+Shift+\` \* | Ctrl+Shift+\` | Ctrl+Shift+\` |
+| Number with commas | Cmd+Shift+1 | Ctrl+Shift+1 | Ctrl+Shift+1 |
+| Date | Cmd+Shift+3 \* | Ctrl+Shift+3 | Ctrl+Shift+3 |
+| Currency | Cmd+Shift+4 \* | Ctrl+Shift+4 | Ctrl+Shift+4 |
+| Percentage | Cmd+Shift+5 \* | Ctrl+Shift+5 | Ctrl+Shift+5 |
+| Borders | Cmd+Shift+7 | Ctrl+Shift+7 | Ctrl+Shift+7 |
+| **Type and fill** |  |  |  |
+| Change what is in a cell | Fn+F2 | F2 | F2 |
+| Today's date | Cmd+; | Ctrl+; | Ctrl+; |
+| The time now | Cmd+Shift+; | Ctrl+Shift+; | Ctrl+Shift+; |
+| Copy the cell above | Cmd+' | Ctrl+' | Ctrl+' |
+| Fill down | Cmd+D | Ctrl+D | Ctrl+D |
+| Fill right | Cmd+R | Ctrl+R | Ctrl+R |
+| Put the same thing in every chosen cell | Cmd+Return | Ctrl+Enter | Ctrl+Enter |
+| Clear the chosen cells | Fn+Delete | Delete | Delete |
+| Tick or untick the chosen boxes | Space | Space | Space |
+| **Rows and columns** |  |  |  |
+| Insert rows above | Cmd+Shift+= or Cmd++ | Ctrl+Shift+= or Ctrl++ | Ctrl+Shift+= or Ctrl++ |
+| Delete rows | Cmd+- | Ctrl+- | Ctrl+- |
+| Insert columns on the left | Cmd+Option+= | Ctrl+Alt+= | Ctrl+Alt+= |
+| Delete columns | Cmd+Option+- | Ctrl+Alt+- | Ctrl+Alt+- |
+| Group rows | Option+Shift+Right | Alt+Shift+Right | Alt+Shift+Right |
+| Ungroup rows | Option+Shift+Left | Alt+Shift+Left | Alt+Shift+Left |
+| Hide rows | Cmd+9 | Ctrl+9 | Ctrl+9 |
+| Show hidden rows | Cmd+Shift+9 | Ctrl+Shift+9 | Ctrl+Shift+9 |
+| **Formulas and data** |  |  |  |
+| AutoSum | Option+= or Cmd+Shift+T | Alt+= or Ctrl+Shift+T | Alt+= or Ctrl+Shift+T |
+| Show formulas or answers | Cmd+\` \* | Ctrl+\` | Ctrl+\` |
+| Make a table | Cmd+T or Cmd+L | Ctrl+T or Ctrl+L | Ctrl+T or Ctrl+L |
+| Filter | Cmd+Shift+L | Ctrl+Shift+L | Ctrl+Shift+L |
+| Spelling | Fn+F7 | F7 | F7 |
+| Insert a function | Shift+Fn+F3 | Shift+F3 | Shift+F3 |
+| Put $ signs on a reference, or take them off | Fn+F4 | F4 | F4 |
+| Column chart of these cells | Option+Fn+F1 | Alt+F1 | Alt+F1 |
+| Name manager | Cmd+Fn+F3 | Ctrl+F3 | Ctrl+F3 |
+| Arrows from the cells this formula uses | Cmd+\[ | Ctrl+\[ | Ctrl+\[ |
+| Arrows to the formulas that use this cell | Cmd+\] | Ctrl+\] | Ctrl+\] |
+| Flash Fill | Cmd+E | Ctrl+E | Ctrl+E |
+| Open the drop-down list | Option+Down | Alt+Down | Alt+Down |
+| Write a comment | Shift+Fn+F2 | Shift+F2 | Shift+F2 |
+| Add or change a link | Cmd+K | Ctrl+K | Ctrl+K |
+| Open the link in this cell | Cmd+Shift+K | Ctrl+Shift+K | Ctrl+Shift+K |
+| Email as text | Cmd+Shift+E | Ctrl+Shift+E | Ctrl+Shift+E |
+| **Move and choose** |  |  |  |
+| Choose to the top of this block | Cmd+Shift+Up | Ctrl+Shift+Up | Ctrl+Shift+Up |
+| Choose to the bottom of this block | Cmd+Shift+Down | Ctrl+Shift+Down | Ctrl+Shift+Down |
+| Choose to the left of this block | Cmd+Shift+Left | Ctrl+Shift+Left | Ctrl+Shift+Left |
+| Choose to the right of this block | Cmd+Shift+Right | Ctrl+Shift+Right | Ctrl+Shift+Right |
+| Next corner of the chosen cells | Cmd+. | Ctrl+. | Ctrl+. |
+| Next cell | Up or Down or Left or Right | Up or Down or Left or Right | Up or Down or Left or Right |
+| First cell | Cmd+Fn+Left | Ctrl+Home | Ctrl+Home |
+| Last cell in use | Cmd+Fn+Right | Ctrl+End | Ctrl+End |
+| Top of this block | Cmd+Up | Ctrl+Up | Ctrl+Up |
+| Bottom of this block | Cmd+Down | Ctrl+Down | Ctrl+Down |
+| Left of this block | Cmd+Left | Ctrl+Left | Ctrl+Left |
+| Right of this block | Cmd+Right | Ctrl+Right | Ctrl+Right |
+| Choose one more up | Shift+Up | Shift+Up | Shift+Up |
+| Choose one more down | Shift+Down | Shift+Down | Shift+Down |
+| Choose one more left | Shift+Left | Shift+Left | Shift+Left |
+| Choose one more right | Shift+Right | Shift+Right | Shift+Right |
+| Choose the column | Ctrl+Space \* | Ctrl+Space | Ctrl+Space |
+| Choose the row | Shift+Space | Shift+Space | Shift+Space |
+| Choose everything in use | Cmd+A | Ctrl+A | Ctrl+A |
+| Go to a cell | Cmd+G or Fn+F5 | Ctrl+G or F5 | Ctrl+G or F5 |
+| Find and replace | Cmd+F or Cmd+H | Ctrl+F or Ctrl+H | Ctrl+F or Ctrl+H |
+| Macros | Option+Fn+F8 | Alt+F8 | Alt+F8 |
+| **Sheets** |  |  |  |
+| Next worksheet | Cmd+Fn+Down | Ctrl+Page Down | Ctrl+Page Down |
+| Previous worksheet | Cmd+Fn+Up | Ctrl+Page Up | Ctrl+Page Up |
+| New sheet | Shift+Fn+F11 or Option+Shift+Fn+F1 | Shift+F11 or Alt+Shift+F1 | Shift+F11 or Alt+Shift+F1 |
+| **Everywhere** |  |  |  |
+| Save | Cmd+S | Ctrl+S | Ctrl+S |
+| Open a file | Cmd+O | Ctrl+O | Ctrl+O |
+| Print | Cmd+P | Ctrl+P | Ctrl+P |
+| Undo | Cmd+Z | Ctrl+Z | Ctrl+Z |
+| Redo | Cmd+Y | Ctrl+Y | Ctrl+Y |
+| Cut | Cmd+X | Ctrl+X | Ctrl+X |
+| Copy | Cmd+C | Ctrl+C | Ctrl+C |
+| Paste | Cmd+V | Ctrl+V | Ctrl+V |
+| Search for a command | Option+Q | Alt+Q | Alt+Q |
+| Show or hide the ribbon | Cmd+Fn+F1 | Ctrl+F1 | Ctrl+F1 |
+| Move to the next part of the window | Fn+F6 | F6 | F6 |
+| Move to the previous part of the window | Shift+Fn+F6 | Shift+F6 | Shift+F6 |
+| Save as, or export | Fn+F12 | F12 | F12 |
+| Close the window | Cmd+W | Ctrl+W | Ctrl+W |
+| Start or stop dictation | Option+\` | Alt+\` | Alt+\` |
+| Show this list | Fn+F1 | F1 | F1 |
+| Open a tab | No shortcut | Alt and the letter of the tab | Alt and the letter of the tab |
+
+\* macOS normally uses these keys itself. To use them here, turn off the macOS one in System Settings > Keyboard > Keyboard Shortcuts.
+
+Some Linux desktops also keep a few Alt and Ctrl+Alt keys for themselves. You can change those in the settings of the desktop.
+
 ## Current first-use workflows
 
 - Import legacy SYLK (`.slk`) spreadsheets as a single worksheet. Import is limited to 50 MB and 250,000 cells; supported values, formulas and basic number-format categories are retained, while column widths are reported as unsupported. Import formatting is preserved in the workbook, and the app displays a notice when unsupported content was skipped.
@@ -152,6 +256,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
 - Set the font, size, alignment, borders, fill, text colour and number format of cells. Excel workbooks keep them.
 - Dictate in 19 languages into a cell, and choose the language in the dictation bar. Speech becomes text on this computer, with no internet, and no sound is kept. Accuracy differs between languages. If unclear sound makes the speech files repeat themselves, the repeat is typed once. Say "new line" on its own to move to the cell below.
+- Open an XLSX, XLSM, XLSB, ODS, CSV, TSV or BDESK file from the computer: double-click it, or right-click it and choose Open with. The workbook you had is put aside first, and Recent brings it back. A program you already use for these files stays the one that opens them.
 - Use File for New, Open, Info, Save, Save as, Print, Share, Export and Options. New and Open put the document you had aside, and Recent brings it back. The newest 50 are kept on this computer.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
 - **Help with printing**, next to the Print button, explains the Print page and what to do when a printer is paused, offline or not taking jobs. It works offline and in every language of the window. A PDF that is saved from the Print page replaces an older one only when it is complete.
@@ -232,21 +337,17 @@ The latest desktop installers are published from this repository’s verified re
 
 The complete ten-product desktop suite remains available from [Brightdesk-suite](https://github.com/conz20/Brightdesk-suite).
 
-### Opening Brightdesk Sheets on a Mac for the first time
+### Brightdesk Sheets on a Mac
 
-The Mac installers are not yet signed by Apple, so the first time you open Brightdesk Sheets, macOS stops it and says it cannot check it for harmful software. Brightdesk works the same once it is open, including dictation. To open it the first time:
+The Mac installers are offered to customers once Apple has approved them and one has opened with no warning on a real Mac. Nobody is asked to change a security setting. macOS asks once for the microphone the first time you dictate. The last screen of the Mac installer appears in the language your Mac uses; any language Brightdesk Sheets does not offer shows English.
 
-1. Open **System Settings** and click **Privacy & Security**.
-2. Scroll down to **Security**, find the message about Brightdesk Sheets and click **Open Anyway**.
-3. Click **Open Anyway** again and enter your Mac password.
-
-After that, Brightdesk Sheets opens normally every time. macOS asks once for the microphone the first time you dictate. Since macOS Sequoia, Control-clicking the product and choosing Open no longer gets past this check, so use the steps above. The same steps appear on the last screen of the Mac installer.
+A check for updates sends nothing about you, your work or your computer: `tests/update-privacy.test.js` checks this.
 
 ## Run from source
 
 Use Node.js **26.15.1**.
 
-The desktop shell uses Electron **45.8.2**. Run `npm ci` to install the exact dependency versions recorded in the lockfile. The lockfile also pins ExcelJS's nested `unzipper` dependency to the patched **0.12.5** release.
+The desktop shell uses Electron **45.8.3**. Run `npm ci` to install the exact dependency versions recorded in the lockfile. The lockfile also pins ExcelJS's nested `unzipper` dependency to the patched **0.12.5** release.
 
     npm ci
     npm start
@@ -331,7 +432,7 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 
 The Brightdesk Sheets development and release-check runtime is **Node.js 26.15.1 LTS**, aligned across the package, lockfile, runtime setup and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
 
-The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Electron bundles Node.js **24.24.0** internally; that embedded runtime is separate from the Node.js 26.15.1 development runtime. Customers do not need Node.js installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
+The desktop application uses Electron **45.8.3** (stable) and electron-builder **26.18.1**. Electron bundles Node.js **24.24.0** internally; that embedded runtime is separate from the Node.js 26.15.1 development runtime. Customers do not need Node.js installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
 
 ## Imported Microsoft source code
 
@@ -402,7 +503,7 @@ On Windows and Linux, Electron's built-in spell checker used to download diction
 
 Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). There is no "add to dictionary" yet. There are also lists for French, German, Spanish, Italian, Russian, Turkish, Dutch, Swedish, Greek, Persian, Hebrew, Romanian, Danish, Czech, Indonesian, Korean, Norwegian, Polish, Brazilian Portuguese, Slovak, Ukrainian and Vietnamese. Windows checks other languages where it has them. Linux does not. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
 
-The word lists are the files Electron publishes with version 45.8.2 (`src/spelling/files.json` has their SHA-256). The English ones are made from SCOWL. Their licences are beside them.
+The word lists are the files Electron publishes with version 45.8.3 (`src/spelling/files.json` has their SHA-256). The English ones are made from SCOWL. Their licences are beside them.
 
 The lists for French, Italian, Russian, Dutch, Swedish, Persian and Romanian are also the files Electron publishes. Those for German, Spanish, Turkish, Greek, Hebrew and Danish are made from the makers' own files with Chromium's converter, and so are those for Czech, Indonesian, Korean, Norwegian, Polish, Brazilian Portuguese, Slovak, Ukrainian and Vietnamese, from the packages of Ubuntu 24.04. `src/spelling/more-languages.json` has their SHA-256 and licences, `README-more-languages.txt` has the notes of their makers, and the source files are in Brightdesk-Localization. `src/more-spelling.js` puts a list where the checker looks when its language is chosen.
 
@@ -411,6 +512,10 @@ Arabic, Hungarian and Filipino are checked by `src/own-spelling.js` on Windows a
 ### Saved work after a sudden stop
 
 `src/storage-durability.js` writes saved work to disk every second. Before this, work shown as saved could be lost if the program was forced to stop within a few seconds. Changes from the last second or so can still be lost.
+
+### Long sheets
+
+A sheet of more than 400 rows has every row in its place, but only the rows near the screen have their cells, so it opens and scrolls quickly. Shorter sheets, the page view and the split window draw every cell. `npm run test:offline` checks this in the real window with 10,000 rows.
 
 ### A window that stops
 
@@ -426,9 +531,21 @@ Saved work that cannot be read is never written over. Brightdesk Sheets keeps th
 
 The program used to refuse to start when the language file on the computer differed from its own, which every update with new wording would have caused. `src/language-pack-store.js` now replaces that file with the copy inside the program. A changed file is never used.
 
+### Mac install window and Linux software centres
+
+The `.dmg` opens a window in the colours of the Brightdesk Sheets icon. `scripts/make-mac-window.js` draws only the background, from `installer/mac-window/layout.js`; the icon in the window is the product's own. The window still needs to be looked at on a real Mac.
+
+`installer/linux/org.brightdesk.sheets.metainfo.xml` is what Linux software centres show about Brightdesk Sheets. The `.deb` puts it in place. Screenshots and the release date are added when the first version is published.
+
 ### Installer icon
 
 The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `assets/icons/sheets.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer. The small Brightdesk logo, `src/assets/brand/brightdesk-mark.svg`, matches the new Brightdesk Office Suite icon: the same four panels on a deep ink tile. The 16 and 32 pixel Mac icons are stored in macOS's classic colour and mask form, because macOS can misread PNG pictures at those sizes. `tests/installer-icon.test.js` checks this, and the daily Mac job asks macOS itself to open every size.
+
+### Files opened from the computer
+
+`src/open-from-computer.js` lists the kinds of file Brightdesk Sheets offers to open, and keeps the file that was asked for until the window is ready. Windows and Linux name the file when the program starts; macOS sends it to the program. While Brightdesk Sheets is open, a second file goes to the open window. The window is told only that a file is waiting, so it cannot ask for a file by name.
+
+The installers offer Brightdesk Sheets under Open with and never take a kind of file away from another program: `installer/file-types.nsh` does this on Windows, and `electron-builder.app.config.js` on macOS and Linux. This was tried with the installed program on Linux, from the `.deb` and the AppImage. `scripts/verify-open-file.js` tries it again in the installer checks on Windows, macOS and Linux.
 
 ### Recent work
 
@@ -461,6 +578,10 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 
 **Rollout status:** part of the current source, not yet in a released installer. Automated checks build the installers with the Voice engine inside on Windows x64, macOS universal and Linux x64. Converting a real voice with a licensed model, microphone and speakers has not been tested yet.
 
+## The former Suite
+
+Brightdesk Sheets is a product of its own. The former Suite's welcome page, product list and product centre have been removed. If saved settings cannot be read, Sheets still opens.
+
 ## While the window opens
 
 Nothing is drawn until the Brightdesk Sheets window has started. Before this, the page the window is built from showed for a moment each time the window opened.
@@ -479,4 +600,4 @@ The build-time `js-yaml` dependency is locked to patched version `4.3.3` to addr
 
 ## Ready to type in straight away
 
-Brightdesk Sheets shows your work before the computer has finished listing its fonts, which can take many seconds. What you type meanwhile stays when the fonts arrive. `tests/slow-start.e2e.test.js` covers it in the real product.
+Brightdesk Sheets shows your work before the computer has finished listing its fonts, which can take many seconds. What you type meanwhile stays when the fonts arrive. `tests/slow-start.e2e.test.js` covers it in the real product. A font list that is open stays open, and a font you have just picked is kept; `tests/font-at-cursor.e2e.test.js` covers that.

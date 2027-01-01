@@ -9,12 +9,14 @@ const { OWN_SPELLING_LANGUAGES, connectOwnSpelling, useOwnSpelling } = require('
 const { keepOfficialLanguageCopy } = require('./language-pack-store');
 const { keepSavedWorkOnDisk } = require('./storage-durability');
 const { keepRecentWork, openOnlyOnce } = require('./recent-work');
+const { createWaitingFile } = require('./open-from-computer');
 
 blockSpellCheckDownloads(app);
 if (process.platform !== 'darwin') placeDictionaries(app.getPath('userData'));
 keepSavedWorkOnDisk(app);
 const packageConfig = require('../package.json');
-openOnlyOnce(app, BrowserWindow);
+const waitingFile = createWaitingFile();
+openOnlyOnce(app, BrowserWindow, waitingFile);
 keepRecentWork(app, ipcMain, packageConfig.brightdeskAppId);
 const { APP_SLUGS } = require('./standalone-downloads');
 const path = require('node:path');
@@ -304,6 +306,20 @@ ipcMain.handle('file:open', async event => {
   });
   if (result.canceled || !result.filePaths[0]) return null;
   return openChosen(result.filePaths[0]);
+});
+// The window is only told that a file is waiting. It cannot name a file itself.
+ipcMain.handle('file:is-waiting', event => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  return standaloneAppId === 'sheets' && waitingFile.isWaiting();
+});
+ipcMain.handle('file:open-waiting', event => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  const filePath = waitingFile.take();
+  return filePath ? openChosen(filePath) : null;
+});
+ipcMain.handle('file:forget-waiting', event => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  waitingFile.take();
 });
 // A file with a password: the window asks for it, and the file chosen last is tried again.
 let lockedFile = null;
