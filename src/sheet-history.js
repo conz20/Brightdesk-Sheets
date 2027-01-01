@@ -83,7 +83,19 @@ function canRedo(history) {
   return Boolean(history && Array.isArray(history.future) && history.future.length);
 }
 
-const api = { createHistory, capture, undo, redo, canUndo, canRedo };
+// Many changes that Undo takes back in one go, such as the steps of a macro.
+function begin(history, snapshot) {
+  return { past: [...history.past], pastBytes: history.pastBytes, last: history.past.at(-1), snapshot };
+}
+
+function finish(history, begun) {
+  if (history.past.at(-1) === begun.last) return false;
+  history.past = begun.past;
+  history.pastBytes = begun.pastBytes;
+  return capture(history, begun.snapshot);
+}
+
+const api = { createHistory, capture, undo, redo, canUndo, canRedo, begin, finish };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof window !== 'undefined') window.BrightdeskSheetHistory = api;
 })();

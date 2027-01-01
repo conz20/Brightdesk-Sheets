@@ -7,6 +7,7 @@ const CANCEL = 2;
 // finish(choice) asks the page to save or discard, and resolves true when the window may close.
 function guardUnsavedClose({ window, productName, say = text => text, showMessageBox, finish, onCancelled = () => {}, onFinished = () => {} }) {
   let unsaved = false;
+  let failed = false;
   let asking = false;
 
   window.on('close', event => {
@@ -26,7 +27,11 @@ function guardUnsavedClose({ window, productName, say = text => text, showMessag
         noLink: true,
         title: productName,
         message: say('Do you want to save your changes?'),
-        detail: say("AutoSave is off. If you don't save, your latest changes will be lost.")
+        detail: say(
+          failed
+            ? "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost."
+            : "AutoSave is off. If you don't save, your latest changes will be lost."
+        ).replaceAll('{name}', productName)
       });
       if (response === CANCEL) {
         onCancelled();
@@ -47,8 +52,9 @@ function guardUnsavedClose({ window, productName, say = text => text, showMessag
   }
 
   return Object.freeze({
-    setUnsaved(value) {
+    setUnsaved(value, saveFailed) {
       unsaved = value === true;
+      failed = saveFailed === true;
     }
   });
 }

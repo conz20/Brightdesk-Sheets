@@ -140,3 +140,24 @@ Branch `fix/rust-failure-fallback-2026-12-30`, made from main at `8370c2ceac2515
   - `npm run rust:check` — passed (format, Clippy, Cargo tests and native build).
   - `BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1 npm test` — 893 tests: 884 passed, 0 failed, 9 skipped.
 - **Windows and macOS:** outstanding until the installer checks on the pull request have run there.
+
+## Macros, 1 January 2027
+
+Branch `feat/macros`, made from main at `b50d31772f515f6a5746665f29401c4acf1b7942`.
+
+- **What it does:** records what somebody does in Brightdesk Sheets and does it again. The list is kept in this product's own storage on this computer. No request is made to record, keep or run a macro, and none is read from a file.
+- **Commands and results (Linux x86_64 container, Node.js 26.15.1, Electron from package-lock):**
+  - `node --test tests/macros.test.js`: all 9 passed.
+  - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a node --test tests/macros.e2e.test.js`: 1 of 1 passed. A real window with the network off records a macro with real typing and clicks and runs it again. No request was attempted.
+  - `npm test`, after main at `036dca9` and #229 were merged in: 965 tests: 946 passed, 0 failed, 19 skipped.
+  - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a npm run test:offline`, on the same code: 11 of 11 passed.
+- **Found on the way:** a right click on a cell outside the chosen cells left the others chosen, so Clear contents emptied a cell somewhere else. The clicked cell is now chosen first. `tests/macros.e2e.test.js` checks it and fails without the change.
+- **Windows and macOS:** outstanding until the checks have run there.
+## Typing before the fonts are listed, 1 January 2027
+
+Branch `fix/typing-before-fonts-2027-01-01`.
+
+- **What went wrong:** the start-up waited for the list of fonts before it drew the work, so on a computer that is slow to list them there was nothing to type in.
+- **What changed:** the language is set first, then the work is drawn, then the fonts are read. Every drawing during the start-up, including the one for the menu language, keeps the words being typed. Without that, `tests/start-typing.e2e.test.js` failed on main on a US English computer once the English variants had been added.
+- **Test:** `tests/slow-start.e2e.test.js` holds the list of fonts back and types meanwhile. It fails without the change and passes with it (Linux x86_64 container, Node.js 26.15.1).
+- **Windows and macOS:** outstanding until the offline checks have run there with this change.
