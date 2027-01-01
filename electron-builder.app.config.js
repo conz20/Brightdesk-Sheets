@@ -34,9 +34,15 @@ if (!appNames[appId]) {
 
 const appName = appNames[appId];
 const appSlug = appSlugs[appId];
+// The files Sheets offers to open. The Windows part is in installer/file-types.nsh.
+const fileTypes = appId === 'sheets' ? require('./src/open-from-computer').FILE_TYPES : null;
 const appFiles = appId === 'sheets'
   ? ['src/**/*', 'native/brightdesk_engine.node', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt']
   : ['src/**/*', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'];
+
+// The macOS install window and the details for Linux software centres belong to Sheets only.
+const macWindow = appId === 'sheets' ? require('./installer/mac-window/layout') : null;
+const storeDetails = `org.brightdesk.${appId}.metainfo.xml`;
 
 module.exports = {
   // Shows the Mac installer's end screen in the person's own language (see the script).
@@ -75,9 +81,12 @@ module.exports = {
     createStartMenuShortcut: true,
     menuCategory: 'Brightdesk',
     shortcutName: 'Brightdesk ' + appName,
-    license: 'TERMS_AND_CONDITIONS.txt'
+    license: 'TERMS_AND_CONDITIONS.txt',
+    ...(fileTypes ? { include: 'installer/file-types.nsh' } : {})
   },
   mac: {
+    // Always "Alternate": the program someone already uses for these files stays the chosen one.
+    ...(fileTypes ? { fileAssociations: fileTypes.map(({ ext, name }) => ({ ext, name, role: 'Editor', rank: 'Alternate' })) } : {}),
     x64ArchFiles: 'Contents/Resources/native-host/dictation/**',
     icon: 'installer/icons/icon.icns',
     target: ['dmg', 'pkg', 'zip'],
@@ -88,7 +97,15 @@ module.exports = {
     artifactName: 'Brightdesk-' + appSlug + '-${version}-${arch}.${ext}'
   },
   dmg: {
-    license: 'TERMS_AND_CONDITIONS.txt'
+    license: 'TERMS_AND_CONDITIONS.txt',
+    ...(macWindow
+      ? {
+          // The sharper background@2x.png beside it is found by itself.
+          background: 'installer/mac-window/background.png',
+          iconSize: macWindow.iconSize,
+          contents: [{ ...macWindow.program }, { ...macWindow.applications, type: 'link', path: '/Applications' }]
+        }
+      : {})
   },
   pkg: {
     license: 'TERMS_AND_CONDITIONS.txt',
@@ -98,7 +115,11 @@ module.exports = {
     // Otherwise macOS may put it over a copy it finds elsewhere, such as in Downloads, and leave Applications empty.
     isRelocatable: false
   },
+  deb: {
+    ...(macWindow ? { fpm: [`${path.join(__dirname, 'installer/linux', storeDetails)}=/usr/share/metainfo/${storeDetails}`] } : {})
+  },
   linux: {
+    ...(fileTypes ? { fileAssociations: fileTypes } : {}),
     icon: 'installer/icons/linux',
     syncDesktopName: true,
     target: ['AppImage', 'deb'],
