@@ -161,3 +161,23 @@ Branch `fix/typing-before-fonts-2027-01-01`.
 - **What changed:** the language is set first, then the work is drawn, then the fonts are read. Every drawing during the start-up, including the one for the menu language, keeps the words being typed. Without that, `tests/start-typing.e2e.test.js` failed on main on a US English computer once the English variants had been added.
 - **Test:** `tests/slow-start.e2e.test.js` holds the list of fonts back and types meanwhile. It fails without the change and passes with it (Linux x86_64 container, Node.js 26.15.1).
 - **Windows and macOS:** outstanding until the offline checks have run there with this change.
+
+## Files opened from the computer, 1 January 2027
+
+Branch `feat/open-from-computer-2027-01-01`, made from main at `3ee814f8394185f7d4bf061252367e7854689890`. Tested at `221c282c3151bae66a836ea580a572ccdb58fd65`.
+
+- **What it does:** a workbook can be opened by double-clicking it or with "Open with", also while Sheets is open. The work that was open is put aside first and stays in Recent. Nothing is requested online for this.
+- **Commands and results (Linux, Ubuntu 24.04.5 container, x86_64, Node.js 26.15.1, Electron 45.8.2):**
+  - `npm test` with a virtual screen — 947 tests: 935 passed, 0 failed, 12 skipped.
+  - `node scripts/verify-open-file.js <installed program>` — passed with the installed `.deb` and with the AppImage: one file, a second one while Sheets runs, and a damaged one. Sheets and Decks were installed side by side.
+  - `appstreamcli validate --no-net` — the details for Linux software centres are valid.
+  - After `apt-get remove`, no menu entry, file type or program folder was left.
+- **Limits of this test:** these installers were made without the voice engine, to try only the installer and the opening of files.
+- **Windows and macOS:** outstanding until the installer checks on the pull request have run there. The look of the macOS install window also needs a real Mac.
+
+## Update checks send no identifier, 1 January 2027
+
+- **What was wrong:** the update library adds a lasting random number for each computer to every update check, and Brightdesk Sheets did not stop it. That breaks section 4 of the contract.
+- **What changed:** every computer now sends the same word. `tests/update-privacy.test.js` runs the real library and reads the headers it would send.
+- **Also:** the steps for getting past a macOS security warning are gone from the install window, the installer's last screen and the README (owner's decision, 1 January 2027).
+- **Checked on Linux x86_64, Node.js 26.15.1.** An installed copy, Windows and macOS: outstanding.

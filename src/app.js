@@ -2841,4 +2841,8 @@ loadLocal();if(launchAppId==='sheets')startSheetsWindow();$('platform').textCont
   applyTypingFont();
   try { await followComputerLanguage(); } catch (error) { console.warn('The language of this computer could not be used.', error); }
   drawKeepingWords(render);
+  if (launchAppId === 'sheets') {
+    window.brightdesk.onFileWaiting(window.BrightdeskFrame.openWaitingFile);
+    await window.BrightdeskFrame.openWaitingFile();
+  }
 })();

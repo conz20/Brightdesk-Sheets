@@ -11,7 +11,7 @@ const root = path.resolve(__dirname, '..');
 test('Electron updater always waits for explicit customer download and install actions', () => {
   assert.deepEqual(getUpdaterPreferences(), {
     autoDownload: false,
-    autoInstallOnAppQuit: false
+    autoInstallOnAppQuit: false, requestHeaders: { 'x-user-staging-id': 'none' }
   });
 });
 
