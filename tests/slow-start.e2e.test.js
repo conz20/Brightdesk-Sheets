@@ -60,3 +60,29 @@ test(
     assert.equal(afterFonts, "Early words");
   },
 );
+
+test("a file opened from the computer does not wait for the fonts", options, async () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "brightdesk-slow-open-"));
+  try {
+    const profile = path.join(folder, "profile");
+    fs.mkdirSync(profile);
+    const resultFile = path.join(folder, "result.json");
+    const file = path.join(folder, "Waiting.xlsx");
+    const { exportOfficeFile } = require("../src/file-service");
+    await exportOfficeFile({ kind: 'sheets', title: 'Waiting', rows: [['Waiting words']] }, file);
+    const args = ["--disable-gpu", path.join(__dirname, "slow-start", "driver.js")];
+    if (process.platform === "linux" && process.getuid?.() === 0) args.unshift("--no-sandbox");
+    const run = spawnSync(require("electron"), args, {
+      encoding: "utf8",
+      timeout: 120000,
+      env: { ...process.env, BRIGHTDESK_SLOW_START_PROFILE: profile, BRIGHTDESK_SLOW_START_RESULT: resultFile, BRIGHTDESK_SLOW_START_FILE: file },
+    });
+    assert.ok(fs.existsSync(resultFile), `Sheets did not finish (exit ${run.status}): ${String(run.stderr).slice(-800)}`);
+    const { error, openedBeforeFonts, stillOpen } = JSON.parse(fs.readFileSync(resultFile, "utf8"));
+    assert.equal(error, undefined, error);
+    assert.equal(openedBeforeFonts, true, "opened while the fonts were still being listed");
+    assert.equal(stillOpen, true, "and still open when they arrived");
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+  }
+});
