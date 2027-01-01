@@ -1435,6 +1435,7 @@ function setCell(row,col,value) {
   if (current === String(value ?? '')) return;
   if (launchAppId === 'sheets' && state.app === 'sheets' && SHEET_TOOLS.refuses(row, col, value)) return;
   recordSheetHistory();
+  if (state.app === 'sheets') globalThis.BrightdeskMacros?.note({ do: 'cell', row, col, value: String(value ?? '') });
   if (state.app === 'sheets') keepRunsAfterEdit(row, col, current, String(value ?? ''));
   const updatedTableHeader = state.app === 'sheets'
     ? sheetTables.updateWorkbookTableHeader(activeDoc(), row, col, value)
@@ -2320,7 +2321,7 @@ async function useSpellingLanguage(code) {
     localStorage.setItem('brightdesk-selected-dictionary', code);
   }
 }
-async function followComputerLanguage({ again = false } = {}) {
+async function followComputerLanguage({ again = false, fonts = true } = {}) {
   if (launchAppId !== 'sheets') return;
   const detection = languageDetection();
   if (again) { detection.followComputerAgain(localStorage); localStorage.removeItem(DICTATION_LANGUAGE_KEY); localStorage.removeItem(TYPING_FONT_KEY); state.typingFont = ''; }
@@ -2344,6 +2345,8 @@ async function followComputerLanguage({ again = false } = {}) {
   const textLanguage = changes.spelling || (!chosen.spelling && !result.menu.fallback ? result.menu.code : null);
   if (textLanguage) await useSpellingLanguage(textLanguage);
   if (changes.dictation) localStorage.setItem(DICTATION_LANGUAGE_KEY, changes.dictation);
+  // Before the fonts are listed there is no font to choose yet. The next call finishes the job.
+  if (!fonts) return;
   if (changes.font) changeTypingFont(changes.font, false);
   detection.markDetected(localStorage, result);
 }
@@ -2556,7 +2559,8 @@ async function changeDisplayLanguage(code, byPerson = true) {
   }
   state.displayLanguage = code; localStorage.setItem('brightdesk-display-language', code);
   await refreshLanguageData();
-  render();
+  // At start-up this follows the computer's language while a person may already be typing in the chosen cell.
+  drawKeepingWords(render);
 }
 async function changeProofingLanguage(code, byPerson = true) {
   if (!installedPack(code)) return;
@@ -2575,6 +2579,18 @@ async function changeProofingLanguage(code, byPerson = true) {
   } catch (error) { $('proofing-status').textContent = error.message; }
 }
 
+// Draws the window again without losing the words of a person who is already typing while Sheets is still starting.
+function drawKeepingWords(draw) {
+  const surface = wordsSurface(document.activeElement);
+  if (!surface) return draw();
+  noteChosenWords(surface);
+  const words = keptWords;
+  const isEdited = surface.dataset.edited === 'true';
+  draw();
+  returnToWords(words);
+  const now = wordsSurface(document.activeElement);
+  if (now && isEdited) now.dataset.edited = 'true';
+}
 function render() {
   window.BrightdeskI18n.localizeStaticElements();
   document.querySelectorAll('.nav[data-app]').forEach(btn => {
@@ -2902,8 +2918,12 @@ loadLocal();if(launchAppId==='sheets')startSheetsWindow();$('platform').textCont
   } catch (error) { console.warn('The desktop version could not be read.', error); }
   try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
+  try { await followComputerLanguage({ fonts: false }); } catch (error) { console.warn('The language of this computer could not be used.', error); }
+  // Draw the work before waiting for the fonts. Listing them can take many seconds, and until the work is drawn
+  // there is nothing to type in.
+  drawKeepingWords(render);
   state.fontFamilies = await readFontFamilies();
   applyTypingFont();
   try { await followComputerLanguage(); } catch (error) { console.warn('The language of this computer could not be used.', error); }
-  render();
+  drawKeepingWords(render);
 })();
