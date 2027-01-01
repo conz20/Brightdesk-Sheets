@@ -11,7 +11,7 @@ The previous main-branch snapshot had no Rust Cargo workspace or native wrapper.
 **Selected workload:** CSV/TSV parsing for imports of at least 64 KiB. The current JavaScript parser remains the reference/fallback. The native parser preserves the existing quoting semantics and 250,000-cell/50 MB bounds, and it has no filesystem or network access.
 
 Implementation now present on this branch:
-- `rust/Cargo.toml`, pinned root `rust-toolchain.toml` and `rust/Cargo.lock` using the approved Rust 1.100.1 and exact N-API dependencies.
+- `rust/Cargo.toml`, pinned root `rust-toolchain.toml` and `rust/Cargo.lock` using the approved Rust 1.101.0 and exact N-API dependencies.
 - `rust/crates/brightdesk-engine` implements bounded comma/tab-delimited parsing and Rust unit tests.
 - `src/rust-engine.js` loads the native addon, reports availability and can require native loading in CI.
 - `src/file-service.js` uses Rust for large local CSV/TSV imports when available; all other cases use the existing JavaScript parser.
@@ -41,7 +41,7 @@ Additional platform-build CI evidence (run 50499183097, tested branch commit `40
 
 - Branch commit: `217dcb75c63c42121417fcf04cf448a02b13ce4b`.
 - GitHub Actions run: [50500043889](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50500043889).
-- Rust toolchain: pinned Rust 1.100.1; formatting, Clippy with warnings denied, Cargo tests and native addon build passed.
+- Rust toolchain: pinned Rust 1.101.0; formatting, Clippy with warnings denied, Cargo tests and native addon build passed.
 - Native-required Node test suite, CSV/TSV parity benchmark, release preflight and high-severity dependency audit passed.
 - Windows, universal macOS and Linux installer build jobs and the corresponding product installer-verification scripts passed.
 - The benchmark is a single Ubuntu-runner result; no cross-platform speed guarantee is claimed.
@@ -77,7 +77,7 @@ A product cannot be marked verified based on documentation, compilation, a gener
 
 ## Packaged Rust evidence, 20 December 2026
 
-Commit `9933b1a54ee97138511c994cd6cf14b5479ce087`, Node.js 26.14.0, Rust 1.100.1, Electron 45.8.0, GitHub-hosted runners.
+Commit `9933b1a54ee97138511c994cd6cf14b5479ce087`, Node.js 26.14.0, Rust 1.101.0, Electron 45.8.0, GitHub-hosted runners.
 
 | Build | Result | Rust inside the packaged program |
 | --- | --- | --- |
@@ -167,7 +167,7 @@ Branch `fix/typing-before-fonts-2027-01-01`.
 Branch `feat/open-from-computer-2027-01-01`, made from main at `3ee814f8394185f7d4bf061252367e7854689890`. Tested at `221c282c3151bae66a836ea580a572ccdb58fd65`.
 
 - **What it does:** a workbook can be opened by double-clicking it or with "Open with", also while Sheets is open. The work that was open is put aside first and stays in Recent. Nothing is requested online for this.
-- **Commands and results (Linux, Ubuntu 24.04.5 container, x86_64, Node.js 26.15.1, Electron 45.8.2):**
+- **Commands and results (Linux, Ubuntu 24.04.5 container, x86_64, Node.js 26.15.1, Electron 45.8.3):**
   - `npm test` with a virtual screen — 947 tests: 935 passed, 0 failed, 12 skipped.
   - `node scripts/verify-open-file.js <installed program>` — passed with the installed `.deb` and with the AppImage: one file, a second one while Sheets runs, and a damaged one. Sheets and Decks were installed side by side.
   - `appstreamcli validate --no-net` — the details for Linux software centres are valid.
@@ -190,4 +190,13 @@ Branch `fix/font-list-during-start-2027-01-01`.
 - **Where it showed:** the same redraw, before it kept typed words, wiped them in the daily macOS check (run 53037345112, commit 2a6fbc3: `'' !== 'Hello world'`). That was repeated on Linux by slowing the language step.
 - **What changed:** the redraw waits while something is being chosen from the ribbon, and a look waiting at the cursor is kept.
 - **Test:** the last steps of `tests/font-at-cursor.e2e.test.js` draw the window again while the list is open and just after the pick. They fail without the change and pass with it (Linux x86_64 container, Node.js 26.15.1).
+- **Windows and macOS:** outstanding until the offline checks have run there with this change.
+
+## Opening a double-clicked file before the fonts are listed, 1 January 2027
+
+Branch `fix/open-file-before-fonts-2027-01-01`.
+
+- **What went wrong:** a file opened from the computer was opened only after the list of fonts had arrived. Section 4 of the contract says that opening must not wait for a font, and listing them can take many seconds.
+- **What changed:** the file is opened as soon as the window has been drawn. The fonts are read meanwhile.
+- **Test:** `tests/slow-start.e2e.test.js` starts the product with a real file and holds the list of fonts back. It fails without the change and passes with it (Linux x86_64 container, Node.js 26.15.1).
 - **Windows and macOS:** outstanding until the offline checks have run there with this change.

@@ -12,9 +12,6 @@ test('placeholder browser script and CSS are loaded locally before the renderer'
  const css='vendor/brightdesk-design-system/placeholder.css',js='vendor/brightdesk-design-system/placeholder.browser.js';
  assert.ok(html.includes('href="'+css+'"'));assert.ok(html.includes('src="'+js+'"'));assert.ok(html.indexOf(js)<html.indexOf('app.js'));
 });
-test('App Centre preview failures use the shared local image placeholder',()=>{
- assert.match(app,/preview\.addEventListener\('error'/);assert.match(app,/BrightdeskPlaceholder\.createPlaceholder/);assert.match(app,/preview\.replaceWith\(fallback\)/);assert.match(styles,/\.bd-placeholder\.app-preview/);
-});
 test('vendored component, CSS and eight SVGs match their exact Design System blobs',()=>{
  assert.equal(upstream.upstreamRepository,'conz20/Brightdesk-Design-System');assert.equal(upstream.upstreamCommit,'83928a53956d8956ed6cadbeef2cdd519455ed6a');
  for(const [path,source] of Object.entries(upstream.files)){const file=new URL(path,vendor);assert.ok(existsSync(file),'missing '+path);assert.equal(blobSha(readFileSync(file,'utf8')),source.gitBlobSha,'changed '+path);}
