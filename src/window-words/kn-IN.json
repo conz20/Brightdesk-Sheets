@@ -2096,5 +2096,15 @@
   "{name} was stopped": "{name} ನಿಲ್ಲಿಸಲಾಗಿದೆ",
   "Done": "ಮುಗಿದಿದೆ",
   "Formatting for the selected text": "ಆಯ್ಕೆ ಮಾಡಿದ ಪಠ್ಯಕ್ಕೆ ಫಾರ್ಮ್ಯಾಟಿಂಗ್",
-  "Clear contents": "ವಿಷಯಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ"
+  "Clear contents": "ವಿಷಯಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ",
+  "{name} stopped and needs to restart": "{name} ನಿಂತುಹೋಗಿದೆ ಮತ್ತು ಮರುಪ್ರಾರಂಭಿಸಬೇಕಾಗಿದೆ",
+  "{name} keeps stopping": "{name} ಪದೇ ಪದೇ ನಿಲ್ಲುತ್ತಿದೆ",
+  "Work you have saved is safe.": "ನೀವು ಉಳಿಸಿದ ಕೆಲಸ ಸುರಕ್ಷಿತವಾಗಿದೆ.",
+  "Changes you had not saved may be lost.": "ನೀವು ಉಳಿಸದ ಬದಲಾವಣೆಗಳು ಕಳೆದುಹೋಗಬಹುದು.",
+  "If it stops again, close {name}, restart your computer and open it again.": "ಅದು ಮತ್ತೆ ನಿಂತರೆ, {name} ಅನ್ನು ಮುಚ್ಚಿ, ನಿಮ್ಮ ಕಂಪ್ಯೂಟರ್ ಅನ್ನು ಮರುಪ್ರಾರಂಭಿಸಿ ಮತ್ತು ಅದನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ.",
+  "Restart": "ಮರುಪ್ರಾರಂಭಿಸಿ",
+  "Some saved work in {name} was damaged": "{name} ನಲ್ಲಿ ಉಳಿಸಿದ ಕೆಲವು ಕೆಲಸ ಹಾನಿಗೊಂಡಿತ್ತು",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} ಅದನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಅದಿಲ್ಲದೆ ಪ್ರಾರಂಭವಾಗಿದೆ. ಹಾನಿಗೊಂಡ ಕೆಲಸದ ಪ್ರತಿಯನ್ನು ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಇರಿಸಲಾಗಿದೆ.",
+  "Save the damaged copy as a file": "ಹಾನಿಗೊಂಡ ಪ್ರತಿಯನ್ನು ಫೈಲ್ ಆಗಿ ಉಳಿಸಿ",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} ನಿಮ್ಮ ಇತ್ತೀಚಿನ ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು “ಉಳಿಸಿ” ಆಯ್ಕೆಮಾಡಿ. ನೀವು ಉಳಿಸದಿದ್ದರೆ, ಅವು ಕಳೆದುಹೋಗುತ್ತವೆ."
 }

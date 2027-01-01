@@ -33,6 +33,7 @@ module.exports = {
     await wait(600);
     const report = box.querySelector('.bd-problem')?.textContent || '';
     const found = report.match(/Found in (\\d+) cell/);
-    box.querySelector('button[type=button]:not([class])')?.click();
+    // Close it without pressing Replace all, which would empty the cells that were found.
+    box.close();
     return found ? Number(found[1]) : 0;`,
 };
