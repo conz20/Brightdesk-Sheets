@@ -108,6 +108,16 @@ async function useLongSheet() {
       chooseSheetsRange({ top: 20, left: 0, bottom: 5000, right: 1 });
       await show(4990);
       out.chosen = [cell(4995, 1)?.classList.contains('in-selected-range'), cell(4995, 2)?.classList.contains('in-selected-range')];
+      // A macro goes to a cell that has not been drawn, is ready to type there, and clears it.
+      await show(100);
+      const farBefore = Boolean(cell(8000, 1));
+      renderSheet();
+      chooseSheetsRange({ top: 8000, left: 1, bottom: 8000, right: 1 });
+      sheetsMacroCell()?.focus({ preventScroll: true });
+      out.macroAt = [farBefore, document.activeElement?.dataset.row, document.activeElement?.dataset.col];
+      clearSheetsContents();
+      await wait(300);
+      out.macroCleared = [cellRaw(8000, 1), cellRaw(8001, 1)];
       return out;`,
     ),
   );

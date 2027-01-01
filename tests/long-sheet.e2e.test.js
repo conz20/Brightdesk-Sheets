@@ -62,5 +62,7 @@ test(
     assert.deepEqual(result.jumped, ["3999", "0"]);
     assert.deepEqual(result.arrow, ["4000", "Row 4000"]);
     assert.deepEqual(result.chosen, [true, false]);
+    assert.deepEqual(result.macroAt, [false, "8000", "1"]);
+    assert.deepEqual(result.macroCleared, ["", "8001"]);
   },
 );
