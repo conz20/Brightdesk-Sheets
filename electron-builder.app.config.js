@@ -34,6 +34,7 @@ if (!appNames[appId]) {
 
 const appName = appNames[appId];
 const appSlug = appSlugs[appId];
+const hasAppleCertificate = Boolean(process.env.CSC_LINK || process.env.CSC_NAME);
 // The files Sheets offers to open. The Windows part is in installer/file-types.nsh.
 const fileTypes = appId === 'sheets' ? require('./src/open-from-computer').FILE_TYPES : null;
 const appFiles = appId === 'sheets'
@@ -83,6 +84,10 @@ module.exports = {
     ...(fileTypes ? { include: 'installer/file-types.nsh' } : {})
   },
   mac: {
+    // Until there is an Apple certificate, the product signs itself. With only the signature Electron came with,
+    // macOS cannot remember that the person allowed the microphone, and asks again and again.
+    // What is in Resources keeps its own signature: the voice files are checked against fixed checksums.
+    ...(hasAppleCertificate ? {} : { identity: '-', hardenedRuntime: false, signIgnore: ['\\.app/Contents/Resources/'] }),
     // Always "Alternate": the program someone already uses for these files stays the chosen one.
     ...(fileTypes ? { fileAssociations: fileTypes.map(({ ext, name }) => ({ ext, name, role: 'Editor', rank: 'Alternate' })) } : {}),
     x64ArchFiles: 'Contents/Resources/native-host/dictation/**',
