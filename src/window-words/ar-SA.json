@@ -2096,5 +2096,15 @@
   "{name} was stopped": "تم إيقاف {name}",
   "Done": "تم",
   "Formatting for the selected text": "تنسيق النص المحدد",
-  "Clear contents": "مسح المحتويات"
+  "Clear contents": "مسح المحتويات",
+  "{name} stopped and needs to restart": "توقف {name} ويحتاج إلى إعادة التشغيل",
+  "{name} keeps stopping": "يتوقف {name} بشكل متكرر",
+  "Work you have saved is safe.": "عملك المحفوظ في أمان.",
+  "Changes you had not saved may be lost.": "قد تُفقد التغييرات التي لم تحفظها.",
+  "If it stops again, close {name}, restart your computer and open it again.": "إذا توقف مرة أخرى، فأغلق {name} وأعد تشغيل الكمبيوتر ثم افتحه من جديد.",
+  "Restart": "إعادة التشغيل",
+  "Some saved work in {name} was damaged": "تعرّض بعض العمل المحفوظ في {name} للتلف",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "تعذّر على {name} فتحه، لذلك بدأ من دونه. توجد نسخة من العمل التالف محفوظة على هذا الكمبيوتر.",
+  "Save the damaged copy as a file": "حفظ النسخة التالفة كملف",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "تعذّر على {name} حفظ أحدث التغييرات. اختر «حفظ» للمحاولة مرة أخرى. إذا لم تحفظ، فستُفقد."
 }
