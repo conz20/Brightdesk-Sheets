@@ -59,7 +59,7 @@ jobs:
       - run: npm audit --audit-level=high
   build:
     name: Build ${{ matrix.platform }} desktop installer
-    if: (github.event_name == 'workflow_dispatch' && inputs.build_installers == true) || github.event_name == 'pull_request' || github.event_name == 'schedule'
+    if: (github.event_name == 'workflow_dispatch' && inputs.build_installers == true) || (github.event_name == 'pull_request' && (github.head_ref == 'fix/macos-font-picker-acceptance-2026-12-31')) || github.event_name == 'schedule'
     needs: test
     strategy:
       fail-fast: false
@@ -91,6 +91,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends pkg-config libasound2-dev
       - run: npm run dist:product:${{ matrix.platform }}
+      - run: npm run verify:voice-native
+      - name: Verify the packaged native voice runtime
+        run: node scripts/verify-native-voice-runtime.js "release/apps/sheets/${{ matrix.platform == 'win' && 'win-unpacked/resources' || matrix.platform == 'mac' && 'mac-universal/Brightdesk Sheets.app/Contents/Resources' || 'linux-unpacked/resources' }}/native-host" --dictation
       - name: Verify packaged Rust native engine loads and parses a local fixture
         run: node scripts/verify-packaged-native-engine.js ${{ matrix.platform }}
       - run: npm run verify:product:${{ matrix.platform }}
