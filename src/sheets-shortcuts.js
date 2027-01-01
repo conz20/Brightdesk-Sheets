@@ -197,7 +197,7 @@
         { keys: 'Mod+A', does: 'Choose everything in use', run: () => chooseAll(), when: notTyping },
         { keys: ['Mod+G', 'F5'], does: 'Go to a cell', run: () => $('sheet-name-box').select() },
         { keys: ['Mod+F', 'Mod+H'], does: 'Find and replace', press: 'Find' },
-        { keys: 'Alt+F8', does: 'Macros', press: 'Macros' }
+        { keys: 'Alt+F8', does: 'Macros', run: () => window.BrightdeskMacros.showList() }
       ]
     },
     {

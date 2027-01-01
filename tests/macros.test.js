@@ -108,7 +108,8 @@ test('no macro shortcut is used for anything else, and Alt+F8 opens the list', (
     macros.KEYS.filter(keys => used.includes(keys)),
     []
   );
-  assert.equal(entries.find(entry => entry.keys === 'Alt+F8').press, 'Macros');
+  // It opens the list itself, because the button is not on the ribbon while the Developer tab is hidden.
+  assert.equal(typeof entries.find(entry => entry.keys === 'Alt+F8').run, 'function');
 });
 
 test('every word of the macro windows is shown in every language', () => {

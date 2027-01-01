@@ -141,6 +141,16 @@ Branch `fix/rust-failure-fallback-2026-12-30`, made from main at `8370c2ceac2515
   - `BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1 npm test` — 893 tests: 884 passed, 0 failed, 9 skipped.
 - **Windows and macOS:** outstanding until the installer checks on the pull request have run there.
 
+## Developer tab and Pause recording, 2 January 2027
+
+Branch `feat/developer-tab`, made from main at `6748fa6dc14bfb527b18769b0ac0d75bad5ce65a`.
+
+- **What it does:** the macro buttons are on a Developer tab that is hidden until somebody turns it on under File, Options. The choice is kept on this computer. Pause recording leaves out what is done until Resume recording. Nothing here makes a request.
+- **Commands and results (Linux x86_64 container, Node.js 26.15.1, Electron from package-lock):**
+  - `npm test`: 1042 tests: 1024 passed, 0 failed, 18 skipped.
+  - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a node --test tests/macros.e2e.test.js`: 1 of 1 passed. In a real window with the network off, the tab is hidden at first, stays after the window loads again once it is on, and goes when it is turned off. Alt+F8 opens the list while it is hidden. No request was attempted.
+- **Windows and macOS:** outstanding until the checks have run there.
+
 ## Macros, 1 January 2027
 
 Branch `feat/macros`, made from main at `b50d31772f515f6a5746665f29401c4acf1b7942`.
