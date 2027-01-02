@@ -161,7 +161,7 @@ async function drive(window) {
     await click('.bd-file-rail button[data-page="options"]');
     await picture('settings');
     await click('.bd-settings-tile', 'Ribbon and toolbar');
-    await click('.bd-file-row', `Show the Developer tab${now}`);
+    await click('.bd-ribbon-tree > li[data-key="developer"] .bd-ribbon-tick');
     await picture(`options-${now}`);
     await click('.bd-file-rail .is-back');
   };

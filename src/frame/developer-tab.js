@@ -43,7 +43,7 @@
         title: 'Ribbon and toolbar',
         group: 'Display',
         drawing: 'ribbon',
-        items: [{ caption: 'Show the Developer tab', current: () => on, pick: () => set(!on) }]
+        items: [{ caption: 'Show the Developer tab', isInList: true, current: () => on, pick: () => set(!on) }]
       })
     });
   }
