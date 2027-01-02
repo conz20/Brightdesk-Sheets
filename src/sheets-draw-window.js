@@ -563,9 +563,9 @@ const SHEET_DRAW = (() => {
     choices: [180, 120],
     list: [230, 38]
   };
-  function controlDialog(old) {
+  function controlDialog(old, wanted = 'button') {
     if (!mayChange()) return;
-    const kind = help.picker('Kind', controls.KINDS, old?.kind || 'button');
+    const kind = help.picker('Kind', controls.KINDS, old?.kind || wanted);
     const caption = help.field('Name', old?.caption || '', { maxLength: 100 });
     const link = help.field('Cell', old ? old.link : help.nameOf(state.selectedCell.row, state.selectedCell.col));
     const action = help.picker('When it is pressed', controls.ACTIONS, old?.action || 'add');

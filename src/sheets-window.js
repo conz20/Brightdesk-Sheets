@@ -90,6 +90,13 @@ function startSheetsWindow() {
   SHEET_CARE.begin();
   startSheetsMacros();
   const frame = window.BrightdeskFrame;
+  const sheetsRibbon = {
+    currentTab: () => state.ribbonTab,
+    openTab: id => {
+      state.ribbonTab = id;
+      renderToolbar();
+    }
+  };
   frame.start({
     id: 'sheets',
     icon: 'assets/icons/sheets.svg',
@@ -168,7 +175,17 @@ function startSheetsWindow() {
       });
       return result?.canceled !== true;
     },
-    settings: [sheetsDeveloperTab.setting()],
+    settings: [
+      {
+        title: 'View',
+        group: 'Display',
+        drawing: 'view',
+        items: ['Show formulas', 'Gridlines', 'Formula bar'].map(caption => window.BrightdeskSettingsPages.fromRibbon(sheetsRibbon, 'view', caption))
+      },
+      sheetsDeveloperTab.setting()
+    ],
+    developerTab: sheetsDeveloperTab,
+    ownRibbon: sheetsOwnRibbon,
     tabs: () => shownSheetsTabs().map(id => [id, sheetsTabName(id)]),
     currentTab: () => state.ribbonTab,
     openTab: id => {
@@ -1108,8 +1125,10 @@ function addSheetsRibbon(toolbar, tab) {
       },
       { pressed: !$('sheet-formula-bar').hidden }
     );
-  } else if (tab === 'developer') addSheetsMacroTools(toolbar);
-  else if (tab === 'help') {
+  } else if (tab === 'developer') {
+    addSheetsMacroTools(toolbar);
+    addSheetsControlTools(toolbar);
+  } else if (tab === 'help') {
     const help = group(toolbar, 'Brightdesk Sheets');
     large(help, 'update', 'Check for updates', () => $('updates-button').click());
     large(help, 'language', 'Languages', () => $('manage-languages').click());

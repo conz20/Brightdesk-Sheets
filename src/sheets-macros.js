@@ -1,7 +1,7 @@
 // Macros in Brightdesk Sheets: what the shared macro window has to know about cells, sheets and Undo.
 // Loaded after the shortcuts and before app.js, whose helpers it uses once the window has started.
-/* global bringSheetLines, $, state, activeDoc, ribbonTabs, renderToolbar, renderSheet, setCell, cellRaw, currentSheetRange, chooseSheetsRange, resetSheetSelection, persist, updateSheetFormulaBar, sheetNavigation, sheetWrap, sheetHistory, workbookHistory, workbookModel, clone */
-/* exported startSheetsMacros, addSheetsMacroTools, sheetsDeveloperTab, shownSheetsTabs */
+/* global SHEET_DRAW, bringSheetLines, $, state, activeDoc, ribbonTabs, renderToolbar, renderSheet, setCell, cellRaw, currentSheetRange, chooseSheetsRange, resetSheetSelection, persist, updateSheetFormulaBar, sheetNavigation, sheetWrap, sheetHistory, workbookHistory, workbookModel, clone */
+/* exported startSheetsMacros, addSheetsMacroTools, addSheetsControlTools, sheetsDeveloperTab, shownSheetsTabs, sheetsOwnRibbon */
 
 // In a long sheet the chosen cell may be far from the screen, so its row is drawn first.
 const sheetsMacroCell = () => {
@@ -126,10 +126,11 @@ function startSheetsMacros() {
     store: 'brightdesk-sheets-macros',
     groups: [...groups, { name: 'Right-click menu', entries: [{ does: SHEETS_CLEAR, run: clearSheetsContents }] }],
     work: '#sheet-wrap, #sheet-formula-bar',
-    undoButtons: '.bd-quick button',
+    undoButtons: '.bd-quick > button:not(.bd-quick-more)',
     dialog: window.BrightdeskFrame.dialog,
     say: words => window.BrightdeskFrame.showMessage(words),
-    tabs: () => ribbonTabs.sheets,
+    // Also while the Developer tab is hidden, so a macro finds its buttons.
+    tabs: () => [...ribbonTabs.sheets, window.BrightdeskDeveloperTab.ID],
     currentTab: () => state.ribbonTab,
     openTab: id => {
       state.ribbonTab = id;
@@ -246,7 +247,29 @@ const sheetsDeveloperTab = window.BrightdeskDeveloperTab.create({
   }
 });
 
+// The tabs somebody hid or made under File, Options, Customise the ribbon.
+const sheetsOwnRibbon = window.BrightdeskOwnRibbon.create({
+  id: 'sheets',
+  developerTab: sheetsDeveloperTab,
+  usual: () => ribbonTabs.sheets.map(id => [id, sheetsTabName(id)]),
+  currentTab: () => state.ribbonTab,
+  openTab: id => {
+    state.ribbonTab = id;
+    renderToolbar();
+  }
+});
+
 const shownSheetsTabs = () => sheetsDeveloperTab.among(ribbonTabs.sheets, window.BrightdeskDeveloperTab.ID);
+
+// The controls that Insert has under one button, each with a button of its own.
+const SHEETS_CONTROL_ICONS = { button: 'controlButton', spinner: 'controlSpinner', slider: 'controlSlider', tick: 'checkBox', choices: 'controlChoice', list: 'controlList' };
+function addSheetsControlTools(toolbar) {
+  const { group, tool } = window.BrightdeskFrame;
+  const place = group(toolbar, 'Controls');
+  window.BrightdeskSheetControls.KINDS.forEach(([kind, caption]) =>
+    tool(place, { icon: SHEETS_CONTROL_ICONS[kind], caption, size: 'large', action: () => SHEET_DRAW.controlDialog(undefined, kind) })
+  );
+}
 
 function addSheetsMacroTools(toolbar) {
   const { group, tool } = window.BrightdeskFrame;
