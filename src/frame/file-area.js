@@ -26,6 +26,8 @@
     slide: 'M3 6h18v12H3z',
     notesPage: 'M5 3h14v18H5zM8 6h8v6H8zM8 15h8M8 18h6',
     outline: 'M5 3h14v18H5zM8 8h8M10 12h6M10 16h6',
+    ticked: 'M4 4h16v16H4zM8 12.500l3 3 5.500-7',
+    unticked: 'M4 4h16v16H4z',
     handout: 'M5 3h14v18H5zM8 6h8v5H8zM8 13h8v5H8z'
   };
 
@@ -286,6 +288,19 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
                 ])
               ]
             : []),
+          ...(product.settings || []).flatMap(({ title, items }) => [
+            make('h2', { text: title }),
+            rows(
+              items.map(({ caption, current, pick }) => {
+                const button = row(current() ? 'ticked' : 'unticked', caption, current() ? 'On' : 'Off', () => {
+                  pick();
+                  show('options');
+                });
+                button.setAttribute('aria-pressed', String(current()));
+                return button;
+              })
+            )
+          ]),
           make('h2', { text: 'Appearance' }),
           rows(
             product.themes.map(({ caption, current, pick }) => {
@@ -437,11 +452,12 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
         say(error);
       }
     };
-    const openFile = async () => {
+    // choose() gives the file, when it was chosen somewhere else than in the Open window.
+    const openFile = async choose => {
       if (!(await tools.finishWork())) return;
       const name = tools.subject();
       const before = own.read();
-      await own.open();
+      await own.open(choose);
       if (own.read() === before) return;
       tools.toWork?.();
       await Promise.resolve(putAside(name, before)).catch(say);
@@ -461,7 +477,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
       drawing: 'pdf',
       pick: () => tools.savePdf()
     };
-    return create({
+    const area = create({
       name: tools.name,
       subject: tools.subject,
       saveWord: tools.saveWord,
@@ -480,7 +496,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
             await shelf.remove(id);
           })
       },
-      open: own?.open ? openFile : files ? click('open-button') : product.open,
+      open: own?.open ? () => openFile() : files ? click('open-button') : product.open,
       openNote: product.openNote,
       openItems: product.openItems,
       paper: product.paper,
@@ -498,6 +514,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
       exports: [pdf, exportOne, ...(product.exportItems || [])].filter(Boolean),
       email: tools.email,
       themes: tools.themes,
+      settings: product.settings,
       updates: click('updates-button'),
       languages: click('manage-languages'),
       behind: tools.behind,
@@ -512,6 +529,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
       paperChoices: product.paperChoices,
       keepPaperChoices: product.keepPaperChoices
     });
+    return own?.open ? Object.freeze({ ...area, openWith: openFile }) : area;
   }
 
   window.BrightdeskFileArea = Object.freeze({ create, forWindow });
