@@ -265,6 +265,7 @@ Some Linux desktops also keep a few Alt and Ctrl+Alt keys for themselves. You ca
 - **Print scaling**: no scaling, fit the sheet on one page, or fit all columns on one page. A sheet is only ever made smaller.
 - Printed columns are as wide as on screen. Without scaling, columns that do not fit across the page go on pages of their own, as in Excel, and title columns come back on each of them.
 - **Insert and delete rows and columns**: formulas on every sheet, styles, filters and tables follow their cells. **Show formulas**, strikethrough, and **keyboard shortcuts** for moving, choosing, filling and number formats, with the whole list under F1.
+- **Letters for every ribbon button** on Windows and Linux: press Alt to see a letter over each tab, then press the letters shown to use a button without the mouse. Esc goes back a step and Alt puts them away. Alt+Q now goes to the search box, as in the other products.
 - **More keyboard shortcuts**: Alt and a letter opens a tab, choose to the edge of a block, go round the corners of the chosen cells and email the sheet, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Print the active sheet or only the chosen cells.
 - Email the chosen cells as text, or save a PDF to attach. Sheets opens your own email program; you choose who it goes to and press Send.
