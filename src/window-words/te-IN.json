@@ -2111,5 +2111,8 @@
   "Some saved work in {name} was damaged": "{name}లో సేవ్ చేసిన కొంత పని పాడైంది",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} దాన్ని తెరవలేకపోయింది, కాబట్టి అది లేకుండా ప్రారంభమైంది. పాడైన పని యొక్క కాపీ ఈ కంప్యూటర్‌లో ఉంచబడింది.",
   "Save the damaged copy as a file": "పాడైన కాపీని ఫైల్‌గా సేవ్ చేయండి",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} మీ తాజా మార్పులను సేవ్ చేయలేకపోయింది. మళ్లీ ప్రయత్నించడానికి “సేవ్ చేయి” ఎంచుకోండి. మీరు సేవ్ చేయకపోతే, అవి కోల్పోతారు."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} మీ తాజా మార్పులను సేవ్ చేయలేకపోయింది. మళ్లీ ప్రయత్నించడానికి “సేవ్ చేయి” ఎంచుకోండి. మీరు సేవ్ చేయకపోతే, అవి కోల్పోతారు.",
+  "{name} could not open your saved work": "{name} మీరు సేవ్ చేసిన పనిని తెరవలేకపోయింది",
+  "Nothing new has been saved over it. Restart {name} to try again.": "దానిపై కొత్తగా ఏదీ సేవ్ కాలేదు. మళ్లీ ప్రయత్నించడానికి {name}ను పునఃప్రారంభించండి.",
+  "Open without it": "అది లేకుండా తెరవండి"
 }

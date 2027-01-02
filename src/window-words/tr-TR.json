@@ -2111,5 +2111,8 @@
   "Some saved work in {name} was damaged": "{name} içinde kayıtlı bazı çalışmalar bozulmuş",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} bunları açamadığı için onlar olmadan başladı. Bozuk çalışmanın bir kopyası bu bilgisayarda tutuluyor.",
   "Save the damaged copy as a file": "Bozuk kopyayı dosya olarak kaydet",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} son değişikliklerinizi kaydedemedi. Yeniden denemek için \"Kaydet\" seçeneğini belirleyin. Kaydetmezseniz kaybolurlar."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} son değişikliklerinizi kaydedemedi. Yeniden denemek için \"Kaydet\" seçeneğini belirleyin. Kaydetmezseniz kaybolurlar.",
+  "{name} could not open your saved work": "{name} kayıtlı çalışmanızı açamadı",
+  "Nothing new has been saved over it. Restart {name} to try again.": "Üzerine yeni bir şey kaydedilmedi. Yeniden denemek için {name} programını yeniden başlatın.",
+  "Open without it": "Onsuz aç"
 }
