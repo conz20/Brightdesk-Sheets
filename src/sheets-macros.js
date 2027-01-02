@@ -1,9 +1,13 @@
 // Macros in Brightdesk Sheets: what the shared macro window has to know about cells, sheets and Undo.
 // Loaded after the shortcuts and before app.js, whose helpers it uses once the window has started.
-/* global $, state, activeDoc, ribbonTabs, renderToolbar, renderSheet, setCell, cellRaw, currentSheetRange, chooseSheetsRange, resetSheetSelection, persist, updateSheetFormulaBar, sheetNavigation, sheetWrap, sheetHistory, workbookHistory, workbookModel, clone */
-/* exported startSheetsMacros, addSheetsMacroTools */
+/* global bringSheetLines, $, state, activeDoc, ribbonTabs, renderToolbar, renderSheet, setCell, cellRaw, currentSheetRange, chooseSheetsRange, resetSheetSelection, persist, updateSheetFormulaBar, sheetNavigation, sheetWrap, sheetHistory, workbookHistory, workbookModel, clone */
+/* exported startSheetsMacros, addSheetsMacroTools, sheetsDeveloperTab, shownSheetsTabs */
 
-const sheetsMacroCell = () => sheetWrap.querySelector(`input.grid-cell[data-row="${state.selectedCell.row}"][data-col="${state.selectedCell.col}"]`);
+// In a long sheet the chosen cell may be far from the screen, so its row is drawn first.
+const sheetsMacroCell = () => {
+  bringSheetLines([state.selectedCell.row]);
+  return sheetWrap.querySelector(`input.grid-cell[data-row="${state.selectedCell.row}"][data-col="${state.selectedCell.col}"]`);
+};
 
 // The cell that is being written in, with words that are not in the workbook yet.
 function sheetsCellBeingWritten() {
@@ -231,6 +235,18 @@ function startSheetsMacros() {
   });
   noteSheetsMenus();
 }
+
+// The tab with the macro buttons, which somebody turns on under File, Options.
+const sheetsDeveloperTab = window.BrightdeskDeveloperTab.create({
+  storage: localStorage,
+  store: 'brightdesk-sheets-developer-tab',
+  changed(on) {
+    if (!on && state.ribbonTab === window.BrightdeskDeveloperTab.ID) state.ribbonTab = 'home';
+    renderToolbar();
+  }
+});
+
+const shownSheetsTabs = () => sheetsDeveloperTab.among(ribbonTabs.sheets, window.BrightdeskDeveloperTab.ID);
 
 function addSheetsMacroTools(toolbar) {
   const { group, tool } = window.BrightdeskFrame;

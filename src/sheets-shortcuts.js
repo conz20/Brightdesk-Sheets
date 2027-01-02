@@ -82,6 +82,7 @@
     const now = corners.findIndex(([row, col]) => row === here().row && col === here().col);
     const [row, col] = corners[(now + 1) % 4];
     state.selectedCell = { row, col };
+    bringSheetLines([row]);
     sheetWrap.querySelector(`input[data-row="${row}"][data-col="${col}"]`)?.focus({ preventScroll: false });
     state.selectedRange = range;
     decorateSheetsGrid();
@@ -196,7 +197,7 @@
         { keys: 'Mod+A', does: 'Choose everything in use', run: () => chooseAll(), when: notTyping },
         { keys: ['Mod+G', 'F5'], does: 'Go to a cell', run: () => $('sheet-name-box').select() },
         { keys: ['Mod+F', 'Mod+H'], does: 'Find and replace', press: 'Find' },
-        { keys: 'Alt+F8', does: 'Macros', press: 'Macros' }
+        { keys: 'Alt+F8', does: 'Macros', run: () => window.BrightdeskMacros.showList() }
       ]
     },
     {

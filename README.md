@@ -23,7 +23,7 @@ The Sheets offline-first requirement is that workbook editing, formula calculati
 
 This implementation branch adds a Rust N-API parser for large local CSV and TSV imports (64 KiB and above) in the trusted main process. Smaller inputs and environments where the native module cannot load continue through the existing JavaScript parser. The Rust parser performs no file or network access, keeps the existing 50 MB file and 250,000-cell limits, and follows the same strict quoted-field handling.
 
-The native module is built with the repository-pinned Rust 1.100.1 toolchain and included unpacked in the Sheets desktop package. Rust/JavaScript parity, measured performance and packaged Windows, macOS and Linux verification must pass before this native path is considered release-verified. If the Rust parser loads but fails while reading a file, the JavaScript parser reads that same file instead. The customer sees nothing unless the file itself cannot be read; the reason is written only to the local program log.
+The native module is built with the repository-pinned Rust 1.101.0 toolchain and included unpacked in the Sheets desktop package. Rust/JavaScript parity, measured performance and packaged Windows, macOS and Linux verification must pass before this native path is considered release-verified. If the Rust parser loads but fails while reading a file, the JavaScript parser reads that same file instead. The customer sees nothing unless the file itself cannot be read; the reason is written only to the local program log.
 
 
 ## Shared Brightdesk design standard
@@ -79,7 +79,7 @@ The window of Sheets, with its menus and File area, can be shown in 60 languages
 - Cells, headings, sheet names and file names stay as you typed them. A heading such as "Date" also stays the same when a menu or pop-up window lists it.
 - Formulas keep their English function names, and numbers and dates keep the format of the cell.
 - Command search finds a command by its name in the chosen language and by its English name. Keyboard shortcuts are the same in every language.
-- **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
+- **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome. On 1 January 2027 the wording in 26 languages was run through spelling word lists. That found one Slovak and one Hebrew misspelling, now corrected. A word list finds misspelled words, not wrong meanings.
 - Messages are translated too: the notes at the bottom of the window, update messages and the questions Sheets asks in a small window, such as "Delete the worksheet?". A name inside a message, such as a sheet, a cell or an error from the computer, stays as it was written.
 - Hover tips are translated too, including the longer button tips, the AutoSum choices (the function name, such as SUM, stays as it is), the analysis tools and the version line under Help. A keyboard shortcut in a tip stays as it is, such as (Ctrl+Shift+E).
 - The start page is translated too: every template's name, group, description and list of what is inside, the formula bar, the status bar and the tips on the sheet tabs. The name of a sheet on its tab, and the words inside a workbook made from a template, stay as they are.
@@ -310,7 +310,7 @@ Some Linux desktops also keep a few Alt and Ctrl+Alt keys for themselves. You ca
 - **A real picture of the empty file**: on Home and New, the empty file has its own **Start new** row above the templates, with a large picture of what opens, taken from the product itself. The templates follow below it. `npm run templates:pictures blank` takes the picture again.
 - **Light pictures, templates that follow your mode**: the template pictures you click on are always the light version, in light and dark mode alike. Once opened, a template follows your mode, so in dark mode it shows dark. Every template also has a dark picture (`-dark.webp`), taken from the product in dark mode by `npm run templates:pictures`. `npm run test:dark` (with `BRIGHTDESK_DARK_E2E=1`) opens a template in the real window in light and dark and checks the cell grid shows dark, the gallery pictures stay light, printing keeps the light look and the saved workbook does not change.
 - **Your own templates**: import a template downloaded from Microsoft, Google, Canva or any other site (.xlsx, .xltx, .xlsm or .xltm). It is checked first: the file must really be what its name says, nothing inside may try to escape the file or swell to a huge size, and files holding programs are refused. Macros, ActiveX controls and objects from other programs are removed, and links that would fetch something are dropped. The computer's own virus scanner checks it too where one can be used (Microsoft Defender on Windows, ClamAV on Linux; macOS has none a program can call). A file that fails is moved to a quarantine folder and never opened. Imported templates appear under **Your templates** on the New page with a preview, open as new work and can be removed. They are kept in this product's user-data folder (`Templates/Imported`), apart from the built-in templates, so updates and reinstalling leave them in place, and they work offline. **Find templates online** opens template websites in your web browser; Brightdesk downloads nothing itself. Every installer build checks that an imported template is still there after installing again, after uninstalling and after installing fresh, on Windows, macOS and Linux. The reasons for refusing or changing a template are shown in every language Brightdesk speaks.
-- **Macros**: Choose **Record macro** on the View tab, do the steps once, then choose **Stop recording**. **Macros** (Alt+F8) runs, changes and deletes them: every step can be moved or removed, and a macro can have a shortcut from Alt+Shift+1 to Alt+Shift+9. It records cells, chosen cells, sheets, ribbon buttons and menus, and the right-click menu of a cell with its small bar. With **Start from the chosen cell**, the same steps are done from wherever you are, and formulas follow. Undo takes a whole macro back at once, and a step that cannot be done, such as on a protected sheet, stops the macro and says which step it was. A macro is a list of steps, never a program, so it can do nothing that somebody could not do by hand. Macros are kept on this computer and work in every file, and never use the internet. They are not saved in files, and macros inside Office files (VBA) are never run. The names of the macro buttons and messages are in every display language, English (Singapore) too. A step that opens a window waits until the window is closed: what is filled in there is not recorded.
+- **Macros**: The macro buttons are on the **Developer** tab. It is hidden until it is turned on under File, Options, **Show the Developer tab**, and then stays on the ribbon until it is turned off. Choose **Record macro**, do the steps once, then choose **Stop recording**. **Pause recording** leaves out what you do until you choose **Resume recording**. **Macros** (Alt+F8) runs, changes and deletes them: every step can be moved or removed, and a macro can have a shortcut from Alt+Shift+1 to Alt+Shift+9. It records cells, chosen cells, sheets, ribbon buttons and menus, and the right-click menu of a cell with its small bar. With **Start from the chosen cell**, the same steps are done from wherever you are, and formulas follow. Undo while recording takes the last step out of the macro too, with Ctrl+Z or Cmd+Z, just as it does in the sheet. Undo takes a whole macro back at once, and a step that cannot be done, such as on a protected sheet, stops the macro and says which step it was. A macro is a list of steps, never a program, so it can do nothing that somebody could not do by hand. Macros are kept on this computer and work in every file, and never use the internet. They are not saved in files, and macros inside Office files (VBA) are never run. The names of the macro buttons and messages are in every display language, English (Singapore) too. A step that opens a window waits until the window is closed: what is filled in there is not recorded.
 - **Open ODS and XLSB workbooks** with their values, formulas, cell looks, merged cells, groups, names and hidden sheets. Charts and pictures in those files are left out, and a notice says so. They are saved again as Excel or Brightdesk files.
 - **Colour rules**, drop-down lists, merged cells, frozen rows and columns, comments and sheet protection. Excel workbooks keep them. Protection stops changes by accident; it is not a password.
 - The font boxes change with the rest of the window when you switch between light and dark.
@@ -339,7 +339,7 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 ### Brightdesk Sheets on a Mac
 
-The Mac installers are offered to customers once Apple has approved them and one has opened with no warning on a real Mac. Nobody is asked to change a security setting. macOS asks once for the microphone the first time you dictate.
+The Mac installers are offered to customers once Apple has approved them and one has opened with no warning on a real Mac. Nobody is asked to change a security setting. macOS asks once for the microphone the first time you dictate. The last screen of the Mac installer appears in the language your Mac uses; any language Brightdesk Sheets does not offer shows English.
 
 A check for updates sends nothing about you, your work or your computer: `tests/update-privacy.test.js` checks this.
 
@@ -347,7 +347,7 @@ A check for updates sends nothing about you, your work or your computer: `tests/
 
 Use Node.js **26.15.1**.
 
-The desktop shell uses Electron **45.8.2**. Run `npm ci` to install the exact dependency versions recorded in the lockfile. The lockfile also pins ExcelJS's nested `unzipper` dependency to the patched **0.12.5** release.
+The desktop shell uses Electron **45.8.3**. Run `npm ci` to install the exact dependency versions recorded in the lockfile. The lockfile also pins ExcelJS's nested `unzipper` dependency to the patched **0.12.5** release.
 
     npm ci
     npm start
@@ -432,7 +432,7 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 
 The Brightdesk Sheets development and release-check runtime is **Node.js 26.15.1 LTS**, aligned across the package, lockfile, runtime setup and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
 
-The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Electron bundles Node.js **24.24.0** internally; that embedded runtime is separate from the Node.js 26.15.1 development runtime. Customers do not need Node.js installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
+The desktop application uses Electron **45.8.3** (stable) and electron-builder **26.18.1**. Electron bundles Node.js **24.24.0** internally; that embedded runtime is separate from the Node.js 26.15.1 development runtime. Customers do not need Node.js installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
 
 ## Imported Microsoft source code
 
@@ -483,6 +483,8 @@ The test runs Sheets from its source code.
 
 `tests/installed-acceptance.test.js` proves the stand-in internet catches customer words in an address, a header or the start of a secure connection, and that the answers the check expects are what Sheets' own formula, sort, filter and table code gives. The update check is not yet configured in these builds, so a real update feed failing has not been tested, and the offline-first status stays **In progress**.
 
+The check ends the program at once, like a power cut, and waits until it has really ended. Windows can report an error when a part of the program has just closed by itself; that alone no longer fails the check. `tests/installed-check-clean-up.test.js` proves this, and that a program still running after 15 seconds does fail it.
+
 ## Local dependency folder
 
 The `.gitignore` file keeps the locally installed `node_modules/` folder out of the repository, so dependency installs never show up as untracked changes.
@@ -501,13 +503,21 @@ Every label that the window asks for now has English text. Some ribbon labels sh
 
 On Windows and Linux, Electron's built-in spell checker used to download dictionaries from a Google server when the program opened. `src/spellcheck-network.js` stops that. English word lists (Australia, Canada, United Kingdom and United States) come with Brightdesk Sheets in `src/spelling/` instead, and `src/bundled-spelling.js` puts them where the checker looks. Spelling follows the English of the computer. Windows uses its own list where it has one. macOS uses its own spell checker.
 
-Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). There is no "add to dictionary" yet. Linux does not check other languages. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
+Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). There is no "add to dictionary" yet. There are also lists for French, German, Spanish, Italian, Russian, Turkish, Dutch, Swedish, Greek, Persian, Hebrew, Romanian, Danish, Czech, Indonesian, Korean, Norwegian, Polish, Brazilian Portuguese, Slovak, Ukrainian and Vietnamese. Windows checks other languages where it has them. Linux does not. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
 
-The word lists are the files Electron publishes with version 45.8.2 (`src/spelling/files.json` has their SHA-256). They are made from SCOWL. Their licences are beside them.
+The word lists are the files Electron publishes with version 45.8.3 (`src/spelling/files.json` has their SHA-256). The English ones are made from SCOWL. Their licences are beside them.
+
+The lists for French, Italian, Russian, Dutch, Swedish, Persian and Romanian are also the files Electron publishes. Those for German, Spanish, Turkish, Greek, Hebrew and Danish are made from the makers' own files with Chromium's converter, and so are those for Czech, Indonesian, Korean, Norwegian, Polish, Brazilian Portuguese, Slovak, Ukrainian and Vietnamese, from the packages of Ubuntu 24.04. `src/spelling/more-languages.json` has their SHA-256 and licences, `README-more-languages.txt` has the notes of their makers, and the source files are in Brightdesk-Localization. `src/more-spelling.js` puts a list where the checker looks when its language is chosen.
+
+Arabic, Filipino, Finnish, Hungarian, Malay and Urdu are checked by `src/own-spelling.js` on Windows and Linux, because the built-in checker has no good list for them. It runs Hunspell, the engine LibreOffice and Firefox use, in a thread of its own on this computer. `src/own-spelling/` has the engine, the lists and their licences, and each file's SHA-256 is checked before use. With these, 37 of the 60 languages have spelling.
 
 ### Saved work after a sudden stop
 
 `src/storage-durability.js` writes saved work to disk every second. Before this, work shown as saved could be lost if the program was forced to stop within a few seconds. Changes from the last second or so can still be lost.
+
+### Long sheets
+
+A sheet of more than 400 rows has every row in its place, but only the rows near the screen have their cells, so it opens and scrolls quickly. Shorter sheets, the page view and the split window draw every cell. `npm run test:offline` checks this in the real window with 10,000 rows.
 
 ### A window that stops
 
@@ -572,13 +582,19 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 
 **Rollout status:** part of the current source, not yet in a released installer. Automated checks build the installers with the Voice engine inside on Windows x64, macOS universal and Linux x64. Converting a real voice with a licensed model, microphone and speakers has not been tested yet.
 
+## The former Suite
+
+Brightdesk Sheets is a product of its own. The former Suite's welcome page, product list and product centre have been removed. If saved settings cannot be read, Sheets still opens.
+
 ## While the window opens
 
 Nothing is drawn until the Brightdesk Sheets window has started. Before this, the page the window is built from showed for a moment each time the window opened.
 
 ## When the Mac checks run
 
-The tests run on every change to Brightdesk Sheets, on Linux and, for the window and font tests, on Windows too. The Windows and Linux installers and voice parts are built once a day, early in the morning Sydney time, and in runs started by hand. A release always builds its own installers first, and checks them and their voice parts. Building them on every change held all work up for hours, so a fault in an installer can take up to a day to show. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
+## When the checks run
+
+Every check runs on every change to Brightdesk Sheets, on Windows, on macOS (Apple silicon and an Intel Mac) and on Linux: the tests, and the installers, which are built, installed and used offline, with their voice parts. The same checks also run once a day, early in the morning Sydney time, and in runs started by hand. A release builds and checks its own installers and their voice parts before anything is published. The owner asked for no check to be skipped, so a change can wait longer for GitHub's machines.
 
 ### macOS installed-app acceptance
 
@@ -590,4 +606,5 @@ The build-time `js-yaml` dependency is locked to patched version `4.3.3` to addr
 
 ## Ready to type in straight away
 
-Brightdesk Sheets shows your work before the computer has finished listing its fonts, which can take many seconds. What you type meanwhile stays when the fonts arrive. `tests/slow-start.e2e.test.js` covers it in the real product.
+Brightdesk Sheets shows your work before the computer has finished listing its fonts, which can take many seconds. What you type meanwhile stays when the fonts arrive. A file you open by double-clicking it does not wait for the fonts either. `tests/slow-start.e2e.test.js` covers it in the real product. A font list that is open stays open, and a font you have just picked is kept; `tests/font-at-cursor.e2e.test.js` covers that.
+

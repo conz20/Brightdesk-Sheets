@@ -134,6 +134,7 @@
     data: 'A',
     review: 'R',
     view: 'W',
+    developer: 'L',
     help: 'Y'
   };
   // On a Mac, Option and a letter types a sign, so tabs have no letters there.
