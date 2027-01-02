@@ -218,7 +218,14 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
     }
 
     const pages = {
-      home: () => page(product.name, product.create && newTiles(), gallery?.few(() => show('new'), undefined, starts), product.recent && make('h2', { text: 'Recent' }), product.recent && recentRows()),
+      home: () =>
+        page(
+          product.name,
+          product.create && newTiles(),
+          gallery?.few(() => show('new'), undefined, starts),
+          product.recent && make('h2', { text: 'Recent' }),
+          product.recent && recentRows()
+        ),
       new: () => page('New', newTiles(), gallery?.full(starts)),
       open: () =>
         page(
@@ -292,6 +299,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
       row,
       rows,
       close: () => close(),
+      open: id => open(id),
       show: (id, keepsPlace) => show(id, keepsPlace),
       startRule: entries.some(([id]) => id === 'home') ? window.BrightdeskStartOnHome : null
     });
@@ -385,7 +393,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
         }
         if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || document.querySelector('dialog[open]')) return;
         const key = event.key.toLowerCase();
-        const wanted = key === 'p' ? 'print' : key === 'o' && product.open ? 'open' : null;
+        const wanted = key === 'p' ? 'print' : key === ',' ? 'options' : key === 'o' && product.open ? 'open' : null;
         if (!wanted) return;
         event.preventDefault();
         event.stopPropagation();
@@ -482,6 +490,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
       email: tools.email,
       themes: tools.themes,
       settings: product.settings,
+      ribbon: { id: product.id, tabs: product.tabs, currentTab: product.currentTab, openTab: product.openTab, optional: product.developerTab },
       updates: click('updates-button'),
       languages: click('manage-languages'),
       behind: tools.behind,

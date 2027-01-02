@@ -126,7 +126,7 @@ function startSheetsMacros() {
     store: 'brightdesk-sheets-macros',
     groups: [...groups, { name: 'Right-click menu', entries: [{ does: SHEETS_CLEAR, run: clearSheetsContents }] }],
     work: '#sheet-wrap, #sheet-formula-bar',
-    undoButtons: '.bd-quick button',
+    undoButtons: '.bd-quick > button:not(.bd-quick-more)',
     dialog: window.BrightdeskFrame.dialog,
     say: words => window.BrightdeskFrame.showMessage(words),
     // Also while the Developer tab is hidden, so a macro finds its buttons.
