@@ -5,7 +5,7 @@ installFonts(electron);
 const { createDesktopFrame } = require('./frame/desktop-frame');
 const { blockSpellCheckDownloads } = require('./spellcheck-network');
 const { SPELLING_LANGUAGES, chooseSpellingLanguage, connectSpellingMenu, placeDictionaries } = require('./bundled-spelling');
-const { OWN_SPELLING_LANGUAGES, connectOwnSpelling, useOwnSpelling } = require('./own-spelling');
+const { OWN_SPELLING_LANGUAGES, connectOwnSpelling, keepChecking, useOwnSpelling } = require('./own-spelling');
 const { keepOfficialLanguageCopy } = require('./language-pack-store');
 const { keepSavedWorkOnDisk } = require('./storage-durability');
 const { keepRecentWork, openOnlyOnce } = require('./recent-work');
@@ -225,6 +225,7 @@ ipcMain.handle('languages:set-proofing', async (event, code) => {
   const proofingCode = pack.proofingCode || pack.code;
   // Some languages are checked by src/own-spelling.js.
   const language = (await useOwnSpelling(mainWindow.webContents, proofingCode)) || chooseSpellingLanguage({ userData: app.getPath('userData'), session: mainWindow.webContents.session, proofingCode, computerLanguages: app.getPreferredSystemLanguages() });
+  await keepChecking(mainWindow.webContents, language);
   if (!language) return { ok: false, supported: false, available: [...SPELLING_LANGUAGES, ...OWN_SPELLING_LANGUAGES] };
   return { ok: true, supported: true, code: language };
 });

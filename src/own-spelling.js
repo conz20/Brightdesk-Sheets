@@ -17,7 +17,10 @@ const isWord = (word) =>
 
 let worker = null;
 let current = null;
+let lastChoice = 0;
 let lastId = 0;
+// Windows that were given a checker of ours once. They cannot be given back to the built-in one completely.
+const taken = new WeakSet();
 const waiting = new Map();
 
 function stopOwnSpelling() {
@@ -55,13 +58,17 @@ function ask(type, data) {
   });
 }
 
+// The language whose letters the window looks for. In Chinese and Japanese only English words are checked.
+const splitsLike = (language) => (/^(ja|zh)\b/i.test(language) ? "en-US" : language);
+
 // Checks with the list of this language from now on. Gives the language, or null when there is no list here for it.
 // Then the built-in checker does the work again.
 async function useOwnSpelling(contents, language, warn = console.warn) {
   let used = null;
+  lastChoice += 1;
   if (OWN_SPELLING_LANGUAGES.includes(language)) {
     try {
-      if (current !== language) await ask("open", language);
+      if (current !== language) await ask("open", { language });
       used = language;
     } catch (error) {
       warn(
@@ -70,9 +77,48 @@ async function useOwnSpelling(contents, language, warn = console.warn) {
     }
   }
   current = used;
-  if (used) contents.session.setSpellCheckerLanguages([]);
-  contents.send("spelling:own", used, language);
+  if (used) {
+    taken.add(contents);
+    contents.session.setSpellCheckerLanguages([]);
+  }
+  contents.send("spelling:own", used, splitsLike(language));
   return used;
+}
+
+function builtInListOf(language) {
+  const more = require("./spelling/more-languages.json").languages[language];
+  if (more) return { file: more.file, sha256: more.sha256 };
+  let english = {};
+  try {
+    english = require("./spelling/files.json").files;
+  } catch {
+    // This product has no English lists.
+  }
+  const file = Object.keys(english).find((name) =>
+    name.startsWith(`${language}-`),
+  );
+  return file ? { file, sha256: english[file] } : null;
+}
+
+// After one of our lists a window passes its words on to the built-in checker, but on Windows that one only answers for
+// languages Windows itself does not check. So our engine goes on, with the list of the built-in checker.
+async function keepChecking(contents, language, warn = console.warn) {
+  const choice = lastChoice;
+  const builtIn = language && taken.has(contents) && builtInListOf(language);
+  if (current || !builtIn) return false;
+  try {
+    await ask("open", { language, builtIn });
+  } catch (error) {
+    warn(
+      `The built-in list for ${language} could not be opened: ${error.message}`,
+    );
+    return false;
+  }
+  // Somebody may have chosen another language meanwhile.
+  if (choice !== lastChoice || contents.isDestroyed?.()) return false;
+  current = language;
+  contents.send("spelling:own", language, language);
+  return true;
 }
 
 // Gives the words that are wrong. Words that cannot be checked are not called wrong.
@@ -108,6 +154,7 @@ module.exports = {
   connectOwnSpelling,
   correctionsFor,
   findWrongWords,
+  keepChecking,
   stopOwnSpelling,
   suggestOwnWords,
   useOwnSpelling,
