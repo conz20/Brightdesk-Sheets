@@ -126,7 +126,7 @@
   }
 
   /* ---------- the window ---------- */
-  const OWN = ['Macros', 'Record macro', 'Stop recording'];
+  const OWN = ['Macros', 'Record macro', 'Stop recording', 'Pause recording', 'Resume recording'];
   const CLIPBOARD = { Paste: 'paste', Cut: 'cut', Copy: 'copy' };
   const MENUS = '.bd-menu, .pages-menu';
   // A button needs no word in front of its name. The rest begin with what they do.
@@ -145,6 +145,7 @@
   const STYLES = `
 .bd-macro-pill { position: fixed; z-index: 60; left: 50%; bottom: 2px; display: flex; align-items: center; gap: 8px; padding: 2px 3px 2px 11px; color: #fff; background: #26262b; border-radius: 14px; font: 12.5px/1.2 Inter, system-ui, sans-serif; transform: translateX(-50%); }
 .bd-macro-pill::before { width: 9px; height: 9px; border-radius: 50%; background: #ff5a4f; content: ''; }
+.bd-macro-pill.is-paused::before { box-sizing: border-box; background: none; border: 2px solid #ff8f87; }
 .bd-macro-pill button { height: 22px; padding: 0 11px; color: #26262b; background: #fff; border: 0; border-radius: 11px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .bd-macro-pill button:hover { background: #e9e9ee; }
 .bd-macro-pill button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
@@ -207,7 +208,7 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
   }
 
   /* ---------- recording ---------- */
-  const isListening = () => recording !== null && !busy && !playing && !isOpenDialog();
+  const isListening = () => recording !== null && !recording.isPaused && !busy && !playing && !isOpenDialog();
   const whileBusy = () => {
     busy += 1;
     setTimeout(() => {
@@ -215,10 +216,18 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
       if (recording && !busy) recording.place = own.place?.();
     });
   };
+  // The steps since the last pause. Older ones stay as they are: work done in the pause stands between them.
+  function sinceThePause(work) {
+    const { steps, before } = recording;
+    const since = steps.splice(before);
+    const result = work(since);
+    steps.push(...since);
+    return result;
+  }
   function add(step) {
     // Undone steps cannot come back once something else is done.
     recording.undone = [];
-    if (recording.steps.length < LIMITS.steps) addStep(recording.steps, step);
+    if (recording.steps.length < LIMITS.steps) sinceThePause(since => addStep(since, step));
     else stop();
   }
   // Writes down where the person went since the last step: another sheet, other cells, another slide.
@@ -243,7 +252,7 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
   }
   // A shortcut that has a command of its own instead of a button.
   function ran(name) {
-    if (!isListening()) return;
+    if (!isListening() || OWN.includes(name)) return;
     if (own.isMove?.(name)) return;
     followPlace();
     add({ do: 'key', name });
@@ -327,7 +336,7 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
     whileBusy();
   }
   function undone() {
-    const step = takeBack(recording.steps);
+    const step = sinceThePause(takeBack);
     if (step) recording.undone.push(step);
     whileBusy();
   }
@@ -417,6 +426,8 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
       keys,
       start: here ? own.startOf(place) : null,
       steps: [],
+      before: 0,
+      isPaused: false,
       undone: [],
       place: here || !own.nowhere ? place : own.nowhere(place),
       opener: null,
@@ -431,6 +442,18 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
     document.body.append(pill);
     window.BrightdeskWindowWords.show(pill);
     recording.pill = pill;
+    own.redraw();
+    own.backToWork?.();
+  }
+  // What somebody does in a pause is not in the macro. It goes on from there when they choose Resume recording.
+  function pause() {
+    if (!recording) return;
+    if (!recording.isPaused && !busy && !isOpenDialog()) own.finishTyping?.();
+    recording.isPaused = !recording.isPaused;
+    recording.before = recording.steps.length;
+    recording.undone = [];
+    recording.opener = null;
+    recording.pill.classList.toggle('is-paused', recording.isPaused);
     own.redraw();
     own.backToWork?.();
   }
@@ -800,7 +823,7 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
     list = read(localStorage.getItem(own.store));
     window.addEventListener('keydown', onMacroKeys, true);
   }
-  // The two buttons on the View tab. `add` puts one large button in the group.
+  // The three buttons on the Developer tab. `add` puts one large button in the group.
   function addTools(addTool) {
     addTool({
       icon: 'macros',
@@ -820,6 +843,12 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
         caption: 'Record macro',
         action: askToRecord
       });
+    addTool({
+      icon: recording?.isPaused ? 'record' : 'pause',
+      caption: recording?.isPaused ? 'Resume recording' : 'Pause recording',
+      action: pause,
+      disabled: recording === null
+    });
   }
 
   return Object.freeze({
@@ -835,6 +864,7 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
     historyKey,
     start,
     addTools,
+    showList,
     note,
     ran,
     run,

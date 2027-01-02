@@ -815,7 +815,7 @@ function ribbonGroup(toolbar, label) {
 }
 function renderRibbonTabs() {
   const tabs = $('ribbon-tabs'); tabs.innerHTML = '';
-  (ribbonTabs[state.app] || ['home']).forEach(tabKey => {
+  (launchAppId === 'sheets' ? shownSheetsTabs() : ribbonTabs[state.app] || ['home']).forEach(tabKey => {
     const tab = launchAppId === 'sheets' ? sheetsTabName(tabKey) : t(`ribbon.${tabKey}`);
     const button = document.createElement('button'); button.className = 'ribbon-tab'; button.textContent = tab;
     button.setAttribute('role', 'tab'); button.setAttribute('aria-selected', String(state.ribbonTab === tabKey));
