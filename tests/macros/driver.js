@@ -14,6 +14,11 @@ const resultFile = process.env.BRIGHTDESK_MACROS_RESULT;
 const pictures = process.env.BRIGHTDESK_MACROS_PICTURES;
 app.setPath('userData', profile);
 app.setAppPath(root);
+// The same language on every computer: Windows and macOS do not listen to LANG.
+app.getPreferredSystemLanguages = () => ['en-AU'];
+app.getSystemLocale = () => 'en-AU';
+app.getLocale = () => 'en-AU';
+app.getLocaleCountryCode = () => 'AU';
 // The names of the buttons are Australian English on every computer that runs this.
 app.getPreferredSystemLanguages = () => ['en-AU'];
 app.getSystemLocale = () => 'en-AU';
