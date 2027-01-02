@@ -12,11 +12,13 @@ const {
   connectOwnSpelling,
   correctionsFor,
   findWrongWords,
+  keepChecking,
   stopOwnSpelling,
   suggestOwnWords,
   useOwnSpelling,
 } = require("../src/own-spelling");
 const { engine, languages } = require("../src/own-spelling/lists.json");
+const { readBuiltInList } = require("../src/built-in-list");
 
 const folder = path.join(__dirname, "..", "src", "own-spelling");
 const newWindow = () => {
@@ -170,6 +172,40 @@ test("another language goes back to the built-in checker", async () => {
   );
 });
 
+test("after one of our lists the engine goes on with the list of the built-in checker", async () => {
+  const window = newWindow();
+  await useOwnSpelling(window, "fr");
+  assert.equal(await keepChecking(window, "fr"), false, "the built-in checker still does the work in this window");
+  await useOwnSpelling(window, "ar");
+  const cases = { fr: ["bonjour", "bonjuor"], de: ["schreiben", "schreibben"], es: ["escribir", "escrivir"], it: ["scuola", "scuolla"], nl: ["boek", "boeck"], ru: ["привет", "превет"], tr: ["kitap", "kitapp"], he: ["מחשב", "מחשבבב"], ko: ["학교", "학꾜"], vi: ["trường", "trườngg"] };
+  if (fs.existsSync(path.join(folder, "..", "spelling", "files.json"))) cases["en-US"] = ["sentence", "sentense"];
+  for (const [code, [right, wrong]] of Object.entries(cases)) {
+    await useOwnSpelling(window, code);
+    assert.equal(await keepChecking(window, code), true, code);
+    assert.deepEqual(window.said.at(-1), ["spelling:own", code, code]);
+    assert.deepEqual(await findWrongWords([right, wrong]), [wrong], code);
+    assert.ok((await suggestOwnWords(wrong)).slice(0, 5).includes(right), code);
+  }
+  await useOwnSpelling(window, "xx");
+  assert.equal(await keepChecking(window, "xx"), false);
+  assert.equal(await keepChecking(window, null), false);
+});
+
+test("the list of every other language can be read, and a damaged one is refused", () => {
+  const lists = path.join(folder, "..", "spelling");
+  const files = fs.readdirSync(lists).filter((file) => file.endsWith(".bdic"));
+  assert.ok(files.length >= 22);
+  for (const file of files) {
+    const { rules, words } = readBuiltInList(fs.readFileSync(path.join(lists, file)));
+    const lines = words.toString("utf8").trimEnd().split("\n");
+    assert.equal(lines.length - 1, Number(lines[0]), file);
+    assert.ok(lines.length > 5000 && /^SET UTF-8$/m.test(rules.toString("utf8")), file);
+  }
+  const bytes = fs.readFileSync(path.join(lists, "vi-VN-3-0.bdic"));
+  assert.throws(() => readBuiltInList(Buffer.alloc(64)), /not a word list/);
+  assert.throws(() => readBuiltInList(bytes.subarray(0, bytes.length >> 1)));
+});
+
 test("only the window of the product can ask, and only for words", async () => {
   let handler;
   connectOwnSpelling({
@@ -186,7 +222,7 @@ test("only the window of the product can ask, and only for words", async () => {
 test('a damaged list is not used, and the checker works again afterwards', async t => {
   // In a copy, because other tests read the files meanwhile.
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-own-spelling-'));
-  for (const name of ['own-spelling.js', 'own-spelling-worker.js', 'own-spelling']) fs.cpSync(path.join(folder, '..', name), path.join(copy, name), { recursive: true });
+  for (const name of ['own-spelling.js', 'own-spelling-worker.js', 'built-in-list.js', 'own-spelling']) fs.cpSync(path.join(folder, '..', name), path.join(copy, name), { recursive: true });
   const own = require(path.join(copy, 'own-spelling.js'));
   t.after(async () => {
     await own.stopOwnSpelling();

@@ -8,6 +8,7 @@ const { pathToFileURL } = require("node:url");
 const { promisify } = require("node:util");
 const { parentPort } = require("node:worker_threads");
 const { gunzip } = require("node:zlib");
+const { readBuiltInList } = require("./built-in-list");
 const { engine: engineFile, languages } = require("./own-spelling/lists.json");
 
 const folder = path.join(__dirname, "own-spelling");
@@ -21,8 +22,8 @@ let checker = 0;
 let splitter = null;
 let mostTogether = 1;
 
-async function readChecked({ file, sha256 }) {
-  const bytes = await fs.readFile(path.join(folder, file));
+async function readChecked({ file, sha256 }, place = folder) {
+  const bytes = await fs.readFile(path.join(place, file));
   if (crypto.createHash("sha256").update(bytes).digest("hex") !== sha256)
     throw new Error(`${file} is damaged`);
   return file.endsWith(".gz") ? promisify(gunzip)(bytes) : bytes;
@@ -54,11 +55,21 @@ function withWords(words, work) {
   }
 }
 
-async function open(language) {
+async function readLists(language) {
   const { rules, words } = languages[language];
+  return { rules: await readChecked(rules), words: await readChecked(words) };
+}
+
+// "builtIn" is the word list of the built-in checker for this language, when it has to be used here.
+async function open({ language, builtIn }) {
+  const { rules, words } = builtIn
+    ? readBuiltInList(
+        await readChecked(builtIn, path.join(__dirname, "spelling")),
+      )
+    : await readLists(language);
   const files = [
-    ["/rules.aff", await readChecked(rules)],
-    ["/words.dic", await readChecked(words)],
+    ["/rules.aff", rules],
+    ["/words.dic", words],
   ];
   if (!engine) await loadEngine();
   if (checker) calls.destroy(checker);
