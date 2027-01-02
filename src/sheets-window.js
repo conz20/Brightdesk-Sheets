@@ -185,6 +185,7 @@ function startSheetsWindow() {
       sheetsDeveloperTab.setting()
     ],
     developerTab: sheetsDeveloperTab,
+    ownRibbon: sheetsOwnRibbon,
     tabs: () => shownSheetsTabs().map(id => [id, sheetsTabName(id)]),
     currentTab: () => state.ribbonTab,
     openTab: id => {

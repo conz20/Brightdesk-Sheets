@@ -815,9 +815,10 @@ function ribbonGroup(toolbar, label) {
 }
 function renderRibbonTabs() {
   const tabs = $('ribbon-tabs'); tabs.innerHTML = '';
-  (launchAppId === 'sheets' ? shownSheetsTabs() : ribbonTabs[state.app] || ['home']).forEach(tabKey => {
-    const tab = launchAppId === 'sheets' ? sheetsTabName(tabKey) : t(`ribbon.${tabKey}`);
+  (launchAppId === 'sheets' ? sheetsOwnRibbon.tabs([]) : (ribbonTabs[state.app] || ['home']).map(tabKey => [tabKey, t(`ribbon.${tabKey}`)])).forEach(([tabKey, tab, isOwn]) => {
     const button = document.createElement('button'); button.className = 'ribbon-tab'; button.textContent = tab;
+    // A name somebody wrote is shown as they wrote it, in every language.
+    if (isOwn) button.dataset.ownWords = '';
     button.setAttribute('role', 'tab'); button.setAttribute('aria-selected', String(state.ribbonTab === tabKey));
     button.classList.toggle('active', state.ribbonTab === tabKey);
     button.addEventListener('click', () => { state.ribbonTab = tabKey; renderToolbar(); }); tabs.append(button);
@@ -825,7 +826,7 @@ function renderRibbonTabs() {
 }
 function renderToolbar() {
   const toolbar = $('toolbar'); toolbar.innerHTML = ''; renderRibbonTabs();
-  if (launchAppId === 'sheets' && state.app === 'sheets') { addSheetsRibbon(toolbar, state.ribbonTab); return; }
+  if (launchAppId === 'sheets' && state.app === 'sheets') { if (!sheetsOwnRibbon.draw(toolbar, state.ribbonTab)) addSheetsRibbon(toolbar, state.ribbonTab); return; }
   const label = (key) => t(`common.${key}`);
   const group = (key) => ribbonGroup(toolbar, label(key));
   const addButton = (container, label, action, title = label) => {
