@@ -1,15 +1,21 @@
 "use strict";
 
-// Spelling for the languages in own-spelling/lists.json, which the built-in checker has no good list for, on Windows
-// and Linux.
+// Spelling for the languages in own-spelling/lists.json, which the built-in checker has no good list for.
+// On a Mac the built-in checker is the one of macOS. It takes no language from us and never reads our lists, so there
+// this module also checks with the lists of src/spelling (src/packed-word-list.js).
 // The engine is Hunspell, which LibreOffice and Firefox use too. It runs in a thread of its own on this computer, so
-// the window never waits for it and nothing is sent anywhere. macOS uses its own checker.
+// the window never waits for it and nothing is sent anywhere.
 // The window asks through src/preload.js, which marks the words this module calls wrong.
 const path = require("node:path");
 const { Worker } = require("node:worker_threads");
 const { languages } = require("./own-spelling/lists.json");
+const { packedLists } = require("./packed-word-list");
 
 const OWN_SPELLING_LANGUAGES = Object.freeze(Object.keys(languages));
+const MAC_SPELLING_LANGUAGES = Object.freeze([
+  ...OWN_SPELLING_LANGUAGES,
+  ...Object.keys(packedLists),
+]);
 const MOST_WORDS = 5000;
 const LONGEST_WORD = 100;
 const isWord = (word) =>
@@ -57,9 +63,14 @@ function ask(type, data) {
 
 // Checks with the list of this language from now on. Gives the language, or null when there is no list here for it.
 // Then the built-in checker does the work again.
-async function useOwnSpelling(contents, language, warn = console.warn) {
+async function useOwnSpelling(
+  contents,
+  language,
+  warn = console.warn,
+  known = OWN_SPELLING_LANGUAGES,
+) {
   let used = null;
-  if (OWN_SPELLING_LANGUAGES.includes(language)) {
+  if (known.includes(language)) {
     try {
       if (current !== language) await ask("open", language);
       used = language;
@@ -104,6 +115,7 @@ function connectOwnSpelling({ ipcMain, senderIsMain }) {
 }
 
 module.exports = {
+  MAC_SPELLING_LANGUAGES,
   OWN_SPELLING_LANGUAGES,
   connectOwnSpelling,
   correctionsFor,

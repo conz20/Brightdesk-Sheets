@@ -2342,7 +2342,7 @@ function renderLanguageManager() {
   if (!availableGrid.children.length) {
     const empty = document.createElement('p'); empty.className = 'language-empty'; empty.textContent = t('language.allInstalled'); availableGrid.append(empty);
   }
-  $('proofing-status').textContent = state.usesNativeMacSpellChecker ? t('language.proofingNative') : (state.spellCheckerLanguages.includes(proofingPack()?.proofingCode || state.proofingLanguage) ? t('language.proofingSupported') : t('language.proofingUnavailable'));
+  $('proofing-status').textContent = state.spellCheckerLanguages.includes(proofingPack()?.proofingCode || state.proofingLanguage) ? t('language.proofingSupported') : t(state.usesNativeMacSpellChecker ? 'language.proofingNative' : 'language.proofingUnavailable');
   renderTypingFontSetting();
   renderComputerLanguageStatus();
   window.BrightdeskI18n.localizeStaticElements($('language-manager'));
@@ -2487,7 +2487,7 @@ async function changeProofingLanguage(code, byPerson = true) {
   if (dictionarySelect) dictionarySelect.value = state.selectedDictionary;
   try {
     const result = await window.brightdesk.setProofingLanguage(code);
-    $('proofing-status').textContent = state.usesNativeMacSpellChecker ? t('language.proofingNative') : (result?.supported ? t('language.proofingSupported') : t('language.proofingUnavailable'));
+    $('proofing-status').textContent = result?.usesNativeMacSpellChecker ? t('language.proofingNative') : (result?.supported ? t('language.proofingSupported') : t('language.proofingUnavailable'));
   } catch (error) { $('proofing-status').textContent = error.message; }
 }
 

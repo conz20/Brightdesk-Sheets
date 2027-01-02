@@ -10,8 +10,10 @@ const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
+// Once as on this computer, and once the way a Mac does it, which checks with our own lists too.
+for (const asMac of process.platform === "darwin" ? [true] : [false, true])
 test(
-  "a wrong word gets suggestions on a right click, and one of them puts it right",
+  "a wrong word gets suggestions on a right click, and one of them puts it right" + (asMac ? " (the way of a Mac)" : ""),
   {
     skip:
       process.env.BRIGHTDESK_OFFLINE_E2E !== "1" &&
@@ -36,6 +38,7 @@ test(
       env: {
         ...process.env,
         BRIGHTDESK_SPELLING_PROFILE: profile,
+        BRIGHTDESK_SPELLING_AS_MAC: asMac ? "1" : "",
         BRIGHTDESK_SPELLING_RESULT: resultFile,
       },
     });
@@ -64,17 +67,17 @@ test(
     assert.equal(seen.pasted, "received here ");
     assert.ok(seen.rich.includes('received'), `suggestions in formatted text: ${seen.rich}`);
     assert.match(seen.richFixed, /^received here\s$/);
-    if (process.platform !== "darwin") {
+    if (!asMac) {
       assert.equal(seen.languages.length, 1);
       assert.match(seen.languages[0], /^en-(AU|GB|US|CA)$/);
     }
-    if (process.platform === "linux")
+    if (!asMac && process.platform === "linux")
       assert.equal(
         seen.withoutList.supported,
         false,
         "Swahili has no word list on Linux yet",
       );
-    if (process.platform !== "darwin") assert.equal(seen.more.length, 29);
+    assert.equal(seen.more.length, 29);
     for (const { code, want, supported, choices } of seen.more) {
       assert.equal(supported, true, code);
       assert.ok(choices.includes(want), `${code} suggestions: ${choices}`);

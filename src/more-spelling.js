@@ -1,7 +1,7 @@
 "use strict";
 
 // Spelling word lists for more languages than English, on Windows and Linux. They come with the product, so nothing
-// is downloaded. macOS uses its own checker. Each list is put where the checker looks when its language is chosen,
+// is downloaded. On a Mac src/own-spelling.js reads the same lists. Each list is put where the checker looks when its language is chosen,
 // so a start is not slower for the languages somebody does not use.
 const crypto = require("node:crypto");
 const fs = require("node:fs");

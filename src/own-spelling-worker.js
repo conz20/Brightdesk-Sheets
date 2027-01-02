@@ -7,6 +7,7 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { parentPort } = require("node:worker_threads");
 const { engine: engineFile, languages } = require("./own-spelling/lists.json");
+const { packedLists, unpackWordList } = require("./packed-word-list");
 
 const folder = path.join(__dirname, "own-spelling");
 const POINTER_SIZE = 4;
@@ -14,15 +15,23 @@ let engine = null;
 let calls = null;
 let checker = 0;
 
-async function readChecked({ file, sha256 }) {
-  const bytes = await fs.readFile(path.join(folder, file));
+async function readChecked({ file, sha256 }, from = folder) {
+  const bytes = await fs.readFile(path.join(from, file));
   if (crypto.createHash("sha256").update(bytes).digest("hex") !== sha256)
     throw new Error(`${file} is damaged`);
   return bytes;
 }
 
+// The engine gives up a search after a fraction of a second. Only its own work may count: on a busy computer the wait
+// for other programs would use up that time, and the right word would be missing. This thread does nothing else.
+const ownWorkingTime = () => {
+  const { user, system } = process.threadCpuUsage();
+  return (user + system) / 1000;
+};
+
 async function loadEngine() {
   await readChecked(engineFile);
+  Object.defineProperty(performance, "now", { value: ownWorkingTime });
   const { default: start } = await import(
     pathToFileURL(path.join(folder, engineFile.file)).href
   );
@@ -47,11 +56,20 @@ function withWords(words, work) {
   }
 }
 
-async function open(language) {
+async function readList(language) {
+  if (!languages[language])
+    return unpackWordList(
+      await readChecked(packedLists[language], path.join(__dirname, "spelling")),
+    );
   const { rules, words } = languages[language];
+  return { rules: await readChecked(rules), words: await readChecked(words) };
+}
+
+async function open(language) {
+  const { rules, words } = await readList(language);
   const files = [
-    ["/rules.aff", await readChecked(rules)],
-    ["/words.dic", await readChecked(words)],
+    ["/rules.aff", rules],
+    ["/words.dic", words],
   ];
   if (!engine) await loadEngine();
   if (checker) calls.destroy(checker);
@@ -87,13 +105,14 @@ function suggestFromEngine(word) {
   }
 }
 
-// The word with one letter less, and with two neighbouring letters changed round.
+// The word with one letter less, with two neighbouring letters changed round, and as if no key was held down.
 function nearWords(word) {
   const letters = [...word];
   const near = letters.map((_, i) => letters.toSpliced(i, 1).join(""));
   for (let i = 1; i < letters.length; i += 1)
     near.push(letters.with(i - 1, letters[i]).with(i, letters[i - 1]).join(""));
-  return near;
+  const heldKey = word.replace(/(\p{L})\1+/gu, "$1");
+  return heldKey === word ? near : [...near, heldKey];
 }
 
 // The engine stops looking after a moment, which is too soon for a list as long as the Finnish one.

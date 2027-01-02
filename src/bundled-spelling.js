@@ -1,12 +1,11 @@
 'use strict';
 
-// The English word lists for the spelling checker on Windows and Linux. They come with Sheets, so nothing is
-// downloaded. macOS uses its own checker. The files are the ones Electron publishes for its checker.
+// The English word lists for the spelling checker. They come with Sheets, so nothing is downloaded. The files are the ones Electron publishes for its checker.
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { MORE_SPELLING_LANGUAGES, placeSpellingList } = require('./more-spelling');
-const { correctionsFor } = require('./own-spelling');
+const { MAC_SPELLING_LANGUAGES, correctionsFor, useOwnSpelling } = require('./own-spelling');
 const { files } = require('./spelling/files.json');
 
 const ENGLISH_LANGUAGES = Object.freeze(['en-AU', 'en-CA', 'en-GB', 'en-US']);
@@ -91,9 +90,18 @@ function chooseSpellingLanguage({
   return language;
 }
 
+// The checker of macOS decides by itself which language a word is in, so a chosen language would do nothing. Where we
+// have a list, we check with that. For the other languages macOS still does the work.
+async function chooseMacSpelling({ contents, proofingCode, computerLanguages, warn }) {
+  const listed = spellingLanguageFor(proofingCode, computerLanguages) || proofingCode;
+  const language = await useOwnSpelling(contents, listed, warn, MAC_SPELLING_LANGUAGES);
+  return language ? { ok: true, supported: true, code: language } : { ok: true, usesNativeMacSpellChecker: true, supported: true };
+}
+
 module.exports = {
   ENGLISH_LANGUAGES,
   SPELLING_LANGUAGES,
+  chooseMacSpelling,
   chooseSpellingLanguage,
   connectSpellingMenu,
   placeDictionaries,

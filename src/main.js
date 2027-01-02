@@ -4,8 +4,8 @@ const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = electron;
 installFonts(electron);
 const { createDesktopFrame } = require('./frame/desktop-frame');
 const { blockSpellCheckDownloads } = require('./spellcheck-network');
-const { SPELLING_LANGUAGES, chooseSpellingLanguage, connectSpellingMenu, placeDictionaries } = require('./bundled-spelling');
-const { OWN_SPELLING_LANGUAGES, connectOwnSpelling, useOwnSpelling } = require('./own-spelling');
+const { SPELLING_LANGUAGES, chooseMacSpelling, chooseSpellingLanguage, connectSpellingMenu, placeDictionaries } = require('./bundled-spelling');
+const { MAC_SPELLING_LANGUAGES, OWN_SPELLING_LANGUAGES, connectOwnSpelling, useOwnSpelling } = require('./own-spelling');
 const { keepOfficialLanguageCopy } = require('./language-pack-store');
 const { keepSavedWorkOnDisk } = require('./storage-durability');
 const { keepRecentWork, openOnlyOnce } = require('./recent-work');
@@ -187,7 +187,7 @@ ipcMain.handle('languages:list', async event => {
   return {
     available: builtIn,
     installed,
-    spellCheckerLanguages: process.platform === 'darwin' ? [] : process.platform === 'win32' ? [...(session.availableSpellCheckerLanguages || []), ...OWN_SPELLING_LANGUAGES] : [...SPELLING_LANGUAGES, ...OWN_SPELLING_LANGUAGES],
+    spellCheckerLanguages: process.platform === 'darwin' ? [...MAC_SPELLING_LANGUAGES] : process.platform === 'win32' ? [...(session.availableSpellCheckerLanguages || []), ...OWN_SPELLING_LANGUAGES] : [...SPELLING_LANGUAGES, ...OWN_SPELLING_LANGUAGES],
     usesNativeMacSpellChecker: process.platform === 'darwin',
     // Read from this computer's own settings, so the first start can follow its language and region.
     computer: readComputerLanguages(app),
@@ -221,8 +221,8 @@ ipcMain.handle('languages:set-proofing', async (event, code) => {
   const packs = await readInstalledLanguagePacks();
   const pack = packs.find(item => item.code === code || (item.proofingCode && item.proofingCode === code));
   if (!pack) throw new Error('Install this language pack before selecting it for proofing.');
-  if (process.platform === 'darwin') return { ok: true, usesNativeMacSpellChecker: true, supported: true };
   const proofingCode = pack.proofingCode || pack.code;
+  if (process.platform === 'darwin') return chooseMacSpelling({ contents: mainWindow.webContents, proofingCode, computerLanguages: app.getPreferredSystemLanguages() });
   // Some languages are checked by src/own-spelling.js.
   const language = (await useOwnSpelling(mainWindow.webContents, proofingCode)) || chooseSpellingLanguage({ userData: app.getPath('userData'), session: mainWindow.webContents.session, proofingCode, computerLanguages: app.getPreferredSystemLanguages() });
   if (!language) return { ok: false, supported: false, available: [...SPELLING_LANGUAGES, ...OWN_SPELLING_LANGUAGES] };

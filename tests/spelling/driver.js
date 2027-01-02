@@ -2,7 +2,7 @@
 // Started by tests/spelling.e2e.test.js; it writes what it saw to BRIGHTDESK_SPELLING_RESULT.
 "use strict";
 
-const { app, dialog, session } = require("electron");
+const { app, dialog, ipcMain, session } = require("electron");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -24,6 +24,29 @@ fs.writeFileSync(
 );
 dialog.showMessageBox = async () => ({ response: 1 });
 const wait = (time) => new Promise((resolve) => setTimeout(resolve, time));
+
+// Chooses the spelling as the program does on a Mac, so that way is tried on every computer.
+if (process.env.BRIGHTDESK_SPELLING_AS_MAC) {
+  const real = Object.getOwnPropertyDescriptor(process, "platform");
+  const handle = ipcMain.handle.bind(ipcMain);
+  ipcMain.handle = (name, work) =>
+    handle(
+      name,
+      name !== "languages:set-proofing"
+        ? work
+        : async (...request) => {
+            Object.defineProperty(process, "platform", {
+              ...real,
+              value: "darwin",
+            });
+            try {
+              return await work(...request);
+            } finally {
+              Object.defineProperty(process, "platform", real);
+            }
+          },
+    );
+}
 
 async function work(window) {
   const contents = window.webContents;
@@ -90,8 +113,6 @@ async function work(window) {
   };
 
   const result = {};
-  // The word is one that is wrong in every language: a Mac checks all its languages at once, and takes
-  // "sentense" for a word of another one.
   // The checker of Windows starts with the first word, so type again until it answers.
   for (let i = 0; i < 12; i += 1) {
     await run(`${box}.value = ''; ${box}.focus(); 1`);
@@ -135,7 +156,7 @@ async function work(window) {
     run(
       `window.brightdesk.installLanguagePack('${code}').then(() => window.brightdesk.setProofingLanguage('${code}'))`,
     );
-  // A wrong word in every other language that has a list. A Mac uses its own lists, which may not be there.
+  // A wrong word in every other language that has a list.
   result.more = [];
   const cases = [
     ['fr-FR', 'bonjuor', 'bonjour'],
@@ -160,7 +181,7 @@ async function work(window) {
     ['sk-SK', 'dokumment', 'dokument'],
     ['uk-UA', 'школла', 'школа'],
     ['vi-VN', 'trườngg', 'trường'],
-    // Checked by src/own-spelling.js, and then the built-in checker again in the same window.
+    // Checked by src/own-spelling.js everywhere, and then the first way again in the same window.
     ['ar-SA', 'مدرسسة', 'مدرسة'],
     ['hu-HU', 'dokummentum', 'dokumentum'],
     ['fil-PH', 'paaralann', 'paaralan'],
@@ -169,7 +190,7 @@ async function work(window) {
     ['ur-PK', 'کتابب', 'کتاب'],
     ['fr-FR', 'documment', 'document']
   ];
-  for (const [code, wrong, want] of process.platform === 'darwin' ? [] : cases) {
+  for (const [code, wrong, want] of cases) {
     const chosen = await choose(code);
     await run(`(() => {
       const old = document.getElementById('spelling-rich') || document.getElementById('spelling-more');

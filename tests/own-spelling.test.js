@@ -137,7 +137,7 @@ test("only the window of the product can ask, and only for words", async () => {
 test('a damaged list is not used, and the checker works again afterwards', async t => {
   // In a copy, because other tests read the files meanwhile.
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-own-spelling-'));
-  for (const name of ['own-spelling.js', 'own-spelling-worker.js', 'own-spelling']) fs.cpSync(path.join(folder, '..', name), path.join(copy, name), { recursive: true });
+  for (const name of ['own-spelling.js', 'own-spelling-worker.js', 'own-spelling', 'packed-word-list.js', 'spelling']) fs.cpSync(path.join(folder, '..', name), path.join(copy, name), { recursive: true });
   const own = require(path.join(copy, 'own-spelling.js'));
   t.after(async () => {
     await own.stopOwnSpelling();
