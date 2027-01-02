@@ -51,7 +51,7 @@ const SHEETS_TOTALS = [
   ['sum', 'Sum']
 ];
 
-const sheetsTabName = id => ({ review: 'Review', help: 'Help' })[id] || t(`ribbon.${id}`);
+const sheetsTabName = id => ({ review: 'Review', developer: 'Developer', help: 'Help' })[id] || t(`ribbon.${id}`);
 
 // Blank cells added only by looking around do not count as unsaved work.
 function readSheetsForSaving() {
@@ -168,7 +168,8 @@ function startSheetsWindow() {
       });
       return result?.canceled !== true;
     },
-    tabs: () => ['home', 'insert', 'formulas', 'data', 'review', 'view', 'help'].map(id => [id, sheetsTabName(id)]),
+    settings: [sheetsDeveloperTab.setting()],
+    tabs: () => shownSheetsTabs().map(id => [id, sheetsTabName(id)]),
     currentTab: () => state.ribbonTab,
     openTab: id => {
       state.ribbonTab = id;
@@ -1107,8 +1108,8 @@ function addSheetsRibbon(toolbar, tab) {
       },
       { pressed: !$('sheet-formula-bar').hidden }
     );
-    addSheetsMacroTools(toolbar);
-  } else if (tab === 'help') {
+  } else if (tab === 'developer') addSheetsMacroTools(toolbar);
+  else if (tab === 'help') {
     const help = group(toolbar, 'Brightdesk Sheets');
     large(help, 'update', 'Check for updates', () => $('updates-button').click());
     large(help, 'language', 'Languages', () => $('manage-languages').click());
