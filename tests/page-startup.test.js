@@ -21,7 +21,8 @@ test('page scripts load together without clashing in the shared global scope', (
   // Browsers give each classic script its own URL; vendored scripts resolve their assets from it.
   const page = { currentScript: { src: '' }, baseURI: pathToFileURL(path.join(src, 'index.html')).href };
   const window = { document: new Proxy(page, { get: (target, key) => key in target ? target[key] : element() }), localStorage: { getItem: () => null, setItem() {} }, crypto: globalThis.crypto, TextEncoder, TextDecoder, URL, setTimeout, console };
-  window.brightdesk = { version: '0.1.0' };
+  window.brightdesk = { version: '0.1.0', expectsSavedWork: () => false };
+  window.addEventListener ??= () => {};
   window.window = window;
   const context = vm.createContext(window);
   assert.equal(scripts.at(-1), 'app.js');

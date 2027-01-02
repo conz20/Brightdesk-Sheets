@@ -2111,5 +2111,8 @@
   "Some saved work in {name} was damaged": "{name} 中儲存的部分工作已損毀",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} 無法開啟它，因此在沒有它的情況下啟動。損毀工作的複本保留在這部電腦上。",
   "Save the damaged copy as a file": "將損毀的複本另存為檔案",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} 無法儲存您最近的變更。請選擇「儲存」再試一次。如果不儲存，這些變更將會遺失。"
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} 無法儲存您最近的變更。請選擇「儲存」再試一次。如果不儲存，這些變更將會遺失。",
+  "{name} could not open your saved work": "{name} 無法開啟您儲存的工作",
+  "Nothing new has been saved over it. Restart {name} to try again.": "沒有新內容覆蓋它。請重新啟動 {name} 再試一次。",
+  "Open without it": "不含該工作直接開啟"
 }

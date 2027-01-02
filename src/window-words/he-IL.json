@@ -2111,5 +2111,8 @@
   "Some saved work in {name} was damaged": "חלק מהעבודה השמורה ב-{name} נפגם",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} לא הצליח לפתוח אותה, ולכן נפתח בלעדיה. עותק של העבודה הפגומה נשמר במחשב זה.",
   "Save the damaged copy as a file": "שמירת העותק הפגום כקובץ",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} לא הצליח לשמור את השינויים האחרונים. יש לבחור „שמירה” כדי לנסות שוב. אם לא תשמרו, הם יאבדו."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} לא הצליח לשמור את השינויים האחרונים. יש לבחור „שמירה” כדי לנסות שוב. אם לא תשמרו, הם יאבדו.",
+  "{name} could not open your saved work": "{name} לא הצליח לפתוח את העבודה השמורה שלך",
+  "Nothing new has been saved over it. Restart {name} to try again.": "שום דבר חדש לא נשמר מעליה. יש להפעיל מחדש את {name} כדי לנסות שוב.",
+  "Open without it": "פתיחה בלעדיה"
 }

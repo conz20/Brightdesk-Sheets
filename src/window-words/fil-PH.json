@@ -2111,5 +2111,8 @@
   "Some saved work in {name} was damaged": "Nasira ang ilang na-save na gawa sa {name}",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "Hindi ito mabuksan ng {name}, kaya nagsimula ito nang wala iyon. May kopya ng nasirang gawa na nakatago sa computer na ito.",
   "Save the damaged copy as a file": "I-save ang nasirang kopya bilang file",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "Hindi na-save ng {name} ang mga pinakabago mong pagbabago. Piliin ang \"I-save\" para subukang muli. Kung hindi ka magse-save, mawawala ang mga ito."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "Hindi na-save ng {name} ang mga pinakabago mong pagbabago. Piliin ang \"I-save\" para subukang muli. Kung hindi ka magse-save, mawawala ang mga ito.",
+  "{name} could not open your saved work": "Hindi mabuksan ng {name} ang na-save mong gawa",
+  "Nothing new has been saved over it. Restart {name} to try again.": "Walang bagong na-save sa ibabaw nito. I-restart ang {name} para subukan ulit.",
+  "Open without it": "Buksan nang wala ito"
 }

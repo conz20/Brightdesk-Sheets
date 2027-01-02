@@ -2111,5 +2111,8 @@
   "Some saved work in {name} was damaged": "{name} တွင် သိမ်းဆည်းထားသော အလုပ်အချို့ ပျက်စီးနေသည်",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} က ၎င်းကို ဖွင့်မရသဖြင့် ၎င်းမပါဘဲ စတင်ထားသည်။ ပျက်စီးသော အလုပ်၏ မိတ္တူကို ဤကွန်ပျူတာတွင် သိမ်းထားသည်။",
   "Save the damaged copy as a file": "ပျက်စီးသော မိတ္တူကို ဖိုင်အဖြစ် သိမ်းဆည်းရန်",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} က သင့်နောက်ဆုံးပြောင်းလဲမှုများကို မသိမ်းဆည်းနိုင်ခဲ့ပါ။ ထပ်မံကြိုးစားရန် “သိမ်းရန်” ကို ရွေးပါ။ မသိမ်းဆည်းပါက ၎င်းတို့ ပျောက်ဆုံးပါမည်။"
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} က သင့်နောက်ဆုံးပြောင်းလဲမှုများကို မသိမ်းဆည်းနိုင်ခဲ့ပါ။ ထပ်မံကြိုးစားရန် “သိမ်းရန်” ကို ရွေးပါ။ မသိမ်းဆည်းပါက ၎င်းတို့ ပျောက်ဆုံးပါမည်။",
+  "{name} could not open your saved work": "{name} သည် သင်သိမ်းထားသော အလုပ်ကို ဖွင့်၍မရပါ",
+  "Nothing new has been saved over it. Restart {name} to try again.": "၎င်းအပေါ်တွင် အသစ်တစ်ခုမျှ ထပ်မသိမ်းထားပါ။ ထပ်စမ်းကြည့်ရန် {name} ကို ပြန်စပါ။",
+  "Open without it": "၎င်းမပါဘဲ ဖွင့်ရန်"
 }

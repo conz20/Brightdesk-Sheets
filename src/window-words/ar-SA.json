@@ -2111,5 +2111,8 @@
   "Some saved work in {name} was damaged": "تعرّض بعض العمل المحفوظ في {name} للتلف",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "تعذّر على {name} فتحه، لذلك بدأ من دونه. توجد نسخة من العمل التالف محفوظة على هذا الكمبيوتر.",
   "Save the damaged copy as a file": "حفظ النسخة التالفة كملف",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "تعذّر على {name} حفظ أحدث التغييرات. اختر «حفظ» للمحاولة مرة أخرى. إذا لم تحفظ، فستُفقد."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "تعذّر على {name} حفظ أحدث التغييرات. اختر «حفظ» للمحاولة مرة أخرى. إذا لم تحفظ، فستُفقد.",
+  "{name} could not open your saved work": "تعذّر على {name} فتح عملك المحفوظ",
+  "Nothing new has been saved over it. Restart {name} to try again.": "لم يُحفظ أي شيء جديد فوقه. أعد تشغيل {name} للمحاولة مرة أخرى.",
+  "Open without it": "فتح بدونه"
 }

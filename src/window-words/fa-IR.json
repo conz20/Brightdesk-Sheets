@@ -2111,5 +2111,8 @@
   "Some saved work in {name} was damaged": "بخشی از کار ذخیره‌شده در {name} آسیب دیده بود",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} نتوانست آن را باز کند و بدون آن شروع شد. یک نسخه از کار آسیب‌دیده در این رایانه نگه داشته شده است.",
   "Save the damaged copy as a file": "ذخیرهٔ نسخهٔ آسیب‌دیده به‌صورت فایل",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} نتوانست آخرین تغییرات شما را ذخیره کند. برای تلاش دوباره «ذخیره» را انتخاب کنید. اگر ذخیره نکنید، از دست می‌روند."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} نتوانست آخرین تغییرات شما را ذخیره کند. برای تلاش دوباره «ذخیره» را انتخاب کنید. اگر ذخیره نکنید، از دست می‌روند.",
+  "{name} could not open your saved work": "{name} نتوانست کار ذخیره‌شدهٔ شما را باز کند",
+  "Nothing new has been saved over it. Restart {name} to try again.": "چیز تازه‌ای روی آن ذخیره نشده است. برای تلاش دوباره، {name} را دوباره راه‌اندازی کنید.",
+  "Open without it": "باز کردن بدون آن"
 }
