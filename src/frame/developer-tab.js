@@ -39,7 +39,12 @@
         return help < 0 ? [...usual, entry] : [...usual.slice(0, help), entry, ...usual.slice(help)];
       },
       // The choice on the Options page.
-      setting: () => ({ title: 'Ribbon', items: [{ caption: 'Show the Developer tab', current: () => on, pick: () => set(!on) }] })
+      setting: () => ({
+        title: 'Ribbon and toolbar',
+        group: 'Display',
+        drawing: 'ribbon',
+        items: [{ caption: 'Show the Developer tab', isInList: true, current: () => on, pick: () => set(!on) }]
+      })
     });
   }
 

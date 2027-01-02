@@ -27,6 +27,8 @@ test('every picture the File area names exists', () => {
   const area = fs.readFileSync(path.join(folder, 'frame', 'file-area.js'), 'utf8');
   const known = new Set([...area.slice(area.indexOf('const PATHS'), area.indexOf('const STYLES')).matchAll(/^ {4}(\w+): '/gm)].map(match => match[1]));
   assert.ok(known.size > 20);
+  // The pictures of the settings pages are in their own file.
+  Object.keys(require('../src/frame/settings-pages.js').DRAWINGS).forEach(name => known.add(name));
   const files = [
     area,
     ...fs

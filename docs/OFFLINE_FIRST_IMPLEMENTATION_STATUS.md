@@ -4,6 +4,38 @@
 **Scope:** This standalone application only. Brightdesk Suite is separate.  
 **Current overall state:** **Not yet evidenced**.
 
+## Ribbon and toolbar with ticks only, 2 January 2027
+
+Branch `feat/settings`.
+
+- **What it does:** both lists of the page are about ticks. A tick shows a tab, or puts a button in the title bar. Nothing is added, removed or moved by hand, and nothing leaves its group. The ribbon also fits the window as soon as it is drawn, so the page under it does not move. Nothing here makes a request.
+- **Commands and results (Linux x86_64 container, Node.js 26.15.1, Electron from package-lock):**
+  - `npm test`: 1043 passed, 0 failed.
+  - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a node --test tests/settings-pages.e2e.test.js`: 1 of 1 passed, with the network off. No request was attempted.
+  - `tests/macros.e2e.test.js`, run the same way: 1 of 1 passed.
+- **Windows and macOS:** outstanding until the checks have run there.
+
+## Ribbon and toolbar, 2 January 2027
+
+Branch `feat/settings`.
+
+- **What it does:** File, Options, Ribbon and toolbar lists everything on the ribbon behind arrows, with the pictures of the ribbon, and changes the small buttons in the title bar. The choices are kept on this computer. Nothing here makes a request.
+- **Commands and results (Linux x86_64 container, Node.js 26.15.1, Electron from package-lock):**
+  - `npm test`: 1039 passed, 0 failed.
+  - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a node --test tests/settings-pages.e2e.test.js`: 1 of 1 passed. In a real window with the network off, the list is compared with the ribbon itself, and a button is added to the title bar, moved, pressed, removed and still there after the window loads again. No request was attempted.
+  - `tests/macros.e2e.test.js`, run the same way: 1 of 1 passed.
+- **Windows and macOS:** outstanding until the checks have run there.
+
+## Settings in one place, 2 January 2027
+
+Branch `feat/settings`, made from `9369c757ae5721a7a35fac2ef52725aa1dedb527`.
+
+- **What it does:** File, Options shows every setting as groups of pages, with a search. Each switch is kept on this computer. Nothing here makes a request.
+- **Commands and results (Linux x86_64 container, Node.js 26.15.1, Electron from package-lock):**
+  - `npm test`: 1047 tests: 1028 passed, 0 failed, 19 skipped.
+  - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a node --test tests/settings-pages.e2e.test.js`: 1 of 1 passed. In a real window with the network off, every page opens, every switch is turned over and back, and search finds a setting. No request was attempted.
+- **Windows and macOS:** outstanding until the checks have run there.
+
 ## Rust native support inventory
 
 The previous main-branch snapshot had no Rust Cargo workspace or native wrapper. This implementation branch now adds a small Rust N-API crate and loader specifically for large local CSV/TSV imports. The Rust path is verified by CI on the latest recorded branch commit, but not yet verified by exercising the installed customer app.

@@ -126,7 +126,7 @@
   }
 
   /* ---------- the window ---------- */
-  const OWN = ['Macros', 'Record macro', 'Stop recording', 'Pause recording', 'Resume recording'];
+  const OWN = ['Macros', 'Record macro', 'Stop recording', 'Pause recording', 'Resume recording', 'Use relative references'];
   const CLIPBOARD = { Paste: 'paste', Cut: 'cut', Copy: 'copy' };
   const MENUS = '.bd-menu, .pages-menu';
   // A button needs no word in front of its name. The rest begin with what they do.
@@ -167,6 +167,8 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
   let list = [];
   let recording = null;
   let playing = null;
+  // Whether a macro starts from the chosen cell. It stays as somebody set it until the window closes.
+  let isRelative = false;
   // Something the window does by itself after a button was pressed is part of that button, not a step of its own.
   let busy = 0;
 
@@ -634,7 +636,7 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
     [...keys.options].forEach(option => {
       option.disabled = option.value !== '' && !free.includes(option.value);
     });
-    const here = make('input', { type: 'checkbox' });
+    const here = make('input', { type: 'checkbox', checked: isRelative });
     const tick = make('label', { className: 'bd-macros-tick' }, [here, 'Start from the chosen cell']);
     dialog({
       title: 'Record macro',
@@ -823,7 +825,7 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
     list = read(localStorage.getItem(own.store));
     window.addEventListener('keydown', onMacroKeys, true);
   }
-  // The three buttons on the Developer tab. `add` puts one large button in the group.
+  // The buttons for macros on the Developer tab. `add` puts one large button in the group.
   function addTools(addTool) {
     addTool({
       icon: 'macros',
@@ -849,6 +851,18 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
       action: pause,
       disabled: recording === null
     });
+    if (own.startOf)
+      addTool({
+        icon: 'relative',
+        caption: 'Use relative references',
+        hint: 'Start from the chosen cell',
+        pressed: isRelative,
+        action: () => {
+          isRelative = !isRelative;
+          own.redraw();
+        },
+        disabled: recording !== null
+      });
   }
 
   return Object.freeze({
