@@ -741,13 +741,12 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
     });
   }
 
-  function showList() {
-    if (recording) return;
+  // The macros with what can be done with each one. `leave` closes what the list is in, and then goes on.
+  function listOfMacros({ leave }) {
     const lines = make('ul', { className: 'bd-macros-list' });
     const none = make('p', {
       text: 'There are no macros yet.'
     });
-    let box = null;
     const button = (text, macro, action, className = '') => {
       const part = make('button', { type: 'button', text, className });
       part.addEventListener('click', () => action(macro));
@@ -768,20 +767,15 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
             button(
               'Run',
               macro,
-              item => {
-                box.close();
+              item =>
                 // The window goes away first, so the macro works in the document.
-                setTimeout(() => {
+                leave(() => {
                   own.backToWork?.();
                   void run(item);
-                });
-              },
+                }),
               'is-main'
             ),
-            button('Change', macro, item => {
-              box.close();
-              setTimeout(() => showSteps(item));
-            }),
+            button('Change', macro, item => leave(() => showSteps(item))),
             button('Delete', macro, item => {
               if (!window.confirm(`Delete the macro “${item.name}”?`)) return;
               list = list.filter(other => other !== item);
@@ -793,18 +787,29 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
       );
     }
     draw();
-    box = dialog({
+    return [none, lines, make('p', { text: 'Macros stay on this computer and work in every file you open. Macros inside files never run.' })];
+  }
+
+  function showList() {
+    if (recording) return;
+    const box = dialog({
       title: 'Macros',
-      content: [
-        none,
-        lines,
-        make('p', {
-          text: 'Macros stay on this computer and work in every file you open. Macros inside files never run.'
-        })
-      ],
+      content: listOfMacros({
+        leave(action) {
+          box.close();
+          setTimeout(action);
+        }
+      }),
       action: list.length ? undefined : 'Record macro',
       onAction: () => void setTimeout(askToRecord)
     });
+  }
+
+  // The same list for the Options tab, with a button to record one.
+  function listFor({ leave }) {
+    const record = make('button', { type: 'button', text: 'Record macro', disabled: recording !== null });
+    record.addEventListener('click', () => leave(askToRecord));
+    return make('div', { className: 'bd-macros bd-macros-page' }, [make('div', { className: 'bd-options-more' }, [record]), ...listOfMacros({ leave })]);
   }
 
   function onMacroKeys(event) {
@@ -879,6 +884,7 @@ html:is(.bd-window, .pages-window) dialog.bd-macros select option { color: #1f1f
     start,
     addTools,
     showList,
+    list: listFor,
     note,
     ran,
     run,

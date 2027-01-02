@@ -7,6 +7,7 @@
   'use strict';
 
   const HIDDEN = 'bd-status-off';
+  let attached = null;
 
   // The colours come from the window the bar is in, so light and dark both follow it.
   const STYLES = `
@@ -89,6 +90,13 @@
     };
     if (locks.size) ['keydown', 'keyup', 'pointerdown'].forEach(name => document.addEventListener(name, readLocks, true));
 
+    const turn = item => {
+      choices[item.id] = !choices[item.id];
+      localStorage.setItem(storageKey, JSON.stringify(choices));
+      show();
+    };
+    // The same choices for the Options window.
+    attached = () => items.filter(item => item.id).map(item => ({ caption: item.caption, current: () => choices[item.id], pick: () => turn(item) }));
     const valueOf = item => (item.lock ? (locks.get(item.lock).on ? 'On' : 'Off') : item.value?.() || '');
 
     function open(x) {
@@ -118,10 +126,8 @@
         button.append(item.caption, value);
         // The menu stays open, so several things can be changed in one go.
         button.addEventListener('click', () => {
-          choices[item.id] = !choices[item.id];
+          turn(item);
           button.setAttribute('aria-checked', String(choices[item.id]));
-          localStorage.setItem(storageKey, JSON.stringify(choices));
-          show();
         });
         list.append(button);
       });
@@ -151,5 +157,5 @@
     return { open, refresh: show };
   }
 
-  return Object.freeze({ attach, readChoices });
+  return Object.freeze({ attach, readChoices, settings: () => attached?.() || [] });
 });
